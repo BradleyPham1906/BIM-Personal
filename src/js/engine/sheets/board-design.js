@@ -23,9 +23,12 @@ import { bimBmapHtml } from './board-map.js';
 import { bimLdrDimSvg, bimLdrPlineSvg } from './layout-draw.js';
 import { bimLdrDimText } from './layout-draw-run.js';
 import { bimTbById, bimTbHtml } from './title-block-run.js';
+import { bimRvHtml, bimRvMark } from './revisions-run.js';
 import { bimTbeUnder } from './title-block-edit.js';
 import { bimMkKind } from './page-markup.js';
 import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
+import { bimPxObjs } from './page-parents.js';
+import { bimFwOf } from './type-flow-run.js';
 
   /* ================= __acad3dV174a: a board's objects, drawn =================
      docs/research/research-presentation-boards.md, 5.1 (D1: HTML and SVG, as the boards are) and 11a (R1 to R4).
@@ -54,7 +57,7 @@ import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
   }
   function bimBdsPos(b,ox,oy){return 'left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;width:'+bimBdsPx(b.w)+'px;height:'+bimBdsPx(b.h)+'px;';}
   function bimBdsAttr(n,cls,ctx){
-    return ' class="'+cls+(ctx.lk[n.id]?' lk':'')+'" data-bde="'+n.id+'"'+(ctx.edit?'':' aria-hidden="true"');
+    return ' class="'+cls+(ctx.lk[n.id]?' lk':'')+'" '+(n.pm?'data-bdp':'data-bde')+'="'+n.id+'"'+(ctx.edit?'':' aria-hidden="true"');
   }
   /* ---- the shapes, as SVG markup inside a box W x H px ---- */
   function bimBdsPts(n,W,H){
@@ -102,10 +105,10 @@ import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
     if(t==='sched'||t==='kpi'||t==='rchart')return bimLbdHtml(n,ox,oy,ctx);   /* __acad3dV175b */
     if(t==='border')return '<div'+bimBdsAttr(n,'a3d-clb-dbdr',ctx)+' style="'+bimBdsPos(bimBobBox(n),ox,oy)+'border:'+bimBdsPx(n.sw)+'px solid #0b0b0b;'+bimBdsComp(n,ctx)+'"></div>';
     b=bimBobBox(n);
-    if(t==='pline'||t==='dim'||t==='mk'){   /* __acad3dV390: in millimetres, as the print draws them */
+    if(t==='pline'||t==='dim'||t==='mk'||t==='revs'){   /* __acad3dV390: in millimetres, as the print draws them */
       Wp=Math.max(0.1,b.w);Hp=Math.max(0.1,b.h);
       return '<svg'+bimBdsAttr(n,'a3d-clb-dshp ln',ctx)+' xmlns="http://www.w3.org/2000/svg" style="left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;width:'+bimBdsPx(Wp)+'px;height:'+bimBdsPx(Hp)+'px;'+(t==='mk'&&n.k==='hi'?'mix-blend-mode:multiply;':'')+bimBdsComp(n,ctx)+
-        '" viewBox="0 0 '+Wp+' '+Hp+'"'+(t==='mk'?' role="img"><title>'+bimClbE(n.s||bimMkKind(n.k)[1])+'</title>':'>')+(t==='mk'?bimMkSvg(n,b.x,b.y,ctx.edit):t==='pline'?bimLdrPlineSvg(n,b.x,b.y,ctx.edit):bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),b.x,b.y,ctx.edit))+'</svg>';
+        '" viewBox="0 0 '+Wp+' '+Hp+'"'+(t==='mk'?' role="img"><title>'+bimClbE(n.s||bimMkKind(n.k)[1])+'</title>':'>')+(t==='revs'?bimRvHtml(n,ctx.B||null):t==='mk'?bimMkSvg(n,b.x,b.y,ctx.edit)+bimRvMark(n,ctx.B||null,b.x,b.y):t==='pline'?bimLdrPlineSvg(n,b.x,b.y,ctx.edit):bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),b.x,b.y,ctx.edit))+'</svg>';
     }
     if(t==='line'){   /* a level line's box is 0 high, and an SVG of no size is not painted: it grows by its stroke and heads */
       S=bimBdsShape(n,ctx.edit);
@@ -118,10 +121,10 @@ import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
       return '<svg'+bimBdsAttr(n,'a3d-clb-dshp',ctx)+' xmlns="http://www.w3.org/2000/svg" style="'+bimBdsPos(b,ox,oy)+bimBdsComp(n,ctx)+'" viewBox="0 0 '+Math.max(S[1],0.001)+' '+Math.max(S[2],0.001)+'" preserveAspectRatio="none">'+S[0]+'</svg>';
     }
     if(t==='text'){
-      if(bimTsIs(n)){   /* __acad3dV418: a set text; a live one that has nothing to say yet says so as before */
+      if(bimTsIs(n)||bimFwOf(n,ctx.B)){   /* __acad3dV418: a set text; a live one that has nothing to say yet says so as before */
         Lv=n.bind?bimLiveShow(n,ctx.B||null,!!ctx.edit&&!A3D_PLOT.on):null;
         if(!Lv||!Lv.hint){
-          S=bimTsHtml(n,Lv?Lv.s:n.s,!!ctx.edit&&!A3D_PLOT.on);
+          S=bimTsHtml(n,Lv?Lv.s:n.s,!!ctx.edit&&!A3D_PLOT.on,ctx.B);
           return '<div'+bimBdsAttr(n,'a3d-clb-dtxt ts'+(Lv?' lv':''),ctx)+' style="'+bimBdsPos({x:b.x,y:b.y,w:S[1],h:S[2]},ox,oy)+bimBdsComp(n,ctx)+'">'+S[0]+(Lv&&ctx.edit&&!A3D_PLOT.on&&!(ctx.B&&ctx.B.tbed)?bimLiveMarks(Lv):'')+'</div>';
         }
       }
@@ -210,7 +213,7 @@ import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
   }
   /* a board with objects: the arranged figures' section, drawn from them. ctx: {edit, narrow, caps, no} */
   function bimBdsHtml(B,figs,ctx){
-    var L=B.objs||[],ov=ctx.edit?bimBrdOverlaps(figs):{k:{}},no=0,H=0,fb,h,body='',Wn;
+    var L=bimPxObjs(B),ov=ctx.edit?bimBrdOverlaps(figs):{k:{}},no=0,H=0,fb,h,body='',Wn;
     if(ctx.narrow&&B.lay){   /* __acad3dV174b: on a phone a stack's row is shown as a column, in reading order (D11) */
       Wn={objs:JSON.parse(JSON.stringify(L)),figs:JSON.parse(JSON.stringify(figs)),lay:B.lay};
       bimBobLayApply(Wn,bimBdsFigBoxer(Wn.figs),bimBobFigMover(Wn.figs),true);
@@ -244,6 +247,6 @@ import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
   /* an image that arrives from the database: the open board drawn again with it, and the thumbnails */
   A3D_BIMG.redraw=function(){bimClbRefresh();};
 export {
-  bimBdsAttr, bimBdsComp, bimBdsFigBoxer, bimBdsHtml, bimBdsPos, bimBdsPres, bimBdsPx, bimBdsShown,
+  bimBdsAttr, bimBdsComp, bimBdsFigBoxer, bimBdsHtml, bimBdsPos, bimBdsPres, bimBdsPts, bimBdsPx, bimBdsShown,
   bimBdsTbFields, bimBdsToday
 };

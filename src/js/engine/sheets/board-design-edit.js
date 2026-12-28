@@ -37,6 +37,8 @@ import { bimTbBox } from './title-block-run.js';
 import { bimTbeAt, bimTbePut } from './title-block-edit.js';
 import { bimMkSync } from './page-markup-run.js';
 import { bimMkTitle } from './page-markup-panel.js';
+import { bimPxCatchable } from './page-guides.js';
+import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.js';
 
   /* ================= __acad3dV174a: drawing on a board, in Edit =================
      docs/research/research-presentation-boards.md, 11a. The board's Draw menu puts a rectangle, an ellipse, a line, an
@@ -63,7 +65,7 @@ import { bimMkTitle } from './page-markup-panel.js';
   function bimBdeCommit(W,msg,sel){
     var F,T,Ly;
     bimBobLayApply(W,bimBdeFigBox(W),bimBdeMoveFig(W),false);   /* __acad3dV174b: the stacks laid out again */
-    bimTsSync(W.objs);   /* __acad3dV418 */
+    bimTsSync(W.objs,W.B);   /* __acad3dV418 */
     bimMkSync(W.objs);   /* __acad3dV421 */
     bimLdrDimSync(W.objs);   /* __acad3dV390: a dimension stays on what it measures */
     F=bimBrdFigsValid(W.figs);
@@ -71,7 +73,11 @@ import { bimMkTitle } from './page-markup-panel.js';
     T=bimBobValid(W.objs,F);Ly=bimBobLayValid(W.lay);
     if(W.B.tbed)return bimTbePut(T||[],msg,sel);   /* __acad3dV419: a title block's design, not the sheet's own objects */
     pushUndo();
+    var was=bimFwNow(),k;   /* __acad3dV423 */
     W.B.figs=F;W.B.objs=T||[];
+    bimFwPutBack(W);
+    for(k in W.set||{})if(W.set[k]===null)delete W.B[k];else W.B[k]=W.set[k];
+    bimFwMend(was);
     if(Ly)W.B.lay=Ly;else delete W.B.lay;
     /* __acad3dV174c: a board one draws on is a page (the owner, 2026-11-08): the first drawing gives it the smallest
        standard page that holds what is on it, unless No page was chosen */
@@ -232,7 +238,7 @@ import { bimMkTitle } from './page-markup-panel.js';
       S.forEach(function(x){
         var f=bimBobFind(W.objs,x),c;
         if(!f||f.n.t==='fig')return;
-        c=JSON.parse(JSON.stringify(f.n));c.id=bimBobNewId(W.objs);bimBobShift(c,5,5,null);
+        c=bimFwAlone(JSON.parse(JSON.stringify(f.n)),f.n,W.B);delete c.po;c.id=bimBobNewId(W.objs);bimBobShift(c,5,5,null);
         W.objs.splice(f.i+1,0,c);sel.push(c.id);changed=true;
       });
       if(!changed){a3dToast('A figure is on a board once: Duplicate in its menu puts a copy below the others');return false;}
@@ -403,6 +409,7 @@ import { bimMkTitle } from './page-markup-panel.js';
     W.objs.forEach(function(n){if(ids.indexOf(n.id)>=0||!bimBdePickableOrLocked(n))return;var b=bimBobBox(n,fb);if(b&&b.w>=0&&b.h>=0)R.push(b);});
     G=bimBalGaps(R);
     G.xs.push(pg.x,pg.x+pg.w/2,pg.x+pg.w);G.ys.push(pg.y);if(pg.h)G.ys.push(pg.y+pg.h/2,pg.y+pg.h);
+    pg=bimPxCatchable(W.B);if(pg){G.xs=G.xs.concat(pg.v);G.ys=G.ys.concat(pg.h);}   /* __acad3dV423 */
     return G;
   }
   function bimBdePickableOrLocked(n){var ly=bimBobLayer(n),s=ly?bimLayerEff(ly):null;return !s||(s.on&&!s.frozen);}

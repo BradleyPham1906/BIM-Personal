@@ -1,3 +1,5 @@
+import { bimRvIs } from './revisions.js';
+
 /* page-markup.js -- __acad3dV421: marking up a page of the set (docs/work-orders/v421/SPEC.md), the part that needs no page: the kinds, what a file may
    hold of one, its outline, and what a length, an area and a count come to. Millimetres on the paper, as every object of a sheet.
    A markup is an object of the sheet, {t:'mk', k: its kind}. Beside its place: by and at, who made it and when; s, its words; st, its status;
@@ -52,6 +54,7 @@ function bimMkKeep(n,r,pts){
   if((s=bimMkLine(n.by,80)))r.by=s;
   if((s=bimMkWhen(n.at)))r.at=s;
   if(n.st!=='open'&&bimMkStats().some(function(x){return x[0]===n.st;}))r.st=n.st;
+  if(n.k==='cloud'&&bimRvIs(n.rv))r.rv=n.rv;   /* __acad3dV422: the revision it is about */
   L=bimMkAnswers(n.rp);if(L.length)r.rp=L;
   if(/^(cnt|len|area)$/.test(n.k)){
     r.den=bimMkNum(n.den,1,1e8,1);

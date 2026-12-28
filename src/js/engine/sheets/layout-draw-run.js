@@ -11,6 +11,7 @@ import { bimWorldBounds } from '../ui/chrome-framing.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
 import { bimResolveViewportSource } from './sheets.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
+import { bimBoardById } from './boards.js';
 import { A3D_BRD } from './board-edit.js';
 import { bimTsEdit, bimTsFind, bimTsOf, bimTsStack } from './type-set.js';
 import { bimBobFind, bimBobMax, bimBobNewId } from './board-objects.js';
@@ -37,6 +38,10 @@ import { bimTbeEnd, bimTbeOn } from './title-block-edit.js';
 import { bimVlIn } from './view-layers-run.js';
 import { bimMkIs } from './page-markup.js';
 import { A3D_MK, bimMkEnd, bimMkPoint } from './page-markup-run.js';
+import { A3D_PXG, bimPxTake } from './page-guides.js';
+import {
+  A3D_FW, bimFwHead, bimFwIn, bimFwJoinTo, bimFwOf, bimFwPlace, bimFwPut, bimFwUnder
+} from './type-flow-run.js';
 
 /* layout-draw-run.js -- drawing on a sheet (docs/work-orders/v390/SPEC.md): the tool in hand, its points by pointer, finger or typing, what they
    catch, and the preview. What the points make is layout-draw.js; the paper on the screen is layout-view.js. Millimetres on the paper. */
@@ -97,15 +102,19 @@ function bimLdrTake(p,from,skip){
     s=bimLdrCatch(p,L,A3D_SNAP.pxThreshold*bimLdrPx());
   }
   P.snap=s;
+  A3D_PXG.hit=null;
   if(s)return s.p;
+  s=bimPxTake(p,from,A3D_SNAP.ortho&&from?bimLdrOrtho(from,p):null);   /* __acad3dV423: a margin, a column or a guide */
+  if(s)return s;
   if(A3D_SNAP.grid)p=[Math.round(p[0]),Math.round(p[1])];
   if(A3D_SNAP.ortho&&from)p=bimLdrOrtho(from,p);
   return p;
 }
 
 /* ---- the tool in hand ---- */
-function bimLdrTool(k){
+function bimLdrTool(k,load){
   var P=A3D_LDR,b,L,i;
+  if(!load&&!bimLdrTool.busy)A3D_FW.load=null;   /* __acad3dV423: a text in hand is put down */
   if((k==='dim'||k==='map'||bimMkIs(k))&&bimTbeOn()){P.word='';bimSyncStatusHint();a3dToast('A title block holds lines, shapes, text and pictures');return;}   /* __acad3dV419 */
   if(!bimLdrTool.busy){bimLdrTool.busy=true;try{bimLdrFinish();}finally{bimLdrTool.busy=false;}}
   if(k!=='select'){if(P.vp)bimLdrLeave();P.last=k;if(A3D_BDE.sel.length)bimBdeSelect([]);}
@@ -143,6 +152,7 @@ function bimLdrFinish(closed){
 function bimLdrPoint(p){
   var P=A3D_LDR,k=P.tool,n,F,S,ky;
   P.typed='';P.pts.push(p);
+  if(k==='tframe'&&A3D_FW.load&&P.pts.length===1&&(F=bimFwUnder(p))){P.pts=[];bimFwJoinTo(F);return;}   /* __acad3dV423 */
   if(k==='text'){P.pts=[];bimLdrWrite(p,null);return;}
   if(bimMkIs(k)){bimMkPoint(k);return;}   /* __acad3dV421 */
   if(k==='line'||k==='pline'){bimLdrOverlay();bimSyncStatusHint();return;}
@@ -152,7 +162,9 @@ function bimLdrPoint(p){
   if(k==='tframe'){   /* __acad3dV418 */
     n=P.pts;S={x:Math.min(n[0][0],n[1][0]),y:Math.min(n[0][1],n[1][1]),w:Math.abs(n[0][0]-n[1][0]),h:Math.abs(n[0][1]-n[1][1])};
     if(S.w<5||S.h<3){P.pts=[n[0]];return;}
-    P.pts=[];bimLdrWrite([S.x,S.y],null,S);bimLdrOverlay();
+    P.pts=[];
+    if(A3D_FW.load){if(!bimFwPlace(S))bimLdrOverlay();return;}   /* __acad3dV423 */
+    bimLdrWrite([S.x,S.y],null,S);bimLdrOverlay();
     return;
   }
   if(k==='dim'){
@@ -189,9 +201,9 @@ function bimLdrViews(pts){
    the words */
 /* mk (V421): what makes a markup of the words, instead of a text; pt: the size of its words */
 function bimLdrWrite(p,id,fr,mk,pt){
-  var S=bimLdrStage(),W=bimBdeWork(),f=id?bimBobFind(W.objs,id):null,t=document.createElement('textarea'),q=A3D_LDR.z*bimLdrK(),St=bimTsStyles(),
+  var S=bimLdrStage(),W=bimBdeWork(),f0=id?bimBobFind(W.objs,id):null,link=f0&&bimFwIn(W,f0.n),f=link?{n:bimFwHead(W,f0.n)}:f0,t=document.createElement('textarea'),q=A3D_LDR.z*bimLdrK(),St=bimTsStyles(),
     ps=A3D_TS.cur&&bimTsFind(St,'p',A3D_TS.cur)?A3D_TS.cur:fr&&bimTsFind(St,'p','body')?'body':'',
-    tb=!!(W&&W.B.tbed),n0=mk||(f&&f.n.t==='mk')?{t:'text',fs:pt||f.n.ts}:f?f.n:ps?{t:'text',ps:ps}:{t:'text',fs:10},k=bimTsOf(n0,0,St),box=fr||(f&&f.n.fit!=='auto-w'?f.n:null),done=false;
+    tb=!!(W&&W.B.tbed),n0=mk||(f&&f.n.t==='mk')?{t:'text',fs:pt||f.n.ts}:f?f.n:ps?{t:'text',ps:ps}:{t:'text',fs:10},k=bimTsOf(n0,0,St),box=fr||(f&&f.n.fit!=='auto-w'?f0.n:null),done=false;
   if(!S)return;
   t.className='a3d-ldr-write'+(box?' fr':'');t.rows=1;t.value=f?tb?bimTbWords(f.n.s,bimTbAll()):f.n.s||'':'';
   t.setAttribute('aria-label',box?'Text in the frame: Enter starts a paragraph, Escape or a click outside keeps it':'Text on the sheet: Enter keeps it, Shift and Enter starts a line, Escape leaves it');
@@ -206,14 +218,14 @@ function bimLdrWrite(p,id,fr,mk,pt){
     var s=t.value.replace(/\s+$/,''),n,made,E,Pt,k1;
     if(done)return null;
     if(box)keep=true;
-    if(id&&t.selectionEnd>t.selectionStart&&!f.n.bind)A3D_TS.at={id:id,a:Math.min(t.selectionStart,s.length),b:Math.min(t.selectionEnd,s.length),t:s.slice(t.selectionStart,t.selectionEnd)};
+    if(id&&t.selectionEnd>t.selectionStart&&!f.n.bind)A3D_TS.at={id:f.n.id,a:Math.min(t.selectionStart,s.length),b:Math.min(t.selectionEnd,s.length),t:s.slice(t.selectionStart,t.selectionEnd)};
     done=true;A3D_LDR.edit=null;
     if(t.parentNode)t.parentNode.removeChild(t);
     if(!keep||!s.trim()){if(!id)bimLdrTool('select');return keep&&id?id:null;}
     if(mk){made=mk(s);return made?made[0]:null;}   /* __acad3dV421 */
     if(f&&f.n.t==='mk'){if(s!==f.n.s)bimBdeSet(id,{s:s});return id;}
     if(tb)s=bimTbTokens(s,bimTbAll());   /* __acad3dV419: [Client] is the field */
-    if(id){if(s!==f.n.s){E=bimTsEdit(f.n,s);if(tb){Pt=bimLvTextPatch(f.n,s);for(k1 in Pt)if(Pt.hasOwnProperty(k1))E[k1]=Pt[k1];}bimBdeSet(id,E);}else if(A3D_TS.tab)refreshProps();return id;}
+    if(id){if(s!==f.n.s){E=bimTsEdit(f.n,s);if(tb){Pt=bimLvTextPatch(f.n,s);for(k1 in Pt)if(Pt.hasOwnProperty(k1))E[k1]=Pt[k1];}if(link)bimFwPut(id,E);else bimBdeSet(id,E);}else if(A3D_TS.tab)refreshProps();return id;}
     if(fr)n={t:'text',x:bimLdrR(fr.x),y:bimLdrR(fr.y),w:bimLdrR(fr.w),h:bimLdrR(fr.h),s:s,fit:'fixed'};
     else n=bimLdrMake('text',[p],{s:s,fs:10});
     if(ps){n.ps=ps;delete n.fs;}else if(fr)n.fs=10;
@@ -234,7 +246,14 @@ function bimLdrWrite(p,id,fr,mk,pt){
   t.addEventListener('pointerdown',function(ev){ev.stopPropagation();});
   A3D_LDR.edit={end:end,el:t,id:id};
   S.appendChild(t);grow();
-  setTimeout(function(){if(!done){t.focus();t.select();}},0);
+  setTimeout(function(){
+    var B,R;
+    if(done)return;
+    t.focus();
+    if(!link){t.select();return;}   /* __acad3dV423: at the words this frame shows */
+    B=bimBoardById(W.B.id);R=bimFwOf(bimBobFind(B.objs,id).n,B);B=R&&R.from!==null?R.from:t.value.length;
+    t.setSelectionRange(B,B);
+  },0);
 }
 
 /* ---- typing: a tool's letters, or the next point ---- */
@@ -288,6 +307,7 @@ function bimLdrPrompt(){
   var P=A3D_LDR,F;
   if(P.word)return P.word.toUpperCase()+'  Enter starts it';
   if(P.typed)return bimLdrToolOf(P.tool)[1]+': '+P.typed+'  Enter places it';
+  if(A3D_FW.load&&P.tool==='tframe')return 'Text in hand: '+(P.pts.length?'the other corner':'draw the frame it goes on in, here or on another sheet, or press a text')+'. Esc puts it down';   /* __acad3dV423 */
   if(P.vp&&(F=bimLdrFrame(P.vp)))return 'In the viewport at 1:'+bimLdrViewNow(F).den+(F.lk?', locked: Properties unlocks it':': drag moves its view, the wheel takes the next scale')+'. Double-click outside, or Esc, goes back to the paper';
   if(P.tool==='select'&&P.say)return P.say+'. Enter takes '+(P.last?bimLdrToolOf(P.last)[1]:'the tool')+' again';
   if(P.tool==='select'&&bimTbeOn())return 'The title block: double-click a text to change it, or take a tool. Done, or Esc, goes back to the sheet';

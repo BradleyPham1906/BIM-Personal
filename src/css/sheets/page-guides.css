@@ -1,0 +1,25 @@
+/* V423: margins, columns, guides, rulers, linked frames and parent pages on a sheet (js/engine/sheets/page-guides.js, page-parents.js, type-flow-run.js) */
+.a3d-ldr-ov .pxmg,.a3d-ldr-ov .pxbl{fill:none;stroke:var(--s5)}
+.a3d-ldr-ov .pxbl{stroke:var(--m-wrong)}
+.a3d-ldr-ov .pxco{stroke:var(--s7)}
+.a3d-ldr-ov .pxgd{stroke:var(--s3)}
+.a3d-ldr-ov .pxgd.on,.a3d-ldr-ov .pxon{stroke:var(--s2)}
+.a3d-ldr-ov .port{fill:var(--n-white);stroke:var(--s1)}
+.a3d-ldr-ov .port.over{stroke:var(--m-wrong)}
+.a3d-ldr-ov .portm{fill:var(--s1)}
+.a3d-ldr-ov .portm.over{fill:none;stroke:var(--m-wrong)}
+.a3d-ldr-ov .fw{stroke:var(--s1);stroke-dasharray:none;opacity:.7}
+.a3d-px-rul{position:absolute;left:0;top:0;z-index:10;overflow:hidden;background:var(--n-1);touch-action:none}
+.a3d-px-rul.h{right:0;height:18px;border-bottom:1px solid var(--n-line);cursor:row-resize}
+.a3d-px-rul.v{bottom:0;width:18px;border-right:1px solid var(--n-line);cursor:col-resize}
+.a3d-px-rul.v::before{content:"";position:absolute;left:0;top:0;width:18px;height:18px;background:var(--n-1)}
+.a3d-px-rul svg{display:block;pointer-events:none}
+.a3d-px-rul path{fill:none;stroke:var(--n-dim)}
+.a3d-px-rul text{fill:var(--n-dim);font-family:var(--font);font-size:var(--t-note)}
+.a3d-pxrow{display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:0 8px 6px;min-height:36px;padding:4px 8px;border:1px solid var(--n-line);border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;font-size:var(--t-small);text-align:left;cursor:pointer}
+.a3d-pxrow:hover,.a3d-pxrow[aria-current="true"]{border-color:var(--m-on)}
+.a3d-pxrow span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3d-pxrow small{color:var(--n-dim);font-size:var(--t-note)}
+.a3d-pxnew{display:block;margin:0 8px 8px;min-height:32px;color:inherit}
+.a3d-fwb{display:flex;flex-wrap:wrap;gap:4px}
+@media(pointer:coarse){.a3d-pxrow,.a3d-pxnew{min-height:44px}}

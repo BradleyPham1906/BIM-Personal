@@ -12,6 +12,7 @@ import { bimBrdEditing, bimBrdRec } from './board-figures.js';
 import { bimBrdCatalogue } from './board-edit.js';
 import { bimBobFind } from './board-objects.js';
 import { bimPgBoardPage } from './page-sizes.js';
+import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { A3D_TS } from './type-draw.js';
 import { bimBdsHtml } from './board-design.js';
 import { A3D_BMAP } from './board-map.js';
@@ -25,6 +26,9 @@ import { bimLdrOverlay } from './layout-point.js';
 import { bimVd3d } from './views-panel.js';
 import { A3D_TBE, bimTbeBar, bimTbeCheck, bimTbeOn } from './title-block-edit.js';
 import { bimMkRow, bimMkRowBtn, bimMkRowGo } from './page-markup-run.js';
+import { bimPxDone, bimPxIs } from './page-parents.js';
+import { A3D_PXG, bimPxAddNumber, bimPxRulers, bimPxView, bimPxViewSet } from './page-guides.js';
+import { A3D_FW } from './type-flow-run.js';
 import { bimRpGo } from '../ui/right-tabs-run.js';
 
 /* layout-view.js -- a sheet on the screen (docs/work-orders/v390/SPEC.md): the paper on a plain ground, its row of tools, zoom and pan of the
@@ -45,7 +49,7 @@ var BIM_LDR_ICONS={select:'M5 3l13 8-6 1.5L9 19z',line:'M4 20L20 4M3 19h3v3H3zM1
 function bimLdrIcon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BIM_LDR_ICONS[k]+'"/></svg>';}
 function bimLdrBar(B){
   var E=B.tbed?bimTbeBar():null,h='<div class="a3d-clb-bar a3d-ldr-bar">'+(E?E[0]:'<input type="text" class="a3d-clb-name" data-brdname="1" maxlength="80" value="'+bimClbE(B.name||'')+'" aria-label="The sheet\'s name" title="The sheet\'s name">'+
-    '<span class="a3d-ldr-num">'+bimClbE(B.num||'')+'</span>')+'<div class="a3d-ldr-tools" role="toolbar" aria-label="Draw on the sheet">';
+    '<span class="a3d-ldr-num">'+bimClbE(bimPxIs(B)?'Parent '+B.pf:B.num||'')+'</span>')+'<div class="a3d-ldr-tools" role="toolbar" aria-label="Draw on the sheet">';
   BIM_LDR_TOOLS.forEach(function(t){
     if(E&&(t[0]==='dim'||t[0]==='map'))return;   /* __acad3dV419: not in a title block */
     h+='<button type="button" data-ldr="t:'+t[0]+'" aria-pressed="'+(A3D_LDR.tool===t[0])+'" title="'+t[1]+(t[2].length?' ('+t[2][0]+', then Enter)':'')+'">'+bimLdrIcon(t[0])+'<span>'+t[1]+'</span></button>';
@@ -53,7 +57,7 @@ function bimLdrBar(B){
   return h+(E?E[1]:'<span class="a3d-ldr-end">'+bimMkRowBtn()+'<button type="button" class="tx" data-brd="draw" aria-haspopup="menu" title="Schedules, north arrow, scale bar, legend, pictures, page and exports">More</button></span>')+'</div>'+
     '<div class="a3d-ldr-zoom"><button type="button" class="tx" data-ldr="fit" title="The whole sheet in view">Fit</button><button type="button" data-ldr="out" aria-label="Zoom out">\u2212</button>'+
     '<span id="a3d-ldr-pc"></span><button type="button" data-ldr="in" aria-label="Zoom in">+</button></div>'+
-    (E?E[2]:'<button type="button" class="a3d-clb-btn" data-clb="print">Print</button><button type="button" class="a3d-clb-btn" data-clb="close" aria-label="Close the sheet">Close</button>')+'</div>';
+    (E?E[2]:bimPxIs(B)?'<button type="button" class="a3d-clb-btn pri" data-ldr="pxdone" title="Back to the sheet">Done</button>':'<button type="button" class="a3d-clb-btn" data-clb="print">Print</button><button type="button" class="a3d-clb-btn" data-clb="close" aria-label="Close the sheet">Close</button>')+'</div>';
 }
 function bimLdrHtml(B){
   var ctx={edit:true,narrow:false,caps:{},no:0,B:B};
@@ -76,6 +80,7 @@ function bimLdrAfter(b){
   d.appendChild(o);
   d.setAttribute('aria-label','The sheet: pick a tool to draw, or click something to change it');
   bimLdrPlace();bimLdrFoot();bimLdrOverlay();
+  if(A3D_FW.load&&A3D_LDR.tool==='select')bimLdrTool('tframe',true);   /* __acad3dV423: a text in hand goes with one to the next sheet */
   o=[A3D_LDR.id,bimLdrPage().label,bimBrdRec().num,bimBrdRec().name,bimTbeOn()].join('|');   /* __acad3dV418: the panel says which page this is */
   if(o!==A3D_TS.page){A3D_TS.page=o;if(!A3D_BDE.sel.length)refreshProps();}
 }
@@ -100,6 +105,7 @@ function bimLdrPlace(){
   p=d.parentNode;p.style.left=Math.round(P.x)+'px';p.style.top=Math.round(P.y)+'px';
   d.style.setProperty('--z',P.z.toFixed(5));
   e=document.getElementById('a3d-ldr-pc');if(e)e.textContent=Math.round(P.z*100)+'%';
+  bimPxRulers();   /* __acad3dV423 */
   bimLdrSharp();
 }
 /* looked at close up, the views are drawn finer, once the zoom has settled */
@@ -192,11 +198,13 @@ function bimLdrWheel(ev){
 function bimLdrMore(x,y){
   var L=bimLoDrawKinds(bimBdeDrawKinds(),true).filter(function(k){return k==='-'||!/^(rect|ellipse|line|arrow|text)$/.test(k[0]);}).map(function(k){return k==='-'?k:[k[1],k[0]];});
   while(L[0]==='-')L.shift();
-  L=[['Ellipse','ellipse']].concat(L,['-',['Add a figure\u2026','x:fig'],['Page size and title block\u2026','x:page'],['Title block words\u2026','x:tb'],'-',['Export PNG','x:png'],['Export SVG','x:svg']]);
+  L=[['Ellipse','ellipse']].concat(L,['-',['Add a figure\u2026','x:fig'],['Page size and title block\u2026','x:page'],['Title block words\u2026','x:tb'],['Page number','x:num'],'-',[(bimPxView().rul?'\u2713 ':'')+'Rulers','x:rul'],[(A3D_PXG.show?'\u2713 ':'')+'Margins and guides','x:show'],'-',['Export PNG','x:png'],['Export SVG','x:svg']]);
   bimLtMenuOpen(x,y,L,function(k){
     if(k==='x:fig')bimBrdCatalogue();
     else if(k==='x:page')bimBdePageDlg();
     else if(k==='x:tb')bimOpenTitleBlockDlg();
+    else if(k==='x:num')bimPxAddNumber();   /* __acad3dV423 */
+    else if(k==='x:rul'||k==='x:show')bimPxViewSet(k.slice(2));
     else if(k==='x:png')bimLdrExport(true);
     else if(k==='x:svg')bimLdrExport(false);
     else bimBdeDrawDo(k,x,y);
@@ -204,7 +212,8 @@ function bimLdrMore(x,y){
   return true;
 }
 function bimLdrSave(url,name){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);a3dToast('Exported '+name);}
-function bimLdrExport(png){
+function bimLdrExport(png){bimBimgLoad(bimBimgUsed(),function(){bimLdrExportNow(png);});return true;}   /* __acad3dV423: with its pictures */
+function bimLdrExportNow(png){
   var B=bimBrdRec(),r=bimLoLayoutSvg(B,A3D.presentMode?'presentation':'technical'),nm=bimFileStem()+'-'+(B.num||'sheet'),url,im;
   if(r.why){a3dToast('Not exported: '+r.why);return false;}
   url=URL.createObjectURL(new Blob([r.svg],{type:'image/svg+xml'}));
@@ -225,6 +234,7 @@ function bimLdrClick(ev){
   if(!b)return false;
   k=b.getAttribute('data-ldr');
   if(k==='props'){d=document.getElementById('a3d-right');if(d)d.classList.toggle('open');return true;}   /* __acad3dV420 */
+  if(k==='pxdone'){bimPxDone();return true;}   /* __acad3dV423 */
   if(k==='mkrow'){bimMkRowGo();return true;}   /* __acad3dV421 */
   if(k==='mklist'){bimRpGo('comments');return true;}
   if(k.indexOf('t:')===0)bimLdrTool(k.slice(2));

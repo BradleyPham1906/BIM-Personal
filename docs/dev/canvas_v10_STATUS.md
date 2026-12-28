@@ -18215,3 +18215,21 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimLdrMany(tool)` says whether a tool takes points until Enter. A new one with 0 points in its table gets Enter, U, Esc and double-click with no more code.
 - The kinds and statuses are functions, not tables: a project is read from storage before a later file's top level has run.
 - `overflow:hidden` with a line height under the font's own, inside CSS `zoom` on a sharp screen, cuts letters off (Chromium, 2 pixels to 1): `line-height:normal` there. A picture at `deviceScaleFactor: 2` shows it; one at 1 does not.
+
+## Phase 422 (V422) - A title block from a file, and the revision table (2026-12-28)
+
+- `docs/work-orders/v422/`. `dxfParse(text,true)` and `bimDwgToParsed(m,true)` give what a title block needs (layouts with their paper, blocks as they are, attributes' templates, how a text is set to its point); without the second argument they are as they were for the import.
+- `title-block-file.js` has no page in it: a space of the drawing in, a design out. `title-block-file-run.js` opens the file, asks which, makes the pictures and puts it on the sheet. pdf.js is the one with TakeoffCraft.
+- A title block with `at:'p'` is the page: first in the sheet's objects, no `border` beside it (`bimTbOnto` takes it out and puts one back), and transparent to the pointer but for its marks. Whatever looks for free room or picks by a box must ask `bimTbWhole(n)`, as `bimVdFree`'s caller and the box pick do.
+- A text with `ro` 90 or 270 is turned; its box is as it stands on the page. `bimTsLines` swaps width and height, so anything that sets text through it follows.
+- Revisions are the project's (`A3D.pres.rv`); the sheet has ids. `bimRvOf(board)` is the one place that says which a sheet has, clouds included.
+- A class name was used twice: a sheet's title block was `a3d-tb`, also the app's old toolbar, whose rules on the clean screen narrowed a wide one and put it in front. Search `src/css` for a name before using it. A `window.__a3d` name too: `__a3dRv` was taken.
+
+## Phase 423 (V423) - Parent pages, guides, bleed, and text that flows (2026-12-28)
+
+- `docs/work-orders/v423/`. What a sheet draws is `bimPxObjs(board)`: its parent's things first, marked `pm`, then its own. Whatever draws or prints a page asks that; whatever changes one uses `B.objs` or `bimBdeWork()`. It is kept until `A3D_REV` moves, so a change made without `savePaper()` or `saveSoon()` does not show.
+- Parent pages are in `A3D.pres.mp`, not in the set: `bimBoardById` finds them, `bimPresSeq` does not have them. A sweep over every page (pictures used, layers, styles) uses `bimPxAll()`.
+- A story's words are its first frame's. `bimFwHead(W,n)` gives the frame to change, as a copy when it is on another sheet; `bimBdeCommit` puts it back. `bimFwOf` gives a frame's lines, or null when `bimTsLines` is enough.
+- After anything that takes objects away, `bimFwMend(chains before)`, or a story ends where the frame was.
+- `W.set` on the work of `bimBdeWork()` changes the sheet's own fields in the same undo step.
+- `clipPath` ids are the whole document's: in a printed set each page's need their own.

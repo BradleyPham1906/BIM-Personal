@@ -180,6 +180,22 @@ import { bimPolySignedArea } from '../bim/rooms.js';
     }
     return null;
   }
+  /* __acad3dV422: what a title block needs beside: how a text is set to its point (72, 73 or 74, 11 and 21; 71 for an MTEXT), an attribute's template
+     with its tag, its prompt and whether it is fixed (70: 1 hidden, 2 constant), and a filled shape. A title block's reader asks for it; the import does not */
+  function dxfMore(t,items,o,layer,color){
+    var N=function(c,d){var i;for(i=0;i<items.length;i++)if(items[i][0]===c)return parseFloat(items[i][1]);return d;};
+    var S=function(c){var i;for(i=0;i<items.length;i++)if(items[i][0]===c)return items[i][1];return '';},f;
+    if(t==='ATTDEF'){
+      f=N(70,0);if(f&1)return null;
+      o={type:'TEXT',layer:layer,color:color,text:dxfTextPlain(S(1)),p:[N(10,0),N(20,0)],h:N(40,0),rot:N(50,0),def:true,tag:S(2),prompt:S(3)};
+      if(f&2)o.fixed=true;
+    }
+    if(!o)return null;
+    if(t==='MTEXT')o.att=N(71,1);
+    else if(o.type==='TEXT'){o.ha=N(72,0);o.va=t==='TEXT'?N(73,0):N(74,0);if(o.ha||o.va)o.p2=[N(11,o.p[0]),N(21,o.p[1])];}
+    else if(t==='SOLID'||t==='TRACE')o.solid=true;
+    return o;
+  }
   /* ================= __acad3dV261: HATCH, read as a hatch =================
      A DXF HATCH's boundary paths (DXF Reference, HATCH, "Boundary path data"): 91 the number of paths; each starts
      with 92 (its flags: 1 external, 2 a polyline, 16 outermost); a polyline path is 72 (has bulges), 73 (closed),
@@ -366,6 +382,6 @@ import { bimPolySignedArea } from '../bim/rooms.js';
     return out;
   }
 export {
-  BIM_DXF_HATCH_OUT, dxfEllipsePts, dxfEntityExtra, dxfExpandInserts, dxfHatchOuter, dxfHatchPattern,
+  BIM_DXF_HATCH_OUT, dxfEllipsePts, dxfEntityExtra, dxfExpandInserts, dxfHatchOuter, dxfHatchPattern, dxfMore,
   dxfPatternLines, dxfPatternTile, dxfSplinePts, dxfTextFromBytes, dxfTextPlain, dxfXform
 };

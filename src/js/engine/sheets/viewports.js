@@ -42,12 +42,14 @@ import { bimLtMenuOpen } from './layout-tabs.js';
 import { bimLoLayoutSvg, bimLoOpenSheet } from './layout-open.js';
 import { bimBoardPrintHtml, bimClbCss, bimPresSeq } from './boards.js';
 import { bimBoardKey, bimBoardLabel } from './board-figures.js';
+import { bimPxBleedSvg } from './page-setup.js';
 import {
   bimPgBoardPage, bimPgEnsureSheetSize, bimPgGalleryHtml, bimPgGalleryWire, bimPgSheetKey
 } from './page-sizes.js';
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { A3D_LPR, bimLprMissing, bimLprPicture } from './layout-print.js';
 import { bimVd3d } from './views-panel.js';
+import { bimPxBleed } from './page-guides.js';
 import { refreshBrowser } from './presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
 
@@ -883,6 +885,7 @@ import { closeDlg } from '../ui/touch-input.js';
       if(e.t==='board'&&e.b.drawing){   /* __acad3dV175c: a drawing layout, a vector page as a sheet is, when it can be */
         var LS=bimLoLayoutSvg(e.b,mode);
         if(LS.svg){
+          LS=bimPxBleedSvg(LS.svg.replace(/a3dvpclip/g,'a3dvpclip'+i+'_'),LS.w,LS.h,bimPxBleed());LS.svg=LS.svg.replace(/a3dbleed/g,'a3dbleed'+i);   /* __acad3dV423: each page's clips are its own: they were the first page's */
           nm='a3dsz'+String(LS.w.toFixed(1)+'x'+LS.h.toFixed(1)).replace(/[^0-9x]/g,'_');
           if(!sizes[nm]){sizes[nm]=1;if(first)css+='@page{size:'+LS.w+'mm '+LS.h+'mm;margin:0}';css+='@page '+nm+'{size:'+LS.w+'mm '+LS.h+'mm;margin:0}';}
           first=false;
@@ -910,7 +913,7 @@ import { closeDlg } from '../ui/touch-input.js';
         css+='@page '+nm+'{size:'+s.w+'mm '+s.h+'mm;margin:0}';
       }
       first=false;
-      try{svg=bimBuildSheetSVG(s,mode);}
+      try{svg=bimBuildSheetSVG(s,mode).replace(/a3dvpclip/g,'a3dvpclip'+i+'_');}
       catch(eS){
         console.warn('[BIM] Page '+(i+1)+' could not be built as a vector drawing; it is printed from its image',eS);
         bad.push(i+1);
@@ -927,7 +930,7 @@ import { closeDlg } from '../ui/touch-input.js';
     if(brd)css+=bimClbCss()+'.a3dbrd{break-after:page;page-break-after:always}.a3dbrd:last-child{break-after:auto;page-break-after:auto}';
     var html='<html><head><title>'+bimEsc(bimProjectLabel())+' - '+n+' page'+(n===1?'':'s')+'</title><style>'+css+
       'body{margin:0}.a3dpg{break-after:page;page-break-after:always;overflow:hidden}.a3dpg:last-child{break-after:auto;page-break-after:auto}'+
-      '.a3dpg svg,.a3dpg img{width:100%;height:100%;display:block}.a3dpgerr{padding:20mm;font:14pt sans-serif;color:#c33}'+
+      '.a3dpg>svg,.a3dpg>img{width:100%;height:100%;display:block}.a3dpgerr{padding:20mm;font:14pt sans-serif;color:#c33}'+
       '</style></head><body>'+body+'<script>window.onload=function(){window.focus();window.print();};<\/script></body></html>';
     return {html:html,bad:bad,lost:lost,n:n};
   }

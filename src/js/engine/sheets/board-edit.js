@@ -19,6 +19,7 @@ import { bimBdeDrawMenu, bimBdeEsc, bimBdeWire } from './board-design-edit.js';
 import { bimBdePageDlg } from './board-design-tools.js';
 import { bimLdrEsc } from './layout-draw-run.js';
 import { bimLdrWire } from './layout-point.js';
+import { bimFwPageCopy } from './type-flow-run.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
   /* ================= __acad3dV172b: Edit, on a board =================
@@ -411,11 +412,13 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     return true;
   }
   /* ---- boards of one's own ---- */
-  function bimBrdNew(name,figs,objs){
-    var P=bimPresData(),n=0,id,r;
+  function bimBrdNew(name,figs,objs,as){   /* __acad3dV423: as, the sheet it is a copy of */
+    var P=bimPresData(),n=0,id,r,o;
     P.boards.forEach(function(b){var m=/^board-c(\d+)$/.exec(b.id);if(m&&+m[1]>n)n=+m[1];});
     id='board-c'+(n+1);
-    r=bimBrdKeep({id:id,kind:'custom'},{name:name||('Board '+(n+1)),figs:figs||[],objs:objs});   /* __acad3dV174a: its objects */
+    o={name:name||('Board '+(n+1)),figs:figs||[],objs:objs};
+    if(as)['page','pageOff','lay','drawing','mp','mpx','mg','gc','gd'].forEach(function(k){if(as[k]!==undefined)o[k]=JSON.parse(JSON.stringify(as[k]));});
+    r=bimBrdKeep({id:id,kind:'custom'},o);   /* __acad3dV174a: its objects */
     pushUndo();
     P.order=bimPresSeq().map(function(e){return e.id;});
     P.boards.push(r);P.order.push(id);
@@ -423,13 +426,13 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     return id;
   }
   /* a new board, opened in Edit with the catalogue */
-  function bimBrdNewUi(name,figs,objs){
-    var id=bimBrdNew(name,figs,objs);
+  function bimBrdNewUi(name,figs,objs,as){
+    var id=bimBrdNew(name,figs,objs,as);
     bimShellSetTab('presentation');
     if(!bimPresOpenBoard(id))return id;
     A3D_CLB.edit=true;bimClbOpen();
-    a3dToast(bimBoardLabel(bimBoardById(id))+' is page '+(bimPresIndex(id)+1)+' of the set'+((figs&&figs.length)?'':': add its figures'));
-    if(!figs||!figs.length)bimBrdCatalogue();
+    a3dToast(bimBoardLabel(bimBoardById(id))+' is page '+(bimPresIndex(id)+1)+' of the set'+((figs&&figs.length)||as?'':': add its figures'));
+    if(!as&&(!figs||!figs.length))bimBrdCatalogue();
     return id;
   }
   /* a board copied as a board of one's own: one of the three as it is laid out, its indicators on top */
@@ -445,7 +448,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
       L.forEach(function(F){F.y+=top;F.k='';});
       L=add.concat(L);
     }
-    return bimBrdNewUi('Copy of '+bimBoardLabel(B),L,B.kind==='custom'&&B.objs?JSON.parse(JSON.stringify(B.objs)):null);   /* __acad3dV174a: a board of one's own keeps its keys, so its objects come too */
+    return bimBrdNewUi('Copy of '+bimBoardLabel(B),L,B.kind==='custom'&&B.objs?bimFwPageCopy(B):null,B.kind==='custom'?B:null);   /* __acad3dV174a: a board of one's own keeps its keys, so its objects come too */
   }
   function bimBrdRename(name){
     var B=bimBrdRec();

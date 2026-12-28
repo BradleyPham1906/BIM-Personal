@@ -2,6 +2,7 @@ import { A3D } from '../core/state.js';
 import { bimEscXml } from '../io/export-mappings.js';
 import { bimTsFirst, bimTsIs, bimTsLay, bimTsPt, bimTsStack } from './type-set.js';
 import { bimLiveShow } from './live-sources.js';
+import { bimFwHigh, bimFwOf } from './type-flow-run.js';
 
 /* type-draw.js -- V418 (docs/work-orders/v418/SPEC.md): a text's lines measured with this browser's fonts, and drawn as SVG in millimetres: the
    same marks on the screen, in Present, in the page's picture, in print and in the exports. The lines are type-set.js's. */
@@ -27,7 +28,14 @@ function bimTsHigh(k){
   if(!m){q=bimTsCtx(k).measureText('Hg');m=A3D_TS.w[key]=[(q.fontBoundingBoxAscent||93)/100,(q.fontBoundingBoxDescent||24)/100];}
   return [m[0]*k.fs*bimTsPt(),m[1]*k.fs*bimTsPt()];
 }
-function bimTsLines(n,s){return bimTsLay(n,bimTsStyles(),bimTsWide,bimTsHigh,s);}
+/* __acad3dV422: a turned text is set along its own line: its box is as wide as it is high on the page */
+function bimTsLines(n,s){
+  var q=n,k;
+  if(n.ro){q={};for(k in n)q[k]=n[k];q.w=n.h;q.h=n.w;}
+  return bimTsLay(q,bimTsStyles(),bimTsWide,bimTsHigh,s);
+}
+/* its lines, turned, in a box w x h at x, y */
+function bimTsTurn(n,R,x,y,w,h){return n.ro?'<g transform="translate('+(n.ro===90?x+' '+(y+h):(x+w)+' '+y)+') rotate('+(n.ro===90?-90:90)+')">'+bimTsSvg(R,0,0)+'</g>':bimTsSvg(R,x,y);}
 /* its lines as SVG, its corner at x, y; the style is written out, so that no rule of the page it stands in changes it */
 function bimTsSvg(R,x,y){
   var h='';
@@ -43,22 +51,23 @@ function bimTsSvg(R,x,y){
   return h;
 }
 /* a text in print: its words as the screen has them */
-function bimTsPrint(n,B){return bimTsSvg(bimTsLines(n,n.bind?bimLiveShow(n,B,false).s:n.s),n.x,n.y);}
+function bimTsPrint(n,B){var s=n.bind?bimLiveShow(n,B,false).s:n.s;return bimTsTurn(n,bimFwOf(n,B,s)||bimTsLines(n,s),n.x,n.y,n.w,n.h);}   /* __acad3dV423 */
 /* a set text on the page: [what is in its box, wide and high in mm] */
-function bimTsHtml(n,s,edit){
-  var R=bimTsLines(n,s);
-  return ['<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible" viewBox="0 0 '+Math.max(0.1,R.w)+' '+Math.max(0.1,R.h)+'" preserveAspectRatio="none">'+bimTsSvg(R,0,0)+'</svg>'+
-    (edit&&R.over?'<span class="a3d-ts-over" title="'+R.over+' line'+(R.over===1?' does':'s do')+' not fit: make the frame larger, or the text smaller">+</span>':''),R.w,R.h];
+function bimTsHtml(n,s,edit,B){
+  var R=bimFwOf(n,B,s)||bimTsLines(n,s),W=n.ro?R.h:R.w,H=n.ro?R.w:R.h;
+  return ['<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible" viewBox="0 0 '+Math.max(0.1,W)+' '+Math.max(0.1,H)+'" preserveAspectRatio="none">'+bimTsTurn(n,R,0,0,W,H)+'</svg>'+
+    (edit&&R.over?'<span class="a3d-ts-over" title="'+R.over+' line'+(R.over===1?' does':'s do')+' not fit: make the frame larger, or the text smaller">+</span>':''),W,H];
 }
 /* a box that follows its words is as large as they are: kept with the text, for its grips, the snaps and the stacks */
-function bimTsSync(objs){
+function bimTsSync(objs,B){
   objs.forEach(function(n){
-    var R;
+    var R=bimFwHigh(n,B,objs);   /* __acad3dV423 */
+    if(R!==null){n.h=Math.max(0.5,Math.round(R*1000)/1000);return;}
     if(!bimTsIs(n)||n.fit==='fixed')return;
     R=bimTsLines(n);
-    n.h=Math.max(0.5,Math.round(R.h*1000)/1000);
-    if(n.fit==='auto-w')n.w=Math.max(0.5,Math.round(R.w*1000)/1000);
+    n[n.ro?'w':'h']=Math.max(0.5,Math.round(R.h*1000)/1000);
+    if(n.fit==='auto-w')n[n.ro?'h':'w']=Math.max(0.5,Math.round(R.w*1000)/1000);
   });
   return objs;
 }
-export { A3D_TS, bimTsHtml, bimTsLines, bimTsPrint, bimTsStyles, bimTsSvg, bimTsSync };
+export { A3D_TS, bimTsHigh, bimTsHtml, bimTsLines, bimTsPrint, bimTsStyles, bimTsSvg, bimTsSync, bimTsWide };

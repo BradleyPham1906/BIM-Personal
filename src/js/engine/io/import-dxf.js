@@ -7,7 +7,7 @@ import { bimLayerById } from '../layers/layer-rules.js';
 import { BIM_LINEWEIGHTS, addLayer, bimLayerByName, bimLinetypeDef } from '../layers/select-change.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimMakeImportedFace, bimMakeImportedSketch } from '../site-analysis/panel.js';
-import { dxfEntityExtra, dxfExpandInserts, dxfHatchOuter } from './dxf-entities.js';
+import { dxfEntityExtra, dxfExpandInserts, dxfHatchOuter, dxfMore } from './dxf-entities.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFlattenPoly } from '../drawing/arc-storage.js';
 import { bimAddHatch } from '../drawing/hatch.js';
@@ -54,7 +54,8 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     for(j=0;j<items.length-1;j++)if(items[j][0]===9&&items[j][1]===varname&&items[j+1][0]===code)return items[j+1][1];
     return null;
   }
-  function dxfParse(text){
+  /* __acad3dV422: raw, for a title block: the blocks as they are, the paper apart from the model, the layouts with their paper, and the attributes' templates */
+  function dxfParse(text,raw){
     var pairs=dxfTokenize(text);
     var i,rec=null,records=[];
     for(i=0;i<pairs.length;i++){
@@ -70,7 +71,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
 
     var section=null,inTable=null,insUnits=null;
     var layers={},entities=[],skipped={},blocks={},curBlock=null,target;
-    var curPoly=null;
+    var curPoly=null,paper=[],layouts=[],recs={},rk;
     var ENTITY_TYPES={LINE:1,CIRCLE:1,ARC:1,LWPOLYLINE:1,POLYLINE:1,VERTEX:1,SEQEND:1,'3DFACE':1,POINT:1};
 
     for(i=0;i<records.length;i++){
@@ -88,6 +89,12 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       if(t==='ENDTAB'){inTable=null;continue;}
       if(t==='EOF')continue;
 
+      if(raw&&section==='TABLES'&&t==='BLOCK_RECORD'){recs[dxfStr(r.items,5,'')]=dxfStr(r.items,2,'');continue;}
+      if(raw&&section==='OBJECTS'&&t==='LAYOUT'){
+        for(rk=0;rk<r.items.length&&!(r.items[rk][0]===100&&/^AcDbLayout$/i.test(r.items[rk][1]));)rk++;
+        layouts.push({name:dxfStr(r.items.slice(rk),1,''),rec:dxfStr(r.items.slice(rk),330,''),inch:dxfNum(r.items,72,1)===0,w:dxfNum(r.items,44,0),h:dxfNum(r.items,45,0),turn:dxfNum(r.items,73,0),mx:dxfNum(r.items,40,0),my:dxfNum(r.items,41,0),n:dxfNum(r.items.slice(rk),71,0)});
+        continue;
+      }
       if(section==='TABLES'&&inTable==='LAYER'&&t==='LAYER'){
         var nm=dxfStr(r.items,2,'0');
         var col=dxfNum(r.items,62,7),tc=dxfNum(r.items,420,null),lf=dxfNum(r.items,70,0);
@@ -105,7 +112,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
         if(t==='ENDBLK'){if(curBlock&&curBlock.name)blocks[curBlock.name]=curBlock;curBlock=null;continue;}
         if(!curBlock)continue;
         target=curBlock.ents;
-      }else if(section==='ENTITIES')target=entities;
+      }else if(section==='ENTITIES')target=raw&&dxfNum(r.items,67,0)===1?paper:entities;
       else continue;
 
       var layerName=dxfStr(r.items,8,'0');
@@ -115,6 +122,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       if(tcO!==null&&isFinite(tcO)&&tcO>=0)colOverride='#'+('000000'+Math.round(tcO).toString(16)).slice(-6);
       var ltO=dxfStr(r.items,6,null),lwO=dxfNum(r.items,370,null);
       var extra=dxfEntityExtra(t,r.items,layerName,colOverride);
+      if(raw)extra=dxfMore(t,r.items,extra,layerName,colOverride);
       if(extra){dxfOwnLook(extra,ltO,lwO);target.push(extra);continue;}
       if(t==='DIMENSION'||t==='ATTRIB'||t==='ATTDEF')continue;   /* ATTDEF: a block's template, never drawn */   /* a dimension without its block, a hidden attribute */
 
@@ -176,6 +184,10 @@ import { refreshTree } from '../sheets/presentation-panel.js';
         target.push({type:'POINT',layer:layerName,color:colOverride,
           p:[dxfNum(r.items,10,0),dxfNum(r.items,20,0),dxfNum(r.items,30,0)]});
       }
+    }
+    if(raw){
+      layouts.forEach(function(q){q.block=recs[q.rec]||'';});
+      return {layers:layers,model:entities,paper:paper,blocks:blocks,insUnits:insUnits,layouts:layouts.filter(function(q){return q.name!=='Model'&&!/^\*model_space$/i.test(q.block);}).sort(function(a,b){return a.n-b.n;})};
     }
     var scale=DXF_UNIT_SCALE[insUnits]||1;
     var nIns=entities.filter(function(e){return e.type==='INSERT';}).length;

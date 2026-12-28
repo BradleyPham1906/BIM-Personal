@@ -18,14 +18,18 @@ import { bimLoLayoutSvg, bimLoPrint } from './layout-open.js';
 import { bimBoardKey, bimBoardKeyLabel, bimBoardLabel, bimBrdKeep, bimClbWhich } from './board-figures.js';
 import { bimBrdDupBoard, bimBrdEdit, bimBrdNewUi } from './board-edit.js';
 import { bimTsStylesValid } from './type-set.js';
-import { bimPgBoardPage } from './page-sizes.js';
+import { bimPxBleedKeep, bimPxParentId } from './page-setup.js';
+import { bimPgBoardPage, bimPgValid } from './page-sizes.js';
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { bimLvPrintNote } from './live-text.js';
 import { bimLiveStaleItems } from './live-sources.js';
 import { bimRptValid } from './report-build.js';
 import { bimLprSmall } from './layout-print.js';
 import { bimTbKeepAll } from './title-block.js';
+import { bimRvKeepAll } from './revisions.js';
 import { bimVlSetsValid } from './view-layers.js';
+import { bimPxParents, bimPxPick } from './page-parents.js';
+import { bimFwMend, bimFwNow } from './type-flow-run.js';
 import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV162: the boards are pages of the set =================
@@ -49,7 +53,15 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
       if(Array.isArray(p.order))out.order=p.order.filter(function(x){return typeof x==='string';});
       if(p.styles){var Ts=bimTsStylesValid(p.styles);if(Ts)out.styles=Ts;}   /* __acad3dV418: the set's text styles */
       if(p.tb){var Tb=bimTbKeepAll(p.tb);if(Tb)out.tb=Tb;}   /* __acad3dV419: its title blocks and their fields */
+      if(p.rv){var Rv=bimRvKeepAll(p.rv);if(Rv)out.rv=Rv;}   /* __acad3dV422: its revisions */
       if(p.ls){var Ls=bimVlSetsValid(p.ls);if(Ls)out.ls=Ls;}   /* __acad3dV420: layers for a view, by name */
+      if(Array.isArray(p.mp)){   /* __acad3dV423: its parent pages, and the bleed it prints with */
+        out.mp=p.mp.filter(function(b){if(!b||!bimPxParentId(b.id)||seen[b.id])return false;seen[b.id]=1;return true;}).slice(0,50).map(function(b){
+          return bimBrdKeep({id:b.id,kind:'custom'},{name:b.name,pf:b.pf,drawing:true,figs:[],objs:(Array.isArray(b.objs)?b.objs:[]).filter(function(n){return n&&n.t!=='tblock'&&n.t!=='revs';}),lay:b.lay,page:bimPgValid(b.page)||{key:'iso-A3',o:'l'},mg:b.mg,gc:b.gc,gd:b.gd});
+        });
+        if(!out.mp.length)delete out.mp;else if(out.mp.some(function(b){return b.id===p.mpd;}))out.mpd=p.mpd;
+      }
+      if(p.bl){var Bl=bimPxBleedKeep(p.bl);if(Bl)out.bl=Bl;}
       if(p.mkoff===true)out.mkoff=true;   /* __acad3dV421: markups left out of Present and print */
       if(p.report){var Rp=bimRptValid(p.report);if(Rp)out.report=Rp;}   /* __acad3dV178: the report, kept */
     }
@@ -98,7 +110,7 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
       function(k){if(k==='sheet')bimLayoutNew();else if(k==='new')bimBrdNewUi();else bimBoardShow(k);});
     return true;
   }
-  function bimBoardById(id){var B=bimPresData().boards,i;for(i=0;i<B.length;i++)if(B[i].id===id)return B[i];return null;}
+  function bimBoardById(id){var B=bimPxParentId(id)?bimPxParents():bimPresData().boards,i;for(i=0;i<B.length;i++)if(B[i].id===id)return B[i];return null;}
   /* the set in its order, [{t:'sheet',id,s} or {t:'board',id,b}]: each place the order gives a sheet
      is filled by the sheets in their own order; a sheet the order does not have yet comes last */
   function bimPresSeq(){
@@ -163,12 +175,14 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
   }
   /* out of the set: one undo step. Its data stays in Analyze. */
   function bimBoardRemove(id){
-    var b=bimBoardById(id),P;
+    var b=bimBoardById(id),P,was;
     if(!b)return false;
     pushUndo();
+    was=bimFwNow();   /* __acad3dV423: the text of a page that goes */
     P=bimPresData();
     P.order=bimPresSeq().map(function(e){return e.id;}).filter(function(x){return x!==id;});
     P.boards=P.boards.filter(function(x){return x.id!==id;});
+    bimFwMend(was);
     if(A3D_CLB.open&&(b.kind==='custom'?A3D_CLB.cid===b.id:A3D_CLB.kind===b.kind))bimClbClose();   /* __acad3dV172b */
     saveSoon();bimPresPanelRefresh();
     a3dToast(b.kind==='custom'?bimBoardLabel(b)+' is deleted; Ctrl+Z brings it back':bimBoardName(b.kind)+' is out of the set; its data stays in Analyze');
@@ -201,7 +215,7 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
     return true;
   }
   function bimBoardMenuItems(id){
-    var i=bimPresIndex(id),n=bimPresSeq().length,b=bimBoardById(id),c=!!(b&&b.kind==='custom'),it=[['Present from this page','present'],'-',['Open','open'],['Edit','edit'],['Print…','print'],['Number…','renum']];   /* __acad3dV389: numbered in the panel, where the pages are */   /* __acad3dV172b: Edit, Duplicate */
+    var i=bimPresIndex(id),n=bimPresSeq().length,b=bimBoardById(id),c=!!(b&&b.kind==='custom'),it=[['Present from this page','present'],'-',['Open','open'],['Edit','edit'],['Print…','print'],['Number…','renum']].concat(b&&b.drawing&&bimPgBoardPage(b)?[['Parent page\u2026','par']]:[]);   /* __acad3dV389: numbered in the panel, where the pages are */   /* __acad3dV172b: Edit, Duplicate */
     if(i>0||i<n-1)it.push('-');
     if(i>0)it.push(['Move up','earlier']);
     if(i>=0&&i<n-1)it.push(['Move down','later']);
@@ -215,6 +229,7 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
     if(a==='open')return bimPresOpenBoard(id);
     if(a==='edit')return bimPresOpenBoard(id)&&bimBrdEdit(true);   /* __acad3dV172b */
     if(a==='renum')return bimPresRename(id);
+    if(a==='par'){setTimeout(function(){var e=document.querySelector('[data-prpitem="'+id+'"]'),r=e?e.getBoundingClientRect():{left:60,top:120};bimPxPick(id,r.left+40,r.top+30);},0);return true;}   /* __acad3dV423: after this menu has closed */
     if(a==='dup')return !!bimBrdDupBoard(id);
     if(a==='print')return bimClbPrint(bimBoardKey(b));
     if(a==='earlier'||a==='later')return bimPresStep(id,a==='earlier'?-1:1);

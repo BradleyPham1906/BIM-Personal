@@ -79,7 +79,7 @@ function bimTsOf(n,i,S){
 /* the settings a text has of its own over its style */
 function bimTsOwn(n){return n.ps?Object.keys(bimTsTake(n)):[];}
 /* a text the composer sets; any other is drawn as it always was */
-function bimTsIs(n){return !!(n&&n.t==='text'&&(n.ps||n.pp||n.rr||n.cols>1||n.al==='justify'||n.ff||n.it||n.un||n.up||n.lh||n.ls||n.ti||n.sb||n.sa));}
+function bimTsIs(n){return !!(n&&n.t==='text'&&(n.ps||n.pp||n.rr||n.cols>1||n.al==='justify'||n.ff||n.it||n.un||n.up||n.lh||n.ls||n.ti||n.sb||n.sa||n.ro));}
 /* a text's settings, from what a file has (n) onto its good record (r) */
 function bimTsKeep(n,r){
   var T=bimTsTake(n),k,np=String(r.s).split('\n').length,L=[],at=0,len=String(r.s).length;
@@ -95,6 +95,7 @@ function bimTsKeep(n,r){
     });
     if(L.length)r.rr=L;
   }
+  if(n.ro===90||n.ro===270)r.ro=n.ro;   /* __acad3dV422: turned, to be read upwards or downwards; its box is as it stands on the page */
   if(typeof n.cols==='number'&&n.cols>1)r.cols=Math.min(6,Math.floor(n.cols))||1;
   if(r.cols>1)r.gut=typeof n.gut==='number'&&isFinite(n.gut)?Math.max(0,Math.min(200,Math.round(n.gut*1000)/1000)):5;
   return r;
@@ -165,6 +166,22 @@ function bimTsLose(n,k,id,S){
 /* ---- the lines ---- */
 /* the places a line can break, as parts of the words: a word, the spaces after it; after a dash or a slash; between letters written without spaces */
 function bimTsParts(t){return t.match(/\s+|[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]|[^\s\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]+?[-\u2013\u2014\/](?=[^\s\d])|[^\s\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]+/g)||[];}
+/* one paragraph p, the pi-th, from place at in the words: {k: its settings, pieces(a, b): the words from a to b cut where the settings change} */
+function bimTsPara(n,S,wide,words,p,pi,at,live){
+  var K=bimTsOf(live?{t:'text',ps:n.ps,fs:n.fs,fw:n.fw,al:n.al,col:n.col,ff:n.ff,it:n.it,un:n.un,up:n.up,lh:n.lh,ls:n.ls,ti:n.ti,sb:n.sb,sa:n.sa}:n,pi,S),segs=[],pos=at;
+  (live?[]:n.rr||[]).forEach(function(r){
+    var a=Math.max(at,r[0]),b=Math.min(at+p.length,r[1]),C=bimTsFind(S,'c',r[2]);
+    if(b<=a||!C)return;
+    if(a>pos)segs.push([pos,a,K]);
+    segs.push([a,b,bimTsOver(K,C)]);pos=b;
+  });
+  if(pos<at+p.length)segs.push([pos,at+p.length,K]);
+  return {k:K,segs:segs,pieces:function(a,b){
+    var L=[];
+    segs.forEach(function(g){var x=Math.max(a,g[0]),y=Math.min(b,g[1]),t;if(y<=x)return;t=words.slice(x,y);if(g[2].up)t=t.toUpperCase();L.push({t:t,k:g[2],w:wide(t,g[2])});});
+    return L;
+  }};
+}
 /* a text's lines. n: the object; S: the styles; wide(words, settings): their width, mm; high(settings): [above, below] the line they stand on,
    mm; s: other words than its own (a live text's). {w, h, over, lines:[{x, y, w, ws, runs:[{x, t, k, w}]}]}: from the text's own corner; y is
    the line they stand on; ws, what is added to each space; k, the settings; over, how many lines did not fit */
@@ -172,19 +189,7 @@ function bimTsLay(n,S,wide,high,s){
   var all=[],words=s===undefined?String(n.s||''):String(s),live=s!==undefined&&s!==n.s,free=n.fit==='auto-w',cols=free?1:Math.max(1,n.cols||1),gut=cols>1?(n.gut===undefined?5:n.gut):0,
     cw=free?Infinity:Math.max(0.5,(n.w-gut*(cols-1))/cols),at=0,put,h,lo,hi,mid,i,W;
   words.split('\n').forEach(function(p,pi){
-    var K=bimTsOf(live?{t:'text',ps:n.ps,fs:n.fs,fw:n.fw,al:n.al,col:n.col,ff:n.ff,it:n.it,un:n.un,up:n.up,lh:n.lh,ls:n.ls,ti:n.ti,sb:n.sb,sa:n.sa}:n,pi,S),segs=[],pos=at,first=true,line=[],lw=0,room;
-    (live?[]:n.rr||[]).forEach(function(r){
-      var a=Math.max(at,r[0]),b=Math.min(at+p.length,r[1]),C=bimTsFind(S,'c',r[2]);
-      if(b<=a||!C)return;
-      if(a>pos)segs.push([pos,a,K]);
-      segs.push([a,b,bimTsOver(K,C)]);pos=b;
-    });
-    if(pos<at+p.length)segs.push([pos,at+p.length,K]);
-    function pieces(a,b){   /* the words from a to b, cut where the settings change */
-      var L=[];
-      segs.forEach(function(g){var x=Math.max(a,g[0]),y=Math.min(b,g[1]),t;if(y<=x)return;t=words.slice(x,y);if(g[2].up)t=t.toUpperCase();L.push({t:t,k:g[2],w:wide(t,g[2])});});
-      return L;
-    }
+    var Q=bimTsPara(n,S,wide,words,p,pi,at,live),K=Q.k,pieces=Q.pieces,pos=at,first=true,line=[],lw=0,room;
     function sum(L){return L.reduce(function(m,q){return m+q.w;},0);}
     function end(last){
       var runs=[],up=0,dn=0,x=0,w,gaps=0,ws=0,ind=first?K.ti:0,al=K.al;
@@ -250,5 +255,5 @@ function bimTsLay(n,S,wide,high,s){
 export {
   bimTsBase, bimTsEdit, bimTsFind, bimTsFirst, bimTsFont, bimTsFonts, bimTsGive, bimTsIs, bimTsKeep,
   bimTsKeys, bimTsLay, bimTsLose, bimTsMark, bimTsNewId, bimTsNewName, bimTsOf, bimTsOver, bimTsOwn,
-  bimTsParas, bimTsPt, bimTsStack, bimTsStylesValid, bimTsTake, bimTsVal
+  bimTsPara, bimTsParas, bimTsParts, bimTsPt, bimTsStack, bimTsStylesValid, bimTsTake, bimTsVal
 };
