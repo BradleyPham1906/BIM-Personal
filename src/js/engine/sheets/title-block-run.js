@@ -9,7 +9,7 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { bimCleanShell } from '../assets/library-drag.js';
 import { savePaper } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
-import { bimFamilyLibraryGet } from '../assets/family-library.js';
+import { bimFamilyLibraryGet, bimLibEntries } from '../assets/family-library.js';
 import { bimRenderLayoutTabs } from './layout-tabs.js';
 import { bimLyNumberValid } from './layouts.js';
 import { bimLoShapeSvg } from './layout-open.js';
@@ -25,7 +25,7 @@ import { bimBdeSelect, bimBdeWork } from './board-design-edit.js';
 import { A3D_LDR, bimLdrK, bimLdrStage } from './layout-view.js';
 import {
   bimTbBring, bimTbField, bimTbFields, bimTbFit, bimTbHit, bimTbNewId, bimTbOld, bimTbPlace, bimTbSpots,
-  bimTbStart, bimTbText, bimTbWords
+  bimTbStart, bimTbStarts, bimTbText, bimTbWords
 } from './title-block.js';
 import { bimTbEntry } from './title-block-list.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
@@ -117,16 +117,40 @@ function bimTbDrawn(){
   savePaper();bimBrdRedraw();bimRenderLayoutTabs();bimPresPanelRefresh();refreshProps();
   try{bimCleanShell();}catch(e){console.warn('[BIM] The left panel could not be redrawn',e);}
 }
-function bimTbSay(sc){return sc==='p'?'Every sheet':'This sheet';}
+function bimTbSay(sc){return sc==='p'?'Changes every sheet':'Changes this sheet only';}
+/* the texts that can be filled in, each with its first such field, where they stand on the paper */
+function bimTbOpen(n){
+  var F=bimTbAll(),out=[];
+  bimTbFit(bimTbDesign(n),bimTbBox(n)).forEach(function(o){
+    var q=o.t==='text'?bimLvTokens(o.s).map(function(t){return bimTbField(F,t.key);}).filter(function(f){return f&&f[2];})[0]:null;
+    if(q)out.push({n:o,f:q});
+  });
+  return out;
+}
+/* the title block selected: its values are blue, and one with nothing in it shows its name, as Revit's question mark does; on the screen only */
+function bimTbMarks(n,B,u){
+  if(!B||!B.drawing||B.tbed)return '';
+  return bimTbOpen(n).map(function(s){
+    var o=s.n,v=bimTbValue(s.f[0],B)||(s.f[0]==='project.name'&&bimProjectLabel()),z=Math.min(o.h*0.85,(o.fs||8)*0.353);
+    return '<rect class="fld" x="'+(o.x-0.4)+'" y="'+(o.y-0.2)+'" width="'+o.w+'" height="'+o.h+'" stroke-width="'+u+'"/>'+
+      (v?'':'<text class="fld" x="'+o.x+'" y="'+(o.y+z)+'" font-size="'+z+'">'+bimEsc(s.f[1])+'</text>');
+  }).join('');
+}
+/* the field at p, for one click: on the value, or on the label just by it */
+function bimTbFieldAt(n,p){
+  var L=bimTbOpen(n),h=bimTbHit(L.map(function(s){return s.n;}),p,2.5);
+  return h?L.filter(function(s){return s.n===h;})[0].f[0]:null;
+}
 
-/* ---- typed where it stands: a double click on the title block, at p on the paper ---- */
+/* ---- typed where it stands: a click on a value of the selected title block, or a double click, at p on the paper ---- */
 function bimTbFillAt(id,p){
   var W=bimBdeWork(),f=W&&bimBobFind(W.objs,id),n=f&&f.n,L,h,q;
   if(!n)return false;
   L=bimTbFit(bimTbDesign(n),bimTbBox(n));h=bimTbHit(L,p);
   if(!h)return false;
   q=bimTbSpots([h]);q=q.filter(function(s){var g=bimTbField(bimTbAll(),s.key);return g&&g[2];})[0]||q[0];
-  return bimTbFill(id,q.key);
+  bimTbFill(id,q.key);   /* or it has said why not */
+  return true;
 }
 function bimTbFill(id,key){
   var W=bimBdeWork(),f=W&&bimBobFind(W.objs,id),n=f&&f.n,S=bimLdrStage(),F=bimTbAll(),fd=bimTbField(F,key),L,spot,d,i,q,B,sheet=A3D_LDR.id,done=false;
@@ -169,18 +193,20 @@ function bimTbFill(id,key){
 /* ---- a title block selected on a sheet: its fields, and what can be done with it ---- */
 function bimTbUsedOn(n){return bimPresData().boards.filter(function(B){return (B.objs||[]).some(function(q){return q.t==='tblock'&&(n.d?q.d===n.d:!q.d&&q.st===n.st);});});}
 function bimTbAct(a,label,title,danger){return '<button type="button" class="a3d-pedit'+(danger?' a3d-tsdel':'')+'" data-tba="'+a+'"'+(title?' title="'+bimEsc(title)+'"':'')+'>'+bimEsc(label)+'</button>';}
+/* as Revit has it (docs/work-orders/v419/SPEC.md): which one, and its design. What it says is typed on the sheet; only a board that is not
+   drawn on lists it here */
 function bimTbPropsHtml(n,W){
-  var F=bimTbAll(),G={p:'',s:''},u=bimTbUsedOn(n).length,h;
+  var F=bimTbAll(),g='',u=bimTbUsedOn(n).length,now=n.d&&bimTbById(n.d)?'d:'+n.d:'s:'+n.st,h;
+  function some(name,L){return L.length?'<optgroup label="'+name+'">'+L.map(function(q){return '<option value="'+bimEsc(q[0])+'"'+(q[0]===now?' selected':'')+'>'+bimEsc(q[1])+'</option>';}).join('')+'</optgroup>':'';}
+  h=bimPropRow('Type','<select data-tbt="'+bimEsc(n.id)+'" title="The title block on this sheet">'+some('In this project',bimTbHas().d.map(function(d){return ['d:'+d.id,d.nm];}))+
+    some('In your library',bimLibEntries('tblock').map(function(e){return ['l:'+e.id,e.name];}))+some('To start from',bimTbStarts().map(function(q){return ['s:'+q[0],q[1]];}))+'</select>');
+  if(W.B.drawing)return bimPropGroup('Title block',h+'<div class="a3d-pnote">'+bimTbAct('edit','Edit title block','Change its lines, its text and its fields, here on the sheet')+'</div>'+
+    '<div class="a3d-pnote">'+(u>1?'Changes the design on '+u+' sheets. ':'')+'To change only what it says, click a blue value on the sheet.</div>');
   bimTbSpots(bimTbDesign(n).objs).forEach(function(s){
     var f=bimTbField(F,s.key);
-    if(!f||!f[2])return;
-    G[f[2]]+=bimPropRow(f[1],'<input type="'+(s.key==='sheet.issued'?'date':'text')+'" maxlength="400" data-tbf="'+f[0]+'" value="'+bimEsc(bimTbValue(f[0],W.B))+'"'+(s.key==='project.name'?' placeholder="'+bimEsc(bimProjectLabel())+'"':'')+'>');
+    if(f&&f[2])g+=bimPropRow(f[1],'<input type="'+(s.key==='sheet.issued'?'date':'text')+'" maxlength="400" data-tbf="'+f[0]+'" title="'+bimTbSay(f[2])+'" value="'+bimEsc(bimTbValue(f[0],W.B))+'">');
   });
-  h=bimPropGroup('Title block',(W.B.drawing?'<div class="a3d-pnote">'+bimTbAct('edit','Edit title block','Change its lines, its text and its fields, here on the sheet')+'</div>':'')+
-    '<div class="a3d-pnote">'+(u>1?'Used on '+u+' sheets. ':'')+(W.B.drawing?'Double-click a field on the sheet to fill it in. ':'')+'Others are under Title blocks in Presentation.</div>');
-  if(G.s)h+=bimPropGroup('On this sheet',G.s);
-  if(G.p)h+=bimPropGroup('On every sheet',G.p);
-  return h;
+  return bimPropGroup('Title block',h+g);
 }
 
 /* ---- given to sheets ---- */
@@ -222,7 +248,7 @@ function bimTbUse(spec,all){
   L.forEach(function(B){B.objs=B.objs||[];bimTbFollow(bimTbOnto(B.objs,bimPgBoardPage(B),d,plain?key:'iso',ly),B);});
   if(all){T=bimTbData();if(d.id)T.def=d.id;else if(key==='us')T.def='us';else delete T.def;}
   bimBdeSelect([]);bimTbDrawn();
-  a3dToast(d.nm+(all?' is on '+(L.length===1?'the sheet':'all '+L.length+' sheets')+', and new sheets get it':' is on this sheet')+'. Double-click a field to fill it in');
+  a3dToast(d.nm+(all?' is on '+(L.length===1?'the sheet':'all '+L.length+' sheets')+', and new sheets get it':' is on this sheet')+'. Click it, then a blue value, to fill it in');
   return true;
 }
 /* a sheet just made gets the set's title block */
@@ -231,7 +257,7 @@ function bimTbFirst(objs,pg,num){
   if(d&&pg)bimTbFollow(bimTbOnto(objs,pg,d,def==='us'?'us':'iso'),{num:num});
 }
 export {
-  bimTbAct, bimTbAll, bimTbBox, bimTbById, bimTbData, bimTbDrawn, bimTbFillAt, bimTbFirst, bimTbFollow,
-  bimTbHas, bimTbHtml, bimTbMake, bimTbOf, bimTbOnto, bimTbOwnValue, bimTbPic, bimTbPropsHtml, bimTbPut,
-  bimTbSay, bimTbSheets, bimTbSvg, bimTbUse, bimTbUsedOn
+  bimTbAct, bimTbAll, bimTbBox, bimTbById, bimTbData, bimTbDrawn, bimTbFieldAt, bimTbFill, bimTbFillAt,
+  bimTbFirst, bimTbFollow, bimTbHas, bimTbHtml, bimTbMake, bimTbMarks, bimTbOf, bimTbOnto, bimTbOwnValue,
+  bimTbPic, bimTbPropsHtml, bimTbPut, bimTbSay, bimTbSheets, bimTbSvg, bimTbUse, bimTbUsedOn
 };

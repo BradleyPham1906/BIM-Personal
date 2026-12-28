@@ -18199,3 +18199,4 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - While a design is edited, `bimBrdRec()` gives a record made from it (`bimTbeRec`, with `tbed`), so every tool of the sheet works on it, and `bimBdeCommit` writes it back (`bimTbePut`). A tool that writes to the board some other way would write into that copy: ask `bimTbeOn()` first.
 - A field in Properties lost what was typed: other `change` listeners on the panel draw it again first, with the old value. Listen in the capture phase and stop the event, as `bimTsWire` does.
 - Not read: Revit's `.rfa`. A title block from a DWG, DXF, PDF or picture is V420.
+- A click on the selected title block fills a value in (`bimLdrTbClick`, `bimTbFieldAt`); Properties has only the type and Edit title block, as Revit has. The blue marks are `bimTbMarks`, in the overlay, so they never print.

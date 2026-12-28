@@ -88,3 +88,8 @@ test('given to a sheet, it keeps what was filled in', () => {
   X.bimTbOnto(objs, { w: 420, h: 297 }, Object.assign({ id: 'tb4' }, X.bimTbStart('side')), 'iso', 'l0');
   assert.deepEqual(objs[1], { id: 'e2', t: 'tblock', st: 'iso', x: 346, y: 10, w: 64, h: 277, layer: 'l3', d: 'tb4', num: 'X9', dt: '2026-01-02', f: { x1: 'a' } });
 });
+test('one click opens the value it is on, and nothing from further off', () => {
+  const [A] = set({ d: [design([text('e1', 2, 2, '{{sheet.number}}'), text('e2', 2, 20, '{{sheet.of}}'), text('e3', 100, 20, 'Tel {{tb.x1}}')])], f: F }), n = A.objs[0];
+  assert.equal(X.bimTbFieldAt(n, [n.x + 5, n.y + 3]), 'sheet.number'); assert.equal(X.bimTbFieldAt(n, [n.x + 5, n.y + 12]), null);
+  assert.equal(X.bimTbFieldAt(n, [n.x + 5, n.y + 21]), null, 'what the app counts'); assert.equal(X.bimTbFieldAt(n, [n.x + 110, n.y + 21]), 'tb.x1');
+});

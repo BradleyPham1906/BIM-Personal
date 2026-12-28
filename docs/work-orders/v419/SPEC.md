@@ -8,17 +8,22 @@ title block". The design below was shown in chat; the answer: "Im starting fresh
 | Revit | Here |
 |---|---|
 | A title block is a family, drawn in its own editor and loaded into each project | Drawn on the sheet itself, kept in the project, and saved to the library for other projects |
-| A label shows a parameter of the project or of the sheet; it is filled in on the sheet | The same: a field is the project's or the sheet's. Double-click it on the sheet and type |
+| A label shows a parameter of the project or of the sheet; it is filled in on the sheet | The same: a field is the project's or the sheet's. Click it on the sheet and type |
 | A field of one's own needs a shared parameter file, added to the family and to the project | Add field: a name, and it exists |
 | Loading the changed family updates every sheet with it | Every sheet with it changes as it is edited |
 | An `.rfa` file | Cannot be read: its format is private. DWG, DXF, PDF or a picture come in V420 |
+| Properties of a selected title block has the Type Selector, to change which one this sheet has | **Type**, for this sheet; no list of values |
 
 From Autodesk's Revit help (About title blocks; Add a custom field to a title block; Create a title block), read as text 2026-12-28.
 
+The owner, the same day, of the lists of fields first built in Properties ("On this sheet", "On every sheet"): "It needs to like be like Revit, like where you click to edit it, or else it's gonna update
+the whole thing." Read again for that, 2026-12-28 (P): Enter Project-Specific Information for Title Blocks (2022: click the placeholder text on the sheet; every sheet follows), Adding Custom Fields to a
+Title Block (2014: a sheet's values change that sheet alone), Changing the Title Block Used on a Sheet (2014: the Type Selector), Modify a Title Block (2018: the design is changed in the family).
+
 ## What a person sees
 
-- **Fill it in.** Double-click "Client" on the sheet and type. A line under the box says "Every sheet" or "This sheet". Tab goes to the next field, Enter keeps it, Escape leaves it. What the app counts,
-  as "1 of 6", is not typed. The title block selected, Properties lists the same fields.
+- **Fill it in.** Click the title block: what can be changed turns blue. Click a blue value and type. A line under the box says "Changes every sheet" or "Changes this sheet only". Tab goes to the next field, Enter keeps it, Escape leaves it. What the app counts,
+  as "1 of 6", is not typed.
 - **Edit title block**, in Properties. The rest of the sheet is dimmed. Line, Polyline, Rectangle, Circle, Arrow, Text, Text frame and Picture work as on the sheet; a field is written `[Client]` in a text.
   **Add field** lists the fields and makes new ones. **Done**, or Escape with nothing selected, goes back.
 - Every sheet with that title block changes with it. **Only this sheet** makes a copy first.

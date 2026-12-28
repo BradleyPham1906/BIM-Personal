@@ -269,6 +269,11 @@ function bimLdrEsc(){
   else if(bimTbeOn())bimTbeEnd();   /* __acad3dV419 */
   return true;
 }
+/* the title block, when it is the one thing selected */
+function bimLdrTbSel(){
+  var W=A3D_BDE.sel.length===1&&!A3D_LDR.vp?bimBdeWork():null,f=W&&!W.B.tbed&&bimBobFind(W.objs,A3D_BDE.sel[0]);
+  return f&&f.n.t==='tblock'&&bimBdePickable(W,f.n.id)?f.n:null;
+}
 function bimLdrPrompt(){
   var P=A3D_LDR,F;
   if(P.word)return P.word.toUpperCase()+'  Enter starts it';
@@ -276,9 +281,10 @@ function bimLdrPrompt(){
   if(P.vp&&(F=bimLdrFrame(P.vp)))return 'In the viewport at 1:'+bimLdrViewNow(F).den+(F.lk?', locked: Properties unlocks it':': drag moves its view, the wheel takes the next scale')+'. Double-click outside, or Esc, goes back to the paper';
   if(P.tool==='select'&&P.say)return P.say+'. Enter takes '+(P.last?bimLdrToolOf(P.last)[1]:'the tool')+' again';
   if(P.tool==='select'&&bimTbeOn())return 'The title block: double-click a text to change it, or take a tool. Done, or Esc, goes back to the sheet';
+  if(P.tool==='select'&&bimLdrTbSel())return 'Click a blue value to change it. Edit title block, in Properties, changes the design';
   return bimLdrSay(P.tool,P.pts.length,bimLdrImp());
 }
 export {
   bimLdrCam, bimLdrCatchable, bimLdrDimText, bimLdrEsc, bimLdrFinish, bimLdrImp, bimLdrKeep, bimLdrKey,
-  bimLdrPaperLen, bimLdrPoint, bimLdrPrompt, bimLdrTake, bimLdrTool, bimLdrWrite
+  bimLdrPaperLen, bimLdrPoint, bimLdrPrompt, bimLdrTake, bimLdrTbSel, bimLdrTool, bimLdrWrite
 };

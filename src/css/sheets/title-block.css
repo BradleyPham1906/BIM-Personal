@@ -19,3 +19,6 @@ body.light-theme .a3d-tb-fill input{background:var(--n-1);color:var(--n-ink)}
 .a3d-tbtile .pic svg{max-width:100%;max-height:100%;width:100%;height:100%}
 .a3d-tbtile small{color:var(--n-dim)}
 @media(pointer:coarse){.a3d-tb-fill input{min-height:40px}}
+.a3d-ldr-ov rect.fld{fill:var(--s1);fill-opacity:.12;stroke:none}
+.a3d-ldr-ov text.fld{fill:var(--s1)}
+.a3d-ldr-stage.onfld,.a3d-ldr-stage.onfld *{cursor:text!important}

@@ -69,8 +69,8 @@ function bimTbSpots(objs){
   return out;
 }
 /* the text with a field at p, or the nearest within 6 mm: its label is beside it */
-function bimTbHit(objs,p){
-  var best=null,d0=6;
+function bimTbHit(objs,p,far){
+  var best=null,d0=far||6;
   objs.forEach(function(n){
     var dx,dy,d;
     if(n.t!=='text'||!bimLvTokens(n.s).length)return;

@@ -55,9 +55,10 @@ of tools above it. It works as a layout in AutoCAD does.
 
 ## Title blocks
 
-- **Fill one in on the sheet:** double-click a field, type, press Enter. Tab goes to the next. The line under the box says whether it
-  is for **every sheet**, as the client is, or for **this sheet**, as the number is. The same fields are in Properties, with the title
-  block selected. What the app counts, such as 2 of 12, is not typed.
+- **Change what it says:** click the title block, and what you can change turns blue. Click a blue value, type, press Enter. Tab goes to
+  the next. A double click does both. As in Revit, the sheet's own values, such as its number, change on that sheet only; the project's,
+  such as the client, change on every sheet. The line under the box says which. What the app counts, such as 2 of 12, is not typed.
+- **Put another on this sheet:** choose it under **Type** in Properties. What was filled in stays.
 - **Change its design:** select it and press **Edit title block** in Properties. It opens where it stands, large, with the rest of the
   sheet pale. Use the line, shape, text and **Picture** tools, for a logo say; move, delete and restyle what is there. **Done**, or Esc,
   goes back, and every sheet with that title block has the change. **Only this sheet** makes a copy for the one you are on.

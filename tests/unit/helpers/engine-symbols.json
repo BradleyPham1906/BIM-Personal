@@ -1017,6 +1017,7 @@
   "bimTbBring",
   "bimTbDesignValid",
   "bimTbEdge",
+  "bimTbFieldAt",
   "bimTbFit",
   "bimTbHit",
   "bimTbKeepAll",

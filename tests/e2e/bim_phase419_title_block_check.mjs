@@ -10,6 +10,7 @@ const data = (p) => p.evaluate(() => window.__a3dTb.data());
 const on = (p) => p.evaluate(() => window.__a3dTb.on());
 const at = (p, x, y) => p.evaluate(([x, y]) => { const s = window.__a3dLdr(), r = document.querySelector('.a3d-ldr-stage').getBoundingClientRect(), k = s.z * 96 / 25.4; return [r.left + s.x + x * k, r.top + s.y + y * k]; }, [x, y]);
 const click = async (p, x, y, o) => { const q = await at(p, x, y); await p.mouse.move(q[0], q[1], { steps: 2 }); await p.mouse.click(q[0], q[1], o); await w(250); };
+const sel = async (p, n) => { await click(p, n.x + n.w - 40, n.y + 4); if (await p.locator('.a3d-tb-fill').count()) await p.keyboard.press('Escape'); await w(150); };
 const twice = { clickCount: 2 };
 const newSheet = async (p) => { await p.locator('.a3d-prp [data-prpact="layout"]').click(); await w(300); await p.locator('#a3d-ltmenu button').first().click(); await w(1200); };
 const start = async (p) => { await p.locator('#a3d-path [data-pa="present"]').click(); await w(900); await p.keyboard.press('Escape'); await w(200); await newSheet(p); };
@@ -20,19 +21,29 @@ const parts = {
     const { page: p, errs, shot, close } = await open(); p.setDefaultTimeout(6000); await start(p); const one = await id(p); await newSheet(p); const two = await id(p);
     let n = await tb(p); ok(one !== two && n && !n.d, 'two sheets with the title block they always had', n);
     /* Legal owner: the second row, the second cell */
-    await click(p, n.x + n.w * 0.75, n.y + n.h * 0.42, twice); let f = p.locator('.a3d-tb-fill'); ok(await f.isVisible(), 'a double click opens the field'); ok(/Client.*Every sheet/.test(await f.innerText()), 'and says where it goes', await f.innerText()); await shot('fill');
+    await click(p, n.x + n.w * 0.75, n.y + n.h * 0.42, twice); let f = p.locator('.a3d-tb-fill'); ok(await f.isVisible(), 'a double click opens the field'); ok(/Client.*every sheet/.test(await f.innerText()), 'and says where it goes', await f.innerText()); await shot('fill');
     await p.keyboard.type('Willow Trust'); await p.keyboard.press('Tab'); await w(400); ok(/Drawn by/.test(await f.innerText()), 'Tab goes to the next', await f.innerText()); await p.keyboard.type('BP'); await p.keyboard.press('Enter'); await w(400);
     ok(!(await f.count()), 'Enter keeps it'); ok(/Willow.*Trust/.test(await svgOf(p, one)) && /Willow.*Trust/.test(await svgOf(p, two)), 'the client is on both sheets');
-    await click(p, n.x + 20, n.y + n.h * 0.9, twice); ok(/Sheet number.*This sheet/.test(await f.innerText()), 'the number is this sheet\'s', await f.innerText()); await p.keyboard.type('A-201'); await p.keyboard.press('Enter'); await w(400);
+    await click(p, n.x + 20, n.y + n.h * 0.9, twice); ok(/Sheet number.*this sheet only/.test(await f.innerText()), 'the number is this sheet\'s', await f.innerText()); await p.keyboard.type('A-201'); await p.keyboard.press('Enter'); await w(400);
     ok((await rec(p, two)).num === 'A-201' && (await rec(p, one)).num !== 'A-201', 'and changes only this one');
     await click(p, n.x + n.w * 0.9, n.y + n.h * 0.9, twice); ok(!(await f.count()), 'what the app counts is not typed');
     await click(p, n.x + n.w * 0.75, n.y + n.h * 0.42, twice); await p.keyboard.type('Nobody'); await p.keyboard.press('Escape'); await w(300); ok(!/Nobody/.test(await svgOf(p)), 'Escape leaves it as it was');
     await click(p, n.x + 60, n.y + 5); const pr = p.locator('#a3d-propsbody'); ok(await pr.locator('[data-tba="edit"]').count() === 1, 'Properties has Edit title block'); await shot('props');
+    ok(!/On this sheet|On every sheet/.test(await pr.innerText()) && await pr.locator('[data-tbf]').count() === 0, 'and no list of values');
+    ok(await p.locator('.a3d-ldr-ov rect.fld').count() === 7 && !/class="fld"/.test(await p.evaluate(() => window.__a3dLayoutSvg(window.__a3dLdr().id).svg)), 'the values that can be changed are marked, and not in print', await p.locator('.a3d-ldr-ov rect.fld').count());
+    /* selected: one click on a value */
+    if (await f.count()) await p.keyboard.press('Escape'); await w(200); await shot('marks'); await click(p, n.x + n.w * 0.75, n.y + n.h * 0.42); ok(/Client/.test(await f.innerText()), 'one click on a value of the selected title block opens it'); await shot('one'); await p.keyboard.type('Oak Trust');
+    await click(p, n.x + 20, n.y + n.h * 0.9); ok(/Oak.*Trust/.test(await svgOf(p, one)), 'a click elsewhere keeps it'); ok(/Sheet number/.test(await f.innerText()), 'and a click on the next value opens that'); await p.keyboard.press('Escape'); await w(200);
+    /* a drag still moves it */
+    const a = await at(p, n.x + n.w * 0.75, n.y + n.h * 0.42); await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move(a[0] - 40, a[1] - 30, { steps: 5 }); await p.mouse.up(); await w(300); ok(!(await f.count()) && Math.abs((await tb(p)).x - n.x) > 5, 'a drag moves it and opens nothing'); await p.keyboard.press('Control+z'); await w(300);
+    /* another type, on this sheet alone */
+    n = await tb(p); await click(p, n.x + 60, n.y + 5); if (await f.count()) await p.keyboard.press('Escape'); await pr.locator('[data-tbt]').selectOption('s:side'); await w(500);
+    ok((await tb(p, two)).d && !(await tb(p, one)).d && await pr.locator('[data-tbt]').count() === 1, 'Type changes this sheet\'s, and it stays selected'); await shot('type');
     ok(!errs.length, 'no errors on the page', errs); await close();
   },
   async edit() {
     const { page: p, errs, shot, close } = await open(); p.setDefaultTimeout(6000); await start(p); const one = await id(p); await newSheet(p); const two = await id(p);
-    let n = await tb(p); await click(p, n.x + 60, n.y + 5); await p.locator('#a3d-propsbody [data-tba="edit"]').click(); await w(500); ok(await on(p), 'Edit title block opens it here'); await p.locator('#a3d-propsbody [data-tbn]').fill('Office'); await p.keyboard.press('Tab'); await w(300); ok((await data(p)).d[0].nm === 'Office', 'named'); n = await tb(p); ok(await p.evaluate(() => window.__a3dLdr().z) > 0.7, 'large enough to read'); await shot('edit');
+    let n = await tb(p); await sel(p, n); await p.locator('#a3d-propsbody [data-tba="edit"]').click(); await w(500); ok(await on(p), 'Edit title block opens it here'); await p.locator('#a3d-propsbody [data-tbn]').fill('Office'); await p.keyboard.press('Tab'); await w(300); ok((await data(p)).d[0].nm === 'Office', 'named'); n = await tb(p); ok(await p.evaluate(() => window.__a3dLdr().z) > 0.7, 'large enough to read'); await shot('edit');
     ok((await tb(p, one)).d && (await tb(p, one)).d === (await tb(p, two)).d, 'both sheets have the one design');
     ok(await p.locator('.a3d-ldr-tools [data-ldr="t:map"]').count() === 0 && await p.locator('.a3d-ldr-bar [data-tba="done"]').isVisible(), 'the row has what a title block holds, and Done');
     const lab = (await p.evaluate(() => window.__a3dTb.rec())).objs.find((o) => o.s === 'Legal owner');
@@ -48,11 +59,11 @@ const parts = {
     const y0 = (await p.evaluate(() => window.__a3dTb.rec())).objs[0].y; await p.locator('.a3d-ldr-tools [data-ldr="t:line"]').click(); await click(p, n.x + 10, n.y - 12); await click(p, n.x + 90, n.y - 12); await p.keyboard.press('Enter'); await w(400);
     const m = await tb(p, one); ok(Math.abs(m.y - (n.y - 12)) < 1.5 && Math.abs((await p.evaluate(() => window.__a3dTb.rec())).objs[0].y - y0) < 0.01, 'a line outside it makes the block larger, and nothing moves', [m, n.y]);
     await p.keyboard.press('Escape'); await w(500); if (await on(p)) { await p.keyboard.press('Escape'); await w(400); } ok(!(await on(p)), 'Escape goes back to the sheet'); await shot('done');
-    await p.locator('#a3d-propsbody [data-tbf="tb.x1"]').fill('For tender'); await p.keyboard.press('Tab'); await w(400); ok(/For.*tender/.test(await svgOf(p, two)) && !/tender/.test(await svgOf(p, one)), 'the new field, filled in for this sheet', [await svgOf(p, two), await svgOf(p, one), await tb(p, two)]); await shot('filled');
+    await p.evaluate(() => 0); const st = (await data(p)).d[0].objs.find((o) => /tb\.x1/.test(o.s || '')), m2 = await tb(p); await click(p, m2.x + st.x + 3, m2.y + st.y + 1, twice); await p.keyboard.type('For tender'); await p.keyboard.press('Enter'); await w(400); ok(/For.*tender/.test(await svgOf(p, two)) && !/tender/.test(await svgOf(p, one)), 'the new field, filled in for this sheet', [await svgOf(p, two), await svgOf(p, one), await tb(p, two)]); await shot('filled');
     /* the words dialog keeps the fields made here; a field deleted goes from every sheet */
     await p.evaluate(() => { const t = window.__a3dTitleBlockGet(); t.x = { x9: 'kept' }; window.__a3dTitleBlockSet(t); }); await p.locator('.a3d-ldr-bar [data-brd="draw"]').click(); await w(300); await menu(p, /block words/); await p.locator('[data-a3dp="client"]').fill('Zed Co'); await p.locator('[data-a3dlg="ok"]').click(); await w(400);
     ok(await p.evaluate(() => { const t = window.__a3dTitleBlockGet(); return t.client === 'Zed Co' && t.x && t.x.x9 === 'kept'; }) && /For.*Zed.*Co/.test(await svgOf(p, one)), 'the words dialog fills them in, and keeps the rest', await p.evaluate(() => window.__a3dTitleBlockGet()));
-    await click(p, n.x + 60, n.y + 5); await p.locator('#a3d-propsbody [data-tba="edit"]').click(); await w(400); await p.locator('#a3d-propsbody [data-tba="fgone:x1"]').click(); await w(300); await shot('ask'); await p.locator('#a3d-filedlg button', { hasText: 'Delete' }).click(); await w(400);
+    await sel(p, n); await p.locator('#a3d-propsbody [data-tba="edit"]').click(); await w(400); await p.locator('#a3d-propsbody [data-tba="fgone:x1"]').click(); await w(300); await shot('ask'); await p.locator('#a3d-filedlg button', { hasText: 'Delete' }).click(); await w(400);
     ok(!(await data(p)).f.length && !/tender/.test(await svgOf(p, two)), 'a field deleted is gone from every sheet'); await p.keyboard.press('Control+z'); await w(400); ok((await data(p)).f.length === 1 && /tender/.test((await svgOf(p, two)).replace('For tender', 'tender')), 'and undone, back with its words', await svgOf(p, two));
     await p.locator('.a3d-ldr-bar [data-tba="done"]').click(); await w(400); await click(p, n.x + 60, n.y + 5);
     /* undone, down past the change that made it */
@@ -78,7 +89,7 @@ const parts = {
     ok(!errs.length, 'no errors on the page', errs); await close();
   },
   async phone() {
-    const { page: p, errs, shot, close } = await open(); p.setDefaultTimeout(6000); await start(p); let n = await tb(p); await click(p, n.x + 60, n.y + 5); await p.locator('#a3d-propsbody [data-tba="edit"]').click(); await w(400);
+    const { page: p, errs, shot, close } = await open(); p.setDefaultTimeout(6000); await start(p); let n = await tb(p); await sel(p, n); await p.locator('#a3d-propsbody [data-tba="edit"]').click(); await w(400);
     await p.setViewportSize({ width: 390, height: 844 }); await w(900); await shot('phone'); const d = await p.locator('.a3d-ldr-bar [data-tba="done"]').boundingBox(); ok(d && d.x + d.width <= 391, 'Done is in reach on a phone', d); await p.locator('.a3d-ldr-bar [data-tba="done"]').click(); await w(400); ok(!(await on(p)), 'and goes back');
     ok(!errs.length, 'no errors on the page', errs); await close();
   }

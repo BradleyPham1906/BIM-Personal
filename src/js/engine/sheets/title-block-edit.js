@@ -27,7 +27,7 @@ import {
 } from './title-block.js';
 import {
   bimTbAct, bimTbAll, bimTbBox, bimTbById, bimTbData, bimTbDrawn, bimTbFollow, bimTbHas, bimTbPut, bimTbSay,
-  bimTbUsedOn
+  bimTbUse, bimTbUsedOn
 } from './title-block-run.js';
 import { bimTbSave } from './title-block-list.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
@@ -236,6 +236,7 @@ function bimTbListen(el){
   el.addEventListener('change',function(ev){
     var t=ev.target,k=t&&t.getAttribute&&t.getAttribute('data-tbf');
     if(k){ev.stopPropagation();bimTbPut(k,t.value,A3D_CLB.cid);return;}
+    if((k=t&&t.getAttribute&&t.getAttribute('data-tbt'))){ev.stopPropagation();if(bimTbUse(t.value,false))bimBdeSelect([k]);return;}   /* another for this sheet, as Revit's type list */
     if(t&&t.getAttribute&&t.getAttribute('data-tbn')){ev.stopPropagation();bimTbeName(t.value);}
   },true);   /* before Properties is drawn again, which puts the old value back */
 }
