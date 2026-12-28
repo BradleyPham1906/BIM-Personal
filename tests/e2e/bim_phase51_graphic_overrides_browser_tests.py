@@ -346,7 +346,8 @@ async def main():
                 o["graphicsOverride"] = "not-an-object-either"
         corrupted_text = json.dumps(env)
         r2 = await pg.evaluate(PROBE_IMPORT_CORRUPTED, corrupted_text)
-        check(r2.get("ok") is True, "corrupted project file still imports successfully (does not hard-fail)")
+        # AMENDED AFTER V413: Import answers with the new project's id, no longer true; false is still a refusal
+        check(r2.get("ok") not in (None, False, ""), "corrupted project file still imports successfully (does not hard-fail)")
         r3 = await pg.evaluate(PROBE_READ_AFTER_CORRUPT_IMPORT, {"typeId": "wt-gen300", "wallId": wall_id})
         tgc = (r3.get("typeGfx") or {}).get("technical") or {}
         check(tgc.get("lineWeight") == 0.25, "negative lineWeight replaced with the safe default (%r)" % tgc.get("lineWeight"))
@@ -369,7 +370,7 @@ async def main():
         check(beforePres["fill"] == "#b7ab98" and beforePres["pattern"] == "diagonal",
               "type-level presentation edits in place before round trip")
         r2 = await pg.evaluate(PROBE_ROUNDTRIP_RELOAD, r["envelope"])
-        check(r2.get("ok") is True, "project file re-imports successfully")
+        check(r2.get("ok") not in (None, False, ""), "project file re-imports successfully")
         r3 = await pg.evaluate(PROBE_ROUNDTRIP_READ, r["wallId"])
         check(close(r3["tech"]["lineWeight"], 0.7),
               "instance-level lineWeight override survived the export/import round trip (%r)" % r3["tech"]["lineWeight"])

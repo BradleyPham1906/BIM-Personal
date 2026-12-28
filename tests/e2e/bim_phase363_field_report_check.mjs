@@ -206,7 +206,7 @@ ck(!r.days[0].sign && await pa.locator(S('[data-fract="sign"]')).count() === 1, 
 await pa.click(S('[data-fract="sign"]'));
 const csvFile = await download(pa, '[data-fract="csv"]');
 const csv = fs.readFileSync(csvFile, 'utf8');
-ck(/-daily-report-\d{4}-\d\d-\d\d\.csv$/.test(csvFile) && csv.includes('Daily report,Sky,Overcast') && /Temperature at 07:00 \(F\),28/.test(csv) && csv.includes('Keystone Steel'),
+ck(/-daily-report-\d{4}-\d\d-\d\d\.csv$/.test(csvFile) && csv.includes('Daily report,Sky,Overcast') && csv.includes('Temperature at 07:00 (' + d.tu + '),28') && csv.includes('Keystone Steel'),
   'the CSV for the agency (' + path.basename(csvFile) + ', ' + csv.split('\n').length + ' lines)');
 
 // 6. sent: a BCF 2.1 file, made before the tap (D1, D2)

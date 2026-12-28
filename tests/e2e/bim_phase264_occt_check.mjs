@@ -128,7 +128,10 @@ if (got) {
   await C.send('DOM.enable');
   const doc = await C.send('DOM.getDocument', { depth: -1 });
   const q = await C.send('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '#a3d-filein' });
+  // AMENDED AFTER V413: a file more than one app opens asks which (V347a); our own model is chosen, as a person does
+  const ourModel = async () => { for (let i = 0; i < 40; i++) { if (await ev(`const b=[...document.querySelectorAll('.a3d-dlg button,[role=dialog] button')].filter(x=>/^Our model/.test(x.textContent.trim())&&x.getBoundingClientRect().width)[0];if(b)b.click();return !!b;`)) return true; await sleep(100); } return false; };
   await C.send('DOM.setFileInputFiles', { nodeId: q.result.nodeId, files: [path.join(DL, got)] });
+  await ourModel();
   V = await waitFor(async () => { const s = await solids(); return s.length > n0 ? s : null; }, 20000);
   ck(V && V.length === n0 + 1, 'the STEP picked through Import comes back as a solid');
 }

@@ -360,11 +360,14 @@ async def run():
         d1 = await page.evaluate("()=>window.__a3dBuildDXF().stats")
         ck(d1.get('hatch') == 1,
            "the export counts the hatch (%s)" % d1.get('hatch'))
-        # the counter is named by the entity the builder writes; read it rather than assume it
-        key = 'lwpolyline' if 'lwpolyline' in d0 else 'polyline'
-        ck(d1.get(key) == d0.get(key, 0) + 1,
-           "and writes its BOUNDARY as one closed %s -- R12 has no HATCH entity (%s -> %s)"
-           % (key.upper(), d0.get(key), d1.get(key)))
+        # AMENDED AFTER V413: the file is no longer R12 and carries a real HATCH, so its boundary is inside
+        # that entity and no separate polyline is drawn. Read from the file itself, not from the counter.
+        ent = await page.evaluate("""()=>{var t=window.__a3dBuildDXF().text.replace(/\\r/g,'').split('\\n'),i,n=0,at=-1,e=[];
+          for(i=0;i+1<t.length;i+=2)if(t[i].trim()==='0'){if(at>=0){e=t.slice(at,i);at=-1;}if(t[i+1].trim()==='HATCH'){n++;at=i;}}
+          var xs=[],ys=[];for(i=0;i+1<e.length;i+=2){if(e[i].trim()==='10')xs.push(+e[i+1]);if(e[i].trim()==='20')ys.push(+e[i+1]);}
+          return {n:n,w:Math.max.apply(null,xs)-Math.min.apply(null,xs),h:Math.max.apply(null,ys)-Math.min.apply(null,ys),pts:xs.length};}""")
+        ck(ent['n'] == 1 and ent['pts'] >= 5 and ent['w'] > 0 and ent['h'] > 0,
+           "and writes one HATCH entity that carries its own boundary (%s)" % ent)
 
         # The sheet-SVG sink cannot be driven without building a sheet viewport, so what is
         # asserted about it is structural: that no presentation gate was left behind anywhere.
