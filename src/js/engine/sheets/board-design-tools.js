@@ -112,7 +112,7 @@ import { bimTbById, bimTbFollow, bimTbHas, bimTbMake, bimTbOnto } from './title-
       ml=bimStd('drawing.iso5457','margin_left');m=bimStd('drawing.iso5457','margin');
       W.objs.push({id:bimBobNewId(W.objs),t:'border',layer:ly.id,x:ml,y:m,w:d.w-ml-m,h:d.h-2*m,sw:bimStd('drawing.iso5457','frame')});
       id=bimTbOnto(W.objs,d,ds,'iso',ly.id);
-      if(had)['num','dt','f'].forEach(function(k){if(had[k]!==undefined)id[k]=had[k];});
+      if(had)['num','dt','f','rv'].forEach(function(k){if(had[k]!==undefined)id[k]=had[k];});
       if(!id.dt)id.dt=bimBdsToday();
       bimTbFollow(id,W.B);
     }else if(tb==='iso'){

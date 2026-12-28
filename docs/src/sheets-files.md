@@ -97,7 +97,24 @@ The layers are the project's own, shared by the model and every sheet. Turned of
   start from. Drag one onto the sheet, or press it to give it to this sheet or to all of them. What was filled in stays. New sheets get
   the one last given to all. They are also in **Page size and title block**.
 - **Save to the library** keeps one for your other projects, on this computer. Its own fields come with it, without what was typed.
-- Title blocks on older sheets look as they did until you edit them. A Revit title block family (`.rfa`) cannot be opened.
+- **Your office's own:** **From a file**, under **Title blocks**, opens a DWG, a DXF, a PDF or a picture. A DWG or DXF comes in as lines
+  and words you can edit, with a field for every attribute and for labels such as `DRAWN BY:`. A PDF page or a picture comes in as a
+  picture, with fields over the labels a PDF names; put in the rest with **Add field**. When a file has several layouts or blocks, a menu
+  asks which. One as large as the page lies under the drawings, and the sheet offers to become its size. The file stays on this computer.
+- Title blocks on older sheets look as they did until you edit them. A Revit title block family (`.rfa`) cannot be opened: in Revit, export
+  a sheet as a DWG and open that.
+
+## Revisions
+
+- **Put the table in:** select the title block, press **Edit title block**, then **Revisions**. Drag it into place and press **Done**.
+- **Add one:** click the title block, then the first empty row of the table, and type what changed. It gets today's date and the next
+  number. If the project has others, a menu offers those too.
+- **Change it:** click its words, its date or who made it. The box says how many sheets it changes.
+- **Its number** has a menu: take it off this sheet, put it on every sheet, delete it, number them on each sheet or through the project,
+  numbers or letters.
+- **On a cloud:** select a revision cloud and choose the revision in Properties. Its number shows beside the cloud, and the sheet has it.
+- When they do not all fit, the oldest are left out: make the table higher in **Edit title block**. **Revision** and **Revision date**
+  are fields too, for the last one on the sheet.
 
 ## Type and styles
 

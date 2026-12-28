@@ -23,6 +23,7 @@ import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } fro
 import { bimVd3d, bimVdSig } from './views-panel.js';
 import { bimTbWords } from './title-block.js';
 import { bimTbAll, bimTbPropsHtml } from './title-block-run.js';
+import { bimRvProps } from './revisions-run.js';
 import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
 import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
 
@@ -107,6 +108,8 @@ import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
       if(n.fill!==undefined)g+=bimBdeCol('Fill','fill',n.fill,true)+bimBdeNum('Fill opacity (%)','fop',n.fop*100,5,0,100);
       if(n.stroke!==undefined)g+=bimBdeCol('Stroke','stroke',n.stroke,true)+bimBdeNum('Stroke (mm)','sw',n.sw,0.05,0,50);
       if(n.r!==undefined)g+=bimBdeNum('Corner (mm)','r',n.r,0.5,0);
+      if(n.t==='text'&&(n.ro||W.B.drawing))g+=bimPropRow('Turned','<select data-bdf="ro">'+bimBdeOpt('0','Not turned',n.ro||0)+bimBdeOpt('90','Read upwards',n.ro||0)+bimBdeOpt('270','Read downwards',n.ro||0)+'</select>');   /* __acad3dV422 */
+      if(n.t==='revs')g+=bimRvProps(n);
       if(n.t==='border')g+=bimBdeNum('Line (mm)','sw',n.sw,0.05,0.1,5);   /* __acad3dV174c */
       g+=bimBdeMapProps(n,W);   /* __acad3dV174d */
       if(n.t==='poly')g+=bimBdeNum('Sides','n',n.n,1,3,60);
@@ -221,6 +224,8 @@ import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
       else if(f==='fop'||f==='ri'){v=parseFloat(t.value);if(!isFinite(v))return;o[f]=Math.max(0,Math.min(1,v/100));}
       else if(f==='nm')o.nm=t.value.replace(/\s+/g,' ').trim()||null;
       else if(f==='al'||f==='fit'||f==='fill'||f==='stroke'||f==='col'||f==='s'||f==='st'||f==='src'||f==='fr'||f==='ttl'||f==='nk'||f==='un'||f==='num'||f==='dk')o[f]=t.value;
+      else if(f==='ro'){v=+t.value;f=bimBobFind(bimBdeWork().objs,A3D_BDE.sel[0]).n;if(!f.ro!==!v){o.w=f.h;o.h=f.w;}o.ro=v||null;}   /* __acad3dV422: its box turns with it */
+      else if(f==='up')o.up=t.value!=='0';
       else if(f==='dt'){if(!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return;o.dt=t.value;}
       else if(f==='a0'||f==='a1'||f==='lk'||f==='cl'||f==='nt')o[f]=t.checked?true:null;
       else{v=parseFloat(t.value);if(!isFinite(v))return;o[f]=v;}

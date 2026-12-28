@@ -22,6 +22,7 @@ import {
 import { bimTsCan } from './type-panel.js';
 import { A3D_LDR, bimLdrK, bimLdrLook, bimLdrOn, bimLdrStage } from './layout-view.js';
 import { bimLdrTool } from './layout-draw-run.js';
+import { bimRvCloudRow } from './revisions-run.js';
 import { bimMkCsv, bimMkKind, bimMkLine, bimMkStat, bimMkStats } from './page-markup.js';
 import { A3D_MK, bimMkDay, bimMkLayer, bimMkNow, bimMkPrints, bimMkValue } from './page-markup-run.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
@@ -46,6 +47,7 @@ function bimMkThread(n){
   var h='';
   h+=bimPropRow(n.k==='cnt'?'What is counted':n.k==='stamp'?'It says':'Comment','<textarea data-mkf="s" rows="2" maxlength="2000" aria-label="'+(n.k==='cnt'?'What is counted':'Its words')+'">'+bimEsc(n.s||'')+'</textarea>');
   h+=bimPropRow('Status','<select data-mkf="st" aria-label="Status">'+bimMkStats().map(function(q){return '<option value="'+q[0]+'"'+((n.st||'open')===q[0]?' selected':'')+'>'+q[1]+'</option>';}).join('')+'</select>');
+  if(n.k==='cloud')h+=bimRvCloudRow(n);   /* __acad3dV422 */
   (n.rp||[]).forEach(function(q){
     h+='<div class="a3d-mkans"><small>'+bimEsc(bimMkBy(q))+(q.st?' \u00b7 '+bimMkStat(q.st):'')+'</small>'+(q.s?'<div>'+bimEsc(q.s).replace(/\n/g,'<br>')+'</div>':'')+'</div>';
   });
@@ -145,6 +147,7 @@ function bimMkField(t){
   var f=t.getAttribute('data-mkf'),v=t.value,ly;
   if(f==='s'){bimBdeSet(null,{s:v.trim()?v:null});return;}
   if(f==='st'){if(v)bimMkSay2({st:v});return;}
+  if(f==='rv'){bimBdeSet(null,{rv:v||null});return;}   /* __acad3dV422 */
   if(f==='me')frSetMe(v);
   else if(f==='fst')A3D_MK.st=v;
   else if(f==='only')A3D_MK.only=t.checked;

@@ -20,6 +20,7 @@ import {
   bimTbById, bimTbData, bimTbDrawn, bimTbHas, bimTbPic, bimTbSheets, bimTbUse, bimTbUsedOn
 } from './title-block-run.js';
 import { bimTbeAdd, bimTbeEnd, bimTbeOn, bimTbeStart } from './title-block-edit.js';
+import { bimTfPick } from './title-block-file-run.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
 /* title-block-list.js -- V419 (docs/work-orders/v419/SPEC.md): the title blocks to choose from, in Presentation beside the views: this project's,
@@ -37,7 +38,8 @@ function bimTbListHtml(){
     bimLibEntries('tblock').forEach(function(e){var d=bimTbEntry(e);if(d)G[1][1].push(['l:'+e.id,e.name,'',bimTbListPic('l',d,e.f||[])]);});
     bimTbStarts().forEach(function(s){G[2][1].push(['s:'+s[0],s[1],'',bimTbListPic('s',bimTbStart(s[0]),[])]);});
   }
-  h='<details class="a3d-tbl"'+(A3D_TBL.open?' open':'')+'><summary>Title blocks</summary><div class="a3d-vdnote">Drag one onto the sheet, or press it.</div>';
+  h='<details class="a3d-tbl"'+(A3D_TBL.open?' open':'')+'><summary>Title blocks</summary><div class="a3d-vdnote">Drag one onto the sheet, or press it.</div>'+
+    '<button type="button" class="a3d-pedit a3d-tb-from" title="Your own: a DWG or DXF as lines and fields, a PDF or a picture behind fields">From a file\u2026</button>';   /* __acad3dV422 */
   G.forEach(function(g){
     if(!g[1].length)return;
     h+='<div class="a3d-vdh">'+g[0]+'</div><div class="a3d-tbgrid">';
@@ -47,6 +49,7 @@ function bimTbListHtml(){
   return h+'</details>';
 }
 function bimTbListWire(panel){
+  panel.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('.a3d-tb-from'))bimTfPick();});
   panel.addEventListener('toggle',function(ev){
     if(!ev.target.classList||!ev.target.classList.contains('a3d-tbl')||A3D_TBL.open===ev.target.open)return;
     A3D_TBL.open=ev.target.open;if(A3D_TBL.open)bimPresPanelRefresh();
@@ -110,4 +113,4 @@ window.__a3dTb={
   data:function(){return JSON.parse(JSON.stringify(bimTbHas()));},use:function(s,all){return bimTbUse(s,!!all);},edit:function(id){return bimTbeStart(id);},done:function(){return bimTbeEnd();},
   on:function(){return bimTbeOn();},save:function(id){return bimTbSave(id);},add:function(key){return bimTbeAdd(key);},rec:function(){return JSON.parse(JSON.stringify(bimBrdRec()));}
 };
-export { bimTbDrop, bimTbEntry, bimTbListHtml, bimTbListPress, bimTbListWire, bimTbSave };
+export { A3D_TBL, bimTbDrop, bimTbEntry, bimTbListHtml, bimTbListPress, bimTbListWire, bimTbSave };

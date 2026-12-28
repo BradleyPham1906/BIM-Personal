@@ -1,0 +1,570 @@
+  0
+SECTION
+  2
+HEADER
+  9
+$INSUNITS
+ 70
+4
+  0
+ENDSEC
+  0
+SECTION
+  2
+TABLES
+  0
+TABLE
+  2
+LAYER
+  0
+LAYER
+  2
+0
+ 70
+0
+ 62
+7
+  0
+LAYER
+  2
+TB
+ 70
+0
+ 62
+3
+370
+35
+  0
+LAYER
+  2
+OFF
+ 70
+0
+ 62
+-7
+  0
+LAYER
+  2
+NOPLOT
+ 70
+0
+ 62
+7
+290
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+BLOCK_RECORD
+  0
+BLOCK_RECORD
+  5
+1F
+  2
+*Model_Space
+  0
+BLOCK_RECORD
+  5
+1B
+  2
+*Paper_Space
+  0
+ENDTAB
+  0
+ENDSEC
+  0
+SECTION
+  2
+BLOCKS
+  0
+BLOCK
+  8
+0
+  2
+A3 FRAME
+ 70
+2
+ 10
+0
+ 20
+0
+  0
+LWPOLYLINE
+  8
+TB
+ 90
+4
+ 70
+1
+370
+70
+ 10
+0
+ 20
+0
+ 10
+400
+ 20
+0
+ 10
+400
+ 20
+277
+ 10
+0
+ 20
+277
+  0
+LINE
+  8
+TB
+ 10
+220
+ 20
+0
+ 11
+220
+ 21
+40
+  0
+LINE
+  8
+TB
+ 10
+220
+ 20
+40
+ 11
+400
+ 21
+40
+  0
+LINE
+  8
+TB
+ 10
+220
+ 20
+20
+ 11
+400
+ 21
+20
+  0
+LINE
+  8
+TB
+ 10
+340
+ 20
+0
+ 11
+340
+ 21
+40
+  0
+LINE
+  8
+TB
+ 10
+370
+ 20
+0
+ 11
+370
+ 21
+20
+  0
+ATTDEF
+  8
+TB
+ 10
+222
+ 20
+26
+ 40
+5
+  1
+House
+  2
+PROJECT_NAME
+  3
+Project name
+ 70
+0
+  0
+ATTDEF
+  8
+TB
+ 10
+222
+ 20
+6
+ 40
+4
+  1
+
+  2
+SHEET-TITLE
+  3
+Title
+ 70
+0
+  0
+ATTDEF
+  8
+TB
+ 10
+355
+ 20
+6
+ 40
+6
+  1
+A-1
+  2
+SHEETNO
+  3
+Number
+ 72
+1
+ 11
+355
+ 21
+6
+ 70
+0
+  0
+ATTDEF
+  8
+TB
+ 10
+385
+ 20
+6
+ 40
+4
+  1
+
+  2
+REV
+  3
+
+ 70
+0
+  0
+ATTDEF
+  8
+TB
+ 10
+342
+ 20
+26
+ 40
+3
+  1
+24-1
+  2
+JOB_CODE
+  3
+Office job code
+ 70
+0
+  0
+ATTDEF
+  8
+TB
+ 10
+5
+ 20
+5
+ 40
+3
+  1
+Made up office
+  2
+OFFICE
+  3
+
+ 70
+2
+  0
+ATTDEF
+  8
+TB
+ 10
+9
+ 20
+9
+ 40
+3
+  1
+
+  2
+SECRET
+  3
+
+ 70
+1
+  0
+TEXT
+  8
+TB
+ 10
+342
+ 20
+34
+ 40
+2
+  1
+JOB CODE
+  0
+CIRCLE
+  8
+TB
+ 10
+390
+ 20
+30
+ 40
+5
+  0
+LINE
+  8
+OFF
+ 10
+0
+ 20
+100
+ 11
+5
+ 21
+100
+  0
+LINE
+  8
+NOPLOT
+ 10
+0
+ 20
+110
+ 11
+5
+ 21
+110
+  0
+TEXT
+  8
+TB
+ 10
+395
+ 20
+100
+ 40
+3
+  1
+DO NOT SCALE
+ 50
+90
+  0
+ENDBLK
+  0
+ENDSEC
+  0
+SECTION
+  2
+ENTITIES
+  0
+LINE
+  8
+0
+ 10
+0
+ 20
+0
+ 11
+9000
+ 21
+0
+  0
+INSERT
+ 67
+1
+  8
+TB
+  2
+A3 FRAME
+ 66
+1
+ 10
+5
+ 20
+5
+  0
+ATTRIB
+ 67
+1
+  8
+TB
+ 10
+227
+ 20
+31
+ 40
+5
+  1
+House
+  2
+PROJECT_NAME
+  0
+ATTRIB
+ 67
+1
+  8
+TB
+ 10
+227
+ 20
+11
+ 40
+4
+  1
+
+  2
+SHEET-TITLE
+  0
+ATTRIB
+ 67
+1
+  8
+TB
+ 10
+360
+ 20
+11
+ 40
+6
+  1
+A-1
+  2
+SHEETNO
+ 72
+1
+ 11
+360
+ 21
+11
+  0
+ATTRIB
+ 67
+1
+  8
+TB
+ 10
+390
+ 20
+11
+ 40
+4
+  1
+
+  2
+REV
+  0
+ATTRIB
+ 67
+1
+  8
+TB
+ 10
+347
+ 20
+31
+ 40
+3
+  1
+24-1
+  2
+JOB_CODE
+  0
+SEQEND
+ 67
+1
+  8
+TB
+  0
+ENDSEC
+  0
+SECTION
+  2
+OBJECTS
+  0
+LAYOUT
+  5
+90
+100
+AcDbPlotSettings
+  1
+
+ 40
+5
+ 41
+5
+ 42
+5
+ 43
+5
+ 44
+420
+ 45
+297
+ 72
+1
+ 73
+0
+100
+AcDbLayout
+  1
+Model
+ 71
+0
+330
+1F
+  0
+LAYOUT
+  5
+91
+100
+AcDbPlotSettings
+  1
+
+ 40
+5
+ 41
+5
+ 42
+5
+ 43
+5
+ 44
+420
+ 45
+297
+ 72
+1
+ 73
+0
+100
+AcDbLayout
+  1
+A3
+ 71
+1
+330
+1B
+  0
+ENDSEC
+  0
+EOF

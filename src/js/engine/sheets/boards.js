@@ -25,6 +25,7 @@ import { bimLiveStaleItems } from './live-sources.js';
 import { bimRptValid } from './report-build.js';
 import { bimLprSmall } from './layout-print.js';
 import { bimTbKeepAll } from './title-block.js';
+import { bimRvKeepAll } from './revisions.js';
 import { bimVlSetsValid } from './view-layers.js';
 import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
 
@@ -49,6 +50,7 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
       if(Array.isArray(p.order))out.order=p.order.filter(function(x){return typeof x==='string';});
       if(p.styles){var Ts=bimTsStylesValid(p.styles);if(Ts)out.styles=Ts;}   /* __acad3dV418: the set's text styles */
       if(p.tb){var Tb=bimTbKeepAll(p.tb);if(Tb)out.tb=Tb;}   /* __acad3dV419: its title blocks and their fields */
+      if(p.rv){var Rv=bimRvKeepAll(p.rv);if(Rv)out.rv=Rv;}   /* __acad3dV422: its revisions */
       if(p.ls){var Ls=bimVlSetsValid(p.ls);if(Ls)out.ls=Ls;}   /* __acad3dV420: layers for a view, by name */
       if(p.mkoff===true)out.mkoff=true;   /* __acad3dV421: markups left out of Present and print */
       if(p.report){var Rp=bimRptValid(p.report);if(Rp)out.report=Rp;}   /* __acad3dV178: the report, kept */

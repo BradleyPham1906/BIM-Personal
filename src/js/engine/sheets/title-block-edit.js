@@ -22,8 +22,8 @@ import { bimLdrTool } from './layout-draw-run.js';
 import { bimLdrOverlay } from './layout-point.js';
 import { bimLvInsertField } from './live-edit.js';
 import {
-  bimTbBack, bimTbByName, bimTbDraw, bimTbField, bimTbFit, bimTbFree, bimTbName, bimTbNewId, bimTbOld, bimTbR,
-  bimTbSwap, bimTbText
+  bimTbBack, bimTbByName, bimTbClear, bimTbDraw, bimTbField, bimTbFit, bimTbFree, bimTbName, bimTbNewId,
+  bimTbOld, bimTbR, bimTbSwap, bimTbText
 } from './title-block.js';
 import {
   bimTbAct, bimTbAll, bimTbBox, bimTbById, bimTbData, bimTbDrawn, bimTbFollow, bimTbHas, bimTbPut, bimTbSay,
@@ -102,7 +102,7 @@ function bimTbePut(L,msg,sel){
   pushUndo();
   b=bimTbBox(E.n);objs=bimTbBack(L,b);lost=L.length-objs.length;
   objs.forEach(function(n){var q=bimBobBox(n);if(q)U=U?bimBobUnion(U,q):q;});
-  U=U||{x:0,y:0,w:b.w,h:b.h};
+  if(!U||E.d.at==='p')U={x:0,y:0,w:b.w,h:b.h};   /* __acad3dV422: a whole page stays the page */
   if(U.w<5){U.x=0;U.w=b.w;}
   if(U.h<5){U.y=0;U.h=b.h;}
   E.d.w=bimTbR(U.w);E.d.h=bimTbR(U.h);E.d.ed=true;
@@ -116,7 +116,7 @@ function bimTbePut(L,msg,sel){
   });});
   if(sel)A3D_BDE.sel=sel.slice();
   savePaper();bimBrdRedraw();refreshLayers();refreshProps();
-  if(lost)a3dToast('A title block holds lines, shapes, text and pictures');else if(msg)a3dToast(msg);
+  if(lost)a3dToast('A title block holds lines, shapes, text, pictures and a revision table');else if(msg)a3dToast(msg);
   return true;
 }
 /* a copy of the design for this sheet alone */
@@ -165,6 +165,16 @@ function bimTbeAdd(key){
   a=c.L.map(function(n){n.id=bimBobNewId(W.objs);n.layer=E.n.layer;W.objs.push(n);return n.id;});
   return bimBdeCommit(W,f[1]+' added: drag it into place',a);
 }
+/* __acad3dV422: a revision table: in the free part of the title block, or above it */
+function bimTbeRevs(){
+  var E=bimTbeAt(),W=E&&bimBdeWork(),p,w,id,had;
+  if(!E)return false;
+  had=W.objs.filter(function(n){return n.t==='revs';})[0];
+  if(had){bimBdeSelect([had.id]);a3dToast('It has a revision table: this one');return true;}
+  w=bimTbR(Math.min(110,Math.max(30,E.n.w-2)));p=(E.d.at==='p'&&bimTbClear({w:E.n.w,h:E.n.h,at:'p',objs:bimTbBack(W.objs,bimTbBox(E.n))},w,21))||bimTbFree(bimTbBack(W.objs,bimTbBox(E.n)),E.n.w,E.n.h,w,21);
+  id=bimBobNewId(W.objs);W.objs.push({id:id,t:'revs',layer:E.n.layer,x:bimTbR(E.n.x+p[0]),y:bimTbR(E.n.y+p[1]),w:w,h:21,up:true,fs:6.8});
+  return bimBdeCommit(W,'Revision table added: drag it into place. On a sheet, click its first empty row to add a revision',[id]);
+}
 function bimTbeFieldName(k){
   var f=bimTbHas().f.filter(function(q){return q.k===k;})[0];
   if(!f)return false;
@@ -208,7 +218,7 @@ function bimTbePropsHtml(){
 }
 function bimTbeBar(){
   var E=bimTbeAt(),b=function(k,t,w,c){return '<button type="button" class="'+(c||'tx')+'" data-tba="'+k+'" title="'+w+'">'+t+'</button>';};
-  return ['<span class="a3d-tb-bart">Title block: '+bimEsc(E.d.nm)+'</span>',b('field','Add field','The project\'s name, the sheet\'s number, or a field of your own')+b('pic','Picture','A logo or another picture from this device'),
+  return ['<span class="a3d-tb-bart">Title block: '+bimEsc(E.d.nm)+'</span>',b('field','Add field','The project\'s name, the sheet\'s number, or a field of your own')+b('pic','Picture','A logo or another picture from this device')+b('revs','Revisions','A table of what changed on the sheet, and when'),
     b('done','Done','Back to the sheet','a3d-clb-btn pri')];
 }
 /* the buttons of the bar and of Properties, and what is typed in Properties */
@@ -218,6 +228,7 @@ function bimTbDo(a,el){
   if(a==='done')return bimTbeEnd();
   if(a==='field')return bimTbeAddMenu(r.left,r.bottom+4);
   if(a==='pic')return bimBdeAddImage();
+  if(a==='revs')return bimTbeRevs();
   if(a==='alone')return bimTbeAlone();
   if(a==='save')return bimTbeOn()&&bimTbSave(bimTbeAt().d.id);
   if(k[0]==='fname')return bimTbeFieldName(k[1]);

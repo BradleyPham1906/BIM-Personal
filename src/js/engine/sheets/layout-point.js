@@ -18,7 +18,7 @@ import {
   bimLdrCam, bimLdrCatchable, bimLdrDimText, bimLdrFinish, bimLdrImp, bimLdrPaperLen, bimLdrPoint, bimLdrTake,
   bimLdrTbSel, bimLdrTool, bimLdrWrite
 } from './layout-draw-run.js';
-import { bimTbFieldAt, bimTbFill, bimTbFillAt, bimTbMarks } from './title-block-run.js';
+import { bimTbFieldAt, bimTbFill, bimTbFillAt, bimTbMarks, bimTbWhole } from './title-block-run.js';
 import { bimTbListen } from './title-block-edit.js';
 import { bimMkIs } from './page-markup.js';
 import {
@@ -122,7 +122,7 @@ function bimLdrUp(ev){
   }
   if(P.box&&P.box.id===ev.pointerId){
     D=P.box;P.box=null;W=bimBdeWork();fb=bimBdeFigBox(W);
-    L=Math.abs(D.a[0]-D.b[0])+Math.abs(D.a[1]-D.b[1])<4*bimLdrPx()?[]:bimLdrBoxPick(W.objs.filter(function(n){return n.t!=='border'&&bimBdePickable(W,n.id);}).map(function(n){return [n.id,bimBobBox(n,fb)];}).filter(function(q){return q[1];}),D.a,D.b);
+    L=Math.abs(D.a[0]-D.b[0])+Math.abs(D.a[1]-D.b[1])<4*bimLdrPx()?[]:bimLdrBoxPick(W.objs.filter(function(n){return n.t!=='border'&&!bimTbWhole(n)&&bimBdePickable(W,n.id);}).map(function(n){return [n.id,bimBobBox(n,fb)];}).filter(function(q){return q[1];}),D.a,D.b);
     if(D.add)A3D_BDE.sel.forEach(function(x){if(L.indexOf(x)<0)L.push(x);});
     if(L.length||A3D_BDE.sel.length)bimBdeSelect(L);
     bimLdrOverlay();return true;

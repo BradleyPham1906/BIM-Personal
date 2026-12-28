@@ -24,6 +24,7 @@ import { bimLdrOverlay } from './layout-point.js';
 import {
   bimVd3d, bimVdAt, bimVdFree, bimVdGroups, bimVdRefit, bimVdSay, bimVdSig, bimVdSize
 } from './views-panel.js';
+import { bimTbRoom, bimTbWhole } from './title-block-run.js';
 import { bimTbeEnd } from './title-block-edit.js';
 import { bimTbDrop, bimTbListPress } from './title-block-list.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
@@ -112,7 +113,7 @@ function bimVdPlace(src,at){
   if(!name){a3dToast('That view is no longer in the project');return null;}
   if(!bimVdSheet())return null;
   pg=bimLdrPage();s=bimVdSize(pg);W=bimBdeWork();box=bimBdeFigBox(W);
-  b=at?bimVdAt(pg,at,s):bimVdFree(pg,s,W.objs.filter(function(q){return q.t!=='border';}).map(function(q){return bimBobBox(q,box);}).filter(function(q){return !!q;}));
+  b=at?bimVdAt(pg,at,s):bimVdFree(pg,s,W.objs.filter(function(q){return q.t!=='border'&&!bimTbWhole(q);}).map(function(q){return bimBobBox(q,box);}).filter(function(q){return !!q;}).concat(bimTbRoom(W.objs)));   /* __acad3dV422: a title block the size of the page */
   n={t:'map',x:b.x,y:b.y,w:b.w,h:b.h,src:src,nm:name};
   F=bimBmapFit(n);n.den=F.den;n.px=F.px;n.py=F.py;n.af=bimVdSig(n);
   bimLdrTool('select');

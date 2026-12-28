@@ -356,7 +356,7 @@ function takeoffCraftAppTab(t,was){
 }
 function takeoffCraftAppCommand(){bimShellSetTab(A3D_TCA.open?(A3D_TCA.prev||'browser'):'takeoffcraft');}
 export {
-  A3D_TCA, takeoffCraftAppAct, takeoffCraftAppCmd, takeoffCraftAppCommand, takeoffCraftAppLoad,
-  takeoffCraftAppModel, takeoffCraftAppPress, takeoffCraftAppRows, takeoffCraftAppSend, takeoffCraftAppSyncIn,
-  takeoffCraftAppTab, takeoffCraftAppUrl, takeoffCraftAppWin
+  A3D_TCA, TAKEOFF_CRAFT_APP, takeoffCraftAppAct, takeoffCraftAppCmd, takeoffCraftAppCommand,
+  takeoffCraftAppLoad, takeoffCraftAppModel, takeoffCraftAppPress, takeoffCraftAppRows, takeoffCraftAppSend,
+  takeoffCraftAppSyncIn, takeoffCraftAppTab, takeoffCraftAppUrl, takeoffCraftAppWin
 };

@@ -19,6 +19,7 @@ import { bimLbdState, bimLbdTitle } from './live-board-draw.js';
 import { bimBdsToday } from './board-design.js';
 import { bimTbField } from './title-block.js';
 import { bimTbAll, bimTbHas, bimTbOf, bimTbOwnValue } from './title-block-run.js';
+import { bimRvNow } from './revisions-run.js';
 
   /* ================= __acad3dV175a: live text on a board, its sources =================
      docs/research/research-presentation-live.md, 4.2, 5.1 (b) and part 7; docs/work-orders/v175/SPEC.md.
@@ -33,7 +34,7 @@ import { bimTbAll, bimTbHas, bimTbOf, bimTbOwnValue } from './title-block-run.js
     return [['project.name','Project name','text','Project'],['project.client','Client','text','Project'],
       ['project.drawnBy','Drawn by','text','Project'],['project.checkedBy','Checked by','text','Project'],['date','Today\'s date','text','Project'],
       ['board.name','Board name','text','Board'],['board.number','Board number','count','Board'],['board.count','Boards and sheets in the set','count','Board'],
-      ['sheet.number','Sheet number','text','Board'],['sheet.issued','Date of issue','text','Board'],['sheet.kind','Document type','text','Board'],   /* __acad3dV419 */
+      ['sheet.number','Sheet number','text','Board'],['sheet.issued','Date of issue','text','Board'],['sheet.kind','Document type','text','Board'],['sheet.rev','Revision','text','Board'],['sheet.revdate','Revision date','text','Board'],   /* __acad3dV419 */
       ['gfa','Gross floor area','area','Building'],['gba','Gross building area','area','Building'],['nsa','Net sellable area','area','Building'],
       ['units','Homes','count','Building'],['height','Height','len','Building'],['storeys','Storeys','count','Building'],['far','Floor area ratio','ratio','Building'],['cover','Site coverage','pct','Building'],   /* __acad3dV367 */
       ['rooms.area','Room area','area','Building'],['rooms','Rooms','count','Building'],['levels','Levels','count','Building'],
@@ -149,6 +150,7 @@ import { bimTbAll, bimTbHas, bimTbOf, bimTbOwnValue } from './title-block-run.js
     if(key==='board.count')return bimLiveOk(bimPresSeq().length);
     if(key==='sheet.number'){i=bimTbOf(B);return bimLiveTextOf((i&&i.num)||(B&&B.num),'Sheet number');}   /* __acad3dV419 */
     if(key==='sheet.issued'){i=bimTbOf(B);return bimLiveOk((i&&i.dt)||bimBdsToday());}
+    if(key==='sheet.rev'||key==='sheet.revdate'){i=bimRvNow(B);return i?bimLiveOk(key==='sheet.rev'?i.no:i.d):bimLiveNone('No revision on this sheet yet');}   /* __acad3dV422 */
     if(key==='sheet.kind')return bimLiveOk(B&&B.drawing?'Drawing':'Presentation board');
     if(key.indexOf('tb.')===0){i=bimLiveKey(key);return bimLiveTextOf(bimTbOwnValue(key.slice(3),B),i?i[1]:key);}
     if(key==='gfa')return bimLiveGfaOf();

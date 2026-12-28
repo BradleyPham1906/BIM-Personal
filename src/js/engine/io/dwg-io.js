@@ -144,8 +144,25 @@ import { DXF_UNIT_SCALE, bimImportParsed, dxfAciToHex, dxfParse } from './import
     return [{type:'HATCH',layer:L,color:C,pattern:e.solid?'solid':dxfHatchPattern(e.pattern),angle:(e.angle||0)*180/Math.PI,
       scale:e.scale>0?e.scale:1,loops:out.map(function(o){return {flags:o.flags||0,pts:o.pts,bulges:o.bulges||null};})}];
   }
+  /* __acad3dV422: how a text is set to its point, an attribute's template and a filled shape, as dxfMore (dxf-entities.js) reads them */
+  function bimDwgMore(e,o){
+    if(e.type==='ATTDEF'){
+      if(e.invisible||e.flags&1)return null;
+      o={type:'TEXT',layer:e.layer||'0',color:bimDwgColor(e.color),text:dxfTextPlain(e.value),p:bimDwgPt(e.insert),h:e.height||0,rot:(e.rotation||0)*180/Math.PI,def:true,tag:e.tag||'',prompt:e.prompt||''};
+      if(e.flags&2)o.fixed=true;
+    }
+    if(!o)return null;
+    if(e.type==='ATTRIB'&&e.flags&1)return null;
+    if(e.type==='MTEXT')o.att=e.attach||1;
+    else if(o.type==='TEXT'){o.ha=e.hAlign||0;o.va=e.vAlign||0;if((o.ha||o.va)&&e.align)o.p2=[e.align.x,e.align.y];}
+    else if(e.type==='SOLID'||e.type==='TRACE')o.solid=true;
+    return o;
+  }
+  /* bytes as a drawing a title block can be read out of */
+  function bimDwgRaw(buf){return bimDwgLoad().then(function(D){var m=D.readDwg(new Uint8Array(buf));if(m.report&&m.report.error)throw new Error(m.report.error);return bimDwgToParsed(m,true);});}
   /* The library's model as the DXF reader's result: layers, the model space with every block expanded, the units. */
-  function bimDwgToParsed(m){
+  /* __acad3dV422: raw, for a title block, as dxfParse's (import-dxf.js) */
+  function bimDwgToParsed(m,raw){
     var layers={},blocks={},ents=[],skipped={},i,j,b,ms=null;
     var tl=(m.tables&&m.tables.layers)||[];
     for(i=0;i<tl.length;i++){
@@ -157,21 +174,27 @@ import { DXF_UNIT_SCALE, bimImportParsed, dxfAciToHex, dxfParse } from './import
       var out=[],k,r;
       for(k=0;k<list.length;k++){
         r=bimDwgEntity(list[k]);
+        if(raw)r=bimDwgMore(list[k],r);
         /* an ATTDEF is the block's template for an attribute: AutoCAD never draws it in an insert, the ATTRIB is drawn */
         if(!r){if(!list[k].invisible&&list[k].type!=='ATTDEF')skipped[list[k].type]=(skipped[list[k].type]||0)+1;continue;}
         if(r.length!==undefined)out=out.concat(r);else out.push(r);
         /* an insert's attributes are drawn where they are, in world coordinates */
-        if(list[k].attribs)for(j=0;j<list[k].attribs.length;j++){var at=bimDwgEntity(list[k].attribs[j]);if(at)out.push(at);}
+        if(list[k].attribs)for(j=0;j<list[k].attribs.length;j++){var at=bimDwgEntity(list[k].attribs[j]);if(at&&raw)at=bimDwgMore(list[k].attribs[j],at);if(at)out.push(at);}
       }
       return out;
     }
     for(i=0;i<(m.blocks||[]).length;i++){
       b=m.blocks[i];
       if(b.name==='*Model_Space'){ms=b;continue;}
-      if(/^\*Paper_Space/i.test(b.name))continue;
+      if(/^\*Paper_Space/i.test(b.name)&&!raw)continue;
       blocks[b.name]={name:b.name,base:[b.base?b.base.x:0,b.base?b.base.y:0],ents:conv(b.entities||[])};
     }
     if(ms)ents=conv(ms.entities||[]);
+    if(raw)return {layers:layers,model:ents,paper:[],blocks:blocks,insUnits:m.header&&typeof m.header.INSUNITS==='number'?m.header.INSUNITS:null,
+      layouts:(m.layouts||[]).filter(function(q){return q.name!=='Model';}).sort(function(p,q){return p.tabOrder-q.tabOrder;}).map(function(q){
+        var g=q.paper||{},s=(m.blocks||[]).filter(function(x){return x.record===q.block;})[0];
+        return {name:q.name,block:s?s.name:'?',inch:g.units===0,w:g.w||0,h:g.h||0,turn:g.rotation||0,mx:g.margins?g.margins.left:0,my:g.margins?g.margins.bottom:0};
+      })};
     var nIns=ents.filter(function(e){return e.type==='INSERT';}).length;
     var iu=m.header&&typeof m.header.INSUNITS==='number'?m.header.INSUNITS:null;
     return {layers:layers,entities:dxfExpandInserts(ents,blocks,0),blocks:Object.keys(blocks).length,inserts:nIns,
@@ -254,4 +277,4 @@ import { DXF_UNIT_SCALE, bimImportParsed, dxfAciToHex, dxfParse } from './import
       return null;
     });
   }
-export { bimExportDWG, bimImportDWG };
+export { bimDwgRaw, bimExportDWG, bimImportDWG };

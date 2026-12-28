@@ -1,11 +1,12 @@
 import { bimBobValid } from './board-objects.js';
 import { bimLvTokens } from './live-text.js';
+import { bimRvKeepOn } from './revisions.js';
 
 /* title-block.js -- V419 (docs/work-orders/v419/SPEC.md): title blocks as designs of the set, without the page: what is kept, the ones to start
    from, a design at a sheet's size, where it stands on a page, and a field's name in words and back. Millimetres.
-   The set's record: {d:[{id, nm, w, h, at, objs, from, ed}], f:[{k, nm, sc}], def}. at: br the corner, r down the right side, b along the bottom.
+   The set's record: {d:[{id, nm, w, h, at, objs, from, ed}], f:[{k, nm, sc}], def}. at: br the corner, r down the right side, b along the bottom, p the whole page (V422).
    from: what it was made of, a starter or a library entry; ed: changed since. A field is the project's (sc p) or the sheet's (s). */
-function bimTbDrawable(n){return /^(rect|ellipse|line|pline|text|image)$/.test(n.t);}
+function bimTbDrawable(n){return /^(rect|ellipse|line|pline|text|image|revs)$/.test(n.t);}
 function bimTbText(v,most){return typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,most):'';}
 /* a field's name: no mark that [Name] or {{key}} is read by */
 function bimTbName(v){return bimTbText(typeof v==='string'?v.replace(/[\[\]{}|]/g,' '):'',60);}
@@ -13,7 +14,7 @@ function bimTbObjs(L){return (bimBobValid(Array.isArray(L)?L.filter(function(n){
 function bimTbDesignValid(d){
   var ok=function(v){return typeof v==='number'&&v>=5&&v<=20000;},r;
   if(!d||typeof d!=='object'||!/^tb\d{1,5}$/.test(d.id)||!ok(d.w)||!ok(d.h))return null;
-  r={id:d.id,nm:bimTbText(d.nm,60)||'Title block',w:d.w,h:d.h,at:d.at==='r'||d.at==='b'?d.at:'br',objs:bimTbObjs(d.objs)};
+  r={id:d.id,nm:bimTbText(d.nm,60)||'Title block',w:d.w,h:d.h,at:d.at==='r'||d.at==='b'||d.at==='p'?d.at:'br',objs:bimTbObjs(d.objs)};
   if(typeof d.from==='string'&&/^[A-Za-z0-9-]{1,60}$/.test(d.from))r.from=d.from;
   if(d.ed===true)r.ed=true;
   return r;
@@ -37,6 +38,7 @@ function bimTbKeepOn(n,r){
   if(typeof n.d==='string'&&/^tb\d{1,5}$/.test(n.d))r.d=n.d;
   if(n.f&&typeof n.f==='object')for(k in n.f)if(n.f.hasOwnProperty(k)&&/^x\d{1,5}$/.test(k)&&bimTbText(n.f[k],400)){f[k]=bimTbText(n.f[k],400);any=true;}
   if(any)r.f=f;
+  if((k=bimRvKeepOn(n.rv)))r.rv=k;   /* __acad3dV422: the revisions it has */
   return r;
 }
 function bimTbNewId(L,p,key){var m=0;L.forEach(function(q){var i=+String(q[key]).slice(p.length);if(i>m)m=i;});return p+(m+1);}
@@ -84,8 +86,8 @@ function bimTbHit(objs,p,far){
 function bimTbR(v){return Math.round(v*1000)/1000;}
 /* the design's objects in a box on the paper: places stretch, type and line widths do not */
 function bimTbFit(d,b){
-  var sx=b.w/d.w,sy=b.h/d.h;
-  return d.objs.map(function(n){var c=JSON.parse(JSON.stringify(n));c.x=bimTbR(b.x+n.x*sx);c.y=bimTbR(b.y+n.y*sy);c.w=bimTbR(n.w*sx);c.h=bimTbR(n.h*sy);return c;});
+  var sx=b.w/d.w,sy=b.h/d.h,k=d.at==='p'?Math.min(sx,sy):1;   /* __acad3dV422: a whole page is made smaller or larger as a print is, its type too */
+  return d.objs.map(function(n){var c=JSON.parse(JSON.stringify(n));c.x=bimTbR(b.x+n.x*sx);c.y=bimTbR(b.y+n.y*sy);c.w=bimTbR(n.w*sx);c.h=bimTbR(n.h*sy);if(k!==1)['fs','sw','r'].forEach(function(q){if(typeof c[q]==='number')c[q]=bimTbR(c[q]*k);});return c;});
 }
 /* objects drawn on the paper, as the design keeps them: from the box's corner, and with nothing of a sheet's layers */
 function bimTbBack(objs,b){
@@ -98,14 +100,32 @@ function bimTbBack(objs,b){
 }
 /* where it stands: in the sheet's frame, or 10 mm inside a page without one */
 function bimTbPlace(d,pg,frame){
+  if(d.at==='p')return {x:0,y:0,w:pg.w,h:pg.h};
   var r=frame||{x:10,y:10,w:pg.w-20,h:pg.h-20},w=d.at==='b'?r.w:Math.min(d.w,r.w),h=d.at==='r'?r.h:Math.min(d.h,r.h);
   return {x:bimTbR(r.x+r.w-w),y:bimTbR(r.y+r.h-h),w:bimTbR(w),h:bimTbR(h)};
+}
+/* __acad3dV422: what a title block as large as the page leaves no room on, box by box: its words, its lines, its smaller pictures; b: its place */
+function bimTbTaken(d,b){
+  var L=[];
+  function add(x,y,w,h){if(w<b.w*0.5||h<b.h*0.5)L.push({x:x,y:y,w:w,h:h});}
+  bimTbFit(d,b).forEach(function(n){
+    if(n.t==='pline'&&n.pts)n.pts.forEach(function(p,i){var q=n.pts[i+1]||(n.cl?n.pts[0]:null);if(q)add(n.x+Math.min(p[0],q[0])*n.w,n.y+Math.min(p[1],q[1])*n.h,Math.abs(p[0]-q[0])*n.w,Math.abs(p[1]-q[1])*n.h);});
+    else add(Math.min(n.x,n.x+n.w),Math.min(n.y,n.y+n.h),Math.abs(n.w),Math.abs(n.h));
+  });
+  return L;
+}
+/* the free place for something w x h at the right of a whole page, as low as it can be, clear of what is there, or null */
+function bimTbClear(d,w,h){
+  var T=bimTbTaken(d,{x:0,y:0,w:d.w,h:d.h}),x,y;
+  function hit(q){return x-1<q.x+q.w&&x+w+1>q.x&&y-1<q.y+q.h&&y+h+1>q.y;}
+  for(x=Math.floor(d.w-w);x>=0;x-=2)for(y=Math.floor(d.h-h);y>=0;y--)if(!T.some(hit))return [x,y];
+  return null;
 }
 /* a free place for something new in a box w x h, clear of the words, the pictures and the lines; above the box when there is none */
 function bimTbFree(objs,w,h,bw,bh){
   var x,y,T=[];
   objs.forEach(function(n){
-    if(n.t==='image')T.push(n);
+    if(n.t==='image'||n.t==='revs')T.push(n);
     else if(n.t==='line')T.push({x:Math.min(n.x,n.x+n.w),y:Math.min(n.y,n.y+n.h),w:Math.abs(n.w),h:Math.abs(n.h)});
     else if(n.t==='text')T.push({x:n.x,y:n.y,h:n.h,w:n.al&&n.al!=='left'?n.w:Math.min(n.w,(bimLvTokens(n.s).length?16:n.s.length)*(n.fs||10)*0.23)});   /* its words, not its whole frame */
   });
@@ -182,7 +202,7 @@ function bimTbSwap(s,fn){
   return out+s.slice(at);
 }
 export {
-  bimTbBack, bimTbBring, bimTbByName, bimTbDesignValid, bimTbDraw, bimTbField, bimTbFields, bimTbFit,
-  bimTbFree, bimTbHit, bimTbKeepAll, bimTbKeepOn, bimTbName, bimTbNewId, bimTbOld, bimTbPlace, bimTbR,
-  bimTbSpots, bimTbStart, bimTbStarts, bimTbSwap, bimTbText, bimTbTokens, bimTbWords
+  bimTbBack, bimTbBring, bimTbByName, bimTbClear, bimTbDesignValid, bimTbDraw, bimTbField, bimTbFields,
+  bimTbFit, bimTbFree, bimTbHit, bimTbKeepAll, bimTbKeepOn, bimTbName, bimTbNewId, bimTbOld, bimTbPlace,
+  bimTbR, bimTbSpots, bimTbStart, bimTbStarts, bimTbSwap, bimTbTaken, bimTbText, bimTbTokens, bimTbWords
 };

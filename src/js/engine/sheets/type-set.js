@@ -79,7 +79,7 @@ function bimTsOf(n,i,S){
 /* the settings a text has of its own over its style */
 function bimTsOwn(n){return n.ps?Object.keys(bimTsTake(n)):[];}
 /* a text the composer sets; any other is drawn as it always was */
-function bimTsIs(n){return !!(n&&n.t==='text'&&(n.ps||n.pp||n.rr||n.cols>1||n.al==='justify'||n.ff||n.it||n.un||n.up||n.lh||n.ls||n.ti||n.sb||n.sa));}
+function bimTsIs(n){return !!(n&&n.t==='text'&&(n.ps||n.pp||n.rr||n.cols>1||n.al==='justify'||n.ff||n.it||n.un||n.up||n.lh||n.ls||n.ti||n.sb||n.sa||n.ro));}
 /* a text's settings, from what a file has (n) onto its good record (r) */
 function bimTsKeep(n,r){
   var T=bimTsTake(n),k,np=String(r.s).split('\n').length,L=[],at=0,len=String(r.s).length;
@@ -95,6 +95,7 @@ function bimTsKeep(n,r){
     });
     if(L.length)r.rr=L;
   }
+  if(n.ro===90||n.ro===270)r.ro=n.ro;   /* __acad3dV422: turned, to be read upwards or downwards; its box is as it stands on the page */
   if(typeof n.cols==='number'&&n.cols>1)r.cols=Math.min(6,Math.floor(n.cols))||1;
   if(r.cols>1)r.gut=typeof n.gut==='number'&&isFinite(n.gut)?Math.max(0,Math.min(200,Math.round(n.gut*1000)/1000)):5;
   return r;
