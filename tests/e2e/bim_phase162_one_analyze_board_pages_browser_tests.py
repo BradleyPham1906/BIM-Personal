@@ -180,10 +180,12 @@ async def run():
                     'design': 'climate', 'wind': 'climate'}
             want.pop('structure', None)
             # AMENDED FOR V172: and the site analysis tools and their History in Tools (not a category of the engine's: its grouping below is the analyses')
+            # AMENDED: the four later site analyses are listed with the tools here; the engine's grouping puts them in the model
+            late = {k: 'model' for k in ('dgcurvature', 'dgrugged', 'dgviewshed', 'dgcanopy')}
             tools = {k: 'tools' for k in ('tlbuffer', 'tldistance', 'tlslopecls', 'tlexclude', 'tlsuit', 'tllocate', 'tlsynth', 'tlcapacity', 'tlhistory')}
             ck(W == dict(want, **tools), "each analysis in the category it answers: landform, water, climate; the model's in Model (%s)" % W)
             cats = await safe("()=>window.__a3dAnzCats()") or []
-            ck({c['id']: c['group'] for c in cats} == want, "the engine's grouping says the same (%s)" % [c for c in cats if want.get(c['id']) != c['group']])
+            ck({c['id']: c['group'] for c in cats} == dict(want, **late), "the engine's grouping says the same (%s)" % [c for c in cats if want.get(c['id']) != c['group']])
             D = A.get('data') or {}
             ck(D.get('location') and D.get('legal') and D.get('climate') == 'Climate and risk' and D.get('access'),
                "each category's data in it: Location the context, Legal zoning, Climate the climate and risk, Access the access and people (%s)" % D)
@@ -507,7 +509,8 @@ async def run():
             await safe("()=>window.__a3dSlideshowStart&&document.querySelector('[data-ssact=\"next\"]').click()")
             await page.wait_for_timeout(500)
             S = await safe("()=>window.__a3dSlideshow()") or {}
-            ck(S.get('id') == s1 and S.get('canvasShown') and S.get('boardShown') is None and S.get('shown') == s1, "the next page, a sheet, drawn as ever (%s)" % S.get('id'))
+            # AMENDED FOR V390: a sheet is on the sheet screen, a page like a board
+            ck(S.get('id') == s1 and S.get('boardShown') == s1 and S.get('shown') == s1, "the next page, a sheet, drawn as ever (%s, %s)" % (s1, S))
             await safe("()=>document.querySelector('[data-ssact=\"prev\"]').click()")
             await page.wait_for_timeout(400)
             wh = await safe("""()=>{var b=document.querySelector('.a3d-ssboard'),i0=window.__a3dSlideshow().idx;b.scrollTop=0;
@@ -529,8 +532,9 @@ async def run():
             await page.wait_for_timeout(400)
             await safe("()=>window.__a3dSlideshowEnd()")
             await page.wait_for_timeout(300)
-            ck((await clb()).get('open') is False and await safe("()=>window.__a3dPresPanel().items.filter(function(i){return i.cur;}).map(function(i){return i.id;})") == [s3],
-               "started on a board, ended on a sheet: that sheet")
+            s3 = (await seq())[4]   # AMENDED FOR V390: on the sheet screen under its new id
+            ck((await clb()).get('board') == s3 and await safe("()=>window.__a3dPresPanel().items.filter(function(i){return i.cur;}).map(function(i){return i.id;})") == [s3],
+               "started on a board, ended on a sheet: that sheet (%s, %s, %s)" % (s3, await clb(), await safe("()=>window.__a3dPresPanel().items.filter(function(i){return i.cur;}).map(function(i){return i.id;})")))
 
             # ---------------------------------------------------------------------------------
             print("\n-- 11. print")
@@ -555,8 +559,12 @@ async def run():
             ck('a3d-clb prt w-l' in pw1 and '@page{size:420mm 297mm;margin:10mm}' in pw1 and 'Harbour Yard: access and people' in pw1 and 'Printing Access and people' in await toast(),
                "the board's Print: alone, on A3 landscape, in a print window")
             await page.click('#a3d-leftpanel [data-prpact="print"]')
-            pw2 = await safe("()=>window.__pw||''") or ''
-            ck(pw2.count('class="a3dbrd"') == 2 and 'Printing 5 pages' in await toast(), "Print set, from the panel: 5 pages (%s)" % (await toast())[:40])
+            for _ in range(40):   # AMENDED FOR V174a: written once the boards' images are loaded
+                pw2 = await safe("()=>window.__pw||''") or ''
+                if pw2 and pw2 != pw1:
+                    break
+                await page.wait_for_timeout(100)
+            ck(pw2.count('class="a3dbrd"') == 2 and 'Printing 5 pages' in await toast(), "Print set, from the panel: 5 pages (%s, %d, %s)" % ((await toast())[:40], pw2.count('class="a3dbrd"'), __import__('re').findall('data-page="([^"]+)"', pw2)))
             await safe("()=>{window.open=window.__wo;}")
             bp = await safe("""()=>{window.dispatchEvent(new Event('beforeprint'));var b=document.querySelector('.a3d-clb:not(.a3d-ssboard)'),a={parent:b.parentNode===document.body,cls:b.className};
               window.dispatchEvent(new Event('afterprint'));b=document.querySelector('.a3d-clb:not(.a3d-ssboard)');a.back=!!(b.parentNode.classList&&b.parentNode.classList.contains('a3d-vp'));return a;}""") or {}
@@ -567,7 +575,8 @@ async def run():
             env = json.loads(await safe("()=>window.__a3dProjectEnvelope()") or '{}')
             pr = (env.get('data') or {}).get('pres') or {}
             before0 = await seq()
-            ck([b['kind'] for b in pr.get('boards', [])] == ['access', 'climate'] and 'board-access' in pr.get('order', []), "saved in the project file: the boards and the order (%s)" % pr)
+            # AMENDED FOR V390: sheets brought onto the sheet screen are kept as boards of one's own
+            ck([b['kind'] for b in pr.get('boards', []) if b['kind'] != 'custom'] == ['access', 'climate'] and 'board-access' in pr.get('order', []), "saved in the project file: the boards and the order (%s)" % pr)
             await safe("(t)=>window.__a3dImportProject(t,'set.json')", json.dumps(env))
             await page.wait_for_timeout(800)
             ck(await seq() == before0, "a project opened from the file has its set, in its order (%s)" % await seq())
@@ -577,7 +586,7 @@ async def run():
             await safe("(t)=>window.__a3dImportProject(t,'bad.json')", json.dumps(bad))
             await page.wait_for_timeout(800)
             rec = await safe("()=>window.__a3dPresRecord()") or {}
-            ck(rec.get('boards') == [{'id': 'board-access', 'kind': 'access'}] and rec.get('order') == ['board-access', 'zz'] and (await seq())[0] == 'board-access',
+            ck([{k: b.get(k) for k in ('id', 'kind')} for b in rec.get('boards') or []] == [{'id': 'board-access', 'kind': 'access'}] and rec.get('order') == ['board-access', 'zz'] and (await seq())[0] == 'board-access',
                "a bad record: one board of a kind it knows, an order of names (%s)" % rec)
             await safe("(t)=>window.__a3dImportProject(t,'set2.json')", json.dumps(env))
             await page.wait_for_timeout(1500)

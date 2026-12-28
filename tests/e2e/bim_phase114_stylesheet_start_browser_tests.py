@@ -233,6 +233,9 @@ async def run():
         await safe("()=>{document.querySelector('#acad-doctabs [data-dt=\"start\"]').click();}")
         await page.wait_for_timeout(250)
         chooser = None
+        # AMENDED FOR V172g: where the browser has its own file picker the app uses that, which no script can see;
+        # without it, the page's own chooser
+        await safe("()=>{delete window.showOpenFilePicker;window.showOpenFilePicker=undefined;}")
         try:
             async with page.expect_file_chooser(timeout=3000) as fc:
                 await page.click('#acad-start .hm-bar [data-st="open"]')   # AMENDED: by a real click

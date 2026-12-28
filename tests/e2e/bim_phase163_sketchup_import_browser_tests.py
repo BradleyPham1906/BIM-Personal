@@ -102,6 +102,10 @@ async def run():
                 await (pg or page).wait_for_timeout(100)
             return None
 
+        async def our_model(pg=None):
+            """AMENDED AFTER V413: a file more than one app opens asks which (V347a); our own model is chosen, as a person does"""
+            await (pg or page).locator('[role=dialog] button', has_text='Our model').first.click(timeout=8000)
+
         async def fresh():
             """an empty project and library: a browser context of its own (the app saves as a page
             unloads, so clearing the storage and reloading would bring the last project back)"""
@@ -349,6 +353,7 @@ async def run():
             ck('.skp' in acc.split(','), "Import CAD takes .skp (%s)" % acc)
             await clear_toast()
             await page.set_input_files('#a3d-filein', files=[{'name': 'site_kit.skp', 'mimeType': 'application/octet-stream', 'buffer': SKP}])
+            await our_model()
             got = await wait_for("()=>window.__a3dSkpObjects().length")
             t = await toast()
             ck(got == len(EXP['objects']) and 'SketchUp: 11 objects from site_kit.skp (saved by SketchUp 2017) on the site_kit layer' in t,
@@ -433,6 +438,7 @@ async def run():
             for (w, hgt, nm) in ((820, 1180, 'tablet'), (390, 844, 'phone')):
                 c2, p2, e2 = await open_page(w, hgt)
                 await p2.set_input_files('#a3d-filein', files=[{'name': 'site_kit.skp', 'mimeType': 'application/octet-stream', 'buffer': SKP}])
+                await our_model(p2)
                 n = await wait_for("()=>window.__a3dSkpObjects().length", pg=p2)
                 tr = await safe("()=>{var t=document.getElementById('a3d-toast');if(!t)return null;var r=t.getBoundingClientRect();return [r.left,r.right,window.innerWidth,t.textContent.length];}", pg=p2)
                 ck(n == len(EXP['objects']) and tr and tr[0] >= 0 and tr[1] <= tr[2] and tr[3] > 40,

@@ -759,7 +759,7 @@ async def run():
             await page.wait_for_timeout(100)
             s = await safe("()=>window.__a3dSunSettings()")
             ck(s['lat'] == before['lat'] and s['lon'] == before['lon'] and (await safe("()=>window.__a3dMapSettings()"))['style'] == 'off',
-               "one undo puts the site and the map back")
+               "one undo puts the site and the map back (%s, %s)" % (before, s))
             await safe("()=>window.__a3dMapFindReset()")
             r = await safe("()=>window.__a3dMapFind('nowhere at all')")
             ck(r and r.get('found') is False and 'Nothing found for nowhere at all' in await toast() and

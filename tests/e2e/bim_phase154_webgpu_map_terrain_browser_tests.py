@@ -82,7 +82,7 @@ async def run():
         await within(page.goto('file://' + str(HTML)), 'goto')
         await page.wait_for_timeout(2000)
         # AMENDED: a message over the drawing, there in one picture and gone in the next, is not a difference in the drawing
-        await page.add_style_tag(content='#a3d-toast{visibility:hidden!important}')
+        await page.add_style_tag(content='#a3d-toast,.a3d-vt-prompt{visibility:hidden!important}')
 
         async def safe(js, arg=None):
             try:

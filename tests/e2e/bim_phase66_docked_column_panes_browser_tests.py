@@ -168,8 +168,9 @@ async def run():
         # now is the stronger fact the cap was standing in for.
         ck(await page.evaluate("()=>{const p=document.getElementById('a3d-propssec'),"
                                "d=document.getElementById('a3d-leftpanel');"
-                               "return !!(p&&d)&&!d.contains(p);}"),
-           "Properties is not in the left column at all (V68 moved it to the right inspector, "
+                               "t=d&&d.querySelector('.a3d-tree');return !!(p&&d&&t)&&!t.contains(p);}"),
+           # AMENDED FOR THE ONE DOCK: on the full screen the inspector stands over the Project Browser, a pane of its own
+           "Properties is not in the Project Browser's column (V68 moved it to the right inspector, "
            "which is why the 46% cap this phase added is gone)")
         ck(g['btnsAllInside'] is True,
            "no laid-out palette button is clipped by the dock edge (clipped: %s)"

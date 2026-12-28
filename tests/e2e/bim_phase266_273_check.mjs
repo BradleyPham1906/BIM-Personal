@@ -86,6 +86,8 @@ const DL = path.resolve(OUT, 'downloads'); fs.mkdirSync(DL, { recursive: true })
 for (const f of fs.readdirSync(DL)) fs.unlinkSync(path.join(DL, f));
 await C.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL });
 await C.send('DOM.enable');
+// AMENDED AFTER V413: a file more than one app opens asks which (V347a); our own model is chosen, as a person does
+const ourModel = async () => { for (let i = 0; i < 40; i++) { if (await ev(`const b=[...document.querySelectorAll('.a3d-dlg button,[role=dialog] button')].filter(x=>/^Our model/.test(x.textContent.trim())&&x.getBoundingClientRect().width)[0];if(b)b.click();return !!b;`)) return true; await sleep(100); } return false; };
 async function pickFile(file) {
   const doc = await C.send('DOM.getDocument', { depth: -1 });
   const q = await C.send('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '#a3d-filein' });
@@ -208,7 +210,7 @@ const P8 = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1
 stl.push('endsolid soup');
 const stlPath = path.join(DL, 'soup.stl'); fs.writeFileSync(stlPath, stl.join('\n') + '\n');
 const before = (await ev('return window.__a3dObjects();')).map((o) => o.id);
-await pickFile(stlPath);
+await pickFile(stlPath); await ourModel();
 const soup = await waitFor(async () => (await ev('return window.__a3dObjects();')).find((o) => before.indexOf(o.id) < 0), 10000);
 await ev(`window.__a3dSelectFor([${JSON.stringify(soup.id)}]);`); await run('meshrepair'); await sleep(300);
 const sm = await snap(soup.id);
@@ -250,7 +252,7 @@ await shot('v273-assembly');
 // ---- V270: an IGES file of our own, through Import, then a true solid ----
 const igs = path.resolve('tests/fixtures/iges/box-2x1x3.igs');
 const before2 = (await ev('return window.__a3dObjects();')).map((o) => o.id);
-await ev(`window.__a3dSelectFor([]);`); await pickFile(igs);
+await ev(`window.__a3dSelectFor([]);`); await pickFile(igs); await ourModel();
 const ig = await waitFor(async () => (await ev('return window.__a3dObjects();')).find((o) => before2.indexOf(o.id) < 0), 60000);
 ck(ig && ig.name === 'box-2x1x3', 'an IGES file imports (the reader loaded on first use): ' + (ig && ig.name));
 if (ig) {

@@ -40,7 +40,7 @@ await W();
 
 // ---- the Draw menu
 r = await page.evaluate(async () => {
-  const b = [].filter.call(document.querySelectorAll('button'), (x) => /^Draw/.test(x.textContent.trim()))[0];
+  const b = document.querySelector('.a3d-clb [data-brd="draw"]');   /* AMENDED FOR V390: another button starts with Draw too */
   b.click(); await new Promise((q) => setTimeout(q, 200));
   const m = document.getElementById('a3d-ltmenu');
   return m ? [].map.call(m.querySelectorAll('[data-ltm]'), (x) => x.getAttribute('data-ltm')) : [];
@@ -113,7 +113,7 @@ S = await el(r);
 ck(S && S.t === '40 %' && S.m.indexOf('stale') >= 0, 'the share of ground with 6 h of sun: 40 %, marked out of date (' + (S && S.t) + ')');
 r = await page.evaluate(() => window.__a3dLive.addNumber('solar.roofkwh')); await W();
 S = await el(r);
-ck(S && /^Not computed: run Solar/.test(S.t), 'the roofs\' solar yield says to run Solar first');
+ck(S && /^Not computed: run Analyze design/.test(S.t), 'the roofs\' solar yield says to run Analyze design first');
 await page.evaluate(() => {   /* each put in its own place, for the picture */
   const D = window.__a3dBoardDesign, P = { sched: [[20, 20], [190, 20]], kpi: [[20, 110]], rchart: [[80, 110]], text: [[190, 90], [190, 110], [20, 140]] }, n = {};
   D.objs().forEach((o) => { const L = P[o.t]; const i = n[o.t] = (n[o.t] || 0); if (L && L[i]) D.set(o.id, { x: L[i][0], y: L[i][1] }); n[o.t]++; });
