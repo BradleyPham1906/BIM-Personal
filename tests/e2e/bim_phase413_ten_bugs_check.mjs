@@ -36,7 +36,7 @@ const PARTS = {
     await seg([0, 0], [4, 0]); await seg([4, 0], [4, 3]); const ids = await p.evaluate((n) => window.__a3dState().objs.slice(n).map((o) => o.id), A); ok(ids.length === 2, 'two lines drawn', ids); if (ids.length !== 2) return;
     await sel(p, ids); await p.evaluate(() => window.__a3dRunAct('bim:mergewalls')); await w(600); const n = await p.evaluate(() => window.__a3dState().objs.length); ok(n === A + 1, 'one line of the two', [n, await toast(p)]);
     await p.keyboard.press('Control+z'); await w(300); await sel(p, ids); await p.evaluate(() => window.__a3dRunCmd('join')); await w(400); ok(await p.evaluate(() => window.__a3dState().objs.length) === A + 1, 'and by the command typed', await toast(p));
-    ok(!(await p.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => /bimcraft/.test(f.src)))), 'Building was not opened'); await sel(p, []); await p.evaluate(() => window.__a3dRunAct('bim:mergewalls')); ok(/select two or more lines/.test(await toast(p)), 'nothing selected: it says what it needs', await toast(p));
+    ok(!(await p.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => /bimcraft/.test(f.src)))), 'Building was not opened'); await sel(p, [await p.evaluate((n) => window.__a3dState().objs[n].id, A)]); await p.evaluate(() => window.__a3dRunAct('bim:mergewalls')); ok(/select two or more lines/.test(await toast(p)), 'one line: it says what it needs', await toast(p));
   } },
   /* the toolbar beside the open panel on an upright tablet */
   tablet: { ctx: { viewport: { width: 820, height: 1180 }, hasTouch: true }, async f(p, ok, shot) {
