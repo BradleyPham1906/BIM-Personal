@@ -40,8 +40,8 @@ come first, so the later parts have new numbers. Claude builds them.
 | v420 | The layers one view on a sheet shows, kept under a name and copied to other views | complete |
 | v421 | Markup on the pages, its comment list, measurements at each view's scale (the owner put it first, 2026-12-28) | complete |
 | v422 | A title block from a DWG, DXF, PDF or picture; the revision table | complete |
-| v423 | Parent pages, page numbers, margins, guides, bleed, linked frames, text around pictures | next |
-| v424 | PDF: placed as pages, search, OCR, compare, the set exported as one; then the Markup tab goes | |
+| v423 | Parent pages, page numbers, margins, guides, bleed, linked frames, text around pictures | complete |
+| v424 | PDF: placed as pages, search, OCR, compare, the set exported as one; then the Markup tab goes | next |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 

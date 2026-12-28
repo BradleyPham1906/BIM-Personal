@@ -20,6 +20,7 @@ import {
 } from './board-design-edit.js';
 import { bimTbStarts } from './title-block.js';
 import { bimTbById, bimTbFollow, bimTbHas, bimTbMake, bimTbOnto } from './title-block-run.js';
+import { bimPxIs } from './page-parents.js';
 
   /* ================= __acad3dV174b, __acad3dV174c: a board's arranging tools and its page =================
      Align, distribute and tidy the selection (board-arrange.js); a layer's stack on this board; the board's page from
@@ -71,12 +72,12 @@ import { bimTbById, bimTbFollow, bimTbHas, bimTbMake, bimTbOnto } from './title-
     (B.objs||[]).forEach(function(n){if(n.t==='tblock')tb=n.d&&bimTbById(n.d)?'d:'+n.d:n.st;});
     d=bimBrdDlgOpen('<div class="a3d-clb-dlghd"><h2 class="a3d-clb-h2">The board\'s page</h2><p class="a3d-clb-dek">A size from the standards (ISO 216, ASME Y14.1, the Architectural sizes). The board becomes that page: on screen, in Present and on paper, one page at its own size.</p></div>'+
       '<div data-pggal="1">'+bimPgGalleryHtml(cur,o)+'</div>'+
-      '<form class="a3d-clb-dlgf" data-bdpgform="1"><label>Title block<select name="tb">'+
+      '<form class="a3d-clb-dlgf" data-bdpgform="1"><label'+(bimPxIs(B)?' hidden':'')+'>Title block<select name="tb">'+
         '<option value="none"'+(tb==='none'?' selected':'')+'>None</option><option value="iso"'+(tb==='iso'?' selected':'')+'>ISO 5457 frame and ISO 7200 title block, at the bottom right</option>'+
         '<option value="us"'+(tb==='us'?' selected':'')+'>A frame and a title strip at the right (US practice)</option>'+
         bimTbStarts().slice(2).map(function(s){return ['s:'+s[0],s[1]];}).concat(bimTbHas().d.map(function(q){return ['d:'+q.id,q.nm+', in this project'];}),bimLibEntries('tblock').map(function(q){return ['l:'+q.id,q.name+', in your library'];}))
           .map(function(q){return '<option value="'+bimEsc(q[0])+'"'+(tb===q[0]?' selected':'')+'>'+bimEsc(q[1])+'</option>';}).join('')+'</select></label>'+
-      '<div class="a3d-clb-dlgb">'+(B.page?'<button type="button" class="a3d-clb-btn" data-bdpg="none">No page</button>':'')+'<button type="button" class="a3d-clb-btn" data-brddlg="cancel">Cancel</button><button type="submit" class="a3d-clb-btn pri">Apply</button></div></form>','The board\'s page',true);
+      '<div class="a3d-clb-dlgb">'+(B.page&&!bimPxIs(B)?'<button type="button" class="a3d-clb-btn" data-bdpg="none">No page</button>':'')+'<button type="button" class="a3d-clb-btn" data-brddlg="cancel">Cancel</button><button type="submit" class="a3d-clb-btn pri">Apply</button></div></form>','The board\'s page',true);
     st=bimPgGalleryWire(d,cur,o,null);
     d.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-bdpg]'):null;if(b){bimBrdDlgClose();bimBdePageSet(null,null,'none');}});
     d.addEventListener('submit',function(ev){
@@ -101,6 +102,7 @@ import { bimTbById, bimTbFollow, bimTbHas, bimTbMake, bimTbOnto } from './title-
   function bimBdePageSet(key,o,tb){
     var W=bimBdeWork(),d,ly=bimLayerById(A3D.activeLayer)||bimLayerZero(),ml,m,sw,id,msg,had=W&&W.objs.filter(function(n){return n.t==='tblock';})[0],ds;
     if(!W)return false;
+    if(bimPxIs(W.B)){W.page={key:key,o:o==='p'?'p':'l'};return bimBdeCommit(W,'The parent page is '+bimPgLabel(key,o),[]);}   /* __acad3dV423 */
     W.objs=W.objs.filter(function(n){return n.t!=='tblock'&&n.t!=='border';});
     if(!key){W.page=null;W.pageOff=true;return bimBdeCommit(W,'No page: the board flows, and prints in A3 strips that may cut a figure in two',[]);}
     W.page={key:key,o:o==='p'?'p':'l'};

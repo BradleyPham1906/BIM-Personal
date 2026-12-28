@@ -61,7 +61,7 @@ function bimTbeUnder(){
   var E=bimTbeAt(),c;
   if(!E)return '';
   c={edit:false,narrow:false,caps:{},no:0,B:E.B};
-  return '<div class="a3d-tb-under" aria-hidden="true">'+bimBdsHtml({id:E.B.id,kind:'custom',drawing:true,page:E.B.page,name:E.B.name,objs:(E.B.objs||[]).filter(function(n){return n!==E.n;})},E.B.figs||[],c)
+  return '<div class="a3d-tb-under" aria-hidden="true">'+bimBdsHtml({id:E.B.id,kind:'custom',drawing:true,page:E.B.page,mp:E.B.mp,mpx:E.B.mpx,name:E.B.name,objs:(E.B.objs||[]).filter(function(n){return n!==E.n;})},E.B.figs||[],c)
     .replace(/ data-(bde|brdk|bdmask)="/g,' data-under="').replace(/^<section class="[^"]*"/,'<section class="a3d-tb-page"')+'</div>';
 }
 /* Edit title block. One drawn the old way becomes a design first, for every sheet that has the same */

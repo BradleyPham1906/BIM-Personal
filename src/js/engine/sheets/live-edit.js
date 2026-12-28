@@ -16,6 +16,7 @@ import { A3D_BDE, bimBdeAdd, bimBdeCommit, bimBdeSel, bimBdeSet, bimBdeWork } fr
 import { bimBdeBtn, bimBdeOpt } from './board-design-props.js';
 import { bimTbTokens } from './title-block.js';
 import { bimTbAct, bimTbAll } from './title-block-run.js';
+import { bimFwHead, bimFwIn, bimFwPut } from './type-flow-run.js';
 
   /* ================= __acad3dV175a: live text on a board, in Edit =================
      docs/research/research-presentation-live.md, 4.3 to 4.6; docs/work-orders/v175/SPEC.md. The board's Draw menu
@@ -45,8 +46,9 @@ import { bimTbAct, bimTbAll } from './title-block-run.js';
   function bimLvSetText(s){
     var T=bimLvTarget(false);
     if(!T||(T.n.bind&&T.n.bind.k==='num'))return false;
+    if(bimFwIn(T.W,T.n)){s=String(s).slice(0,20000);return bimFwPut(T.n.id,bimTsEdit(bimFwHead(T.W,T.n),s));}   /* __acad3dV423: the words of a linked frame are its story's */
     if(T.W.B.tbed)s=bimTbTokens(s,bimTbAll());   /* __acad3dV419 */
-    var P=bimLvTextPatch(T.n,String(s).slice(0,4000)),E=bimTsEdit(T.n,P.s===undefined?T.n.s:P.s);   /* __acad3dV418: its styles stay on what they were on */
+    var P=bimLvTextPatch(T.n,String(s).slice(0,20000)),E=bimTsEdit(T.n,P.s===undefined?T.n.s:P.s);   /* __acad3dV418: its styles stay on what they were on */
     P.pp=E.pp;P.rr=E.rr;
     bimBdeSet(T.n.id,P);
     return true;
@@ -62,9 +64,10 @@ import { bimTbAct, bimTbAll } from './title-block-run.js';
     if(!E||E[4])return null;
     tok='{{'+E[0]+'}}';
     T=bimLvTarget(false);
+    if(T&&bimFwIn(T.W,T.n)){a3dToast('Linked frames hold plain text: unlink it, or put the field in a text of its own');return null;}   /* __acad3dV423 */
     if(T&&!(T.n.bind&&T.n.bind.k==='num')){
       s=T.n.s==='Text'?tok:T.n.s+(/\s$/.test(T.n.s)||!T.n.s?'':' ')+tok;
-      if(s.length>4000){a3dToast('This text is full: put the field in a new text');return null;}
+      if(s.length>20000){a3dToast('This text is full: put the field in a new text');return null;}
       bimBdeSet(T.n.id,bimLvTextPatch(T.n,s));
       a3dToast(E[1]+' put in the text: it follows the project');
       return T.n.id;

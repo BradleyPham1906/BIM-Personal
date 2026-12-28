@@ -3,6 +3,7 @@ import { bimLayerById, bimLayerZero } from '../layers/layer-rules.js';
 import { bimLayerTree } from '../layers/layers-panel.js';
 import { BIM_BRD_P0 } from './board-figures.js';
 import { bimTsKeep } from './type-set.js';
+import { bimFwKeep } from './type-flow.js';
 import { bimBalLayout } from './board-arrange.js';
 import { bimLvBindValid, bimLvOvValid } from './live-text.js';
 import { bimLdrPtsValid } from './layout-draw.js';
@@ -108,7 +109,7 @@ import { bimMkKeep } from './page-markup.js';
     if((n.t==='pline'||n.t==='dim')&&!bimBobDrawn(n,r))return null;   /* __acad3dV390 */
     if(n.t==='mk'&&!bimMkKeep(n,r,bimLdrPtsValid))return null;   /* __acad3dV421 */
     if(n.t==='text'){
-      r.s=typeof n.s==='string'?n.s.slice(0,4000):'Text';
+      r.s=typeof n.s==='string'?n.s.slice(0,20000):'Text';
       bimTsKeep(n,r);   /* __acad3dV418: its size, weight, align and colour, and the settings of a set text */
       r.fit=(n.fit==='auto-w'||n.fit==='fixed')?n.fit:'auto-h';
       /* __acad3dV175a: a live text's binding, its overrides and the source's words when each was made; never its value (D8) */
@@ -119,6 +120,7 @@ import { bimMkKeep } from './page-markup.js';
         else delete r.ov;
       }
     }
+    bimFwKeep(n,r);if(r.nx)r.fit='fixed';   /* __acad3dV423 */
     if(n.t==='image'){
       r.src=typeof n.src==='string'&&/^h[0-9a-f]{16}$/.test(n.src)?n.src:'';
       r.fit=(n.fit==='fit'||n.fit==='tile')?n.fit:'fill';
@@ -334,7 +336,7 @@ import { bimMkKeep } from './page-markup.js';
   function bimBobOnLayer(id){
     var P=A3D.pres,n=0;
     if(!P||!Array.isArray(P.boards))return 0;
-    P.boards.forEach(function(B){(B&&Array.isArray(B.objs)?B.objs:[]).forEach(function(o){var ly=bimBobLayer(o);if(ly&&ly.id===id)n++;});});
+    P.boards.concat(P.mp||[]).forEach(function(B){(B&&Array.isArray(B.objs)?B.objs:[]).forEach(function(o){var ly=bimBobLayer(o);if(ly&&ly.id===id)n++;});});
     return n;
   }
 export {

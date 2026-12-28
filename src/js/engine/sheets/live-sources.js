@@ -20,6 +20,7 @@ import { bimBdsToday } from './board-design.js';
 import { bimTbField } from './title-block.js';
 import { bimTbAll, bimTbHas, bimTbOf, bimTbOwnValue } from './title-block-run.js';
 import { bimRvNow } from './revisions-run.js';
+import { bimPxNumberOf } from './page-parents.js';
 
   /* ================= __acad3dV175a: live text on a board, its sources =================
      docs/research/research-presentation-live.md, 4.2, 5.1 (b) and part 7; docs/work-orders/v175/SPEC.md.
@@ -33,7 +34,7 @@ import { bimRvNow } from './revisions-run.js';
   function bimLiveKeys(){
     return [['project.name','Project name','text','Project'],['project.client','Client','text','Project'],
       ['project.drawnBy','Drawn by','text','Project'],['project.checkedBy','Checked by','text','Project'],['date','Today\'s date','text','Project'],
-      ['board.name','Board name','text','Board'],['board.number','Board number','count','Board'],['board.count','Boards and sheets in the set','count','Board'],
+      ['board.name','Board name','text','Board'],['board.number','Board number','count','Board'],['board.count','Boards and sheets in the set','count','Board'],['board.page','Page number','text','Board'],
       ['sheet.number','Sheet number','text','Board'],['sheet.issued','Date of issue','text','Board'],['sheet.kind','Document type','text','Board'],['sheet.rev','Revision','text','Board'],['sheet.revdate','Revision date','text','Board'],   /* __acad3dV419 */
       ['gfa','Gross floor area','area','Building'],['gba','Gross building area','area','Building'],['nsa','Net sellable area','area','Building'],
       ['units','Homes','count','Building'],['height','Height','len','Building'],['storeys','Storeys','count','Building'],['far','Floor area ratio','ratio','Building'],['cover','Site coverage','pct','Building'],   /* __acad3dV367 */
@@ -147,6 +148,7 @@ import { bimRvNow } from './revisions-run.js';
     if(key==='date')return bimLiveOk(bimBdsToday());
     if(key==='board.name')return B?bimLiveOk(bimBoardLabel(B)):bimLiveNone('Not on a board');
     if(key==='board.number'){i=B?bimPresIndex(B.id):-1;return i>=0?bimLiveOk(i+1):bimLiveNone('This board is not in the set');}
+    if(key==='board.page')return B?bimLiveOk(bimPxNumberOf(B)):bimLiveNone('Not on a page');   /* __acad3dV423 */
     if(key==='board.count')return bimLiveOk(bimPresSeq().length);
     if(key==='sheet.number'){i=bimTbOf(B);return bimLiveTextOf((i&&i.num)||(B&&B.num),'Sheet number');}   /* __acad3dV419 */
     if(key==='sheet.issued'){i=bimTbOf(B);return bimLiveOk((i&&i.dt)||bimBdsToday());}

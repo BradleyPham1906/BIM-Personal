@@ -199,6 +199,6 @@ import { bimVlIn, bimVlOf } from './view-layers-run.js';
     return '';
   }
 export {
-  A3D_BMAP, bimBmapBar, bimBmapCreditText, bimBmapFit, bimBmapHtml, bimBmapNiceDen, bimBmapSources,
-  bimBmapTiles
+  A3D_BMAP, bimBmapBar, bimBmapCreditText, bimBmapFit, bimBmapFrameOf, bimBmapHtml, bimBmapLegendRows,
+  bimBmapNiceDen, bimBmapSources, bimBmapTiles
 };

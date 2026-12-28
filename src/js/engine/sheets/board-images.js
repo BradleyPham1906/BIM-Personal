@@ -90,7 +90,7 @@ import { bimIdbGet, bimIdbPut, bimIdbPutMany } from '../core/idb-store.js';
   function bimBimgUsed(){
     var out=[],P=A3D.pres;
     if(!P||!Array.isArray(P.boards))return out;
-    P.boards.concat(P.tb?P.tb.d:[]).forEach(function(B){   /* __acad3dV419: and its title blocks */
+    P.boards.concat(P.tb?P.tb.d:[],P.mp||[]).forEach(function(B){   /* __acad3dV419: and its title blocks */
       if(B&&Array.isArray(B.objs))B.objs.forEach(function(n){if(n.t==='image'&&n.src&&out.indexOf(n.src)<0)out.push(n.src);});
     });
     return out;

@@ -18224,3 +18224,12 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A text with `ro` 90 or 270 is turned; its box is as it stands on the page. `bimTsLines` swaps width and height, so anything that sets text through it follows.
 - Revisions are the project's (`A3D.pres.rv`); the sheet has ids. `bimRvOf(board)` is the one place that says which a sheet has, clouds included.
 - A class name was used twice: a sheet's title block was `a3d-tb`, also the app's old toolbar, whose rules on the clean screen narrowed a wide one and put it in front. Search `src/css` for a name before using it. A `window.__a3d` name too: `__a3dRv` was taken.
+
+## Phase 423 (V423) - Parent pages, guides, bleed, and text that flows (2026-12-28)
+
+- `docs/work-orders/v423/`. What a sheet draws is `bimPxObjs(board)`: its parent's things first, marked `pm`, then its own. Whatever draws or prints a page asks that; whatever changes one uses `B.objs` or `bimBdeWork()`. It is kept until `A3D_REV` moves, so a change made without `savePaper()` or `saveSoon()` does not show.
+- Parent pages are in `A3D.pres.mp`, not in the set: `bimBoardById` finds them, `bimPresSeq` does not have them. A sweep over every page (pictures used, layers, styles) uses `bimPxAll()`.
+- A story's words are its first frame's. `bimFwHead(W,n)` gives the frame to change, as a copy when it is on another sheet; `bimBdeCommit` puts it back. `bimFwOf` gives a frame's lines, or null when `bimTsLines` is enough.
+- After anything that takes objects away, `bimFwMend(chains before)`, or a story ends where the frame was.
+- `W.set` on the work of `bimBdeWork()` changes the sheet's own fields in the same undo step.
+- `clipPath` ids are the whole document's: in a printed set each page's need their own.

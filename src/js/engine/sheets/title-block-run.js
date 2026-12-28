@@ -29,6 +29,7 @@ import {
 } from './title-block.js';
 import { bimRvFill, bimRvMarks, bimRvNow, bimRvPick } from './revisions-run.js';
 import { bimTbEntry } from './title-block-list.js';
+import { bimPxIs } from './page-parents.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
 /* title-block-run.js -- V419 (docs/work-orders/v419/SPEC.md): title blocks on the page: the set's designs read and drawn, the same for the
@@ -263,6 +264,7 @@ function bimTbSheets(){return bimPresData().boards.filter(function(B){return B.d
 /* spec: d:tb1 of the set, s:side to start from, l:fam-... of the library. all: every drawing sheet, and those made later */
 function bimTbUse(spec,all){
   var k=spec.charAt(0),key=spec.slice(2),plain=k==='s'&&(key==='iso'||key==='us'),here=A3D_CLB.open?bimBoardById(A3D_CLB.cid):null,L=all?bimTbSheets():here&&bimPgBoardPage(here)?[here]:[],d,ly=(bimLayerById(A3D.activeLayer)||bimLayerZero()).id,T;
+  if(here&&!all&&bimPxIs(here)){a3dToast('A title block is a sheet\'s own, with its number: put it on the sheets');return false;}   /* __acad3dV423 */
   if(!L.length){a3dToast('Open a sheet first');return false;}
   pushUndo();
   d=k==='d'?bimTbById(key):plain?bimTbStart(key):bimTbMake(k,key);

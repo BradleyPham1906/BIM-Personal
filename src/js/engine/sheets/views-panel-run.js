@@ -11,7 +11,6 @@ import { bimResolveViewportSource, bimSheetViewRefresh } from './sheets.js';
 import { bimSheetOnScreen } from './present.js';
 import { bimLayoutNew } from './layout-tabs.js';
 import { bimLoOpenSheet } from './layout-open.js';
-import { bimPresData } from './boards.js';
 import { bimBrdEditing, bimBrdRec } from './board-figures.js';
 import { bimBrdRedraw } from './board-edit.js';
 import { bimBobBox, bimBobFind } from './board-objects.js';
@@ -27,6 +26,7 @@ import {
 import { bimTbRoom, bimTbWhole } from './title-block-run.js';
 import { bimTbeEnd } from './title-block-edit.js';
 import { bimTbDrop, bimTbListPress } from './title-block-list.js';
+import { bimPxAll } from './page-parents.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
 /* views-panel-run.js -- V394 (docs/work-orders/v394/SPEC.md): a view dragged from the list in Presentation onto the sheet, or placed by a press;
@@ -52,7 +52,7 @@ function bimVdHtml(){
 function bimVdWord(n){return n?'Update '+n+' view'+(n===1?'':'s'):'Update all views';}
 /* every placed view, on drawing sheets, boards and plain sheets: fn(view, sheet) */
 function bimVdEach(fn){
-  bimPresData().boards.forEach(function(B){(B.objs||[]).forEach(function(n){if(n.t==='map')fn(n,B);});});
+  bimPxAll().forEach(function(B){(B.objs||[]).forEach(function(n){if(n.t==='map')fn(n,B);});});
   A3D.sheets.forEach(function(s){s.viewports.forEach(function(v){if(v.kind!=='schedule')fn(v,s);});});
 }
 /* the views chosen on the open sheet */

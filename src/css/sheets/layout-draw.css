@@ -61,7 +61,7 @@ body.a3d-drafting #a3d-navbar{display:none!important}
 /* V418: text in a frame, and the mark of words that do not fit */
 .a3d-ldr-write.fr{white-space:pre-wrap;overflow-wrap:anywhere}
 .a3d-ts-over{zoom:calc(1/var(--z,1));position:absolute;right:-8px;bottom:9px;width:14px;height:14px;box-sizing:border-box;border:1px solid #c62828;background:#fff;color:#c62828;font:700 12px/11px sans-serif;text-align:center}
-.a3d-clb.prt .a3d-ts-over{display:none}
+.a3d-clb.prt .a3d-ts-over,.a3d-ts-over[hidden]{display:none}
 @media print{.a3d-ts-over{display:none!important}}
 /* V418: the row beside an open panel: More stays in reach at its end */
 .a3d-clb.w-m .a3d-ldr-bar{gap:4px}

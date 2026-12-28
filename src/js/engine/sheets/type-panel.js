@@ -21,6 +21,9 @@ import { bimBdeCommit, bimBdeSel, bimBdeSelect, bimBdeWork } from './board-desig
 import { bimBdePageDlg } from './board-design-tools.js';
 import { A3D_LDR } from './layout-view.js';
 import { bimTbePropsHtml } from './title-block-edit.js';
+import { bimPxAll } from './page-parents.js';
+import { bimPxListen, bimPxPropsHtml } from './page-guides.js';
+import { bimFwHead, bimFwIn, bimFwListen, bimFwOf, bimFwPropsHtml } from './type-flow-run.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
 /* type-panel.js -- V418 (docs/work-orders/v418/SPEC.md): a text's settings in Properties, and the Styles tab beside it. A control says what it
@@ -28,7 +31,8 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
 /* the Styles tab is offered while a sheet or a board is drawn on */
 function bimTsCan(){return A3D_CLB.open&&bimBrdEditing()&&!!bimBrdRec();}
 function bimTsTabOn(){return A3D_TS.tab&&bimTsCan();}
-function bimTsTexts(W){return W?bimBdeSel(W).map(function(id){return bimBobFind(W.objs,id).n;}).filter(function(n){return n.t==='text';}):[];}
+/* __acad3dV423: of linked frames, the one that has the words */
+function bimTsTexts(W){return W?bimBdeSel(W).map(function(id){return bimBobFind(W.objs,id).n;}).filter(function(n){return n.t==='text';}).map(function(n){return bimFwHead(W,n);}).filter(function(n,i,L){return L.indexOf(n)===i;}):[];}
 /* the words chosen in the one text selected, while they still stand there: {id, a, b, t}, or null */
 function bimTsAt(W){
   var q=A3D_TS.at,T=bimTsTexts(W);
@@ -65,17 +69,19 @@ function bimTsFontList(){
     (window.queryLocalFonts&&!A3D_TS.fonts?'<div class="a3d-pnote">'+bimTsAct('fonts','Fonts on this computer','Puts the fonts installed here in the list')+'</div>':'');
 }
 /* a text's groups in Properties; S: the ids selected, all of them texts */
-function bimTsPropsHtml(n,S,wordsRow){
-  var St=bimTsStyles(),own=bimTsOwn(n),k=bimTsOf({t:'text',ps:n.ps,fs:n.fs,fw:n.fw,al:n.al,col:n.col,ff:n.ff,it:n.it,un:n.un,up:n.up,lh:n.lh,ls:n.ls,ti:n.ti,sb:n.sb,sa:n.sa},0,St),g,h='',R,W2=S.length>1,mix=n.pp||n.rr,opt;
+function bimTsPropsHtml(n0,S,wordsRow,W){
+  var n=bimFwHead(W,n0),C=bimFwIn(W,n0),St=bimTsStyles(),own=bimTsOwn(n),k=bimTsOf({t:'text',ps:n.ps,fs:n.fs,fw:n.fw,al:n.al,col:n.col,ff:n.ff,it:n.it,un:n.un,up:n.up,lh:n.lh,ls:n.ls,ti:n.ti,sb:n.sb,sa:n.sa},0,St),g,h='',R,W2=S.length>1,mix=n.pp||n.rr,opt;
   opt=function(v,t){return '<option value="'+v+'"'+((n.ps||'')===v?' selected':'')+'>'+bimEsc(t)+'</option>';};
   if(!W2&&wordsRow)h+=bimPropGroup('Words',wordsRow);
   g=bimPropRow('Paragraph style','<select data-tsf="ps">'+opt('','None')+St.p.map(function(q){return opt(q.id,q.nm);}).join('')+'</select>')+bimTsRows(k,own,false)+bimTsFontList()+
     (own.length?'<div class="a3d-pnote">\u2022 is set here, over its style. '+bimTsAct('clear','Clear changes','Only its style is left')+'</div>':'')+
     (mix?'<div class="a3d-pnote">Some of it has a style of its own, which these leave alone. '+bimTsAct('plain','Take those off')+'</div>':'');
   h+='<div data-tsfor="sel">'+bimPropGroup('Type',g)+'</div>';
-  g=bimPropRow('Box','<select data-bdf="fit">'+[['auto-w','As wide as its words'],['auto-h','As high as its words'],['fixed','Fixed size']].map(function(q){return '<option value="'+q[0]+'"'+(n.fit===q[0]?' selected':'')+'>'+q[1]+'</option>';}).join('')+'</select>');
+  n=n0;
+  g=C?'':bimPropRow('Box','<select data-bdf="fit">'+[['auto-w','As wide as its words'],['auto-h','As high as its words'],['fixed','Fixed size']].map(function(q){return '<option value="'+q[0]+'"'+(n.fit===q[0]?' selected':'')+'>'+q[1]+'</option>';}).join('')+'</select>');
   if(n.fit!=='auto-w')g+=bimPropRow('Columns',bimTsNum('cols',n.cols||1,1,1,6))+(n.cols>1?bimPropRow('Gap (mm)',bimTsNum('gut',n.gut,1,0,200)):'');
-  if(!W2&&n.fit==='fixed'&&bimTsIs(n)){R=bimTsLines(n);if(R.over)g+='<div class="a3d-pnote a3d-tswarn">'+R.over+' line'+(R.over===1?' does':'s do')+' not fit. Make the frame larger, or the text smaller.</div>';}
+  if(!W2)g+=bimFwPropsHtml(n,W);
+  if(!W2&&!C&&n.fit==='fixed'&&bimTsIs(n)){R=bimBobFind(W.B.objs||[],n.id);R=(R&&bimFwOf(R.n,W.B))||bimTsLines(n);if(R.over)g+='<div class="a3d-pnote a3d-tswarn">'+R.over+' line'+(R.over===1?' does':'s do')+' not fit. Make the frame larger, or the text smaller.</div>';}
   return h+'<div data-tsfor="sel">'+bimPropGroup('Text frame',g)+'</div>';
 }
 /* nothing selected on a sheet: the page */
@@ -84,7 +90,7 @@ function bimTsPageHtml(){
   if(B.tbed)return bimTbePropsHtml();   /* __acad3dV419 */
   return '<div class="a3d-ptypehd"><div class="a3d-ptypetx"><div class="a3d-ptypename">'+bimEsc((B.num?B.num+' ':'')+(B.name||'Untitled'))+'</div><div class="a3d-ptypesub">The page</div></div></div>'+
     bimPropGroup('Page',bimPropText('Size',pg.label,true)+'<div class="a3d-pnote">'+bimTsAct('page','Page size and title block\u2026')+'</div>')+
-    '<div class="a3d-pnote">Click something on the page to change it.</div>';
+    bimPxPropsHtml(B)+'<div class="a3d-pnote">Click something on the page to change it.</div>';
 }
 /* ---- the Styles tab ---- */
 function bimTsTabHtml(){
@@ -116,14 +122,14 @@ function bimTsTabHtml(){
 function bimTsStylesSet(St,lose){
   var P=bimPresData(),old=bimTsStyles();
   pushUndo();
-  P.boards.forEach(function(B){
+  bimPxAll().forEach(function(B){
     if(!B.objs)return;
     if(lose)B.objs=B.objs.map(function(n){return bimTsLose(n,lose[0],lose[1],old);});
   });
   P.styles=bimTsStylesValid(St);
-  P.boards.forEach(function(B){
+  bimPxAll().forEach(function(B){
     if(!B.objs)return;
-    bimTsSync(B.objs);
+    bimTsSync(B.objs,B);
     if(B.lay)bimBobLayApply(B,bimBdsFigBoxer(B.figs||[]),bimBobFigMover(B.figs||[]),false);
   });
   savePaper();bimBrdRedraw();bimPresPanelRefresh();refreshProps();
@@ -138,7 +144,7 @@ function bimTsPut(where,o){
     for(k in o)if(o[k]===null)delete q[k];else q[k]=o[k];
     bimTsStylesSet(St);return;
   }
-  W=bimBdeWork();T=bimTsTexts(W);
+  W=bimBdeWork();T=o.cols!==undefined||o.gut!==undefined?bimBdeSel(W).map(function(id){return bimBobFind(W.objs,id).n;}).filter(function(n){return n.t==='text';}):bimTsTexts(W);
   if(!T.length)return;
   T.forEach(function(n){for(k in o)if(o[k]===null)delete n[k];else n[k]=o[k];});
   bimBdeCommit(W,null,bimBdeSel(W));
@@ -157,7 +163,7 @@ function bimTsGiveNow(k,id){
   if(E){
     a=E.el.selectionStart;b=E.el.selectionEnd;
     oid=E.end(true);
-    if(oid){bimBdeSelect([oid]);W=bimBdeWork();n=bimBobFind(W.objs,oid).n;b=Math.min(b,n.s.length);a=Math.min(a,b);at={id:oid,a:a,b:b,t:n.s.slice(a,b)};A3D_TS.at=at;}
+    if(oid){bimBdeSelect([oid]);W=bimBdeWork();n=bimFwHead(W,bimBobFind(W.objs,oid).n);b=Math.min(b,n.s.length);a=Math.min(a,b);at={id:n.id,a:a,b:b,t:n.s.slice(a,b)};A3D_TS.at=at;}
   }
   W=bimBdeWork();T=bimTsTexts(W);
   if(!at)at=bimTsAt(W);
@@ -241,6 +247,7 @@ function bimTsFontsAsk(){
 function bimTsWire(body){
   if(!body||body.getAttribute('data-tswired'))return;
   body.setAttribute('data-tswired','1');
+  bimPxListen(body);bimFwListen(body);   /* __acad3dV423 */
   function where(e){var w=e.closest('[data-tsfor]');return w?w.getAttribute('data-tsfor'):'sel';}
   /* a press on a button leaves the cursor in the words being written, so what is chosen there is what it is for */
   (body.closest('#a3d-propssec')||body).addEventListener('mousedown',function(ev){if(A3D_LDR.edit&&ev.target.closest('button'))ev.preventDefault();});

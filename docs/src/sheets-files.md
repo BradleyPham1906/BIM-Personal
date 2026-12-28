@@ -116,6 +116,29 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - When they do not all fit, the oldest are left out: make the table higher in **Edit title block**. **Revision** and **Revision date**
   are fields too, for the last one on the sheet.
 
+## Parent pages
+
+What should be on every sheet goes on a parent page: a line, a logo, the page number.
+
+- **Make one:** in the Presentation panel open **Parent pages** and press **New parent page**. Draw on it as on a sheet. **Put it on every sheet**, in Properties, gives it to all of them and to new ones. **Done** goes back.
+- **On one sheet:** with nothing selected, pick its **Parent page** in Properties.
+- **Change something of it on one sheet:** double-click it and choose **Change it on this sheet only**. **Put back**, in Properties, undoes that at any time.
+- **Page number:** **Add the page number** on a parent page, or **More**, **Page number** on a sheet. Under **Page number** in Properties a sheet can start anew, in numbers, roman numerals or letters.
+
+## Margins, guides and bleed
+
+With nothing selected, Properties has them all. None of the lines print, and the drawing tools catch them.
+
+- **Margins and columns:** type them. A sheet has its parent page's until you change them.
+- **Guides:** turn on **Rulers** and drag a guide from one. Drag it to move it; drop it back on the ruler to remove it. **Locked** keeps them where they are.
+- **Bleed:** how far a picture runs past the edge, for the whole set, with **Crop marks**. The printed paper is that much larger.
+
+## Text through several frames
+
+- **Go on in another frame:** select a text frame. A red **+** at its right side means there is more text. Press it, then draw a frame or press another text, on this sheet or another one. Esc puts the text down.
+- Type in any of the frames: it is one text. The small arrows at their sides go to the frame before and after. **Unlink** is in Properties.
+- **Text around a picture:** select the picture or shape, and under **Text wrap** choose round its box, round its shape, or no text beside it, and how far off.
+
 ## Type and styles
 
 The panel at the right has two tabs beside a sheet: **Properties** and **Styles**.

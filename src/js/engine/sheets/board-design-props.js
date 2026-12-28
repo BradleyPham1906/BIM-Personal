@@ -26,6 +26,7 @@ import { bimTbAll, bimTbPropsHtml } from './title-block-run.js';
 import { bimRvProps } from './revisions-run.js';
 import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
 import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
+import { bimFwHead, bimFwIn, bimFwListen, bimFwWrapHtml } from './type-flow-run.js';
 
   /* ================= __acad3dV174a: a board's objects in the Layers tab and the Properties panel =================
      No panel of their own (the owner, 2026-11-08): a board's objects are listed in the Layers tab under the layer
@@ -90,7 +91,7 @@ import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
     if(!bimBdsPres())g+='<div class="a3d-pnote">Transparency and blend modes show in the Presentation appearance (Pres in the status bar) and in Present.</div>';
     if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='map';}))h+=bimVlPropsHtml();   /* __acad3dV420 */
     if(!W.B.tbed)h+=bimPropGroup('Graphics',g);   /* __acad3dV419: a title block is on one layer */
-    if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='text';}))h+=bimTsPropsHtml(n,S,n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="4000">'+bimEsc(W.B.tbed?bimTbWords(n.s,bimTbAll()):n.s)+'</textarea>'));   /* __acad3dV418 */
+    if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='text';}))h+=bimTsPropsHtml(n,S,bimFwIn(W,n)?bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="20000">'+bimEsc(bimFwHead(W,n).s)+'</textarea>'):n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="20000">'+bimEsc(W.B.tbed?bimTbWords(n.s,bimTbAll()):n.s)+'</textarea>'),W);   /* __acad3dV418 */
     if(S.length===1){
       g='';
       if(n.t==='fig'){
@@ -125,6 +126,7 @@ import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
       if(g)h+=bimPropGroup('Other',g);
       h+=bimLvPropsHtml(n,W)+bimLbdPropsHtml(n);   /* __acad3dV175b */   /* __acad3dV175a: a text's fields, its override, Reset and Unlink */
     }
+    h+=bimFwWrapHtml(n,W);   /* __acad3dV423 */
     /* __acad3dV174b: align, distribute and tidy the selection; one object aligns to the page */
     h+=bimPropGroup('Arrange','<div class="a3d-bdeacts" role="group" aria-label="Align">'+bimBdeBtn('al-left','Left','Align left edges')+bimBdeBtn('al-hcenter','Centre','Align centres across')+
       bimBdeBtn('al-right','Right','Align right edges')+bimBdeBtn('al-top','Top','Align top edges')+bimBdeBtn('al-vcenter','Middle','Align middles')+bimBdeBtn('al-bottom','Bottom','Align bottom edges')+'</div>'+
@@ -187,6 +189,7 @@ import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
   function bimBdePropsWire(body){
     if(!body||body.getAttribute('data-bdewired'))return;
     body.setAttribute('data-bdewired','1');
+    bimFwListen(body);   /* __acad3dV423 */
     bimVlListen(body);   /* __acad3dV420 */
     body.addEventListener('click',function(ev){
       var a=ev.target&&ev.target.closest?ev.target.closest('[data-bdact]'):null,v,r;

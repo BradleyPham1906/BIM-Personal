@@ -8,6 +8,7 @@ import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimLyNumberValid } from './layouts.js';
 import { bimBoardById, bimBoardHtmlFor, bimBoardName } from './boards.js';
 import { bimBrdWorking } from './board-edit.js';
+import { bimPxKeep } from './page-setup.js';
 import { bimBobLayValid, bimBobValid } from './board-objects.js';
 import { bimPgBoardPage, bimPgValid } from './page-sizes.js';
 import { bimDbFig, bimDbFigs, bimDbWhy } from './design-boards.js';
@@ -117,7 +118,7 @@ import { bimTbeRec } from './title-block-edit.js';
     if(r.objs&&b){var Pg=bimPgValid(b.page);if(Pg)r.page=Pg;else if(b.pageOff===true)r.pageOff=true;}   /* __acad3dV174c: its page, or none by choice */
     if(b&&typeof b.num==='string'){var Nm=bimLyNumberValid(b.num);if(Nm)r.num=Nm;}   /* __acad3dV175c: its number as a layout */
     if(r.kind==='custom'&&b&&b.drawing===true)r.drawing=true;   /* __acad3dV175c WO-18: a drawing layout (D4) */
-    return r;
+    return r.drawing?bimPxKeep(r,b):r;   /* __acad3dV423 */
   }
   /* ---- the figures, read from the boards ---- */
   /* a board drawn as it always is, its cards kept: {html, figs:{f:{cls,title,dek,body,src} or {kpis}}, order, notes} */

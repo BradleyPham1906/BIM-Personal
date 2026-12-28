@@ -24,6 +24,9 @@ import { bimMkIs } from './page-markup.js';
 import {
   A3D_MK, bimMkInkOn, bimMkInkTo, bimMkInkUp, bimMkMake, bimMkPreview, bimMkScale, bimMkSvg, bimMkValue
 } from './page-markup-run.js';
+import { bimPxAsk, bimPxAt, bimPxRelease } from './page-parents.js';
+import { A3D_PXG, bimPxDown, bimPxMarks, bimPxMove, bimPxTip, bimPxUp } from './page-guides.js';
+import { bimFwMarks, bimFwPortAt, bimFwPress } from './type-flow-run.js';
 
 /* layout-point.js -- the pointer and the fingers on a sheet, and what is drawn over it: the preview, the point caught, the grips, the box
    (docs/work-orders/v390/SPEC.md). board-design-edit.js asks these first; false gives the press to it, which selects and moves as on a board. */
@@ -49,6 +52,7 @@ function bimLdrDown(ev){
   if(!bimLdrOn())return false;
   if(!t||!t.closest||!t.closest('.a3d-ldr-stage'))return !!(t&&t.closest&&t.closest('.a3d-ldr'));
   if(t.closest('textarea'))return true;
+  if(t.closest('[data-pxr]')){if(P.edit)P.edit.end(true);if(P.tool!=='select')bimLdrTool('select');bimPxDown(ev,bimLdrMm(ev));bimLdrCap(ev);ev.preventDefault();return true;}   /* __acad3dV423: a guide pulled from a ruler */
   if(P.edit)P.edit.end(true);
   try{bimLdrPaper().focus({preventScroll:true});}catch(e){}
   if(finger){P.touch[ev.pointerId]=[ev.clientX,ev.clientY];if(Object.keys(P.touch).length===2){P.pan=P.down=P.grip=null;A3D_MK.ink=null;bimBdeDragOff();P.pinch=bimLdrPinch();bimLdrCap(ev);return true;}}
@@ -68,9 +72,12 @@ function bimLdrDown(ev){
     else P.pan={id:ev.pointerId,x:ev.clientX,y:ev.clientY,x0:P.x,y0:P.y};
     ev.preventDefault();return true;
   }
+  if(ev.shiftKey&&(ev.ctrlKey||ev.metaKey)&&(g=bimPxAt(ev))){ev.preventDefault();bimPxRelease([g]);return true;}   /* __acad3dV423: the parent page's, for this sheet alone */
+  if((g=bimFwPortAt(ev,p))){ev.preventDefault();P.port=ev.pointerId;bimLdrCap(ev);bimFwPress(g);return true;}
   if((g=bimLdrGripAt(ev))){P.grip=g;g.pid=ev.pointerId;bimLdrCap(ev);ev.preventDefault();return true;}
   g=bimLdrTbSel();P.tbp=g&&!ev.shiftKey&&bimLdrObjAt(ev)===g.id?[ev.clientX,ev.clientY,g.id]:null;   /* __acad3dV419: a click on the title block already selected is for a value */
   if((g=bimLdrObjAt(ev))&&t.closest('[data-bde]')&&bimBdePickable(bimBdeWork(),g))return false;
+  if(bimPxDown(ev,p)){bimLdrCap(ev);ev.preventDefault();return true;}   /* __acad3dV423 */
   if(finger){P.pan={id:ev.pointerId,x:ev.clientX,y:ev.clientY,x0:P.x,y0:P.y,tap:true};bimLdrCap(ev);return true;}
   P.box={id:ev.pointerId,a:p,b:p,add:ev.shiftKey};bimLdrCap(ev);ev.preventDefault();
   return true;
@@ -93,6 +100,7 @@ function bimLdrMove(ev){
   }
   if(!bimLdrStage())return false;
   p=bimLdrMm(ev);
+  if(bimPxMove(ev,p))return true;   /* __acad3dV423 */
   if(A3D_MK.ink){if(A3D_MK.ink.id===ev.pointerId){bimMkInkTo(p);bimLdrOverlay();}return true;}   /* __acad3dV421 */
   if(P.grip&&P.grip.pid===ev.pointerId){
     q=bimLdrTake(p,P.grip.at,P.grip.at);P.grip.moved=true;P.grip.n=bimLdrGripTo(P.grip.n0,P.grip.i,q);
@@ -110,6 +118,8 @@ function bimLdrUp(ev){
   var P=A3D_LDR,D,W,f,p,L,fb;
   if(!bimLdrOn())return false;
   delete P.touch[ev.pointerId];
+  if(bimPxUp(ev))return true;   /* __acad3dV423 */
+  if(P.port===ev.pointerId){P.port=null;return true;}
   if(P.tbp)setTimeout(function(){bimLdrTbClick(ev);},60);   /* a value kept by this press drew the sheet again, and then no click comes */
   if(P.pinch){if(!Object.keys(P.touch).length)P.pinch=null;return true;}
   if(P.pan&&P.pan.id===ev.pointerId){D=P.pan;P.pan=null;if(D.tap&&!D.moved&&A3D_BDE.sel.length){bimBdeSelect([]);bimLdrOverlay();}return true;}
@@ -135,7 +145,7 @@ function bimLdrUp(ev){
   }
   return P.tool!=='select';
 }
-function bimLdrLost(){var P=A3D_LDR;P.pan=P.drag=P.grip=P.box=P.down=P.pinch=A3D_MK.ink=null;P.touch={};if(P.pend)bimLdrKeepView();bimLdrOverlay();}
+function bimLdrLost(){var P=A3D_LDR;A3D_PXG.drag=null;P.port=null;P.pan=P.drag=P.grip=P.box=P.down=P.pinch=A3D_MK.ink=null;P.touch={};if(P.pend)bimLdrKeepView();bimLdrOverlay();}
 /* a double click: into a viewport, or out of it; a text's words */
 function bimLdrDbl(ev){
   if(A3D_LDR.edit)return;   /* its second click opened a value */
@@ -146,7 +156,7 @@ function bimLdrDbl(ev){
   p=bimLdrMm(ev);
   if(P.vp){F=bimLdrFrame(P.vp);if(!F||!bimLdrIn(F,p))bimLdrLeave();return;}
   e=bimLdrObjAt(ev);W=bimBdeWork();f=e&&bimBobFind(W.objs,e);
-  if(!f)return;
+  if(!f){bimPxAsk(ev);return;}   /* __acad3dV423 */
   if(f.n.t==='map')bimLdrEnter(f.n.id);
   else if(f.n.t==='mk'&&f.n.k==='call'&&bimBdePickable(W,f.n.id))bimLdrWrite([f.n.x,f.n.y],f.n.id);   /* __acad3dV421 */
   else if(f.n.t==='text'&&(!f.n.bind||W.B.tbed)&&bimBdePickable(W,f.n.id))bimLdrWrite([f.n.x,f.n.y],f.n.id);
@@ -178,6 +188,7 @@ function bimLdrOverlay(){
   o.setAttribute('viewBox','0 0 '+pg.w+' '+pg.h);
   function ln(a,b,c){h+='<line class="'+(c||'pv')+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke-width="'+1.5*u+'"/>';}
   function box(b,c,w){h+='<rect class="'+c+'" x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" stroke-width="'+(w||1.5)*u+'"'+(c==='cross'?' stroke-dasharray="'+5*u+' '+4*u+'"':'')+'/>';}
+  h=bimPxMarks(u);   /* __acad3dV423 */
   if(P.vp&&(F=bimLdrFrame(P.vp)))box(F,'vp',4);
   W=A3D_BDE.sel.length===1&&!P.vp?bimBdeWork():null;f=W&&bimBobFind(W.objs,A3D_BDE.sel[0]);
   if(P.grip&&P.grip.moved){
@@ -192,6 +203,9 @@ function bimLdrOverlay(){
     P.at=P.grip.n.t==='dim'?null:bimLdrGrips(n)[P.grip.i]||null;
   }else if(f&&!A3D_BDE.drag&&bimBdePickable(W,f.n.id))bimLdrGrips(f.n).forEach(function(g){h+='<rect class="grip" x="'+(g[0]-4.5*u)+'" y="'+(g[1]-4.5*u)+'" width="'+9*u+'" height="'+9*u+'" stroke-width="'+u+'"/>';});
   if(f&&f.n.t==='tblock'&&!A3D_BDE.drag&&!P.grip&&!P.edit)h=bimTbMarks(f.n,W.B,u)+h;   /* __acad3dV419 */
+  q=f&&f.n.t==='text'&&!A3D_BDE.drag&&!P.grip&&!P.edit?bimFwMarks(f.n,W,u):'';h+=q;   /* __acad3dV423: its own mark takes the place of the one that says there is more */
+  S=q?f.n.id:null;d.querySelectorAll('.a3d-ts-over').forEach(function(e){var b=e.closest('[data-bde]');e.hidden=!!S&&!!b&&b.getAttribute('data-bde')===S;});
+  if(A3D_PXG.drag){q=bimPxTip();if(q){t=q.t;P.at=q.p;}}
   if(P.box)box({x:Math.min(P.box.a[0],P.box.b[0]),y:Math.min(P.box.a[1],P.box.b[1]),w:Math.abs(P.box.a[0]-P.box.b[0]),h:Math.abs(P.box.a[1]-P.box.b[1])},P.box.b[0]>=P.box.a[0]?'win':'cross');
   p=P.pts;q=P.at;
   if(P.tool!=='select'&&p.length){
