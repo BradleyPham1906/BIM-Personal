@@ -24,6 +24,7 @@ import { bimVd3d, bimVdSig } from './views-panel.js';
 import { bimTbWords } from './title-block.js';
 import { bimTbAll, bimTbPropsHtml } from './title-block-run.js';
 import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
+import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
 
   /* ================= __acad3dV174a: a board's objects in the Layers tab and the Properties panel =================
      No panel of their own (the owner, 2026-11-08): a board's objects are listed in the Layers tab under the layer
@@ -77,6 +78,7 @@ import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
     h='<div class="a3d-ptypehd"><div class="a3d-ptypetx"><div class="a3d-ptypename">'+bimEsc(S.length>1?S.length+(W.B.drawing?' objects':' board objects'):bimBdeName(n,W))+'</div>'+
       '<div class="a3d-ptypesub">'+bimEsc(S.length>1?(W.B.drawing?'On the sheet':'On the board'):W.B.drawing&&K?K[1]+' on the sheet':'Board '+(K?K[1].toLowerCase():n.t))+'</div></div></div>';
     if(S.length===1&&n.t==='tblock')h+=bimTbPropsHtml(n,W);   /* __acad3dV419: its fields first */
+    if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='mk';}))h+=bimMkPropsHtml(n,S);   /* __acad3dV421 */
     ly=bimLayerById(lyId);
     lt=ly&&isFinite(ly.transparency)?Math.min(90,+ly.transparency):0;lb=bimBobBlend(bimLayerBlend(ly));
     trs=same('tr')&&typeof n.tr==='number'?n.tr:'';
@@ -109,6 +111,7 @@ import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
       g+=bimBdeMapProps(n,W);   /* __acad3dV174d */
       if(n.t==='poly')g+=bimBdeNum('Sides','n',n.n,1,3,60);
       if(n.t==='star')g+=bimBdeNum('Points','n',n.n,1,3,60)+bimBdeNum('Inner (%)','ri',n.ri*100,1,5,95);
+      if(n.t==='mk')g+=bimMkLook(n,bimBdeNum,bimBdeCol);   /* __acad3dV421 */
       if(n.t==='pline')g+=bimBdeChk('Closed','cl',n.cl);   /* __acad3dV390 */
       if(n.t==='dim')g+=bimPropText('Measures',bimLdrDimText({dk:n.dk,off:n.off,x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fr:n.fr,ky:n.ky})+(n.den>1?' at 1:'+n.den:' on the paper'),true)+
         bimPropRow('Direction','<select data-bdf="dk">'+bimBdeOpt('al','Along',n.dk)+bimBdeOpt('h','Across',n.dk)+bimBdeOpt('v','Up',n.dk)+'</select>')+bimBdeNum('Line stands off (mm)','off',n.off,1)+
@@ -125,7 +128,7 @@ import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
       (S.length>=2?'<div class="a3d-bdeacts" role="group" aria-label="Distribute">'+(S.length>=3?bimBdeBtn('dist-x','Distribute across','Equal gaps between the outermost two')+bimBdeBtn('dist-y','Distribute down','Equal gaps between the outermost two'):'')+
         bimBdeBtn('tidy-x','Tidy across','The most common gap between all')+bimBdeBtn('tidy-y','Tidy down','The most common gap between all')+'</div>':'')+
       '<div class="a3d-pnote">'+(S.length===1?'One object aligns to the page.':'The selection aligns to its own bounds.')+' Dragging, an edge catches others\' edges, centres and equal gaps (Snap, F3).</div>');
-    if(!W.B.tbed)h+=bimBdeLayHtml(W,S,lyId);
+    if(!W.B.tbed&&n.t!=='mk')h+=bimBdeLayHtml(W,S,lyId);
     h+=bimPropGroup('Draw order','<div class="a3d-bdeacts">'+bimBdeBtn('front','To front','Ctrl+Shift+]: within its layer')+bimBdeBtn('forward','Forward','Ctrl+]')+
       bimBdeBtn('backward','Backward','Ctrl+[')+bimBdeBtn('back','To back','Ctrl+Shift+[')+bimBdeBtn('dup','Duplicate','Ctrl+D')+bimBdeBtn('del','Delete','Delete',true)+'</div>'+
       '<div class="a3d-pnote">The layers set what is drawn over what: a layer higher in the Layers list is drawn over those below.</div>');

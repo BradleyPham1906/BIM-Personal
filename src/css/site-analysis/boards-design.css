@@ -81,7 +81,7 @@
 .a3d-clb-dtbs>.a3d-clb-dtbc{flex:1 1 0}
 .a3d-clb-dtbc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:1px 4px;overflow:hidden}
 .a3d-clb-dtbc span{color:#52514e;text-transform:uppercase;letter-spacing:.04em;line-height:1.1}
-.a3d-clb-dtbc b{font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3d-clb-dtbc b{font-weight:600;line-height:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* the page gallery, in New Sheet and in a board's Page */
 .a3d-pgg{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .a3d-pggh{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin-bottom:4px}

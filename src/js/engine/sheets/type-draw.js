@@ -61,4 +61,4 @@ function bimTsSync(objs){
   });
   return objs;
 }
-export { A3D_TS, bimTsHtml, bimTsLines, bimTsPrint, bimTsStyles, bimTsSync };
+export { A3D_TS, bimTsHtml, bimTsLines, bimTsPrint, bimTsStyles, bimTsSvg, bimTsSync };

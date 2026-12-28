@@ -1,4 +1,6 @@
 import { bimTsIs } from './type-set.js';
+import { BIM_MK_TOOLS, bimMkIs } from './page-markup.js';
+import { bimMkSay } from './page-markup-run.js';
 
 /* layout-draw.js -- drawing on a sheet, the pure part: what a tool makes of its points, what a typed number means, what a point catches, and
    how a dimension reads (docs/work-orders/v390/SPEC.md). Millimetres on the paper, x to the right and y down, as a page's objects are kept.
@@ -8,8 +10,10 @@ import { bimTsIs } from './type-set.js';
 var BIM_LDR_TOOLS=[['select','Select',[],0],['line','Line',['L','LINE'],0],['pline','Polyline',['PL','PLINE'],0],['rect','Rectangle',['REC','RECTANG','RECTANGLE'],2],
   ['circle','Circle',['C','CIRCLE'],2],['arrow','Arrow',['LE','LEADER','ARROW'],2],['text','Text',['T','TEXT'],1],['tframe','Text frame',['TF','MT','MTEXT','FRAME'],2],
   ['dim','Dimension',['D','DI','DIM','DLI','DAL','DIMLINEAR','DIMALIGNED'],3],['map','Viewport',['MV','MVIEW','VPORTS'],2]];
-function bimLdrToolOf(k){var i;for(i=0;i<BIM_LDR_TOOLS.length;i++)if(BIM_LDR_TOOLS[i][0]===k)return BIM_LDR_TOOLS[i];return null;}
-function bimLdrAlias(s){var i,u=String(s||'').toUpperCase();for(i=0;i<BIM_LDR_TOOLS.length;i++)if(BIM_LDR_TOOLS[i][2].indexOf(u)>=0)return BIM_LDR_TOOLS[i][0];return null;}
+function bimLdrToolOf(k){var i;for(i=0;i<BIM_MK_TOOLS.length;i++)if(BIM_MK_TOOLS[i][0]===k)return BIM_MK_TOOLS[i];for(i=0;i<BIM_LDR_TOOLS.length;i++)if(BIM_LDR_TOOLS[i][0]===k)return BIM_LDR_TOOLS[i];return null;}
+/* __acad3dV421: a tool that takes points until Enter */
+function bimLdrMany(k){var t=bimLdrToolOf(k);return k!=='select'&&!!t&&!t[3];}
+function bimLdrAlias(s){var i,u=String(s||'').toUpperCase();for(i=0;i<BIM_MK_TOOLS.length;i++)if(BIM_MK_TOOLS[i][2].indexOf(u)>=0)return BIM_MK_TOOLS[i][0];for(i=0;i<BIM_LDR_TOOLS.length;i++)if(BIM_LDR_TOOLS[i][2].indexOf(u)>=0)return BIM_LDR_TOOLS[i][0];return null;}
 function bimLdrR(v){return Math.round(v*1000)/1000;}
 function bimLdrR6(v){return Math.round(v*1e6)/1e6;}
 
@@ -34,14 +38,14 @@ function bimLdrTyped(kind,s,from,to,imp){
   if(P.length===2){
     a=bimLdrLen(P[0],imp);b=bimLdrLen(P[1],imp);
     if(a===null||b===null)return null;
-    if(kind==='rect'||kind==='map'||kind==='tframe')return [bimLdrR(from[0]+(to&&to[0]<from[0]?-1:1)*Math.abs(a)),bimLdrR(from[1]+(to&&to[1]<from[1]?-1:1)*Math.abs(b))];
+    if(/^(rect|map|tframe|mkcloud|mkhi)$/.test(kind))return [bimLdrR(from[0]+(to&&to[0]<from[0]?-1:1)*Math.abs(a)),bimLdrR(from[1]+(to&&to[1]<from[1]?-1:1)*Math.abs(b))];
     return [bimLdrR(from[0]+a),bimLdrR(from[1]-b)];
   }
   a=bimLdrLen(t,imp);
   if(a===null)return null;
   dx=to?to[0]-from[0]:1;dy=to?to[1]-from[1]:0;L=Math.sqrt(dx*dx+dy*dy);
   if(L<1e-9){dx=1;dy=0;L=1;}
-  if(kind==='rect'||kind==='map'||kind==='tframe')return [bimLdrR(from[0]+(dx<0?-1:1)*Math.abs(a)),bimLdrR(from[1]+(dy<0?-1:1)*Math.abs(a))];
+  if(/^(rect|map|tframe|mkcloud|mkhi)$/.test(kind))return [bimLdrR(from[0]+(dx<0?-1:1)*Math.abs(a)),bimLdrR(from[1]+(dy<0?-1:1)*Math.abs(a))];
   return [bimLdrR(from[0]+dx/L*a),bimLdrR(from[1]+dy/L*a)];
 }
 /* straight across or straight down from a point, whichever is nearer */
@@ -70,7 +74,7 @@ function bimLdrPoints(objs){
       return;
     }
     if(n.t==='ellipse'){add(n.x+n.w/2,n.y+n.h/2,'cen');[[0.5,0],[1,0.5],[0.5,1],[0,0.5]].forEach(function(q){add(n.x+n.w*q[0],n.y+n.h*q[1],'end');});return;}
-    if(n.t==='fig'||n.t==='text')return;
+    if(n.t==='fig'||n.t==='text'||n.t==='mk')return;
     [[0,0],[1,0],[1,1],[0,1]].forEach(function(q){add(n.x+n.w*q[0],n.y+n.h*q[1],'end');});
     [[0.5,0],[1,0.5],[0.5,1],[0,0.5]].forEach(function(q){add(n.x+n.w*q[0],n.y+n.h*q[1],'mid');});
   });
@@ -229,8 +233,10 @@ function bimLdrZoom(z,f,fit){return Math.max(Math.min(0.25,fit),Math.min(12,z*f)
 function bimLdrGrips(n){
   var D;
   if(n.t==='fig'||(n.t==='text'&&(n.fit==='auto-w'||!(n.fit==='fixed'||bimTsIs(n)))))return [];   /* __acad3dV418: a text frame has corners */
+  if(n.t==='mk'&&(n.k==='pen'||n.k==='note'))return [];   /* __acad3dV421 */
+  if(n.t==='mk'&&n.k==='call')return [[n.x,n.y],[n.x+n.w,n.y],[n.x+n.w,n.y+n.h],[n.x,n.y+n.h],[n.x+n.tx,n.y+n.ty]];
   if(n.t==='line')return [[n.x,n.y],[n.x+n.w,n.y+n.h]];
-  if(n.t==='pline')return bimLdrPlinePts(n);
+  if(n.t==='pline'||(n.t==='mk'&&n.pts))return bimLdrPlinePts(n);
   if(n.t==='dim'){D=bimLdrDimLine(n);return [D.a,D.b,[(D.c[0]+D.d[0])/2,(D.c[1]+D.d[1])/2]];}
   return [[n.x,n.y],[n.x+n.w,n.y],[n.x+n.w,n.y+n.h],[n.x,n.y+n.h]];
 }
@@ -247,7 +253,8 @@ function bimLdrGripTo(n,i,p){
     c.off=bimLdrR(n.dk==='h'?p[1]-n.y:n.dk==='v'?p[0]-n.x:(-(p[0]-n.x)*n.h+(p[1]-n.y)*n.w)/L);
     return c;
   }
-  if(n.t==='pline'){
+  if(n.t==='mk'&&n.k==='call'&&i===4){c.tx=bimLdrR(p[0]-n.x);c.ty=bimLdrR(p[1]-n.y);return c;}
+  if(n.t==='pline'||(n.t==='mk'&&n.pts)){
     P=bimLdrPlinePts(n);P[i]=p;q=bimLdrPline(P,n.cl);
     c.x=q.x;c.y=q.y;c.w=q.w;c.h=q.h;c.pts=q.pts;
     return c;
@@ -255,6 +262,7 @@ function bimLdrGripTo(n,i,p){
   q=bimLdrGrips(n)[(i+2)%4];
   c.x=bimLdrR(Math.min(p[0],q[0]));c.y=bimLdrR(Math.min(p[1],q[1]));
   c.w=bimLdrR(Math.max(n.t==='map'?10:0.5,Math.abs(p[0]-q[0])));c.h=bimLdrR(Math.max(n.t==='map'?10:0.5,Math.abs(p[1]-q[1])));
+  if(n.t==='mk'&&n.k==='call'){c.tx=bimLdrR(n.x+n.tx-c.x);c.ty=bimLdrR(n.y+n.ty-c.y);}   /* what it points at stays */
   if(n.t==='map'){k=n.den/1000;c.px=bimLdrR((n.px||0)+(c.x+c.w/2-n.x-n.w/2)*k);c.py=bimLdrR((n.py||0)-(c.y+c.h/2-n.y-n.h/2)*k);}   /* its border moves, the view in it stays, at its scale */
   return c;
 }
@@ -268,6 +276,7 @@ function bimLdrBoxPick(L,a,b){
 }
 /* what the line at the foot says while a tool is in hand */
 function bimLdrSay(tool,n,imp){
+  if(bimMkIs(tool))return bimMkSay(tool,n);   /* __acad3dV421 */
   if(tool==='line'||tool==='pline')return n<1?(tool==='line'?'Line':'Polyline')+': click the first point':
     (tool==='line'?'Line':'Polyline')+': next point, or type '+(imp?'2 or 2<30':'50 or 50<30')+(n>1?'. Enter ends it':'')+(n>2?', C closes it':'')+(n>1?', U takes a point back':'');
   if(tool==='rect')return n<1?'Rectangle: click a corner':'Rectangle: click the opposite corner, or type '+(imp?'3,2':'60,40');
@@ -281,7 +290,7 @@ function bimLdrSay(tool,n,imp){
 }
 export {
   BIM_LDR_TOOLS, bimLdrAlias, bimLdrBoxPick, bimLdrCatch, bimLdrDimSvg, bimLdrDimSync, bimLdrDimVal,
-  bimLdrFit, bimLdrFlat, bimLdrFrameOf, bimLdrGripTo, bimLdrGrips, bimLdrIn, bimLdrMake, bimLdrOrtho,
-  bimLdrPan, bimLdrPlinePts, bimLdrPlineSvg, bimLdrPoints, bimLdrPtsValid, bimLdrR, bimLdrSay, bimLdrScale,
-  bimLdrToPaper, bimLdrToolOf, bimLdrTyped, bimLdrZoom
+  bimLdrFit, bimLdrFlat, bimLdrFrameOf, bimLdrGripTo, bimLdrGrips, bimLdrIn, bimLdrMake, bimLdrMany,
+  bimLdrOrtho, bimLdrPan, bimLdrPline, bimLdrPlinePts, bimLdrPlineSvg, bimLdrPoints, bimLdrPtsValid, bimLdrR,
+  bimLdrSay, bimLdrScale, bimLdrToPaper, bimLdrToView, bimLdrToolOf, bimLdrTyped, bimLdrZoom
 };

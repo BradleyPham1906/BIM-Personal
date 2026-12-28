@@ -18207,3 +18207,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimWithViewLayers(ids, f)` hides them while `f` runs, in `A3D_PLOT.vh`; `bimLayerEff` reads it, so all that asks `bimLayerShown` follows. Data layers, result layers and the map (`basemap`) have no such one place: each drawer asks `bimViewHides(id)`. A new kind of layer that reaches a sheet has to ask it too.
 - The picture of a view is kept by a key: what a view hides is in it, on the screen (`bimBmapUrl`) and in the page list (`bimLprPicture`).
 - A phone had no way to Properties from a sheet: the Properties button in the sheet's corner is new.
+
+## Phase 421 (V421) - Markup on the pages (2026-12-28)
+
+- `docs/work-orders/v421/`. A markup is an object of a sheet, `t:'mk'` with its kind in `k`; `bimMkKeep` checks one from a file, and `bimMkSvg` alone draws it, in millimetres, for the screen, Present, print and exports.
+- `bimMkSync`, with every commit, keeps a callout as high as its words and a measure on its view, as `bimLdrDimSync` does for dimensions.
+- `bimLdrMany(tool)` says whether a tool takes points until Enter. A new one with 0 points in its table gets Enter, U, Esc and double-click with no more code.
+- The kinds and statuses are functions, not tables: a project is read from storage before a later file's top level has run.
+- `overflow:hidden` with a line height under the font's own, inside CSS `zoom` on a sharp screen, cuts letters off (Chromium, 2 pixels to 1): `line-height:normal` there. A picture at `deviceScaleFactor: 2` shows it; one at 1 does not.

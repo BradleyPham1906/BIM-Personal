@@ -8,6 +8,7 @@ import { bimLvBindValid, bimLvOvValid } from './live-text.js';
 import { bimLdrPtsValid } from './layout-draw.js';
 import { bimTbKeepOn } from './title-block.js';
 import { bimVlKeepOn } from './view-layers.js';
+import { bimMkKeep } from './page-markup.js';
 
   /* ================= __acad3dV174a: a board's objects, on the one layer table =================
      docs/research/research-presentation-boards.md, 11a (R1 to R4, the owner, 2026-11-08: "everything should be one
@@ -38,7 +39,7 @@ import { bimVlKeepOn } from './view-layers.js';
       ['tblock','Title block',0],['border','Sheet frame',0],   /* __acad3dV174c */
       ['map','Map frame',0],['legend','Legend',0],['north','North arrow',0],['sbar','Scale bar',0],   /* __acad3dV174d */
       ['sched','Schedule',0],['kpi','Indicator',0],['rchart','Result chart',0],
-      ['pline','Polyline',0],['dim','Dimension',0]];   /* __acad3dV390 */   /* __acad3dV175b */
+      ['pline','Polyline',0],['dim','Dimension',0],['mk','Markup',0]];   /* __acad3dV390 */   /* __acad3dV175b */
   }
   function bimBobKind(t){var L=bimBobKinds(),i;for(i=0;i<L.length;i++)if(L[i][0]===t)return L[i];return null;}
   function bimBobMaskTypes(){return [['alpha','Alpha'],['vector','Vector'],['lum','Luminance']];}
@@ -105,6 +106,7 @@ import { bimVlKeepOn } from './view-layers.js';
     if(n.t==='star'){r.n=Math.round(bimBobNum(n.n,3,60,5));r.ri=bimBobNum(n.ri,0.05,0.95,0.38);}
     if(n.t==='line'){if(n.a0===true)r.a0=true;if(n.a1===true)r.a1=true;}
     if((n.t==='pline'||n.t==='dim')&&!bimBobDrawn(n,r))return null;   /* __acad3dV390 */
+    if(n.t==='mk'&&!bimMkKeep(n,r,bimLdrPtsValid))return null;   /* __acad3dV421 */
     if(n.t==='text'){
       r.s=typeof n.s==='string'?n.s.slice(0,4000):'Text';
       bimTsKeep(n,r);   /* __acad3dV418: its size, weight, align and colour, and the settings of a set text */
@@ -205,7 +207,8 @@ import { bimVlKeepOn } from './view-layers.js';
   }
   function bimBobPaint(L){
     var R=bimBobRank(),z=bimLayerZero(),zid=z?z.id:'';
-    return L.map(function(n,i){var ly=bimBobLayer(n),id=ly?ly.id:zid;return {n:n,i:i,ly:id,r:R.hasOwnProperty(id)?R[id]:-1};})
+    return L.map(function(n,i){var ly=bimBobLayer(n),id=ly?ly.id:zid;return {n:n,i:i,ly:id,r:n.t==='mk'?1e6:R.hasOwnProperty(id)?R[id]:-1};})   /* __acad3dV421: a markup is over all of it, whatever its layer */
+
       .sort(function(a,b){return a.r-b.r||a.i-b.i;});
   }
   /* the paint list cut into runs: a mask masks the objects of its own layer above it, up to that layer's next mask;

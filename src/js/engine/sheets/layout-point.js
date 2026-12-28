@@ -1,5 +1,6 @@
 import { a3dToast } from '../core/app-util.js';
-import { bimDispLen, bimUnitLabel } from '../properties/palette.js';
+import { bimDispLen } from '../properties/palette.js';
+import { bimUnTail } from '../properties/units-project.js';
 import { bimClbE } from '../site-analysis/climate-board.js';
 import { bimBobBox, bimBobFind } from './board-objects.js';
 import {
@@ -7,7 +8,7 @@ import {
 } from './board-design-edit.js';
 import {
   bimLdrBoxPick, bimLdrDimSvg, bimLdrFlat, bimLdrFrameOf, bimLdrGripTo, bimLdrGrips, bimLdrIn, bimLdrMake,
-  bimLdrPan, bimLdrPlinePts, bimLdrTyped
+  bimLdrMany, bimLdrPan, bimLdrPlinePts, bimLdrTyped
 } from './layout-draw.js';
 import {
   A3D_LDR, bimLdrClick, bimLdrEnter, bimLdrFrame, bimLdrKeepView, bimLdrLeave, bimLdrMm, bimLdrOn, bimLdrPage,
@@ -19,6 +20,10 @@ import {
 } from './layout-draw-run.js';
 import { bimTbFieldAt, bimTbFill, bimTbFillAt, bimTbMarks } from './title-block-run.js';
 import { bimTbListen } from './title-block-edit.js';
+import { bimMkIs } from './page-markup.js';
+import {
+  A3D_MK, bimMkInkOn, bimMkInkTo, bimMkInkUp, bimMkMake, bimMkPreview, bimMkScale, bimMkSvg, bimMkValue
+} from './page-markup-run.js';
 
 /* layout-point.js -- the pointer and the fingers on a sheet, and what is drawn over it: the preview, the point caught, the grips, the box
    (docs/work-orders/v390/SPEC.md). board-design-edit.js asks these first; false gives the press to it, which selects and moves as on a board. */
@@ -46,11 +51,12 @@ function bimLdrDown(ev){
   if(t.closest('textarea'))return true;
   if(P.edit)P.edit.end(true);
   try{bimLdrPaper().focus({preventScroll:true});}catch(e){}
-  if(finger){P.touch[ev.pointerId]=[ev.clientX,ev.clientY];if(Object.keys(P.touch).length===2){P.pan=P.down=P.grip=null;bimBdeDragOff();P.pinch=bimLdrPinch();bimLdrCap(ev);return true;}}
+  if(finger){P.touch[ev.pointerId]=[ev.clientX,ev.clientY];if(Object.keys(P.touch).length===2){P.pan=P.down=P.grip=null;A3D_MK.ink=null;bimBdeDragOff();P.pinch=bimLdrPinch();bimLdrCap(ev);return true;}}
   p=bimLdrMm(ev);
   if(ev.button===1||P.space){P.pan={id:ev.pointerId,x:ev.clientX,y:ev.clientY,x0:P.x,y0:P.y};bimLdrCap(ev);ev.preventDefault();return true;}
   if(ev.button===2){if(P.tool!=='select'){if(!bimLdrFinish())bimLdrTool('select');}return true;}
   if(ev.button>0)return true;
+  if(P.tool==='mkpen'){bimMkInkOn(p,ev.pointerId);bimLdrCap(ev);ev.preventDefault();return true;}   /* __acad3dV421 */
   if(P.tool!=='select'){
     P.down={id:ev.pointerId,x:ev.clientX,y:ev.clientY,finger:finger};bimLdrCap(ev);ev.preventDefault();
     if(!finger){from=P.pts[P.pts.length-1];P.at=bimLdrTake(p,from);P.down.n=P.pts.length;P.down.tool=P.tool;bimLdrPoint(P.at);}
@@ -87,6 +93,7 @@ function bimLdrMove(ev){
   }
   if(!bimLdrStage())return false;
   p=bimLdrMm(ev);
+  if(A3D_MK.ink){if(A3D_MK.ink.id===ev.pointerId){bimMkInkTo(p);bimLdrOverlay();}return true;}   /* __acad3dV421 */
   if(P.grip&&P.grip.pid===ev.pointerId){
     q=bimLdrTake(p,P.grip.at,P.grip.at);P.grip.moved=true;P.grip.n=bimLdrGripTo(P.grip.n0,P.grip.i,q);
     bimLdrOverlay();return true;
@@ -107,6 +114,7 @@ function bimLdrUp(ev){
   if(P.pinch){if(!Object.keys(P.touch).length)P.pinch=null;return true;}
   if(P.pan&&P.pan.id===ev.pointerId){D=P.pan;P.pan=null;if(D.tap&&!D.moved&&A3D_BDE.sel.length){bimBdeSelect([]);bimLdrOverlay();}return true;}
   if(P.drag&&P.drag.id===ev.pointerId){P.drag=null;bimLdrKeepView();return true;}
+  if(A3D_MK.ink&&A3D_MK.ink.id===ev.pointerId){bimMkInkUp();return true;}   /* __acad3dV421 */
   if(P.grip&&P.grip.pid===ev.pointerId){
     D=P.grip;P.grip=null;P.snap=null;
     if(D.moved){W=bimBdeWork();f=bimBobFind(W.objs,D.id);if(f){W.objs[f.i]=D.n;if(D.n.t==='dim'&&D.i<2){delete D.n.m;delete D.n.fs;}bimBdeCommit(W,null,[D.id]);}}
@@ -127,19 +135,20 @@ function bimLdrUp(ev){
   }
   return P.tool!=='select';
 }
-function bimLdrLost(){var P=A3D_LDR;P.pan=P.drag=P.grip=P.box=P.down=P.pinch=null;P.touch={};if(P.pend)bimLdrKeepView();bimLdrOverlay();}
+function bimLdrLost(){var P=A3D_LDR;P.pan=P.drag=P.grip=P.box=P.down=P.pinch=A3D_MK.ink=null;P.touch={};if(P.pend)bimLdrKeepView();bimLdrOverlay();}
 /* a double click: into a viewport, or out of it; a text's words */
 function bimLdrDbl(ev){
   if(A3D_LDR.edit)return;   /* its second click opened a value */
   var P=A3D_LDR,t=ev.target,e,W,f,p,F;
   if(!bimLdrOn()||!t.closest('.a3d-ldr-stage')||t.closest('textarea,.a3d-tb-fill'))return;
-  if(P.tool==='line'||P.tool==='pline'){bimLdrFinish();return;}
+  if(bimLdrMany(P.tool)){bimLdrFinish();return;}
   if(P.tool!=='select')return;
   p=bimLdrMm(ev);
   if(P.vp){F=bimLdrFrame(P.vp);if(!F||!bimLdrIn(F,p))bimLdrLeave();return;}
   e=bimLdrObjAt(ev);W=bimBdeWork();f=e&&bimBobFind(W.objs,e);
   if(!f)return;
   if(f.n.t==='map')bimLdrEnter(f.n.id);
+  else if(f.n.t==='mk'&&f.n.k==='call'&&bimBdePickable(W,f.n.id))bimLdrWrite([f.n.x,f.n.y],f.n.id);   /* __acad3dV421 */
   else if(f.n.t==='text'&&(!f.n.bind||W.B.tbed)&&bimBdePickable(W,f.n.id))bimLdrWrite([f.n.x,f.n.y],f.n.id);
   else if(f.n.t==='tblock'&&bimBdePickable(W,f.n.id)&&!bimTbFillAt(f.n.id,p))a3dToast('Nothing to fill in there. Edit title block, in Properties, changes the design');   /* __acad3dV419 */
 }
@@ -173,11 +182,13 @@ function bimLdrOverlay(){
   W=A3D_BDE.sel.length===1&&!P.vp?bimBdeWork():null;f=W&&bimBobFind(W.objs,A3D_BDE.sel[0]);
   if(P.grip&&P.grip.moved){
     n=P.grip.n;
-    if(n.t==='dim')h+=bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),0,0,false);
+    if(n.t==='mk')h+=bimMkSvg(n,0,0,false);   /* __acad3dV421 */
+    else if(n.t==='dim')h+=bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),0,0,false);
     else if(n.t==='line')ln([n.x,n.y],[n.x+n.w,n.y+n.h]);
     else if(n.t==='pline')bimLdrPlinePts(n).forEach(function(a,i,A){if(i||n.cl)ln(A[(i+A.length-1)%A.length],a);});
     else box(n,'pv');
-    if(n.t!=='dim')t=n.t==='line'?bimLdrPaperLen(Math.sqrt(n.w*n.w+n.h*n.h)):bimLdrPaperLen(n.w)+' x '+bimLdrPaperLen(n.h);
+    if(n.t==='mk')t=bimMkValue(n);
+    else if(n.t!=='dim')t=n.t==='line'?bimLdrPaperLen(Math.sqrt(n.w*n.w+n.h*n.h)):bimLdrPaperLen(n.w)+' x '+bimLdrPaperLen(n.h);
     P.at=P.grip.n.t==='dim'?null:bimLdrGrips(n)[P.grip.i]||null;
   }else if(f&&!A3D_BDE.drag&&bimBdePickable(W,f.n.id))bimLdrGrips(f.n).forEach(function(g){h+='<rect class="grip" x="'+(g[0]-4.5*u)+'" y="'+(g[1]-4.5*u)+'" width="'+9*u+'" height="'+9*u+'" stroke-width="'+u+'"/>';});
   if(f&&f.n.t==='tblock'&&!A3D_BDE.drag&&!P.grip&&!P.edit)h=bimTbMarks(f.n,W.B,u)+h;   /* __acad3dV419 */
@@ -185,7 +196,8 @@ function bimLdrOverlay(){
   p=P.pts;q=P.at;
   if(P.tool!=='select'&&p.length){
     if(P.typed&&q)q=bimLdrTyped(P.tool,P.typed,p[p.length-1],q,bimLdrImp())||q;
-    if(P.tool==='line'||P.tool==='pline'||P.tool==='arrow'){p.forEach(function(a,i){if(i)ln(p[i-1],a);});if(q)ln(p[p.length-1],q);}
+    if(bimMkIs(P.tool)){h+=bimMkPreview(P.tool,q&&!P.edit?p.concat([q]):p);if(q&&p.length<2&&P.tool!=='mkcnt'&&P.tool!=='mkcloud'&&P.tool!=='mkhi')ln(p[0],q);}   /* __acad3dV421 */
+    else if(P.tool==='line'||P.tool==='pline'||P.tool==='arrow'){p.forEach(function(a,i){if(i)ln(p[i-1],a);});if(q)ln(p[p.length-1],q);}
     else if(q&&(P.tool==='rect'||P.tool==='map'||P.tool==='tframe'))box({x:Math.min(p[0][0],q[0]),y:Math.min(p[0][1],q[1]),w:Math.abs(p[0][0]-q[0]),h:Math.abs(p[0][1]-q[1])},'pv');
     else if(q&&P.tool==='circle')h+='<circle class="pv" cx="'+p[0][0]+'" cy="'+p[0][1]+'" r="'+bimLdrDist(p[0],q)+'" stroke-width="'+1.5*u+'"/>';
     else if(q&&P.tool==='dim'){
@@ -194,6 +206,7 @@ function bimLdrOverlay(){
     }
     if(q)t=P.typed||bimLdrRead(P.tool,p[p.length-1],q);
   }
+  if(A3D_MK.ink)h+=bimMkPreview('mkpen',[]);
   if(P.snap&&P.tool+(P.grip?'g':'')!=='select')h+=bimLdrMark(P.snap,u);
   o.innerHTML=h;
   tip=bimLdrStage().querySelector('.a3d-ldr-tip');
@@ -203,12 +216,13 @@ function bimLdrDist(a,b){return Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a
 /* the size beside the pointer: on the paper, and of the model when both ends are in one viewport */
 function bimLdrRead(tool,a,b){
   var g,F,S,s;
-  if(tool==='dim')return '';
-  if(tool==='rect'||tool==='map'||tool==='tframe')return bimLdrPaperLen(Math.abs(a[0]-b[0]))+' x '+bimLdrPaperLen(Math.abs(a[1]-b[1]));
+  if(tool==='dim'||/^mk(call|cnt)$/.test(tool))return '';
+  if(tool==='mklen'||tool==='mkarea'){g=bimMkScale(tool,A3D_LDR.pts.concat([b]));g=g.flat&&bimMkMake(tool,A3D_LDR.pts.concat([b]),{frame:g.frame,ky:g.ky});return g?bimMkValue(g):'';}   /* __acad3dV421 */
+  if(/^(rect|map|tframe|mkcloud|mkhi)$/.test(tool))return bimLdrPaperLen(Math.abs(a[0]-b[0]))+' x '+bimLdrPaperLen(Math.abs(a[1]-b[1]));
   s=(tool==='circle'?'R ':'')+bimLdrPaperLen(bimLdrDist(a,b));
   if(tool!=='circle'){g=Math.round(Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI*10)/10;s+=' < '+(g<0?g+360:g);}
   F=bimLdrFrameOf(bimLdrCatchable().W.objs,a,b);S=F&&bimLdrCam(F);
-  if(S&&bimLdrFlat(S.cam)!==null)s+='   ('+bimDispLen(bimLdrDist(a,b)*F.den/1000)+' '+bimUnitLabel()+' at 1:'+F.den+')';
+  if(S&&bimLdrFlat(S.cam)!==null)s+='   ('+bimDispLen(bimLdrDist(a,b)*F.den/1000)+bimUnTail()+' at 1:'+F.den+')';
   return s;
 }
 /* the mark on the point caught: a square at an end, a triangle at a middle, a ring at a centre, as in the drawing */

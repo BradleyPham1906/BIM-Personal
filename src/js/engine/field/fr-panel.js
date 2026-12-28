@@ -394,5 +394,5 @@ import {
   }
 export {
   A3D_FR, frChange, frCommand, frData, frDayRec, frImageHashes, frImagesForFile, frItem, frMe, frOpenItem,
-  frPanelOpen, frPanelRender, frSelect, frThumb, frTick, frTyping, frWhen
+  frPanelOpen, frPanelRender, frSelect, frSetMe, frThumb, frTick, frTyping, frWhen
 };

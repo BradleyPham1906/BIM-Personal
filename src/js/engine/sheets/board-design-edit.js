@@ -35,6 +35,8 @@ import { bimVdSync } from './views-panel-run.js';
 import { bimTbBack, bimTbFree } from './title-block.js';
 import { bimTbBox } from './title-block-run.js';
 import { bimTbeAt, bimTbePut } from './title-block-edit.js';
+import { bimMkSync } from './page-markup-run.js';
+import { bimMkTitle } from './page-markup-panel.js';
 
   /* ================= __acad3dV174a: drawing on a board, in Edit =================
      docs/research/research-presentation-boards.md, 11a. The board's Draw menu puts a rectangle, an ellipse, a line, an
@@ -62,6 +64,7 @@ import { bimTbeAt, bimTbePut } from './title-block-edit.js';
     var F,T,Ly;
     bimBobLayApply(W,bimBdeFigBox(W),bimBdeMoveFig(W),false);   /* __acad3dV174b: the stacks laid out again */
     bimTsSync(W.objs);   /* __acad3dV418 */
+    bimMkSync(W.objs);   /* __acad3dV421 */
     bimLdrDimSync(W.objs);   /* __acad3dV390: a dimension stays on what it measures */
     F=bimBrdFigsValid(W.figs);
     if(!F){console.warn('[BIM] A board\'s new figures were not a list; nothing changed');return false;}
@@ -99,6 +102,7 @@ import { bimTbeAt, bimTbePut } from './title-block-edit.js';
       if(F.f==='text')return (F.o&&F.o.t)||'A heading';
       E=bimFigEntry(F.f);return E?E.name:F.f;
     }
+    if(n.t==='mk')return bimMkTitle(n).slice(0,60);   /* __acad3dV421 */
     if(n.t==='text')return n.s.replace(/\s+/g,' ').slice(0,40)||'Text';
     return K?K[1]:n.t;
   }

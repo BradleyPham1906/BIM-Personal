@@ -24,6 +24,8 @@ import { bimLdrTool } from './layout-draw-run.js';
 import { bimLdrOverlay } from './layout-point.js';
 import { bimVd3d } from './views-panel.js';
 import { A3D_TBE, bimTbeBar, bimTbeCheck, bimTbeOn } from './title-block-edit.js';
+import { bimMkRow, bimMkRowBtn, bimMkRowGo } from './page-markup-run.js';
+import { bimRpGo } from '../ui/right-tabs-run.js';
 
 /* layout-view.js -- a sheet on the screen (docs/work-orders/v390/SPEC.md): the paper on a plain ground, its row of tools, zoom and pan of the
    paper, and the view inside a viewport moved and scaled. The tools themselves are layout-draw-run.js.
@@ -48,14 +50,14 @@ function bimLdrBar(B){
     if(E&&(t[0]==='dim'||t[0]==='map'))return;   /* __acad3dV419: not in a title block */
     h+='<button type="button" data-ldr="t:'+t[0]+'" aria-pressed="'+(A3D_LDR.tool===t[0])+'" title="'+t[1]+(t[2].length?' ('+t[2][0]+', then Enter)':'')+'">'+bimLdrIcon(t[0])+'<span>'+t[1]+'</span></button>';
   });
-  return h+(E?E[1]:'<button type="button" class="tx" data-brd="draw" aria-haspopup="menu" title="Schedules, north arrow, scale bar, legend, pictures, page and exports">More</button>')+'</div>'+
+  return h+(E?E[1]:'<span class="a3d-ldr-end">'+bimMkRowBtn()+'<button type="button" class="tx" data-brd="draw" aria-haspopup="menu" title="Schedules, north arrow, scale bar, legend, pictures, page and exports">More</button></span>')+'</div>'+
     '<div class="a3d-ldr-zoom"><button type="button" class="tx" data-ldr="fit" title="The whole sheet in view">Fit</button><button type="button" data-ldr="out" aria-label="Zoom out">\u2212</button>'+
     '<span id="a3d-ldr-pc"></span><button type="button" data-ldr="in" aria-label="Zoom in">+</button></div>'+
     (E?E[2]:'<button type="button" class="a3d-clb-btn" data-clb="print">Print</button><button type="button" class="a3d-clb-btn" data-clb="close" aria-label="Close the sheet">Close</button>')+'</div>';
 }
 function bimLdrHtml(B){
   var ctx={edit:true,narrow:false,caps:{},no:0,B:B};
-  return '<div class="a3d-ldr">'+bimLdrBar(B)+'<div class="a3d-ldr-stage"><div class="a3d-ldr-pan">'+bimBdsHtml(B,B.figs||[],ctx)+'</div><div class="a3d-ldr-tip" hidden></div></div>'+
+  return '<div class="a3d-ldr">'+bimLdrBar(B)+(B.tbed?'':bimMkRow())+'<div class="a3d-ldr-stage"><div class="a3d-ldr-pan">'+bimBdsHtml(B,B.figs||[],ctx)+'</div><div class="a3d-ldr-tip" hidden></div></div>'+
     '<button type="button" class="a3d-clb-btn a3d-ldr-pr" data-ldr="props">Properties</button></div>';   /* __acad3dV420: on a phone, the way to what is selected */
 }
 /* after the page is drawn, each time: where it stood, or fitted when it is another sheet */
@@ -223,6 +225,8 @@ function bimLdrClick(ev){
   if(!b)return false;
   k=b.getAttribute('data-ldr');
   if(k==='props'){d=document.getElementById('a3d-right');if(d)d.classList.toggle('open');return true;}   /* __acad3dV420 */
+  if(k==='mkrow'){bimMkRowGo();return true;}   /* __acad3dV421 */
+  if(k==='mklist'){bimRpGo('comments');return true;}
   if(k.indexOf('t:')===0)bimLdrTool(k.slice(2));
   else if(k==='fit')bimLdrFitNow();
   else if(k==='in'||k==='out')bimLdrZoomAt(k==='in'?1.25:0.8);
