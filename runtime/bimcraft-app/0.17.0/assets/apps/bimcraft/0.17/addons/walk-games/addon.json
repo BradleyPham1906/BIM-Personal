@@ -1,0 +1,14 @@
+{
+  "id": "walk-games",
+  "name": "Walk games",
+  "version": "0.1.0",
+  "apps": ["bimcraft"],
+  "api": "1.9",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": ["walk", "live"],
+  "description": "Games inside Walk: Find the keys and Tag, with computer-run characters, a score board and a clock. In a TeamWork session everyone plays the same game.",
+  "author": "World BIM Platform",
+  "help": "./help/help.js",
+  "default": "off"
+}

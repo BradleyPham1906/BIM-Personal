@@ -438,11 +438,11 @@
    "licence": "Apache-2.0 (BimCraft)"
   },
   {
-   "path": "bimcraft-app/0.16.0/FILES.json",
-   "bytes": 1032809,
-   "sha256": "4745336e3d27979cfb3a24a432b5333b23898f796ffca019447e63b5a6d83f3d",
-   "tree": "bimcraft-app/0.16.0",
-   "from": "https://github.com/getcadcraft/bimcraft/releases/download/bimcraft-v0.16.0/bimcraft-browser-edition-v0.16.0.zip (SHA-256 36c98a97f535980e54e06328efbc593682a22848f41a96a4195ae103e4cb0786), English only, under the app's name and look (V310), copied by tools/bimcraft/copy_edition.py; its FILES.json pins each of its 7,678 files",
+   "path": "bimcraft-app/0.17.0/FILES.json",
+   "bytes": 1102409,
+   "sha256": "58d889f6fcbdb18ea47cb66d1acb1852e4f02dace304ffcca429ebcfab14007a",
+   "tree": "bimcraft-app/0.17.0",
+   "from": "https://github.com/getcadcraft/bimcraft/releases/download/bimcraft-v0.17.0/bimcraft-browser-edition-v0.17.0.zip (SHA-256 492912d2dcbee39d1636f965c1870da4c2eadd3199e598f59de15f9902f1627d), English only, under the app's name and look (V310), copied by tools/bimcraft/copy_edition.py; its FILES.json pins each of its 8,217 files",
    "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"
   }
  ],

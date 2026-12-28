@@ -6,7 +6,7 @@ import { bimHandleImportFile } from './import-entry.js';
 /* io/revit-file.js -- V400 (docs/work-orders/v400/SPEC.md): a Revit file dropped here. The building inside it is in Autodesk's own unpublished format,
    so the app says what the file does say about itself (the release, the project, its picture) and how to bring the building in: Revit's own IFC export.
    Read by BimCraft's rvt-reader.js (Apache-2.0, in its pinned edition, loaded now), a few hundred KB of any size of file; nothing leaves the computer. */
-var BIM_RVT_READER='assets/apps/bimcraft/0.16/rvt-reader.js',BIM_RVT_KINDS={rvt:'Project',rfa:'Family',rte:'Project template',rft:'Family template'},
+var BIM_RVT_READER='assets/apps/bimcraft/0.17/rvt-reader.js',BIM_RVT_KINDS={rvt:'Project',rfa:'Family',rte:'Project template',rft:'Family template'},
   BIM_RVT_SAID={'Project Name':'Project','Project Number':'Number','Client Name':'Client','Project Address':'Address','Project Status':'Status'},
   /* what Revit's own templates put there before anyone writes */
   BIM_RVT_BLANK=/^(project name|project number|project status|owner|client name|enter address here|issue date|##?|0001)$/i,A3D_RVT={n:0,url:null};

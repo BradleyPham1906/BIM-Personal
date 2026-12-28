@@ -1,7 +1,7 @@
 /* bim-tools.js -- V374, written by tools/bim_tools.mjs from BimCraft's running page (never edited by hand): every tool of its
    ribbon that is built, [tab, the tab's name, group, command, label, its own button for a phone, 1 when Draw is on first], for the
    one search (Ctrl+K). from: the edition read. */
-var HUB_BIM_TOOLS={from:'0.16.0',rows:[
+var HUB_BIM_TOOLS={from:'0.17.0',rows:[
   ["architecture","Architecture","Select","select","Modify"],
   ["architecture","Architecture","Select","modify.move","Move","[data-mtool=\"move\"]",1],
   ["architecture","Architecture","Select","modify.rotate","Rotate","[data-mtool=\"rotate\"]",1],
@@ -31,6 +31,7 @@ var HUB_BIM_TOOLS={from:'0.16.0',rows:[
   ["architecture","Architecture","Build","wall.curve","Wall curve through points","[data-mtool=\"wcurve\"]",1],
   ["architecture","Architecture","Build","model.niche","Niche","[data-mtool=\"niche\"]",1],
   ["architecture","Architecture","Build","model.cutter","Cutting solid","[data-mtool=\"cutter\"]",1],
+  ["architecture","Architecture","Build","model.solid","Solid","[data-mtool=\"solid\"]",1],
   ["architecture","Architecture","Build","model.family","Place family","[data-mtool=\"family\"]",1],
   ["architecture","Architecture","Build","model.floorbyoutline","Floor by outline","[data-mtool=\"drawfloor\"]",1],
   ["architecture","Architecture","Build","model.ceilingbyoutline","Ceiling by outline","[data-mtool=\"drawceiling\"]",1],
@@ -66,6 +67,7 @@ var HUB_BIM_TOOLS={from:'0.16.0',rows:[
   ["structure","Structure","Structure","model.footing","Footing","[data-mtool=\"footing\"]",1],
   ["systems","Systems","HVAC","duct","Duct","[data-mtool=\"duct\"]",1],
   ["systems","Systems","HVAC","mep.equipment","Equipment","[data-mtool=\"equip\"]",1],
+  ["systems","Systems","HVAC","mep.catalog","Catalog","[data-mcat-open=\"\"]",0],
   ["systems","Systems","Plumbing & Piping","pipe","Pipe","[data-mtool=\"pipe\"]",1],
   ["systems","Systems","Plumbing & Piping","mep.valve","Valve","[data-mtool=\"valve\"]",1],
   ["systems","Systems","Plumbing & Piping","mep.weld","Field weld","[data-mtool=\"weld\"]",1],
@@ -115,6 +117,8 @@ var HUB_BIM_TOOLS={from:'0.16.0',rows:[
   ["massing-and-site","Massing and site","Site","site.outline","Site","[data-mtool=\"site\"]",1],
   ["massing-and-site","Massing and site","Site","site.buildingline","Building line","[data-mtool=\"bline\"]",1],
   ["massing-and-site","Massing and site","Site","site.servitude","Servitude","[data-mtool=\"servitude\"]",1],
+  ["view","View","Graphics","visibility","Visibility/Graphics"],
+  ["view","View","Graphics","templates","View Templates"],
   ["view","View","Graphics","detail","Detail Level"],
   ["view","View","Graphics","view.dims","Dimensions","[data-model-dims]",1],
   ["view","View","Graphics","vis.hide","Hide","[data-vis=\"hide\"]",0],
@@ -198,6 +202,9 @@ var HUB_BIM_TOOLS={from:'0.16.0',rows:[
   ["modify","Modify","Geometry","wall.joinstyle","Wall join style","[data-mtool=\"wjoinstyle\"]",1],
   ["modify","Modify","Geometry","wall.disallow","Disallow wall join","[data-mtool=\"wdisjoin\"]",1],
   ["modify","Modify","Geometry","wall.layerpriority","Wall layer priority","[data-wall-layerprio]",1],
+  ["modify","Modify","Geometry","join.join","Join elements","[data-mtool=\"jjoin\"]",1],
+  ["modify","Modify","Geometry","join.unjoin","Unjoin elements","[data-mtool=\"junjoin\"]",1],
+  ["modify","Modify","Geometry","join.switch","Switch join order","[data-mtool=\"jswitch\"]",1],
   ["modify","Modify","Geometry","wall.swaptype","Swap wall type","[data-wall-swaptype]",1],
   ["modify","Modify","Geometry","wall.attach","Attach wall top or base","[data-mtool=\"wsattach\"]",1],
   ["modify","Modify","Geometry","wall.profile","Edit wall profile","[data-mtool=\"wsprofile\"]",1],

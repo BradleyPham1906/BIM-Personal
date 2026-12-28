@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { loadEngine } from './helpers/engine.mjs';
 import { revit } from './helpers/revit.mjs';
 const E = loadEngine(), plain = (o) => JSON.parse(JSON.stringify(o));
-const { readRevit } = await import('../../runtime/bimcraft-app/0.16.0/assets/apps/bimcraft/0.16/rvt-reader.js');
+const { readRevit } = await import('../../runtime/bimcraft-app/0.17.0/assets/apps/bimcraft/0.17/rvt-reader.js');
 
 test('every kind of Revit file goes to its own window, not to Takeoff, which refuses it', () => {
   for (const k of ['rvt', 'rfa', 'rte', 'rft']) assert.deepEqual(plain(E.bimRouteTargets(E.bimRouteKind('A.' + k.toUpperCase(), ''))), ['revit']);
