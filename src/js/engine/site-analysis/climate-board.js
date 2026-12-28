@@ -455,6 +455,20 @@ import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-
     return h;
   }
   /* open, refresh, close; the tooltip; Esc. __acad3dV162: in the main view, the panels beside it */
+  /* the board's page drawn again; a picture that is the same stays the one already on the screen, or it would be blank for a moment (__acad3dV418) */
+  function bimClbDraw(b,html){
+    var was={};
+    [].forEach.call(b.querySelectorAll('.a3d-clb-dsn img'),function(i){if(i.complete)was[i.getAttribute('src')]=i;});
+    b.innerHTML=html;
+    [].forEach.call(b.querySelectorAll('.a3d-clb-dsn img'),function(i){
+      var u=i.getAttribute('src'),o=was[u];
+      if(!o)return;
+      delete was[u];
+      [].slice.call(o.attributes).forEach(function(a){if(!i.hasAttribute(a.name))o.removeAttribute(a.name);});
+      [].forEach.call(i.attributes,function(a){if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);});
+      i.parentNode.replaceChild(o,i);
+    });
+  }
   function bimClbOpen(kind){
     var was=A3D_CLB.open?bimClbWhich():null;   /* __acad3dV172b: a board of one's own is opened by its id */
     if(kind==='climate'||kind==='zoning'||kind==='access'){A3D_CLB.kind=kind;A3D_CLB.cid=null;}   /* __acad3dV160; __acad3dV161 */
@@ -476,7 +490,7 @@ import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-
     A3D_CLB.board=A3D_CLB.kind==='custom'?(bimBoardById(A3D_CLB.cid)?A3D_CLB.cid:null):(bimBoardById('board-'+A3D_CLB.kind)?'board-'+A3D_CLB.kind:null);   /* __acad3dV172b */
     b.className='a3d-clb'+(A3D_CLB.tables?' tables':'')+bimClbWidthCls(w);
     b.setAttribute('aria-label',bimClbLabel()+' board');   /* __acad3dV172b */
-    b.innerHTML=bimClbHtml()+'<div class="a3d-clb-tip" role="tooltip" hidden></div>';
+    bimClbDraw(b,bimClbHtml()+'<div class="a3d-clb-tip" role="tooltip" hidden></div>');
     bimBrdZoom(b);
     bimBdeAfterDraw(b);   /* __acad3dV174a: the selection and the layers panel */
     A3D_CLB.open=true;document.body.classList.add('a3d-clb-open');

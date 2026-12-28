@@ -6,7 +6,7 @@ import {
 } from '../site-analysis/climate-board.js';
 import { BIM_LB_COND } from '../ladybug/figures.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
-import { A3D_REV, saveSoon } from '../core/objects-save.js';
+import { A3D_REV, savePaper } from '../core/objects-save.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
 import { bimBoardById, bimPresData, bimPresIndex, bimPresOpenBoard, bimPresSeq } from './boards.js';
 import {
@@ -53,7 +53,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
       if(off)B.off=off;
       if(B.off&&!B.off.length)delete B.off;
     }
-    saveSoon();
+    savePaper();
     bimBrdRedraw(focusK);
     if(msg)a3dToast(msg);
     return true;
@@ -315,7 +315,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     if(!B||B.kind==='custom'||!B.figs)return false;
     pushUndo();
     delete B.figs;delete B.off;delete B.objs;   /* __acad3dV174a: and its objects */
-    saveSoon();bimBrdRedraw();
+    savePaper();bimBrdRedraw();
     a3dToast(bimBoardLabel(B)+': its own figures in their own places again');
     return true;
   }
@@ -419,7 +419,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     pushUndo();
     P.order=bimPresSeq().map(function(e){return e.id;});
     P.boards.push(r);P.order.push(id);
-    saveSoon();bimPresPanelRefresh();
+    savePaper();bimPresPanelRefresh();
     return id;
   }
   /* a new board, opened in Edit with the catalogue */
@@ -453,7 +453,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     if(!B||B.kind!=='custom'||!name||name===B.name)return false;
     pushUndo();
     B.name=name;
-    saveSoon();bimBrdRedraw();bimPresPanelRefresh();
+    savePaper();bimBrdRedraw();bimPresPanelRefresh();
     return true;
   }
   /* ---- the board's own listeners ---- */

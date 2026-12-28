@@ -9,7 +9,7 @@ import { bimClbE } from '../site-analysis/climate-board.js';
 import { bimDataLensScale, bimLensRows } from '../map/colour-lens.js';
 import { A3D_MAP, bimMapCredit, bimMapSettings } from '../map/map-tiles.js';
 import { bimDataList } from '../map/data-layers.js';
-import { A3D_REV } from '../core/objects-save.js';
+import { bimModelRev } from '../core/objects-save.js';
 import {
   SHEET_SCALES, bimRenderSourceToCanvas, bimResolveViewportSource, bimSheetSolveCamera, bimSheetSourceOptions
 } from './sheets.js';
@@ -63,11 +63,16 @@ import { bimVd3d } from './views-panel.js';
   }
   /* the frame's picture, as a data URL, drawn when the model, the frame or the basemap's tiles have changed */
   function bimBmapHash(h,s){var i;for(i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;return ((h<<5)-h+124)|0;}
+  function bimBmapTiles(){
+    var t,h=0;
+    for(t in A3D_MAP.cache)if(A3D_MAP.cache.hasOwnProperty(t)&&A3D_MAP.cache[t].state==='ok')h=bimBmapHash(h,t);   /* __acad3dV178: which tiles, not how many */
+    return h;
+  }
   function bimBmapUrl(n,bid){
-    var src=bimBmapSrc(n),k=bimBmapPxOf(n),key,cv,u,tiles=0,t,ck=(bid||'')+'|'+n.id;   /* ids repeat across boards: the board's id too */
+    var src=bimBmapSrc(n),k=bimBmapPxOf(n),key,cv,u,tiles,ck=(bid||'')+'|'+n.id+(A3D_PLOT.on?'|p':'');   /* __acad3dV418: the screen's and the plot's kept apart, or each throws the other's out */
+    tiles=bimBmapTiles();   /* ids repeat across boards: the board's id too */
     if(src.error)return {error:src.error};
-    for(t in A3D_MAP.cache)if(A3D_MAP.cache.hasOwnProperty(t)&&A3D_MAP.cache[t].state==='ok')tiles=bimBmapHash(tiles,t);   /* __acad3dV178: which tiles, not how many */
-    key=A3D_REV+'|'+n.src+'|'+n.w+'|'+n.h+'|'+n.den+'|'+n.px+'|'+n.py+'|'+k+'|'+tiles+'|'+(A3D_PLOT.on?'p':'s')+'|'+(bimPresentGraphics()?1:0);
+    key=bimModelRev()+'|'+n.src+'|'+n.w+'|'+n.h+'|'+n.den+'|'+n.px+'|'+n.py+'|'+k+'|'+tiles+'|'+(A3D_PLOT.on?'p':'s')+'|'+(bimPresentGraphics()?1:0);
     if(A3D_BMAP.img[ck]&&A3D_BMAP.img[ck].key===key)return {url:A3D_BMAP.img[ck].url};
     if(A3D_BMAP.busy)return {error:'A frame inside a frame is not drawn'};
     A3D_BMAP.busy=true;A3D.mapFrame=true;
@@ -187,4 +192,7 @@ import { bimVd3d } from './views-panel.js';
     }
     return '';
   }
-export { A3D_BMAP, bimBmapBar, bimBmapCreditText, bimBmapFit, bimBmapHtml, bimBmapNiceDen, bimBmapSources };
+export {
+  A3D_BMAP, bimBmapBar, bimBmapCreditText, bimBmapFit, bimBmapHtml, bimBmapNiceDen, bimBmapSources,
+  bimBmapTiles
+};

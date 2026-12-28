@@ -8862,6 +8862,15 @@ function bimInv6(A) {
     undoSuspend=false;
     return true;
   }
+  /* __acad3dV418: two states that differ in the sheets and boards alone: an undo between them changes no view of the model */
+  var bimUndoPaper=false;
+  function bimSamePaper(a,b){
+    try{a=JSON.parse(a);b=JSON.parse(b);}catch(eP){return false;}
+    if(!a||!b||!a.hasOwnProperty('pres')||!b.hasOwnProperty('pres'))return false;
+    delete a.pres;delete b.pres;
+    return JSON.stringify(a)===JSON.stringify(b);
+  }
+  function bimUndoneSave(){if(bimUndoPaper)savePaper();else saveSoon();bimUndoPaper=false;}
   function bimUndoStep(source,destination){
     var state=source.pop();
     if(state&&state.designSelection){
@@ -8870,17 +8879,18 @@ function bimInv6(A) {
       refreshTree();refreshProps();paint();return true;
     }
     destination.push(bimSnapshotState());
+    bimUndoPaper=bimSamePaper(state,destination[destination.length-1]);
     return bimRestoreState(state);
   }
   function doUndo(){
     if(A3D_BCA.open&&bimCraftAppAct('undo'))return;   /* __acad3dV323: in the BIM mode the BIM model's undo */
     if(!UNDO_STACK.length){a3dToast('Nothing to undo');return;}
-    if(bimUndoStep(UNDO_STACK,REDO_STACK)){saveSoon();a3dToast('Undo');}
+    if(bimUndoStep(UNDO_STACK,REDO_STACK)){bimUndoneSave();a3dToast('Undo');}
   }
   function doRedo(){
     if(A3D_BCA.open&&bimCraftAppAct('redo'))return;
     if(!REDO_STACK.length){a3dToast('Nothing to redo');return;}
-    if(bimUndoStep(REDO_STACK,UNDO_STACK)){saveSoon();a3dToast('Redo');}
+    if(bimUndoStep(REDO_STACK,UNDO_STACK)){bimUndoneSave();a3dToast('Redo');}
   }
   var PILL_PAN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 11.5V7a1.4 1.4 0 0 1 2.8 0v3.2M9.8 10V5.4a1.4 1.4 0 0 1 2.8 0V10M12.6 10.2V6.4a1.4 1.4 0 0 1 2.8 0v5c0 3.6-2.1 5.8-5.2 5.8-2.3 0-3.7-1-4.8-3l-1.8-3.2c-.5-.9.6-1.8 1.4-1.1l2 1.8"/></svg>';
   var PILL_ORBIT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.4"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-25 12 12)"/></svg>';
@@ -36858,6 +36868,20 @@ var BIM_ZD_SAY={
     return h;
   }
   /* open, refresh, close; the tooltip; Esc. __acad3dV162: in the main view, the panels beside it */
+  /* the board's page drawn again; a picture that is the same stays the one already on the screen, or it would be blank for a moment (__acad3dV418) */
+  function bimClbDraw(b,html){
+    var was={};
+    [].forEach.call(b.querySelectorAll('.a3d-clb-dsn img'),function(i){if(i.complete)was[i.getAttribute('src')]=i;});
+    b.innerHTML=html;
+    [].forEach.call(b.querySelectorAll('.a3d-clb-dsn img'),function(i){
+      var u=i.getAttribute('src'),o=was[u];
+      if(!o)return;
+      delete was[u];
+      [].slice.call(o.attributes).forEach(function(a){if(!i.hasAttribute(a.name))o.removeAttribute(a.name);});
+      [].forEach.call(i.attributes,function(a){if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);});
+      i.parentNode.replaceChild(o,i);
+    });
+  }
   function bimClbOpen(kind){
     var was=A3D_CLB.open?bimClbWhich():null;   /* __acad3dV172b: a board of one's own is opened by its id */
     if(kind==='climate'||kind==='zoning'||kind==='access'){A3D_CLB.kind=kind;A3D_CLB.cid=null;}   /* __acad3dV160; __acad3dV161 */
@@ -36879,7 +36903,7 @@ var BIM_ZD_SAY={
     A3D_CLB.board=A3D_CLB.kind==='custom'?(bimBoardById(A3D_CLB.cid)?A3D_CLB.cid:null):(bimBoardById('board-'+A3D_CLB.kind)?'board-'+A3D_CLB.kind:null);   /* __acad3dV172b */
     b.className='a3d-clb'+(A3D_CLB.tables?' tables':'')+bimClbWidthCls(w);
     b.setAttribute('aria-label',bimClbLabel()+' board');   /* __acad3dV172b */
-    b.innerHTML=bimClbHtml()+'<div class="a3d-clb-tip" role="tooltip" hidden></div>';
+    bimClbDraw(b,bimClbHtml()+'<div class="a3d-clb-tip" role="tooltip" hidden></div>');
     bimBrdZoom(b);
     bimBdeAfterDraw(b);   /* __acad3dV174a: the selection and the layers panel */
     A3D_CLB.open=true;document.body.classList.add('a3d-clb-open');
@@ -82597,6 +82621,11 @@ function bimDcUseLast(){
      pages, their thumbnails, the slideshow -- keeps the revision it drew at and draws again only when
      this has moved. */
   var A3D_REV=0;
+  /* __acad3dV418: how many of those changes were to the paper alone: a sheet's words, frames and styles. The model's own count is the rest, and
+     a view of the model is drawn again only when that moves */
+  var A3D_PAPER=0;
+  function bimModelRev(){return A3D_REV-A3D_PAPER;}
+  function savePaper(){saveSoon();A3D_PAPER++;}
   /* __acad3dV115: the one list of what a project is. save3d wrote it inline; the project tabs
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
@@ -92730,8 +92759,8 @@ function bimScCut(t,w,len){
   // Raster fallback embed for viewport kinds the vector path does not cover (elevation/view/
   // schedule) or a 'plan' viewport whose vector build threw -- keeps current appearance exactly,
   // just re-hosted as an <image> inside the vector sheet page instead of the whole sheet being one.
-  function bimRasterImageEmbed(src,vp,xMM,yMM,wMM,hMM){
-    var pxPerMM=SHEET_EXPORT_PXMM;
+  function bimRasterImageEmbed(src,vp,xMM,yMM,wMM,hMM,px){
+    var pxPerMM=px||SHEET_EXPORT_PXMM;
     var destW=Math.max(1,wMM*pxPerMM),destH=Math.max(1,hMM*pxPerMM);
     try{
       var img=bimRenderSourceToCanvas(src,destW,destH,pxPerMM,vp.scaleMode,vp.scaleDenom,vp.pan);
@@ -92803,7 +92832,7 @@ function bimScCut(t,w,len){
         var src=bimResolveViewportSource(vp);
         if(src.error){
           errMsg=src.error;
-        }else if(vp.kind==='plan'){
+        }else if(vp.kind==='plan'&&!(sheet.own&&A3D_LPR.small)){
           try{
             inner=bimBuildPlanViewportSVG(vp,src,xMM,yMM,wMM,hMM,mode).svg;
             if(sheet.own&&bimLprMissing(src,inner))inner=bimLprPicture(src,vp);   /* __acad3dV390: a mass or a stair has no line drawing yet: the picture the sheet shows */
@@ -93855,14 +93884,30 @@ function bimLyDupNumbers(entries) {
   }
   /* a board's thumbnail: the board as it prints, written into its frame when the model has moved
      and the board's markup with it */
+  /* a page's picture changed: the new one put in once its pictures are ready to be shown */
+  function bimPresThumbSwap(doc,html){
+    var t=doc.createElement('div'),L=[];
+    t.innerHTML=html;doc.__prpHtml=html;
+    [].forEach.call(t.querySelectorAll('img,image'),function(e){
+      var u=e.getAttribute('src')||e.getAttribute('href'),i=new Image();
+      if(!u||!i.decode)return;
+      i.src=u;L.push(i.decode().catch(function(){}));   /* one that cannot be shown leaves its place empty, as it would have */
+    });
+    Promise.all(L).then(function(){
+      if(doc.__prpHtml!==html||!doc.body)return;   /* a newer one is on its way */
+      doc.body.textContent='';
+      while(t.firstChild)doc.body.appendChild(t.firstChild);
+    });
+  }
   function bimPresBoardThumb(b,doc,key){
     try{
       var T=A3D_PRP.bthumbs[b.id],r;
       if(!T||T.key!==key){
-        r=b.drawing?bimLoLayoutSvg(b,'technical'):null;   /* __acad3dV390: a sheet is its whole page, whatever its shape */
+        r=b.drawing?bimLprSmall(function(){return bimLoLayoutSvg(b,'technical');}):null;   /* __acad3dV390: a sheet is its whole page, whatever its shape */
         T=A3D_PRP.bthumbs[b.id]={key:key,html:r&&r.svg?'<style>body{background:#c9ccd1}body>svg{display:block;width:1280px;height:905px}</style>'+r.svg:bimBoardPrintHtml(bimBoardKey(b))};
       }
-      if(doc.__prpHtml!==T.html){
+      if(doc.__prpHtml&&doc.__prpHtml!==T.html&&doc.body)bimPresThumbSwap(doc,T.html);   /* __acad3dV418: never blank between two */
+      else if(doc.__prpHtml!==T.html){
         doc.open();
         doc.write('<!doctype html><html><head><meta charset="utf-8"><style>'+bimClbCss()+
           'html,body{margin:0;overflow:hidden;background:#fff}.a3d-clb.prt .a3d-clb-page{padding:28px 32px}.a3d-clb.prt .a3d-clb-arr{zoom:.86364}</style></head><body>'+T.html+'</body></html>');
@@ -94297,7 +94342,7 @@ function bimLyDupNumbers(entries) {
       if(off)B.off=off;
       if(B.off&&!B.off.length)delete B.off;
     }
-    saveSoon();
+    savePaper();
     bimBrdRedraw(focusK);
     if(msg)a3dToast(msg);
     return true;
@@ -94559,7 +94604,7 @@ function bimLyDupNumbers(entries) {
     if(!B||B.kind==='custom'||!B.figs)return false;
     pushUndo();
     delete B.figs;delete B.off;delete B.objs;   /* __acad3dV174a: and its objects */
-    saveSoon();bimBrdRedraw();
+    savePaper();bimBrdRedraw();
     a3dToast(bimBoardLabel(B)+': its own figures in their own places again');
     return true;
   }
@@ -94663,7 +94708,7 @@ function bimLyDupNumbers(entries) {
     pushUndo();
     P.order=bimPresSeq().map(function(e){return e.id;});
     P.boards.push(r);P.order.push(id);
-    saveSoon();bimPresPanelRefresh();
+    savePaper();bimPresPanelRefresh();
     return id;
   }
   /* a new board, opened in Edit with the catalogue */
@@ -94697,7 +94742,7 @@ function bimLyDupNumbers(entries) {
     if(!B||B.kind!=='custom'||!name||name===B.name)return false;
     pushUndo();
     B.name=name;
-    saveSoon();bimBrdRedraw();bimPresPanelRefresh();
+    savePaper();bimBrdRedraw();bimPresPanelRefresh();
     return true;
   }
   /* ---- the board's own listeners ---- */
@@ -96309,7 +96354,7 @@ function bimDvFit(yaw,pitch,b,W,H,k){
 /* ---- drawing ---- */
 /* view: {id, cam, flat, section, back(ctx, V, W, H), show(o), col(o), sun, sig}. -> a data URL, or '' when it could not be drawn */
 function bimDvPicture(view,w,h){
-  var key=[A3D_REV,w,h,view.sig||'',view.flat?1:0,bimTrueNorthDeg()].concat([view.cam.yaw,view.cam.pitch,view.cam.dist,view.cam.tx,view.cam.ty,view.cam.tz].map(function(v){return Math.round(v*1e4);})).join('|'),
+  var key=[bimModelRev(),w,h,view.sig||'',view.flat?1:0,bimTrueNorthDeg()].concat([view.cam.yaw,view.cam.pitch,view.cam.dist,view.cam.tx,view.cam.ty,view.cam.tz].map(function(v){return Math.round(v*1e4);})).join('|'),
     K=A3D_DVP.img[view.id],cv,u,keep;
   if(K&&K.key===key)return K.url;
   if(A3D_DVP.busy)return '';
@@ -98071,11 +98116,16 @@ function bimTsSync(objs){
   }
   /* the frame's picture, as a data URL, drawn when the model, the frame or the basemap's tiles have changed */
   function bimBmapHash(h,s){var i;for(i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;return ((h<<5)-h+124)|0;}
+  function bimBmapTiles(){
+    var t,h=0;
+    for(t in A3D_MAP.cache)if(A3D_MAP.cache.hasOwnProperty(t)&&A3D_MAP.cache[t].state==='ok')h=bimBmapHash(h,t);   /* __acad3dV178: which tiles, not how many */
+    return h;
+  }
   function bimBmapUrl(n,bid){
-    var src=bimBmapSrc(n),k=bimBmapPxOf(n),key,cv,u,tiles=0,t,ck=(bid||'')+'|'+n.id;   /* ids repeat across boards: the board's id too */
+    var src=bimBmapSrc(n),k=bimBmapPxOf(n),key,cv,u,tiles,ck=(bid||'')+'|'+n.id+(A3D_PLOT.on?'|p':'');   /* __acad3dV418: the screen's and the plot's kept apart, or each throws the other's out */
+    tiles=bimBmapTiles();   /* ids repeat across boards: the board's id too */
     if(src.error)return {error:src.error};
-    for(t in A3D_MAP.cache)if(A3D_MAP.cache.hasOwnProperty(t)&&A3D_MAP.cache[t].state==='ok')tiles=bimBmapHash(tiles,t);   /* __acad3dV178: which tiles, not how many */
-    key=A3D_REV+'|'+n.src+'|'+n.w+'|'+n.h+'|'+n.den+'|'+n.px+'|'+n.py+'|'+k+'|'+tiles+'|'+(A3D_PLOT.on?'p':'s')+'|'+(bimPresentGraphics()?1:0);
+    key=bimModelRev()+'|'+n.src+'|'+n.w+'|'+n.h+'|'+n.den+'|'+n.px+'|'+n.py+'|'+k+'|'+tiles+'|'+(A3D_PLOT.on?'p':'s')+'|'+(bimPresentGraphics()?1:0);
     if(A3D_BMAP.img[ck]&&A3D_BMAP.img[ck].key===key)return {url:A3D_BMAP.img[ck].url};
     if(A3D_BMAP.busy)return {error:'A frame inside a frame is not drawn'};
     A3D_BMAP.busy=true;A3D.mapFrame=true;
@@ -98241,7 +98291,7 @@ function bimTsSync(objs){
     if(W.pageOff&&!W.B.page)W.B.pageOff=true;
     if(W.B.kind!=='custom'){if(W.off&&W.off.length)W.B.off=W.off;else delete W.B.off;}
     if(sel)A3D_BDE.sel=sel.slice();
-    saveSoon();
+    savePaper();
     bimBrdRedraw();
     refreshLayers();refreshProps();
     if(msg)a3dToast(msg);
@@ -98800,7 +98850,7 @@ function bimTsStylesSet(St,lose){
     bimTsSync(B.objs);
     if(B.lay)bimBobLayApply(B,bimBdsFigBoxer(B.figs||[]),bimBobFigMover(B.figs||[]),false);
   });
-  saveSoon();bimBrdRedraw();bimPresPanelRefresh();refreshProps();
+  savePaper();bimBrdRedraw();bimPresPanelRefresh();refreshProps();
 }
 function bimTsCopy(){return JSON.parse(JSON.stringify(bimTsStyles()));}
 /* settings onto what a control is for; a null one goes back to the style's, or to what it is when nothing says */
@@ -99433,10 +99483,22 @@ function bimLprTitle(n,B){
   return s;
 }
 /* a viewport as the picture its screen shows, map and open data in it, with their credit */
+/* __acad3dV418: for the small picture of a page in the list, drawn at its size and kept until the model changes */
+var A3D_LPR={small:false,rev:null,img:{}};
+function bimLprSmall(f){A3D_LPR.small=true;try{return f();}finally{A3D_LPR.small=false;}}
 function bimLprPicture(src,vp){
+  var rev,key,L=A3D_LPR;
+  if(!L.small)return bimLprDraw(src,vp);
+  rev=bimModelRev()+'|'+bimBmapTiles()+'|'+(bimPresentGraphics()?1:0);
+  if(L.rev!==rev){L.rev=rev;L.img={};}
+  key=[vp.kind,vp.refId,vp.w,vp.h,vp.scaleMode,vp.scaleDenom].concat(vp.pan||[]).join('|');
+  if(!L.img[key])L.img[key]=bimLprDraw(src,{x:0,y:0,w:vp.w,h:vp.h,scaleMode:vp.scaleMode,scaleDenom:vp.scaleDenom,pan:vp.pan},3);
+  return '<g transform="translate('+bimLmN(vp.x)+' '+bimLmN(vp.y)+')">'+L.img[key]+'</g>';
+}
+function bimLprDraw(src,vp,px){
   var s,cr,was=A3D.mapFrame;
   A3D.mapFrame=true;
-  try{s=bimRasterImageEmbed(src,vp,vp.x,vp.y,vp.w,vp.h);cr=bimBmapCreditText();}finally{A3D.mapFrame=was;}
+  try{s=bimRasterImageEmbed(src,vp,vp.x,vp.y,vp.w,vp.h,px);cr=bimBmapCreditText();}finally{A3D.mapFrame=was;}
   return s+(cr?'<text x="'+bimLmN(vp.x+vp.w-1)+'" y="'+bimLmN(vp.y+vp.h-0.9)+'" font-size="1.8" text-anchor="end" fill="#0b0b0b" stroke="#ffffff" stroke-width="0.5" paint-order="stroke">'+bimEscXml(cr)+'</text>':'');
 }
 /* the plan shows a solid, or a map or open data under it, that its line drawing leaves out */

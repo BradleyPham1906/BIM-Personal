@@ -12,7 +12,7 @@ import { bimBldLevels } from '../bim/bim-model.js';
 import { bimBldUseOf } from '../bim/building-areas.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimLensValue } from '../map/colour-lens.js';
-import { A3D_REV } from '../core/objects-save.js';
+import { bimModelRev } from '../core/objects-save.js';
 import { bimLevelAreas } from '../views/schedules.js';
 import {
   bimMassFtf, bimUsageById, bimUsageMeasure, bimUsageSummary, bimUsageTarget
@@ -136,7 +136,7 @@ function bimDvFit(yaw,pitch,b,W,H,k){
 /* ---- drawing ---- */
 /* view: {id, cam, flat, section, back(ctx, V, W, H), show(o), col(o), sun, sig}. -> a data URL, or '' when it could not be drawn */
 function bimDvPicture(view,w,h){
-  var key=[A3D_REV,w,h,view.sig||'',view.flat?1:0,bimTrueNorthDeg()].concat([view.cam.yaw,view.cam.pitch,view.cam.dist,view.cam.tx,view.cam.ty,view.cam.tz].map(function(v){return Math.round(v*1e4);})).join('|'),
+  var key=[bimModelRev(),w,h,view.sig||'',view.flat?1:0,bimTrueNorthDeg()].concat([view.cam.yaw,view.cam.pitch,view.cam.dist,view.cam.tx,view.cam.ty,view.cam.tz].map(function(v){return Math.round(v*1e4);})).join('|'),
     K=A3D_DVP.img[view.id],cv,u,keep;
   if(K&&K.key===key)return K.url;
   if(A3D_DVP.busy)return '';

@@ -54,6 +54,11 @@ import { hubEmit } from '../hub/hub.js';
      pages, their thumbnails, the slideshow -- keeps the revision it drew at and draws again only when
      this has moved. */
   var A3D_REV=0;
+  /* __acad3dV418: how many of those changes were to the paper alone: a sheet's words, frames and styles. The model's own count is the rest, and
+     a view of the model is drawn again only when that moves */
+  var A3D_PAPER=0;
+  function bimModelRev(){return A3D_REV-A3D_PAPER;}
+  function savePaper(){saveSoon();A3D_PAPER++;}
   /* __acad3dV115: the one list of what a project is. save3d wrote it inline; the project tabs
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
@@ -110,6 +115,6 @@ import { hubEmit } from '../hub/hub.js';
     A3D_SAVE_DUE=Date.now()+300;   /* __acad3dV172h: until then a save is waiting (saveT stays set after it fires) */
   }
 export {
-  A3D_REV, A3D_SAVE_DUE, A3D_SAVE_FAILED, add3d, bimProjectRecord, del3d, save3d, saveSoon, saveT, setA3D_REV,
-  setA3D_SAVE_FAILED, setSaveT
+  A3D_REV, A3D_SAVE_DUE, A3D_SAVE_FAILED, add3d, bimModelRev, bimProjectRecord, del3d, save3d, savePaper,
+  saveSoon, saveT, setA3D_REV, setA3D_SAVE_FAILED, setSaveT
 };

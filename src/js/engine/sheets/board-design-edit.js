@@ -6,7 +6,7 @@ import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { A3D_UNITS } from '../properties/palette.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
-import { saveSoon } from '../core/objects-save.js';
+import { savePaper } from '../core/objects-save.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
 import { bimLoDrawKinds } from './layout-open.js';
 import {
@@ -79,7 +79,7 @@ import { bimVdSync } from './views-panel-run.js';
     if(W.pageOff&&!W.B.page)W.B.pageOff=true;
     if(W.B.kind!=='custom'){if(W.off&&W.off.length)W.B.off=W.off;else delete W.B.off;}
     if(sel)A3D_BDE.sel=sel.slice();
-    saveSoon();
+    savePaper();
     bimBrdRedraw();
     refreshLayers();refreshProps();
     if(msg)a3dToast(msg);

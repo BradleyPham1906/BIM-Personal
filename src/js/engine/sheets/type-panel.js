@@ -4,7 +4,7 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_UNITS, bimPropGroup, bimPropRow, bimPropText } from '../properties/palette.js';
 import { A3D_CLB } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
-import { saveSoon } from '../core/objects-save.js';
+import { savePaper } from '../core/objects-save.js';
 import { bimPresData } from './boards.js';
 import { bimBrdEditing, bimBrdRec } from './board-figures.js';
 import { bimBrdRedraw } from './board-edit.js';
@@ -124,7 +124,7 @@ function bimTsStylesSet(St,lose){
     bimTsSync(B.objs);
     if(B.lay)bimBobLayApply(B,bimBdsFigBoxer(B.figs||[]),bimBobFigMover(B.figs||[]),false);
   });
-  saveSoon();bimBrdRedraw();bimPresPanelRefresh();refreshProps();
+  savePaper();bimBrdRedraw();bimPresPanelRefresh();refreshProps();
 }
 function bimTsCopy(){return JSON.parse(JSON.stringify(bimTsStyles()));}
 /* settings onto what a control is for; a null one goes back to the style's, or to what it is when nothing says */

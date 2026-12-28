@@ -85,7 +85,7 @@ ck(afterUndo === 'Our house' || afterUndo === null || /^Name: /.test(afterUndo),
 // a field typed in and left with Tab (the fault this check found: the value was gone before it was read)
 await page.evaluate((id) => window.__a3dBoardDesign.select([id]), f1);
 await W();
-await page.fill('input[data-bdf="fs"]', '30'); await page.keyboard.press('Tab'); await W();
+await page.fill('input[data-tsf="fs"]', '30'); await page.keyboard.press('Tab'); await W();
 r = await page.evaluate((id) => window.__a3dBoardDesign.objs().filter((o) => o.id === id)[0].fs, f1);
 ck(r === 30, 'a Properties field typed in and left with Tab is applied (' + r + ')');
 await page.fill('textarea[data-bdf="ov.s"]', 'Typed'); await page.keyboard.press('Tab'); await W();

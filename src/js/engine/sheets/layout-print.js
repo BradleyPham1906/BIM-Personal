@@ -1,11 +1,13 @@
 import { A3D } from '../core/state.js';
 import { bimEscXml } from '../io/export-mappings.js';
+import { bimPresentGraphics } from '../layers/plot-by-layers.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
+import { bimModelRev } from '../core/objects-save.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
 import { bimRasterImageEmbed } from './viewports.js';
 import { bimLmN } from './layout-merge.js';
 import { bimBdsShown, bimBdsTbFields } from './board-design.js';
-import { bimBmapCreditText } from './board-map.js';
+import { bimBmapCreditText, bimBmapTiles } from './board-map.js';
 import { bimVd3d } from './views-panel.js';
 
 /* layout-print.js -- a sheet's print shows what its screen shows (docs/work-orders/v390/SPEC.md): its frame and title block as SVG, millimetres,
@@ -40,10 +42,22 @@ function bimLprTitle(n,B){
   return s;
 }
 /* a viewport as the picture its screen shows, map and open data in it, with their credit */
+/* __acad3dV418: for the small picture of a page in the list, drawn at its size and kept until the model changes */
+var A3D_LPR={small:false,rev:null,img:{}};
+function bimLprSmall(f){A3D_LPR.small=true;try{return f();}finally{A3D_LPR.small=false;}}
 function bimLprPicture(src,vp){
+  var rev,key,L=A3D_LPR;
+  if(!L.small)return bimLprDraw(src,vp);
+  rev=bimModelRev()+'|'+bimBmapTiles()+'|'+(bimPresentGraphics()?1:0);
+  if(L.rev!==rev){L.rev=rev;L.img={};}
+  key=[vp.kind,vp.refId,vp.w,vp.h,vp.scaleMode,vp.scaleDenom].concat(vp.pan||[]).join('|');
+  if(!L.img[key])L.img[key]=bimLprDraw(src,{x:0,y:0,w:vp.w,h:vp.h,scaleMode:vp.scaleMode,scaleDenom:vp.scaleDenom,pan:vp.pan},3);
+  return '<g transform="translate('+bimLmN(vp.x)+' '+bimLmN(vp.y)+')">'+L.img[key]+'</g>';
+}
+function bimLprDraw(src,vp,px){
   var s,cr,was=A3D.mapFrame;
   A3D.mapFrame=true;
-  try{s=bimRasterImageEmbed(src,vp,vp.x,vp.y,vp.w,vp.h);cr=bimBmapCreditText();}finally{A3D.mapFrame=was;}
+  try{s=bimRasterImageEmbed(src,vp,vp.x,vp.y,vp.w,vp.h,px);cr=bimBmapCreditText();}finally{A3D.mapFrame=was;}
   return s+(cr?'<text x="'+bimLmN(vp.x+vp.w-1)+'" y="'+bimLmN(vp.y+vp.h-0.9)+'" font-size="1.8" text-anchor="end" fill="#0b0b0b" stroke="#ffffff" stroke-width="0.5" paint-order="stroke">'+bimEscXml(cr)+'</text>':'');
 }
 /* the plan shows a solid, or a map or open data under it, that its line drawing leaves out */
@@ -56,4 +70,6 @@ function bimLprMissing(src,svg){
     return svg.indexOf('data-obj="'+bimEscXml(o.id)+'"')<0;
   });
 }
-export { bimLprBorder, bimLprMissing, bimLprPicture, bimLprShown, bimLprTitle, bimLprVpTitle };
+export {
+  A3D_LPR, bimLprBorder, bimLprMissing, bimLprPicture, bimLprShown, bimLprSmall, bimLprTitle, bimLprVpTitle
+};
