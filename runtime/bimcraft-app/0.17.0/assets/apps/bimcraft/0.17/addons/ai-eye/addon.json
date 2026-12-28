@@ -1,0 +1,15 @@
+{
+  "id": "ai-eye",
+  "name": "AI-eye Visual Tester",
+  "version": "0.1.0",
+  "apps": ["bimcraft"],
+  "api": "1.6",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": ["panel", "storage"],
+  "description": "Your own connected AI tries engineering tasks in World BIM Platform, looks at the screen and files findings with suggested fixes. Task checks, clicks and time are counted; you read and export the findings. It brings no AI of its own.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "help": "./help/help.js",
+  "default": "off"
+}

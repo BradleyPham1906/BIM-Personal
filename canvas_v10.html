@@ -30390,7 +30390,7 @@ function bimDr(o) {
        (convex), from its lowest to its highest point; the ground is flat at the lowest building's base.
      Results are never saved and never a design wind, a comfort verdict or a load: the label says so wherever they show. */
   var BIM_WIND={margins:{up:5,down:15,side:5,top:5},maxCells:60000,uLat:0.1,tauMin:0.52,Cs:0.1,flows:2,chunk:10,
-    lib:'assets/apps/bimcraft/0.16/addons/roomair/lib/lbm3d.js',
+    lib:'assets/apps/bimcraft/0.17/addons/roomair/lib/lbm3d.js',
     label:'Qualitative: not a design wind or a comfort assessment',
     ramp:['#2c5fa8','#3d9be0','#5cc4a0','#c8d64a','#f0a838','#d8452f']};
   var A3D_WIND={open:false,wired:false,dir:270,speed:5,at:1.5,cells:0,flows:0,st:'idle',err:'',job:null,res:null,w:null,seq:0,drawn:0};
@@ -51739,7 +51739,7 @@ function bimCoreLoad(){
 }
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
-   the other languages (runtime/bimcraft-app/0.16.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
+   the other languages (runtime/bimcraft-app/0.17.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
    app's own origin: every one of its tools, panels and add-ons, as BimCraft ships them.
    - Send our model: the project's building as IFC (V334: the building only) handed to BimCraft by its own protocol (handoff.js: IndexedDB
      "cadcraft-handoff", store "files", {file, name, from, at, meta} under a UUID; the page opened at ?handoff=<id>).
@@ -51749,8 +51749,8 @@ function bimCoreLoad(){
      BimCraft beside the rail, any other tab hides it and keeps its session; Back returns to the tab it came from.
    Over http(s) only: BimCraft is ES modules and import maps, which a file:// page cannot load (the owner, 2026-11-28,
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
-var BIM_CRAFT_APP={version:'0.16.0',dir:'bimcraft-app/0.16.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.16.0/index.html'};
+var BIM_CRAFT_APP={version:'0.17.0',dir:'bimcraft-app/0.17.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.17.0/index.html'};
 var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null,applying:null};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
@@ -54817,7 +54817,7 @@ try{window.addEventListener('a3ddocs',function(){bimCraftDocsLoad();CRAFT_DOCS.f
 /* io/revit-file.js -- V400 (docs/work-orders/v400/SPEC.md): a Revit file dropped here. The building inside it is in Autodesk's own unpublished format,
    so the app says what the file does say about itself (the release, the project, its picture) and how to bring the building in: Revit's own IFC export.
    Read by BimCraft's rvt-reader.js (Apache-2.0, in its pinned edition, loaded now), a few hundred KB of any size of file; nothing leaves the computer. */
-var BIM_RVT_READER='assets/apps/bimcraft/0.16/rvt-reader.js',BIM_RVT_KINDS={rvt:'Project',rfa:'Family',rte:'Project template',rft:'Family template'},
+var BIM_RVT_READER='assets/apps/bimcraft/0.17/rvt-reader.js',BIM_RVT_KINDS={rvt:'Project',rfa:'Family',rte:'Project template',rft:'Family template'},
   BIM_RVT_SAID={'Project Name':'Project','Project Number':'Number','Client Name':'Client','Project Address':'Address','Project Status':'Status'},
   /* what Revit's own templates put there before anyone writes */
   BIM_RVT_BLANK=/^(project name|project number|project status|owner|client name|enter address here|issue date|##?|0001)$/i,A3D_RVT={n:0,url:null};
@@ -85740,7 +85740,7 @@ function bimDcUseLast(){
      largest moments, shear and axial force, and the deflection, with the model's revision and a hash of its IFC so a
      result never shows as current for another version of the model. D8: numbers, and a mark above 1.0. */
   var A3D_FRS={w:null,st:'idle',msg:'',prog:null,job:0,t0:0};
-  var FR_BCA_SRC='assets/apps/bimcraft/0.16/';
+  var FR_BCA_SRC='assets/apps/bimcraft/0.17/';
   function frStructBase(){return new URL(String(bimLbBase())+BIM_CRAFT_APP.dir+FR_BCA_SRC,document.baseURI).href;}
   /* the worker: ES5 but for its imports, which a module worker needs */
   function frStructSrc(base){
@@ -114613,7 +114613,7 @@ var HUB_CRAFT_TOOLS=[
 /* bim-tools.js -- V374, written by tools/bim_tools.mjs from BimCraft's running page (never edited by hand): every tool of its
    ribbon that is built, [tab, the tab's name, group, command, label, its own button for a phone, 1 when Draw is on first], for the
    one search (Ctrl+K). from: the edition read. */
-var HUB_BIM_TOOLS={from:'0.16.0',rows:[
+var HUB_BIM_TOOLS={from:'0.17.0',rows:[
   ["architecture","Architecture","Select","select","Modify"],
   ["architecture","Architecture","Select","modify.move","Move","[data-mtool=\"move\"]",1],
   ["architecture","Architecture","Select","modify.rotate","Rotate","[data-mtool=\"rotate\"]",1],
@@ -114643,6 +114643,7 @@ var HUB_BIM_TOOLS={from:'0.16.0',rows:[
   ["architecture","Architecture","Build","wall.curve","Wall curve through points","[data-mtool=\"wcurve\"]",1],
   ["architecture","Architecture","Build","model.niche","Niche","[data-mtool=\"niche\"]",1],
   ["architecture","Architecture","Build","model.cutter","Cutting solid","[data-mtool=\"cutter\"]",1],
+  ["architecture","Architecture","Build","model.solid","Solid","[data-mtool=\"solid\"]",1],
   ["architecture","Architecture","Build","model.family","Place family","[data-mtool=\"family\"]",1],
   ["architecture","Architecture","Build","model.floorbyoutline","Floor by outline","[data-mtool=\"drawfloor\"]",1],
   ["architecture","Architecture","Build","model.ceilingbyoutline","Ceiling by outline","[data-mtool=\"drawceiling\"]",1],
@@ -114678,6 +114679,7 @@ var HUB_BIM_TOOLS={from:'0.16.0',rows:[
   ["structure","Structure","Structure","model.footing","Footing","[data-mtool=\"footing\"]",1],
   ["systems","Systems","HVAC","duct","Duct","[data-mtool=\"duct\"]",1],
   ["systems","Systems","HVAC","mep.equipment","Equipment","[data-mtool=\"equip\"]",1],
+  ["systems","Systems","HVAC","mep.catalog","Catalog","[data-mcat-open=\"\"]",0],
   ["systems","Systems","Plumbing & Piping","pipe","Pipe","[data-mtool=\"pipe\"]",1],
   ["systems","Systems","Plumbing & Piping","mep.valve","Valve","[data-mtool=\"valve\"]",1],
   ["systems","Systems","Plumbing & Piping","mep.weld","Field weld","[data-mtool=\"weld\"]",1],
@@ -114727,6 +114729,8 @@ var HUB_BIM_TOOLS={from:'0.16.0',rows:[
   ["massing-and-site","Massing and site","Site","site.outline","Site","[data-mtool=\"site\"]",1],
   ["massing-and-site","Massing and site","Site","site.buildingline","Building line","[data-mtool=\"bline\"]",1],
   ["massing-and-site","Massing and site","Site","site.servitude","Servitude","[data-mtool=\"servitude\"]",1],
+  ["view","View","Graphics","visibility","Visibility/Graphics"],
+  ["view","View","Graphics","templates","View Templates"],
   ["view","View","Graphics","detail","Detail Level"],
   ["view","View","Graphics","view.dims","Dimensions","[data-model-dims]",1],
   ["view","View","Graphics","vis.hide","Hide","[data-vis=\"hide\"]",0],
@@ -114810,6 +114814,9 @@ var HUB_BIM_TOOLS={from:'0.16.0',rows:[
   ["modify","Modify","Geometry","wall.joinstyle","Wall join style","[data-mtool=\"wjoinstyle\"]",1],
   ["modify","Modify","Geometry","wall.disallow","Disallow wall join","[data-mtool=\"wdisjoin\"]",1],
   ["modify","Modify","Geometry","wall.layerpriority","Wall layer priority","[data-wall-layerprio]",1],
+  ["modify","Modify","Geometry","join.join","Join elements","[data-mtool=\"jjoin\"]",1],
+  ["modify","Modify","Geometry","join.unjoin","Unjoin elements","[data-mtool=\"junjoin\"]",1],
+  ["modify","Modify","Geometry","join.switch","Switch join order","[data-mtool=\"jswitch\"]",1],
   ["modify","Modify","Geometry","wall.swaptype","Swap wall type","[data-wall-swaptype]",1],
   ["modify","Modify","Geometry","wall.attach","Attach wall top or base","[data-mtool=\"wsattach\"]",1],
   ["modify","Modify","Geometry","wall.profile","Edit wall profile","[data-mtool=\"wsprofile\"]",1],
@@ -115652,8 +115659,8 @@ function bimWdNote(q,T){
       if(!frame||!A3D_BCA.ready||!frame.contentWindow.bimcraftControl){setTimeout(start,200);return;}
       var doc=frame.contentDocument,script=doc.createElement('script');
       script.type='module';
-      script.textContent="import {createPyHost} from './assets/apps/bimcraft/0.16/addons/python/lib/client.js';"+
-        "import {makeToolHost} from './assets/apps/bimcraft/0.16/addons/python/lib/bridge.js';"+
+      script.textContent="import {createPyHost} from './assets/apps/bimcraft/0.17/addons/python/lib/client.js';"+
+        "import {makeToolHost} from './assets/apps/bimcraft/0.17/addons/python/lib/bridge.js';"+
         "window.dispatchEvent(new CustomEvent('design-python-ready',{detail:{createPyHost,makeToolHost}}));";
       var runtime=new URL('assets/vendor/cpython-wasi/3.14.7/',doc.baseURI).href;
       var timer=setTimeout(function(){finish('Could not load the BIM Python modules.');},15000);
@@ -115665,7 +115672,7 @@ function bimWdNote(q,T){
             if(BIM_DESIGN.runner!==job)throw new Error('Script stopped');
             var r=bimDesignCall(k,args);if(!r.ok)throw new Error(r.why);return r.result;
           }});
-          job.host=ev.detail.createPyHost({workerUrl:new URL('assets/apps/bimcraft/0.16/addons/python/lib/worker.js',doc.baseURI).href,
+          job.host=ev.detail.createPyHost({workerUrl:new URL('assets/apps/bimcraft/0.17/addons/python/lib/worker.js',doc.baseURI).href,
             runtime:{wasm:runtime+'python.wasm',stdlib:runtime+'python-stdlib.zip'},
             onOutput:function(stream,s){output=(output+s).slice(-32000);write(output);},
             handler:bridge.handler});
@@ -116550,7 +116557,7 @@ function bimWdNote(q,T){
   }
   function bimMgPreview(graph,say){
     if(!/^https?:$/.test(location.protocol)){say('Serve the app over HTTP to preview BIM scripts.');return;}
-    var script=document.createElement('script'),base='./runtime/bimcraft-app/0.16.0/assets/apps/bimcraft/0.16/addons/visual-script/';
+    var script=document.createElement('script'),base='./runtime/bimcraft-app/0.17.0/assets/apps/bimcraft/0.17/addons/visual-script/';
     script.type='module';
     script.textContent="import {runGraph,cleanGraph} from '"+base+"graph.js';import {NODE_TYPES} from '"+base+"nodes.js';"+
       "window.dispatchEvent(new CustomEvent('mg-ready',{detail:{runGraph,cleanGraph,NODE_TYPES}}));";
