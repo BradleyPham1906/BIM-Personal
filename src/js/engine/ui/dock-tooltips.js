@@ -49,6 +49,7 @@ import {
 } from '../editing/precision-editing.js';
 import { bimFgOpen } from '../bim/facade-generator.js';
 import { applySyncClones, openCloneLinkedDlg } from '../bim/region-dependents.js';
+import { bimJoinCommand, bimJoinOurs } from '../editing/drafting-modify.js';
 import {
   applyFilletCorner, openAlignDlg, openArrayDlg, openOffsetDlg, setView, startBreakTool, startChamferTool,
   startExtendTool, startLengthenTool, startScaleTool, startTrimTool
@@ -216,7 +217,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
   /* __acad3dV128: a ribbon action, run as its button runs it -- by a click, or from the command
      search. false when it was refused or is not a command; anything else ran. */
   function bimRunAct(act){
-    if(hubHandOff(act))return true;   /* __acad3dV327: the building's tools are BimCraft's (hub, the owner's D2) */
+    if(!(act==='bim:mergewalls'&&bimJoinOurs())&&hubHandOff(act))return true;   /* __acad3dV327: the building's tools are BimCraft's (hub, the owner's D2) */
     if(bimSheetOnScreen()&&!BIM_SHEET_ACTS[act]){a3dToast('That works on the model: go to the Model tab first');return false;}   /* __acad3dV116 */
     /* __acad3dV71: registered commands run first, so a domain pack does not have to reach into
        the 60-branch chain below -- and can deliberately override a built-in for its domain. */
@@ -227,6 +228,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     }
     if(act.indexOf('s:')===0){startSketch(act.slice(2));return;}
     if(act.indexOf('con:')===0){startConstraintTool(act.slice(4));return;}
+    if(act==='bim:mergewalls'){bimJoinCommand();return;}   /* __acad3dV413: here only for lines (bimJoinOurs); two walls went to Building above */
     if(act==='p:pad'){openPadDlg('pad');return;}
     if(act==='p:pocket'){openPadDlg('pocket');return;}
     if(act==='bim:property'){openPropertyDlg(null);return;}              /* __acad3dV103 */

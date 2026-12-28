@@ -5,6 +5,7 @@ import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimBuildWallGeometry, bimCarryBim, bimIsLocked } from '../bim/import-compliance.js';
 import { bimDimKind } from '../annotation/dimensions.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
+import { A3D_BCA } from '../bim/bimcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { pick } from '../drawing/sketch-constraints.js';
@@ -260,7 +261,21 @@ import { closeDlg } from '../ui/touch-input.js';
   }
   /* JOIN: lines join into polylines; two walls merge as before. */
   function bimJoinCommand(){
-    if(!bimJoinSelection())applyMergeWalls();
+    var L=bimJoinLines();
+    if(bimJoinSelection())return;
+    if(L.n||!L.other){a3dToast('Join: select two or more lines that meet end to end, or two walls');return;}   /* __acad3dV413 */
+    applyMergeWalls();
+  }
+  /* __acad3dV413: how many of what is selected are lines, and how many are not */
+  function bimJoinLines(){
+    var n=0,other=0;
+    bimDmSelIds().forEach(function(id){var o=objById(id);if(!o)return;if(o.t==='sketch'&&o.closed===false)n++;else other++;});
+    return {n:n,other:other};
+  }
+  /* Join is Building's for its walls (the hub's wall.join); it is the drawing's own for lines, and with nothing selected no building is started to say so */
+  function bimJoinOurs(){
+    var L=bimJoinLines();
+    return !A3D_BCA.open&&(L.n>0||!L.other);
   }
   /* ---------- OVERKILL (OV) ---------- */
   /* One polyline without its repeated vertices (and without a closing vertex that repeats the first). */
@@ -365,6 +380,6 @@ import { closeDlg } from '../ui/touch-input.js';
     a3dToast('Properties matched to '+(o.name||'the object'));
   }
 export {
-  bimDmPoint, bimDmSelIds, bimExplodeSelection, bimIsDmTool, bimJoinCommand, bimMatchPropClick, bimOverkill,
-  openDrawOrderDlg, startCopyTool, startMatchPropTool, startMoveTool, startStretchTool
+  bimDmPoint, bimDmSelIds, bimExplodeSelection, bimIsDmTool, bimJoinCommand, bimJoinOurs, bimMatchPropClick,
+  bimOverkill, openDrawOrderDlg, startCopyTool, startMatchPropTool, startMoveTool, startStretchTool
 };

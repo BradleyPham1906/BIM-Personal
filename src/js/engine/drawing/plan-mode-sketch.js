@@ -462,6 +462,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     }
   }
   function toggleFlat(){
+    A3D.cam.sh=0;   /* __acad3dV413 */
     if(A3D.sk)bimEndSketch();   /* __acad3dV100: a view change used to discard the drawing */
     if(A3D.flat){
       A3D.flat=false;

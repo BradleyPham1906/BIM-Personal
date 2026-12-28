@@ -1,5 +1,6 @@
 import { A3D } from '../core/state.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimTypingDrag } from '../gizmo/gizmo-handles.js';
 import { bimShellOverlay } from '../assets/library-drag.js';
 import { bimLtMenuClose, bimLtMenuOpen } from '../sheets/layout-tabs.js';
 import { bimPbDraw } from './path-bar.js';
@@ -15,7 +16,7 @@ import { bimCmdCatalog } from '../commands/command-catalogue.js';
 /* tool-bar.js -- V405 (docs/work-orders/v405/SPEC.md): the step's toolbar drawn: an icon and its name, a line between the groups (tool-groups.js), as many as fit and the
    rest under More. A press runs what is on the button; its arrow, a held press or an arrow key across the bar opens the other ways, and the one used last stays on top.
    One Tab stop for the tools, the arrow keys go along them. The grip and the four edges are tool-place.js. */
-var BIM_TG_KEY='a3dToolsUsed',A3D_TG={key:'',groups:[],has:null,by:{},used:null,at:'',hold:0,held:false,x:0,y:0,open:'',was:''};
+var BIM_TG_KEY='a3dToolsUsed',A3D_TG={key:'',groups:[],has:null,by:{},used:null,at:'',hold:0,held:false,x:0,y:0,open:'',was:'',press:null};
 function bimTgUsed(){
   var u=null;
   if(A3D_TG.used)return A3D_TG.used;
@@ -74,6 +75,15 @@ function bimTgDraw(step){
 }
 function bimTgUp(){return /^(left|right)$/.test(bimTbNow())&&!bimCsPhone();}
 /* __acad3dV402: the toolbar stands in the room between what is at its two ends, and shows the tools that fit, nine at most; the rest are under More. Its lit tool always shows */
+/* __acad3dV413: the right panel where it lies over the drawing, as on a tablet: the bar keeps to what is left beside it */
+function bimTgOver(){
+  var r=document.getElementById('a3d-right');
+  return r&&r.classList.contains('open')&&r.getClientRects().length&&/^(absolute|fixed)$/.test(getComputedStyle(r).position)?r:null;
+}
+function bimTgBeside(){
+  var r=document.getElementById('a3d-right');
+  if(r&&window.MutationObserver)new MutationObserver(function(){bimTgFit();}).observe(r,{attributes:true,attributeFilter:['class']});
+}
 function bimTgFit(){
   var bar=bimTgBar(),vp=bar&&bar.parentNode,up=bimTgUp(),B,C,r,n,m,more,room,g=2,z,a,sizes,F,on,end,row,extra,over,see={};
   if(!A3D_CS.ready||!bimCsClean()||A3D_CS.app||!bar.getClientRects().length)return;
@@ -82,7 +92,7 @@ function bimTgFit(){
   if(!more)return;
   B.concat(C,more).forEach(function(b){b.hidden=false;});
   r=vp.getBoundingClientRect();z=document.getElementById('a3d-navbar');n=z&&z.getClientRects().length?z.getBoundingClientRect():null;
-  a=document.getElementById('a3d-assist');a=a&&a.getClientRects().length?a.getBoundingClientRect():null;if(a&&(a.left<=r.left+60||a.left>=r.right))a=null;   /* a narrow window has the Assistant over the drawing */
+  a=bimTgOver();a=a||document.getElementById('a3d-assist');a=a&&a.getClientRects().length?a.getBoundingClientRect():null;if(a&&(a.left<=r.left+60||a.left>=r.right))a=null;   /* a narrow window has the Assistant over the drawing */
   if(up){room={x:0,w:r.height-(bimTbNow()==='left'?140:n?290:160)};bar.style.left=bar.style.maxWidth='';}
   else{
     m=bar.getBoundingClientRect();
@@ -157,12 +167,13 @@ function bimTgMore(b){
   if(L.length)bimTgMenu(b,L,'',function(id){if(of[id].more)bimTgKeep(of[id].id,id);bimPbDraw();bimCsRun(id);});
 }
 /* the drawing's own keys leave these alone: every key in a menu of the bar, the arrows along the bar, and Enter or Space on a button reached with the keyboard, which until
-   V405 ran the last command again instead. A button pressed with the mouse does not hold them, and a line being drawn has them first */
+   V405 ran the last command again instead. A button pressed with the mouse does not hold them (V413: the browser calls it reached with the keyboard as soon as any
+   key is pressed, so the button pressed is kept), and a line being drawn or a value typed into a drag has them first */
 function bimTgOwn(ev){
   var t=ev.target;
   if(!t||!t.closest||ev.ctrlKey||ev.metaKey||ev.altKey)return false;
   if(t.closest('.a3d-ctmenu'))return true;
-  if(ev.key==='Enter'||ev.key===' ')return !A3D.sk&&!!t.closest('button')&&t.matches(':focus-visible');
+  if(ev.key==='Enter'||ev.key===' ')return !A3D.sk&&!bimTypingDrag()&&!!t.closest('button')&&t.closest('button')!==A3D_TG.press&&t.matches(':focus-visible');
   return /^(Arrow(Left|Right|Up|Down)|Home|End)$/.test(ev.key)&&!!t.closest('#a3d-ctools button');
 }
 function bimTgKeys(ev){
@@ -184,7 +195,13 @@ function bimTgKeys(ev){
 function bimTgWire(bar){
   var T=A3D_TG;
   function off(){clearTimeout(T.hold);T.hold=0;}
-  window.addEventListener('pointerdown',function(){T.was=document.querySelector('#a3d-ltmenu.a3d-ctmenu')?T.open:'';},true);   /* before the menu shuts itself */
+  window.addEventListener('pointerdown',function(ev){
+    var b=ev.target.closest&&ev.target.closest('button');
+    T.was=document.querySelector('#a3d-ltmenu.a3d-ctmenu')?T.open:'';   /* before the menu shuts itself */
+    if(b)T.press=b;
+  },true);
+  window.addEventListener('keydown',function(ev){if(/^(Tab|Arrow|Home$|End$)/.test(ev.key))T.press=null;},true);   /* the focus goes by the keys again */
+  bimTgBeside();
   bar.addEventListener('pointerdown',function(ev){
     var s=ev.target.closest('.a3d-ct.ways');
     T.held=false;off();

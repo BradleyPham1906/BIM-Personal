@@ -55,7 +55,7 @@ function bimWfAppOffLive(it){
   var a=it&&bimWfAppApi(it.block);
   return bimWfAppOff(a?it:null,window.location&&window.location.protocol,!!(a&&a.st&&a.st.st==='failed'));
 }
-function bimWfAppDo(it,a){
+function bimWfAppDo(it,a,early){
   var w=null,d=null,e;
   try{w=a.st.frame&&a.st.frame.contentWindow;d=a.st.frame&&a.st.frame.contentDocument;}catch(x){w=null;d=null;}
   if(!d)return false;
@@ -66,21 +66,25 @@ function bimWfAppDo(it,a){
   e=d.querySelector(it.press||it.open);
   if(!e)return false;
   if(e.disabled||e.getAttribute('aria-disabled')==='true'||(e.closest&&e.closest('[hidden]'))){   /* there, but not now: say what it needs */
+    if(early)return false;   /* __acad3dV413: its page is still opening what it was sent */
     a3dToast(it.name+': '+(it.need||(it.app+' has it greyed out now')));return true;
   }
   if(it.open){e.open=true;if(e.scrollIntoView)e.scrollIntoView({block:'nearest'});}
   else e.click();
   return true;
 }
+var BIM_WFAPP_WAIT=8000;   /* ms a page just started has, to open its sheet, before we say what is missing */
 /* open one: the app's tab first, then its control once its page has it (a minute at most) */
 function bimWfAppOpen(k){
-  var it=bimWfAppByKey(k),a=it&&bimWfAppApi(it.block),why=bimWfAppOffLive(it),t0=Date.now();
+  var it=bimWfAppByKey(k),a=it&&bimWfAppApi(it.block),why=bimWfAppOffLive(it),t0=Date.now(),t1=0,was;
   if(why){a3dToast(why);return false;}
   if(A3D_WFAPP.wait){clearTimeout(A3D_WFAPP.wait);A3D_WFAPP.wait=0;}
+  was=a.st.ready;
   if(!a.st.open)bimShellSetTab(a.rail);
   var go=function(){
     A3D_WFAPP.wait=0;
-    if(a.st.ready&&bimWfAppDo(it,a))return;
+    if(a.st.ready&&!t1)t1=Date.now();
+    if(a.st.ready&&bimWfAppDo(it,a,!was&&Date.now()-t1<BIM_WFAPP_WAIT))return;
     if(Date.now()-t0<60000){A3D_WFAPP.wait=setTimeout(go,300);return;}
     a3dToast(it.name+': '+a.name+' did not show it in time');
   };

@@ -833,13 +833,13 @@ import { closeDlg } from '../ui/touch-input.js';
     A3D.view=v.label;
     refreshHud();
     var c=A3D.cam;
-    var to={yaw:v.yaw,pitch:v.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz};
+    var to={yaw:v.yaw,pitch:v.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz,sh:0};   /* __acad3dV413: a view opens in the middle, whatever a panel put aside (camMid) */
     if(name==='home'){to.dist=DEFCAM.dist;to.tx=DEFCAM.tx;to.ty=DEFCAM.ty;to.tz=DEFCAM.tz;}
     if(anim===false){
-      c.yaw=to.yaw;c.pitch=to.pitch;c.dist=to.dist;c.tx=to.tx;c.ty=to.ty;c.tz=to.tz;
+      c.yaw=to.yaw;c.pitch=to.pitch;c.dist=to.dist;c.tx=to.tx;c.ty=to.ty;c.tz=to.tz;c.sh=0;
       paint();bimFileNotWork();saveSoon();return;   /* __acad3dV172g: the view is kept, but it is not work (D2) */
     }
-    var from={yaw:c.yaw,pitch:c.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz};
+    var from={yaw:c.yaw,pitch:c.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz,sh:c.sh||0};
     var t0=Date.now(),dur=260;
     function step(){
       var t=Math.min(1,(Date.now()-t0)/dur);
