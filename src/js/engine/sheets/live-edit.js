@@ -7,6 +7,7 @@ import { bimResLayers, bimResultLayerUpdate } from '../analysis/results-layers.j
 import { bimBldLevels } from '../bim/bim-model.js';
 import { bimLevelById } from '../views/schedules.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
+import { bimTsEdit } from './type-set.js';
 import { bimBobFind } from './board-objects.js';
 import { bimLvMenuItems, bimLvOvKeep, bimLvOvReset, bimLvOvSet, bimLvTokens } from './live-text.js';
 import { bimLiveKey, bimLiveKeys, bimLiveShow } from './live-sources.js';
@@ -42,7 +43,9 @@ import { bimBdeBtn, bimBdeOpt } from './board-design-props.js';
   function bimLvSetText(s){
     var T=bimLvTarget(false);
     if(!T||(T.n.bind&&T.n.bind.k==='num'))return false;
-    bimBdeSet(T.n.id,bimLvTextPatch(T.n,String(s).slice(0,4000)));
+    var P=bimLvTextPatch(T.n,String(s).slice(0,4000)),E=bimTsEdit(T.n,P.s===undefined?T.n.s:P.s);   /* __acad3dV418: its styles stay on what they were on */
+    P.pp=E.pp;P.rr=E.rr;
+    bimBdeSet(T.n.id,P);
     return true;
   }
   /* ---- the menus ---- */

@@ -1,0 +1,21 @@
+/* V418: a text's settings and the Styles tab (js/engine/sheets/type-panel.js) */
+.a3d-tsbs{display:flex;gap:var(--s-1)}
+#a3d-right #a3d-propsbody .a3d-tsb{flex:1 1 0;min-width:0;height:var(--h-line);padding:0;border:1px solid var(--n-line);border-radius:var(--r-field);background:var(--n-1);color:var(--n-ink);font:var(--w-name) var(--t-small)/1 var(--font);cursor:pointer}
+#a3d-right #a3d-propsbody .a3d-tsb:hover{background:var(--n-3)}
+#a3d-right #a3d-propsbody .a3d-tsb[aria-pressed="true"]{background:var(--m-soft);border-color:var(--m-onink)}
+#a3d-right #a3d-propsbody .a3d-tsb.b{font-weight:var(--w-head)}
+#a3d-right #a3d-propsbody .a3d-tsb.i{font-style:italic}
+#a3d-right #a3d-propsbody .a3d-tsb.u{text-decoration:underline}
+.a3d-tsb svg{display:block;width:16px;height:16px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.a3d-tsrow{display:flex;align-items:center;gap:var(--s-2);padding:2px 0}
+#a3d-right #a3d-propsbody .a3d-tsgive{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--s-2);min-height:var(--h-control);padding:0 var(--s-3);border:1px solid transparent;border-radius:var(--r-button);background:none;color:var(--n-ink);text-align:left;font:var(--w-body) var(--t-body)/1.2 var(--font);cursor:pointer}
+#a3d-right #a3d-propsbody .a3d-tsgive:hover{background:var(--n-3)}
+#a3d-right #a3d-propsbody .a3d-tsgive[aria-pressed="true"]{background:var(--m-soft);border-color:var(--m-onink)}
+#a3d-right #a3d-propsbody :is(.a3d-tsgive,.a3d-tsb):focus-visible{outline:2px solid var(--m-onink);outline-offset:1px}
+.a3d-tsgive .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3d-tsgive small{flex:0 0 auto;color:var(--n-dim);font-size:var(--t-note)}
+.a3d-tsform{margin:0 0 var(--s-3);padding:var(--s-2) var(--s-3);border-left:2px solid var(--m-onink)}
+.a3d-tsform .a3d-pnote{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.a3d-tshd{cursor:default}
+.a3d-tssay{padding:var(--s-3) 0}
+@media(pointer:coarse){#a3d-right #a3d-propsbody :is(.a3d-tsb,.a3d-tsgive),.a3d-tsrow .a3d-pedit{min-height:var(--h-touch)}}

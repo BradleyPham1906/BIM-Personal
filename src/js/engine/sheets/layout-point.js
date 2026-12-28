@@ -167,7 +167,7 @@ function bimLdrOverlay(){
   if(P.tool!=='select'&&p.length){
     if(P.typed&&q)q=bimLdrTyped(P.tool,P.typed,p[p.length-1],q,bimLdrImp())||q;
     if(P.tool==='line'||P.tool==='pline'||P.tool==='arrow'){p.forEach(function(a,i){if(i)ln(p[i-1],a);});if(q)ln(p[p.length-1],q);}
-    else if(q&&(P.tool==='rect'||P.tool==='map'))box({x:Math.min(p[0][0],q[0]),y:Math.min(p[0][1],q[1]),w:Math.abs(p[0][0]-q[0]),h:Math.abs(p[0][1]-q[1])},'pv');
+    else if(q&&(P.tool==='rect'||P.tool==='map'||P.tool==='tframe'))box({x:Math.min(p[0][0],q[0]),y:Math.min(p[0][1],q[1]),w:Math.abs(p[0][0]-q[0]),h:Math.abs(p[0][1]-q[1])},'pv');
     else if(q&&P.tool==='circle')h+='<circle class="pv" cx="'+p[0][0]+'" cy="'+p[0][1]+'" r="'+bimLdrDist(p[0],q)+'" stroke-width="'+1.5*u+'"/>';
     else if(q&&P.tool==='dim'){
       if(p.length===1)ln(p[0],q);
@@ -185,7 +185,7 @@ function bimLdrDist(a,b){return Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a
 function bimLdrRead(tool,a,b){
   var g,F,S,s;
   if(tool==='dim')return '';
-  if(tool==='rect'||tool==='map')return bimLdrPaperLen(Math.abs(a[0]-b[0]))+' x '+bimLdrPaperLen(Math.abs(a[1]-b[1]));
+  if(tool==='rect'||tool==='map'||tool==='tframe')return bimLdrPaperLen(Math.abs(a[0]-b[0]))+' x '+bimLdrPaperLen(Math.abs(a[1]-b[1]));
   s=(tool==='circle'?'R ':'')+bimLdrPaperLen(bimLdrDist(a,b));
   if(tool!=='circle'){g=Math.round(Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI*10)/10;s+=' < '+(g<0?g+360:g);}
   F=bimLdrFrameOf(bimLdrCatchable().W.objs,a,b);S=F&&bimLdrCam(F);

@@ -33,6 +33,8 @@ of tools above it. It works as a layout in AutoCAD does.
   exact one, in millimetres of paper, or inches in a feet project. Enter ends a line, Enter again takes the same tool, Esc
   leaves it. The line at the foot of the window says what to do next.
 - **Text** (`T`): click, then type on the paper.
+- **Text frame** (`TF`): click two corners, then type. Enter starts a paragraph; a click outside keeps it. See
+  [Type and styles](#type-and-styles).
 - **Viewport** (`MV`): click two corners, then choose the view. It gets a scale that fits. Double-click it to pan and zoom
   inside it, and double-click the paper to go back. Scale and **Lock the view** are in Properties. Pulling its corner shows
   more of the drawing and keeps the scale.
@@ -50,6 +52,23 @@ of tools above it. It works as a layout in AutoCAD does.
 - **Moving about:** the wheel zooms, the middle button or two fingers pan, **Fit** shows the whole sheet.
 - Snap catches the ends and middles of what is on the paper; Ortho keeps lines straight (F3, F8).
 - Print, Print set and Present show the sheet as it is on screen.
+
+## Type and styles
+
+The panel at the right has two tabs beside a sheet: **Properties** and **Styles**.
+
+- **Properties** of a text: its style, font, size, bold, italic, underline, capitals, alignment with **Justify**, line and letter
+  spacing, first line, and the space before and after a paragraph. Under **Text frame**, one to six columns and the gap between them.
+- **A paragraph style** is a set of these under a name: Title, Heading, Subheading, Body and Caption to begin with. Select a text and
+  press one in **Styles**. While you type, it goes to the paragraph the cursor is in. With nothing selected, it is for the next text.
+- **A character style**, Strong or Emphasis, is for some words. Double-click the text, choose the words, then press it. Press it
+  again to take it off. `Ctrl+B` and `Ctrl+I` do the same while you type.
+- **Edit** beside a style changes it on every page of the set. **Match the selected text** makes the style what that text is.
+  **New from the selected text** makes one of your own. **Delete** leaves the text that had it looking the same.
+- A setting changed on one text is marked with a dot and stays when its style changes. **Clear changes** takes it off.
+- **Text that does not fit** its frame is counted in Properties, and a red mark stands at the frame's corner. The mark does not print.
+- **Fonts:** pick one or type the name of any font on your computer. In Chrome and Edge, **Fonts on this computer** lists them. The
+  font is not kept in the project: on a computer that does not have it, a similar one is used and lines can break in other places.
 
 ## Present the design
 

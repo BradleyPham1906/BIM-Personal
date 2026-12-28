@@ -22,6 +22,7 @@ import { bimBalGaps, bimBalSnap } from './board-arrange.js';
 import { bimPgFit, bimPgLabel, bimPgValid } from './page-sizes.js';
 import { bimBimgAdd } from './board-images.js';
 import { bimLbdChartMenu, bimLbdKpiMenu, bimLbdSchedMenu } from './live-board-draw.js';
+import { bimTsSync } from './type-draw.js';
 import { bimBdsFigBoxer, bimBdsPos, bimBdsPres, bimBdsPx } from './board-design.js';
 import { bimBmapFit, bimBmapSources } from './board-map.js';
 import { bimBdePage } from './board-design-tools.js';
@@ -57,6 +58,7 @@ import { bimVdSync } from './views-panel-run.js';
   function bimBdeCommit(W,msg,sel){
     var F,T,Ly;
     bimBobLayApply(W,bimBdeFigBox(W),bimBdeMoveFig(W),false);   /* __acad3dV174b: the stacks laid out again */
+    bimTsSync(W.objs);   /* __acad3dV418 */
     bimLdrDimSync(W.objs);   /* __acad3dV390: a dimension stays on what it measures */
     F=bimBrdFigsValid(W.figs);
     if(!F){console.warn('[BIM] A board\'s new figures were not a list; nothing changed');return false;}

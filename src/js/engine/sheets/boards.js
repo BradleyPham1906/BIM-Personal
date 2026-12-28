@@ -17,6 +17,7 @@ import { bimLyNextNumber, bimLyNumberValid } from './layouts.js';
 import { bimLoLayoutSvg, bimLoPrint } from './layout-open.js';
 import { bimBoardKey, bimBoardKeyLabel, bimBoardLabel, bimBrdKeep, bimClbWhich } from './board-figures.js';
 import { bimBrdDupBoard, bimBrdEdit, bimBrdNewUi } from './board-edit.js';
+import { bimTsStylesValid } from './type-set.js';
 import { bimPgBoardPage } from './page-sizes.js';
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { bimLvPrintNote } from './live-text.js';
@@ -43,6 +44,7 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
         else if(b&&typeof b==='object'&&b.kind==='custom'&&typeof b.id==='string'&&/^board-c\d{1,6}$/.test(b.id)&&!seen[b.id]){seen[b.id]=1;out.boards.push(bimBrdKeep({id:b.id,kind:'custom'},b));}   /* a board of one's own */
       });
       if(Array.isArray(p.order))out.order=p.order.filter(function(x){return typeof x==='string';});
+      if(p.styles){var Ts=bimTsStylesValid(p.styles);if(Ts)out.styles=Ts;}   /* __acad3dV418: the set's text styles */
       if(p.report){var Rp=bimRptValid(p.report);if(Rp)out.report=Rp;}   /* __acad3dV178: the report, kept */
     }
     return out;

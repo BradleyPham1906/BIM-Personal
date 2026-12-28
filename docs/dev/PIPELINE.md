@@ -196,6 +196,7 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-28: V416 complete (`docs/work-orders/v416/`): the fifteen faults left once the old browser checks matched the app, in one update. A project of an older version is read after the page's start (`bimStoreOld`), not during it.
 2026-12-28: V417 complete (`docs/work-orders/v417/`): polish in one update. Shadows in 3D, the app's own question box (`ui/ask.js`) in place of the browser's, messages clear of the ribbon, finger-sized buttons, arrow keys in length fields.
+2026-12-28: V418 complete (`docs/work-orders/v418/`): Present as a page-layout tool, part 1 of 4: text frames, columns, fonts, paragraph and character styles. Next: V419 parent pages and linked frames, V420 markup on the pages, V421 PDF.
 
 2026-12-27: V408 complete, All tools on the clean screen (`docs/work-orders/v408/`): seven tabs, Build, Draw, Modify, Annotate, Site, View and Project, made from `A3DR_TABS` by the map in `ui/all-tools.js`; the open sister app's tab last. A tool that is not built yet is not drawn, and Find says so (`bimCmdSoon()`). The full screen keeps its sixteen tabs and its workspaces.
 

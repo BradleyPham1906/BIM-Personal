@@ -5,20 +5,24 @@ import { A3D_SNAP, bimObjOffset, bimSnapCandidates, bimSyncStatusHint } from '..
 import { bimLayerById, bimLayerEff, bimLayerShown, bimLayerZero } from '../layers/layer-rules.js';
 import { A3D_UNITS, bimDispLen, bimTrimNum } from '../properties/palette.js';
 import { bimClbEl } from '../site-analysis/climate-board.js';
+import { refreshProps } from '../site-analysis/panel.js';
 import { bimDgPoints, bimDgSolid } from '../gizmo/drag-snaps.js';
 import { bimWorldBounds } from '../ui/chrome-framing.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
 import { bimResolveViewportSource } from './sheets.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
 import { A3D_BRD } from './board-edit.js';
+import { bimTsEdit, bimTsFind, bimTsOf, bimTsStack } from './type-set.js';
 import { bimBobFind, bimBobMax, bimBobNewId } from './board-objects.js';
+import { A3D_TS, bimTsStyles } from './type-draw.js';
 import { bimBmapFit, bimBmapSources } from './board-map.js';
 import {
   A3D_BDE, bimBdeCommit, bimBdePickable, bimBdeSelect, bimBdeSet, bimBdeWork
 } from './board-design-edit.js';
+import { bimTsGiveNow } from './type-panel.js';
 import {
   bimLdrAlias, bimLdrCatch, bimLdrDimVal, bimLdrFlat, bimLdrFrameOf, bimLdrIn, bimLdrMake, bimLdrOrtho,
-  bimLdrPoints, bimLdrSay, bimLdrToPaper, bimLdrToolOf, bimLdrTyped
+  bimLdrPoints, bimLdrR, bimLdrSay, bimLdrToPaper, bimLdrToolOf, bimLdrTyped
 } from './layout-draw.js';
 import {
   A3D_LDR, bimLdrFrame, bimLdrK, bimLdrLeave, bimLdrOn, bimLdrPage, bimLdrPx, bimLdrStage, bimLdrViewNow
@@ -132,6 +136,12 @@ function bimLdrPoint(p){
   if(k==='dim'&&P.pts.length===2&&Math.abs(p[0]-P.pts[0][0])+Math.abs(p[1]-P.pts[0][1])<0.01){P.pts.pop();return;}
   if(P.pts.length<bimLdrToolOf(k)[3]){bimLdrOverlay();bimSyncStatusHint();return;}
   if(k==='map'){bimLdrViews(P.pts);return;}
+  if(k==='tframe'){   /* __acad3dV418 */
+    n=P.pts;S={x:Math.min(n[0][0],n[1][0]),y:Math.min(n[0][1],n[1][1]),w:Math.abs(n[0][0]-n[1][0]),h:Math.abs(n[0][1]-n[1][1])};
+    if(S.w<5||S.h<3){P.pts=[n[0]];return;}
+    P.pts=[];bimLdrWrite([S.x,S.y],null,S);bimLdrOverlay();
+    return;
+  }
   if(k==='dim'){
     F=bimLdrFrameOf(bimLdrCatchable().W.objs,P.pts[0],P.pts[1]);
     if(F){
@@ -162,25 +172,49 @@ function bimLdrViews(pts){
 }
 
 /* ---- words, typed where they stand ---- */
-function bimLdrWrite(p,id){
-  var S=bimLdrStage(),W=bimBdeWork(),f=id?bimBobFind(W.objs,id):null,t=document.createElement('textarea'),q=A3D_LDR.z*bimLdrK(),fs=f?f.n.fs:10,done=false;
+/* p: its corner, mm; id: the text whose words these are; fr: a new frame's box (V418). In a frame Enter starts a paragraph, and leaving it keeps
+   the words */
+function bimLdrWrite(p,id,fr){
+  var S=bimLdrStage(),W=bimBdeWork(),f=id?bimBobFind(W.objs,id):null,t=document.createElement('textarea'),q=A3D_LDR.z*bimLdrK(),St=bimTsStyles(),
+    ps=A3D_TS.cur&&bimTsFind(St,'p',A3D_TS.cur)?A3D_TS.cur:fr&&bimTsFind(St,'p','body')?'body':'',
+    n0=f?f.n:ps?{t:'text',ps:ps}:{t:'text',fs:10},k=bimTsOf(n0,0,St),box=fr||(f&&f.n.fit!=='auto-w'?f.n:null),done=false;
   if(!S)return;
-  t.className='a3d-ldr-write';t.rows=1;t.value=f?f.n.s:'';t.setAttribute('aria-label','Text on the sheet: Enter keeps it, Shift and Enter starts a line, Escape leaves it');
-  t.style.left=(A3D_LDR.x+p[0]*q)+'px';t.style.top=(A3D_LDR.y+p[1]*q)+'px';t.style.fontSize=Math.max(9,fs*0.352778*q)+'px';
-  function grow(){t.style.height='auto';t.style.height=t.scrollHeight+'px';t.style.width=Math.max(90,Math.max.apply(null,t.value.split('\n').map(function(l){return l.length;}))*fs*0.352778*q*0.62+24)+'px';}
-  function end(keep){
-    var s=t.value.replace(/\s+$/,'');
-    if(done)return;done=true;A3D_LDR.edit=null;
+  t.className='a3d-ldr-write'+(box?' fr':'');t.rows=1;t.value=f?f.n.s:'';
+  t.setAttribute('aria-label',box?'Text in the frame: Enter starts a paragraph, Escape or a click outside keeps it':'Text on the sheet: Enter keeps it, Shift and Enter starts a line, Escape leaves it');
+  t.style.left=(A3D_LDR.x+p[0]*q)+'px';t.style.top=(A3D_LDR.y+p[1]*q)+'px';t.style.fontSize=Math.max(9,k.fs*0.352778*q)+'px';
+  t.style.fontFamily=bimTsStack(k.ff);t.style.fontWeight=k.fw;t.style.fontStyle=k.it?'italic':'normal';t.style.lineHeight=k.lh;t.style.textAlign=k.al;t.style.color=k.col;
+  if(box){t.style.width=(box.w*q+13)+'px';t.style.minHeight=(box.h*q+7)+'px';}
+  function grow(){
+    t.style.height='auto';t.style.height=t.scrollHeight+'px';
+    if(!box)t.style.width=Math.max(90,Math.max.apply(null,t.value.split('\n').map(function(l){return l.length;}))*k.fs*0.352778*q*0.62+24)+'px';
+  }
+  function end(keep){   /* the id of the text the words are in, or null */
+    var s=t.value.replace(/\s+$/,''),n,made;
+    if(done)return null;
+    if(box)keep=true;
+    if(id&&t.selectionEnd>t.selectionStart)A3D_TS.at={id:id,a:Math.min(t.selectionStart,s.length),b:Math.min(t.selectionEnd,s.length),t:s.slice(t.selectionStart,t.selectionEnd)};
+    done=true;A3D_LDR.edit=null;
     if(t.parentNode)t.parentNode.removeChild(t);
-    if(!keep||!s.trim()){if(!id)bimLdrTool('select');return;}
-    if(id){if(s!==f.n.s)bimBdeSet(id,{s:s});return;}
-    A3D_LDR.tool='text';bimLdrKeep([bimLdrMake('text',[p],{s:s,fs:fs})],'Text written');
+    if(!keep||!s.trim()){if(!id)bimLdrTool('select');return keep&&id?id:null;}
+    if(id){if(s!==f.n.s)bimBdeSet(id,bimTsEdit(f.n,s));else if(A3D_TS.tab)refreshProps();return id;}
+    if(fr)n={t:'text',x:bimLdrR(fr.x),y:bimLdrR(fr.y),w:bimLdrR(fr.w),h:bimLdrR(fr.h),s:s,fit:'fixed'};
+    else n=bimLdrMake('text',[p],{s:s,fs:10});
+    if(ps){n.ps=ps;delete n.fs;}else if(fr)n.fs=10;
+    A3D_LDR.tool=fr?'tframe':'text';made=bimLdrKeep([n],'Text written');
+    if(made&&(fr||ps))bimBdeSelect(made);
+    return made?made[0]:null;
   }
   t.addEventListener('input',grow);
-  t.addEventListener('keydown',function(ev){ev.stopPropagation();if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();end(true);}});
+  t.addEventListener('keydown',function(ev){
+    var c=ev.ctrlKey||ev.metaKey,y=c&&/^[bi]$/i.test(ev.key)?(/b/i.test(ev.key)?'strong':'emphasis'):'';
+    ev.stopPropagation();
+    if(ev.key==='Escape'&&box){ev.preventDefault();end(true);}
+    else if(ev.key==='Enter'&&(box?c:!ev.shiftKey)){ev.preventDefault();end(true);}
+    else if(y){ev.preventDefault();if(t.selectionEnd>t.selectionStart)bimTsGiveNow('c',y);}
+  });
   t.addEventListener('blur',function(){end(true);});
   t.addEventListener('pointerdown',function(ev){ev.stopPropagation();});
-  A3D_LDR.edit={end:end};
+  A3D_LDR.edit={end:end,el:t,id:id};
   S.appendChild(t);grow();
   setTimeout(function(){if(!done){t.focus();t.select();}},0);
 }

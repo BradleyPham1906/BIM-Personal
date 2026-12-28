@@ -1497,6 +1497,36 @@ body.a3d-drafting #a3d-navbar{display:none!important}
 /* a sheet in Present: whole, in the middle */
 .a3d-ldr-show{position:absolute;inset:14px 14px 58px}
 .a3d-ldr-show>svg{display:block;width:100%;height:100%}
+/* V418: text in a frame, and the mark of words that do not fit */
+.a3d-ldr-write.fr{white-space:pre-wrap;overflow-wrap:anywhere}
+.a3d-ts-over{zoom:calc(1/var(--z,1));position:absolute;right:-8px;bottom:9px;width:14px;height:14px;box-sizing:border-box;border:1px solid #c62828;background:#fff;color:#c62828;font:700 12px/11px sans-serif;text-align:center}
+.a3d-clb.prt .a3d-ts-over{display:none}
+@media print{.a3d-ts-over{display:none!important}}
+/* V418: the row beside an open panel: More stays in reach at its end */
+.a3d-clb.w-m .a3d-ldr-bar{gap:4px}
+.a3d-clb.w-m .a3d-ldr-tools button{min-width:32px}
+.a3d-ldr-tools [data-brd="draw"]{position:sticky;right:0;background:var(--page)}
+/* V418: a text's settings and the Styles tab (js/engine/sheets/type-panel.js) */
+.a3d-tsbs{display:flex;gap:var(--s-1)}
+#a3d-right #a3d-propsbody .a3d-tsb{flex:1 1 0;min-width:0;height:var(--h-line);padding:0;border:1px solid var(--n-line);border-radius:var(--r-field);background:var(--n-1);color:var(--n-ink);font:var(--w-name) var(--t-small)/1 var(--font);cursor:pointer}
+#a3d-right #a3d-propsbody .a3d-tsb:hover{background:var(--n-3)}
+#a3d-right #a3d-propsbody .a3d-tsb[aria-pressed="true"]{background:var(--m-soft);border-color:var(--m-onink)}
+#a3d-right #a3d-propsbody .a3d-tsb.b{font-weight:var(--w-head)}
+#a3d-right #a3d-propsbody .a3d-tsb.i{font-style:italic}
+#a3d-right #a3d-propsbody .a3d-tsb.u{text-decoration:underline}
+.a3d-tsb svg{display:block;width:16px;height:16px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.a3d-tsrow{display:flex;align-items:center;gap:var(--s-2);padding:2px 0}
+#a3d-right #a3d-propsbody .a3d-tsgive{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--s-2);min-height:var(--h-control);padding:0 var(--s-3);border:1px solid transparent;border-radius:var(--r-button);background:none;color:var(--n-ink);text-align:left;font:var(--w-body) var(--t-body)/1.2 var(--font);cursor:pointer}
+#a3d-right #a3d-propsbody .a3d-tsgive:hover{background:var(--n-3)}
+#a3d-right #a3d-propsbody .a3d-tsgive[aria-pressed="true"]{background:var(--m-soft);border-color:var(--m-onink)}
+#a3d-right #a3d-propsbody :is(.a3d-tsgive,.a3d-tsb):focus-visible{outline:2px solid var(--m-onink);outline-offset:1px}
+.a3d-tsgive .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3d-tsgive small{flex:0 0 auto;color:var(--n-dim);font-size:var(--t-note)}
+.a3d-tsform{margin:0 0 var(--s-3);padding:var(--s-2) var(--s-3);border-left:2px solid var(--m-onink)}
+.a3d-tsform .a3d-pnote{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.a3d-tshd{cursor:default}
+.a3d-tssay{padding:var(--s-3) 0}
+@media(pointer:coarse){#a3d-right #a3d-propsbody :is(.a3d-tsb,.a3d-tsgive),.a3d-tsrow .a3d-pedit{min-height:var(--h-touch)}}
 /* V394: the views in Presentation, dragged onto a sheet (js/engine/sheets/views-panel-run.js) */
 .a3d-vd{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
 .a3d-vd>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
@@ -28431,7 +28461,7 @@ function bimBldUseDrop(id){
   /* ================= __acad3dV142: the user guide, and versions =================
      The guide is in docs/ beside the app, on the same site (and in the repository, so it opens
      offline). Its command reference has a section per command, anchored by the command's id. */
-  var BIM_APP_VERSION={v:'V417',date:'2026-12-28'};   /* tests/unit/ten-bugs.test.mjs holds it to the newest phase in the engineering log */
+  var BIM_APP_VERSION={v:'V418',date:'2026-12-28'};   /* tests/unit/ten-bugs.test.mjs holds it to the newest phase in the engineering log */
   var BIM_DOCS_BASE='docs/';
   /* a command's anchor in the reference: cmd:LINE -> cmd-LINE, act:bim:wall -> act-bim-wall */
   function bimDocsAnchor(id){return String(id||'').replace(/[^A-Za-z0-9_-]+/g,'-');}
@@ -39847,8 +39877,11 @@ var BIM_ZD_SAY={
     bimRpDraw();   /* __acad3dV407 */
     bimRtSoon();bimArSoon(bimAwOwns()||bimBdeOwnsProps());   /* __acad3dV392 */
     if(!el.propsbody)return;
-    if(bimAwOwns()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
+    bimTsWire(el.propsbody);   /* __acad3dV418: a sheet's text styles, and the page itself */
+    if(bimTsTabOn()){bimRenderInto(el.propsbody,bimTsTabHtml());return;}
+    if(bimAwOwns()&&!bimLdrOn()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
     if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimPqShort(bimBdePropsHtml(),''));bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */
+    if(bimLdrOn()){bimRenderInto(el.propsbody,bimPqShort(bimTsPageHtml(),''));return;}
     var o=objById(A3D.sel);
     var gP=o?null:bimSelectedGrid();   /* __acad3dV98 */
     if(gP){bimRenderInto(el.propsbody,bimPqShort(bimGridPropsHtml(gP),''));return;}   /* __acad3dV118 */
@@ -93550,12 +93583,7 @@ function bimLyDupNumbers(entries) {
       else if(n.t==='line')s+='<line x1="'+bimLmN(n.x)+'" y1="'+bimLmN(n.y)+'" x2="'+bimLmN(n.x+n.w)+'" y2="'+bimLmN(n.y+n.h)+'"'+st+'/>'+bimLoHeads(n);
       else if(n.t==='pline')s+=bimLdrPlineSvg(n,0,0,false);   /* __acad3dV390 */
       else if(n.t==='dim')s+=bimLdrDimSvg(n,bimEscXml(bimLdrDimText(n)),0,0,false);
-      else if(n.t==='text'){
-        var fs=(n.fs||14)*0.352778,x=n.al==='center'?n.x+n.w/2:(n.al==='right'?n.x+n.w:n.x),a=n.al==='center'?'middle':(n.al==='right'?'end':'start');
-        String(n.s||'').split('\n').forEach(function(line,i){
-          s+='<text x="'+bimLmN(x)+'" y="'+bimLmN(n.y+fs*(1.1+i*1.25))+'" font-size="'+bimLmN(fs)+'" font-weight="'+(n.fw===700?700:400)+'" text-anchor="'+a+'" fill="'+(n.col||'#0b0b0b')+'">'+bimEscXml(line)+'</text>';
-        });
-      }
+      else if(n.t==='text')s+=bimTsPrint(n,B);   /* __acad3dV418: the lines the screen has; a wrapped text was one long line */
     });
     return s;
   }
@@ -93602,6 +93630,7 @@ function bimLyDupNumbers(entries) {
         else if(b&&typeof b==='object'&&b.kind==='custom'&&typeof b.id==='string'&&/^board-c\d{1,6}$/.test(b.id)&&!seen[b.id]){seen[b.id]=1;out.boards.push(bimBrdKeep({id:b.id,kind:'custom'},b));}   /* a board of one's own */
       });
       if(Array.isArray(p.order))out.order=p.order.filter(function(x){return typeof x==='string';});
+      if(p.styles){var Ts=bimTsStylesValid(p.styles);if(Ts)out.styles=Ts;}   /* __acad3dV418: the set's text styles */
       if(p.report){var Rp=bimRptValid(p.report);if(Rp)out.report=Rp;}   /* __acad3dV178: the report, kept */
     }
     return out;
@@ -94709,6 +94738,255 @@ function bimLyDupNumbers(entries) {
     bimBdeWire(b);   /* __acad3dV174a */
     bimLdrWire(b);   /* __acad3dV390 */
   }
+/* type-set.js -- V418 (docs/work-orders/v418/SPEC.md): a text's settings, its styles, and its lines, without the page. Millimetres on the
+   paper; a size in points. A text object keeps, beside its words (s):
+     ps          its paragraph style; the settings kept on the object itself go over it
+     pp          a style for some of its paragraphs, by their order: ['', 'heading', ...]; such a paragraph is as its style says
+     rr          character styles: [[from, to, id], ...], places in the words, in order, none over another
+     cols, gut   columns and the gap between them
+   The styles are the set's (A3D.pres.styles): {p:[{id, nm, ...}], c:[...]}. Functions only: a project is read before this file has run. */
+function bimTsPt(){return 0.352778;}   /* a point in mm, as the boards have it */
+/* the settings: [key, kind, least, most, what it is when nothing says, a character style has it too] */
+function bimTsKeys(){
+  return [['ff','font',0,0,'',1],['fs','num',4,400,14,1],['fw','bold',0,0,400,1],['it','on',0,0,false,1],['un','on',0,0,false,1],['up','on',0,0,false,1],['lh','num',0.7,4,1.25,0],
+    ['ls','num',-200,1000,0,1],['al','al',0,0,'left',0],['ti','num',-100,200,0,0],['sb','num',0,400,0,0],['sa','num',0,400,0,0],['col','col',0,0,'#0b0b0b',1]];
+}
+/* [name, the families asked for in turn] */
+function bimTsFonts(){
+  return [['','Inter,system-ui,sans-serif'],['Arial','Arial,Helvetica,sans-serif'],['Helvetica','Helvetica Neue,Helvetica,Arial,sans-serif'],['Verdana','Verdana,DejaVu Sans,sans-serif'],
+    ['Trebuchet MS','Trebuchet MS,sans-serif'],['Futura','Futura,Century Gothic,Jost,sans-serif'],['Gill Sans','Gill Sans,Gill Sans MT,Calibri,sans-serif'],['Georgia','Georgia,serif'],
+    ['Times New Roman','Times New Roman,Times,Liberation Serif,serif'],['Garamond','Garamond,EB Garamond,Baskerville,Georgia,serif'],['Palatino','Palatino,Palatino Linotype,Book Antiqua,serif'],
+    ['Courier New','Courier New,Courier,Liberation Mono,monospace']];
+}
+/* a font's name from a file or a person: no mark that could end a style or a tag */
+function bimTsFont(v){return typeof v==='string'&&v.length<=60&&/^[^"'<>;:{}\\&,()\n\r\t]+$/.test(v)&&v.trim()?v.replace(/\s+/g,' ').trim():null;}
+function bimTsStack(ff){
+  var L=bimTsFonts(),i,s=null;
+  for(i=0;i<L.length;i++)if(L[i][0].toLowerCase()===String(ff||'').toLowerCase())s=L[i][1];
+  if(!s)s=ff+',Inter,system-ui,sans-serif';
+  return s.split(',').map(function(f){return / /.test(f)||/^\d/.test(f)?"'"+f+"'":f;}).join(',');
+}
+/* one setting, good, or undefined */
+function bimTsVal(K,v){
+  if(K[1]==='font')return v===''?'':bimTsFont(v)||undefined;
+  if(K[1]==='num')return typeof v==='number'&&isFinite(v)?Math.max(K[2],Math.min(K[3],Math.round(v*1000)/1000)):undefined;
+  if(K[1]==='bold')return v===700||v===400?v:undefined;
+  if(K[1]==='on')return typeof v==='boolean'?v:undefined;
+  if(K[1]==='al')return /^(left|center|right|justify)$/.test(v)?v:undefined;
+  return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():undefined;
+}
+function bimTsId(v){return typeof v==='string'&&/^[a-z][a-z0-9]{0,15}$/.test(v);}
+/* the good settings of o; chars: only those a character style has */
+function bimTsTake(o,chars){
+  var r={};
+  bimTsKeys().forEach(function(K){var v;if(chars&&!K[5])return;v=bimTsVal(K,o[K[0]]);if(v!==undefined)r[K[0]]=v;});
+  return r;
+}
+/* ---- the styles ---- */
+function bimTsFirst(){
+  return {p:[{id:'title',nm:'Title',fs:28,fw:700,lh:1.1,sa:8},{id:'heading',nm:'Heading',fs:16,fw:700,lh:1.2,sb:6,sa:4},{id:'subheading',nm:'Subheading',fs:12,fw:700,lh:1.25,sb:4,sa:2},
+    {id:'body',nm:'Body',fs:10,lh:1.4,sa:5},{id:'caption',nm:'Caption',fs:8,lh:1.3,col:'#52514e'}],
+    c:[{id:'strong',nm:'Strong',fw:700},{id:'emphasis',nm:'Emphasis',it:true}]};
+}
+/* the styles of a file, good, or null when it has none */
+function bimTsStylesValid(S){
+  var out={p:[],c:[]};
+  if(!S||typeof S!=='object'||!Array.isArray(S.p)||!Array.isArray(S.c))return null;
+  ['p','c'].forEach(function(k){
+    var seen={};
+    S[k].forEach(function(q){
+      var r;
+      if(!q||typeof q!=='object'||!bimTsId(q.id)||seen[q.id]||out[k].length>=100)return;
+      seen[q.id]=1;r=bimTsTake(q,k==='c');r.id=q.id;
+      r.nm=(typeof q.nm==='string'?q.nm.replace(/\s+/g,' ').trim().slice(0,60):'')||'Style';
+      out[k].push(r);
+    });
+  });
+  return out;
+}
+function bimTsFind(S,k,id){var L=S[k],i;for(i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
+function bimTsNewId(S,k){var i=1;while(bimTsFind(S,k,'s'+i))i++;return 's'+i;}
+/* a name no other style has: Heading, Heading 2 */
+function bimTsNewName(S,k,nm){var i=2,t=nm;function has(x){return S[k].some(function(q){return q.nm.toLowerCase()===x.toLowerCase();});}while(has(t))t=nm+' '+(i++);return t;}
+function bimTsOver(a,b){var r={},k;for(k in a)if(a.hasOwnProperty(k))r[k]=a[k];for(k in b)if(b.hasOwnProperty(k)&&b[k]!==undefined&&k!=='id'&&k!=='nm')r[k]=b[k];return r;}
+function bimTsBase(){var r={};bimTsKeys().forEach(function(K){r[K[0]]=K[4];});return r;}
+/* the whole settings of a text's paragraph i */
+function bimTsOf(n,i,S){
+  var own=n.pp&&n.pp[i]?bimTsFind(S,'p',n.pp[i]):null;
+  if(own)return bimTsOver(bimTsBase(),own);
+  return bimTsOver(bimTsOver(bimTsBase(),(n.ps&&bimTsFind(S,'p',n.ps))||{}),bimTsTake(n));
+}
+/* the settings a text has of its own over its style */
+function bimTsOwn(n){return n.ps?Object.keys(bimTsTake(n)):[];}
+/* a text the composer sets; any other is drawn as it always was */
+function bimTsIs(n){return !!(n&&n.t==='text'&&(n.ps||n.pp||n.rr||n.cols>1||n.al==='justify'||n.ff||n.it||n.un||n.up||n.lh||n.ls||n.ti||n.sb||n.sa));}
+/* a text's settings, from what a file has (n) onto its good record (r) */
+function bimTsKeep(n,r){
+  var T=bimTsTake(n),k,np=String(r.s).split('\n').length,L=[],at=0,len=String(r.s).length;
+  for(k in T)if(T.hasOwnProperty(k))r[k]=T[k];
+  if(bimTsId(n.ps))r.ps=n.ps;
+  if(!r.ps){if(r.fs===undefined)r.fs=14;if(!r.fw)r.fw=400;if(!r.al)r.al='left';if(!r.col)r.col='#0b0b0b';}
+  if(Array.isArray(n.pp)){L=n.pp.slice(0,np).map(function(v){return bimTsId(v)?v:'';});if(L.some(function(v){return v;}))r.pp=L;}
+  if(Array.isArray(n.rr)){
+    L=[];
+    n.rr.slice(0,1000).forEach(function(q){
+      if(!Array.isArray(q)||!bimTsId(q[2])||q[0]!==Math.floor(q[0])||q[1]!==Math.floor(q[1])||q[0]<at||q[1]<=q[0]||q[0]>=len)return;
+      at=Math.min(len,q[1]);L.push([q[0],at,q[2]]);
+    });
+    if(L.length)r.rr=L;
+  }
+  if(typeof n.cols==='number'&&n.cols>1)r.cols=Math.min(6,Math.floor(n.cols))||1;
+  if(r.cols>1)r.gut=typeof n.gut==='number'&&isFinite(n.gut)?Math.max(0,Math.min(200,Math.round(n.gut*1000)/1000)):5;
+  return r;
+}
+/* the words changed: the styles of paragraphs and of words stay on what they were on. {s, pp, rr}, null for none */
+function bimTsEdit(n,s){
+  var a=String(n.s||''),b=String(s),p=0,q=0,d=b.length-a.length,A,B,i,j,L,rr=null,pp=null;
+  while(p<a.length&&p<b.length&&a.charAt(p)===b.charAt(p))p++;
+  while(q<a.length-p&&q<b.length-p&&a.charAt(a.length-1-q)===b.charAt(b.length-1-q))q++;
+  if(n.rr){
+    rr=[];
+    n.rr.forEach(function(r){
+      var x=r[0]>=a.length-q?r[0]+d:r[0]<=p?r[0]:b.length-q,y=r[1]<=p?r[1]:r[1]>=a.length-q?r[1]+d:p;
+      if(y>x)rr.push([x,y,r[2]]);
+    });
+    if(!rr.length)rr=null;
+  }
+  if(n.pp){
+    A=a.split('\n');B=b.split('\n');i=0;j=0;L=[];
+    while(i<A.length&&i<B.length&&A[i]===B[i])i++;
+    while(j<A.length-i&&j<B.length-i&&A[A.length-1-j]===B[B.length-1-j])j++;
+    B.forEach(function(t,k){L.push((k<i?n.pp[k]:k>=B.length-j?n.pp[k-B.length+A.length]:n.pp[A.length-j>i?Math.min(k,A.length-j-1):Math.max(0,i-1)])||'');});   /* one put in is as the one before it */
+    if(L.some(function(v){return v;}))pp=L;
+  }
+  return {s:b,pp:pp,rr:rr};
+}
+/* a character style on the words from a to b; '' takes one off. The new list, or null */
+function bimTsMark(rr,a,b,id){
+  var L=[],out=[];
+  (rr||[]).forEach(function(r){
+    if(r[1]<=a||r[0]>=b){L.push(r.slice());return;}
+    if(r[0]<a)L.push([r[0],a,r[2]]);
+    if(r[1]>b)L.push([b,r[1],r[2]]);
+  });
+  if(id&&b>a)L.push([a,b,id]);
+  L.sort(function(x,y){return x[0]-y[0];});
+  L.forEach(function(r){var z=out[out.length-1];if(z&&z[2]===r[2]&&z[1]===r[0])z[1]=r[1];else out.push(r);});
+  return out.length?out:null;
+}
+/* the paragraphs from place a to place b: [first, last] */
+function bimTsParas(s,a,b){function n(x){return String(s).slice(0,x).split('\n').length-1;}return [n(a),n(b)];}
+/* a paragraph style on a text: all of it, or its paragraphs from i to j. What to set; null takes a setting off */
+function bimTsGive(n,id,i,j){
+  var o={},np=String(n.s||'').split('\n').length,L,k;
+  if(i===undefined||(i<=0&&j>=np-1)){
+    bimTsKeys().forEach(function(K){o[K[0]]=null;});
+    o.ps=id;o.pp=null;
+    return o;
+  }
+  L=[];for(k=0;k<np;k++)L.push(k>=i&&k<=j?id:(n.pp&&n.pp[k])||'');
+  return {pp:L};
+}
+/* a style about to go: a text that has it, with its look kept as its own settings; the same text when it does not */
+function bimTsLose(n,k,id,S){
+  var c,q,L,own;
+  if(n.t!=='text')return n;
+  if(k==='c'){
+    if(!n.rr||!n.rr.some(function(r){return r[2]===id;}))return n;
+    c=JSON.parse(JSON.stringify(n));c.rr=c.rr.filter(function(r){return r[2]!==id;});if(!c.rr.length)delete c.rr;
+    return c;
+  }
+  if(n.ps!==id&&!(n.pp&&n.pp.indexOf(id)>=0))return n;
+  c=JSON.parse(JSON.stringify(n));
+  if(n.ps===id){q=bimTsOver(bimTsFind(S,'p',id)||{},bimTsTake(n));own=bimTsOver(bimTsBase(),q);delete c.ps;delete q.id;delete q.nm;for(L in q)if(q.hasOwnProperty(L))c[L]=q[L];['fs','fw','al','col'].forEach(function(x){c[x]=own[x];});}
+  if(c.pp){c.pp=c.pp.map(function(v){return v===id?'':v;});if(!c.pp.some(function(v){return v;}))delete c.pp;}
+  return c;
+}
+/* ---- the lines ---- */
+/* the places a line can break, as parts of the words: a word, the spaces after it; after a dash or a slash; between letters written without spaces */
+function bimTsParts(t){return t.match(/\s+|[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]|[^\s\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]+?[-\u2013\u2014\/](?=[^\s\d])|[^\s\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]+/g)||[];}
+/* a text's lines. n: the object; S: the styles; wide(words, settings): their width, mm; high(settings): [above, below] the line they stand on,
+   mm; s: other words than its own (a live text's). {w, h, over, lines:[{x, y, w, ws, runs:[{x, t, k, w}]}]}: from the text's own corner; y is
+   the line they stand on; ws, what is added to each space; k, the settings; over, how many lines did not fit */
+function bimTsLay(n,S,wide,high,s){
+  var all=[],words=s===undefined?String(n.s||''):String(s),live=s!==undefined&&s!==n.s,free=n.fit==='auto-w',cols=free?1:Math.max(1,n.cols||1),gut=cols>1?(n.gut===undefined?5:n.gut):0,
+    cw=free?Infinity:Math.max(0.5,(n.w-gut*(cols-1))/cols),at=0,put,h,lo,hi,mid,i,W;
+  words.split('\n').forEach(function(p,pi){
+    var K=bimTsOf(live?{t:'text',ps:n.ps,fs:n.fs,fw:n.fw,al:n.al,col:n.col,ff:n.ff,it:n.it,un:n.un,up:n.up,lh:n.lh,ls:n.ls,ti:n.ti,sb:n.sb,sa:n.sa}:n,pi,S),segs=[],pos=at,first=true,line=[],lw=0,room;
+    (live?[]:n.rr||[]).forEach(function(r){
+      var a=Math.max(at,r[0]),b=Math.min(at+p.length,r[1]),C=bimTsFind(S,'c',r[2]);
+      if(b<=a||!C)return;
+      if(a>pos)segs.push([pos,a,K]);
+      segs.push([a,b,bimTsOver(K,C)]);pos=b;
+    });
+    if(pos<at+p.length)segs.push([pos,at+p.length,K]);
+    function pieces(a,b){   /* the words from a to b, cut where the settings change */
+      var L=[];
+      segs.forEach(function(g){var x=Math.max(a,g[0]),y=Math.min(b,g[1]),t;if(y<=x)return;t=words.slice(x,y);if(g[2].up)t=t.toUpperCase();L.push({t:t,k:g[2],w:wide(t,g[2])});});
+      return L;
+    }
+    function sum(L){return L.reduce(function(m,q){return m+q.w;},0);}
+    function end(last){
+      var runs=[],up=0,dn=0,x=0,w,gaps=0,ws=0,ind=first?K.ti:0,al=K.al;
+      if(!last)while(line.length&&/^\s+$/.test(line[line.length-1].t))line.pop();
+      line.forEach(function(q){var z=runs[runs.length-1];if(z&&z.k===q.k)z.t+=q.t;else runs.push({t:q.t,k:q.k});});
+      runs.forEach(function(r){r.w=wide(r.t,r.k);gaps+=(r.t.match(/ /g)||[]).length;});
+      (runs.length?runs:[{k:K}]).forEach(function(r){var m=high(r.k),e=(K.lh*r.k.fs*bimTsPt()-m[0]-m[1])/2;up=Math.max(up,m[0]+e);dn=Math.max(dn,m[1]+e);});
+      w=sum(runs);
+      if(al==='justify'&&!last&&gaps&&cw!==Infinity&&cw-ind>w)ws=(cw-ind-w)/gaps;
+      runs.forEach(function(r){r.x=x;r.w+=ws*(r.t.match(/ /g)||[]).length;x+=r.w;});
+      all.push({ind:ind,w:x,ws:ws,al:al,up:up,dn:dn,sb:first?K.sb*bimTsPt():0,sa:last?K.sa*bimTsPt():0,runs:runs});
+      line=[];lw=0;first=false;
+    }
+    pos=at;
+    bimTsParts(p).forEach(function(t){
+      var L=pieces(pos,pos+t.length),w=sum(L),k,c;
+      room=cw-(first?K.ti:0);
+      if(!/^\s/.test(t)&&lw+w>room+1e-6){
+        if(line.some(function(q){return !/^\s+$/.test(q.t);})){end(false);room=cw;}
+        if(w>room+1e-6){   /* longer than a line by itself: cut where it must be */
+          for(k=0;k<t.length;k++){
+            if(/[\ud800-\udbff]/.test(t.charAt(k))&&k+1<t.length){c=pieces(pos+k,pos+k+2);k++;}else c=pieces(pos+k,pos+k+1);
+            w=sum(c);
+            if(lw+w>cw-(first?K.ti:0)+1e-6&&line.length)end(false);
+            line=line.concat(c);lw+=w;
+          }
+          pos+=t.length;return;
+        }
+      }
+      line=line.concat(L);lw+=w;pos+=t.length;
+    });
+    end(true);
+    at+=p.length+1;
+  });
+  /* put(h): the lines set in columns h high, the places written when keep; how many did not fit, and the height used */
+  put=function(h,keep){
+    var c=0,y=0,most=0,gap=0,over=0,i,q,H,top=true;
+    for(i=0;i<all.length;i++){
+      q=all[i];H=q.up+q.dn;
+      if(top)gap=0;else gap+=q.sb;
+      if(y+gap+H>h+1e-6&&!top){c++;y=0;gap=0;top=true;}
+      if(c>=cols||(H>h+1e-6&&i>0&&n.fit==='fixed')){over=all.length-i;break;}
+      y+=gap;
+      if(keep){q.c=c;q.y=y+q.up;}
+      y+=H;gap=q.sa;top=false;most=Math.max(most,y);
+    }
+    return {over:over,h:most,n:all.length-over};
+  };
+  if(n.fit==='fixed')h=n.h;
+  else if(cols===1)h=Infinity;
+  else{   /* columns as short, and so as level, as they can be */
+    lo=0;hi=put(Infinity).h;
+    for(i=0;i<40&&hi-lo>0.01;i++){mid=(lo+hi)/2;if(put(mid).over||put(mid).h>mid+1e-6)lo=mid;else hi=mid;}
+    h=hi;
+  }
+  mid=put(h,true);
+  W=free?all.reduce(function(m,q){return Math.max(m,q.w+q.ind);},0):n.w;
+  return {w:W,h:n.fit==='fixed'?n.h:mid.h,over:mid.over,lines:all.slice(0,mid.n).map(function(q){
+    var cx=q.c*(cw===Infinity?0:cw+gut),rm=(cw===Infinity?W:cw)-q.ind;
+    return {x:cx+q.ind+(q.al==='center'?(rm-q.w)/2:q.al==='right'?rm-q.w:0),y:q.y,w:q.w,ws:q.ws,runs:q.runs};
+  })};
+}
   /* ================= __acad3dV174a: a board's objects, on the one layer table =================
      docs/research/research-presentation-boards.md, 11a (R1 to R4, the owner, 2026-11-08: "everything should be one
      just like autocad layer system"). A board is paper space, as an AutoCAD layout is: its rectangles, ellipses,
@@ -94807,10 +95085,7 @@ function bimLyDupNumbers(entries) {
     if((n.t==='pline'||n.t==='dim')&&!bimBobDrawn(n,r))return null;   /* __acad3dV390 */
     if(n.t==='text'){
       r.s=typeof n.s==='string'?n.s.slice(0,4000):'Text';
-      r.fs=bimBobNum(n.fs,4,400,14);
-      r.fw=n.fw===700?700:400;
-      r.al=(n.al==='center'||n.al==='right')?n.al:'left';
-      r.col=bimBobCol(n.col,'#0b0b0b');if(r.col==='none')r.col='#0b0b0b';
+      bimTsKeep(n,r);   /* __acad3dV418: its size, weight, align and colour, and the settings of a set text */
       r.fit=(n.fit==='auto-w'||n.fit==='fixed')?n.fit:'auto-h';
       /* __acad3dV175a: a live text's binding, its overrides and the source's words when each was made; never its value (D8) */
       if(n.bind){
@@ -97480,6 +97755,64 @@ function bimRptPlan(families) {
     g+='<div class="a3d-pnote">It is drawn from the project each time the board is. A board never runs an analysis again by itself. Its marks show in Edit and are never printed.</div>';
     return bimPropGroup('Live',g);
   }
+/* type-draw.js -- V418 (docs/work-orders/v418/SPEC.md): a text's lines measured with this browser's fonts, and drawn as SVG in millimetres: the
+   same marks on the screen, in Present, in the page's picture, in print and in the exports. The lines are type-set.js's. */
+var A3D_TS={page:'',g:null,w:{},n:0,cur:'',at:null,tab:false,edit:null,fonts:null};
+/* the set's styles; the first ones, until somebody changes one */
+function bimTsStyles(){return (A3D.pres&&A3D.pres.styles)||bimTsFirst();}
+function bimTsCss(k){return (k.it?'italic ':'')+(k.fw===700?700:400)+' 100px '+bimTsStack(k.ff);}
+function bimTsCtx(k){
+  if(!A3D_TS.g)A3D_TS.g=document.createElement('canvas').getContext('2d');
+  A3D_TS.g.font=bimTsCss(k);
+  return A3D_TS.g;
+}
+function bimTsWide(t,k){
+  var key=(k.it?'i':'')+k.fw+k.ff+'|'+t,w=A3D_TS.w[key];
+  if(w===undefined){
+    if(A3D_TS.n++>20000){A3D_TS.w={};A3D_TS.n=0;}
+    w=A3D_TS.w[key]=bimTsCtx(k).measureText(t).width/100;
+  }
+  return (w+t.length*k.ls/1000)*k.fs*bimTsPt();
+}
+function bimTsHigh(k){
+  var key=(k.it?'i':'')+k.fw+k.ff+'|',m=A3D_TS.w[key],q;
+  if(!m){q=bimTsCtx(k).measureText('Hg');m=A3D_TS.w[key]=[(q.fontBoundingBoxAscent||93)/100,(q.fontBoundingBoxDescent||24)/100];}
+  return [m[0]*k.fs*bimTsPt(),m[1]*k.fs*bimTsPt()];
+}
+function bimTsLines(n,s){return bimTsLay(n,bimTsStyles(),bimTsWide,bimTsHigh,s);}
+/* its lines as SVG, its corner at x, y; the style is written out, so that no rule of the page it stands in changes it */
+function bimTsSvg(R,x,y){
+  var h='';
+  function n(v){return Math.round(v*1000)/1000;}
+  R.lines.forEach(function(l){
+    l.runs.forEach(function(r){
+      var k=r.k;
+      if(!/\S/.test(r.t))return;
+      h+='<text xml:space="preserve" x="'+n(x+l.x+r.x)+'" y="'+n(y+l.y)+'" fill="'+k.col+'" style="white-space:pre;font-family:'+bimTsStack(k.ff)+';font-size:'+n(k.fs*bimTsPt())+'px;font-weight:'+(k.fw===700?700:400)+
+        (k.it?';font-style:italic':'')+(k.un?';text-decoration:underline':'')+(k.ls?';letter-spacing:'+n(k.ls/1000*k.fs*bimTsPt())+'px':'')+(l.ws?';word-spacing:'+n(l.ws)+'px':'')+'">'+bimEscXml(r.t)+'</text>';
+    });
+  });
+  return h;
+}
+/* a text in print: its words as the screen has them */
+function bimTsPrint(n,B){return bimTsSvg(bimTsLines(n,n.bind?bimLiveShow(n,B,false).s:n.s),n.x,n.y);}
+/* a set text on the page: [what is in its box, wide and high in mm] */
+function bimTsHtml(n,s,edit){
+  var R=bimTsLines(n,s);
+  return ['<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible" viewBox="0 0 '+Math.max(0.1,R.w)+' '+Math.max(0.1,R.h)+'" preserveAspectRatio="none">'+bimTsSvg(R,0,0)+'</svg>'+
+    (edit&&R.over?'<span class="a3d-ts-over" title="'+R.over+' line'+(R.over===1?' does':'s do')+' not fit: make the frame larger, or the text smaller">+</span>':''),R.w,R.h];
+}
+/* a box that follows its words is as large as they are: kept with the text, for its grips, the snaps and the stacks */
+function bimTsSync(objs){
+  objs.forEach(function(n){
+    var R;
+    if(!bimTsIs(n)||n.fit==='fixed')return;
+    R=bimTsLines(n);
+    n.h=Math.max(0.5,Math.round(R.h*1000)/1000);
+    if(n.fit==='auto-w')n.w=Math.max(0.5,Math.round(R.w*1000)/1000);
+  });
+  return objs;
+}
   /* ================= __acad3dV174a: a board's objects, drawn =================
      docs/research/research-presentation-boards.md, 5.1 (D1: HTML and SVG, as the boards are) and 11a (R1 to R4).
      The objects are drawn in paint order (bimBobPaint: the layers from the bottom of the list up, the list's order
@@ -97571,12 +97904,19 @@ function bimRptPlan(families) {
       return '<svg'+bimBdsAttr(n,'a3d-clb-dshp',ctx)+' xmlns="http://www.w3.org/2000/svg" style="'+bimBdsPos(b,ox,oy)+bimBdsComp(n,ctx)+'" viewBox="0 0 '+Math.max(S[1],0.001)+' '+Math.max(S[2],0.001)+'" preserveAspectRatio="none">'+S[0]+'</svg>';
     }
     if(t==='text'){
+      if(bimTsIs(n)){   /* __acad3dV418: a set text; a live one that has nothing to say yet says so as before */
+        Lv=n.bind?bimLiveShow(n,ctx.B||null,!!ctx.edit&&!A3D_PLOT.on):null;
+        if(!Lv||!Lv.hint){
+          S=bimTsHtml(n,Lv?Lv.s:n.s,!!ctx.edit&&!A3D_PLOT.on);
+          return '<div'+bimBdsAttr(n,'a3d-clb-dtxt ts'+(Lv?' lv':''),ctx)+' style="'+bimBdsPos({x:b.x,y:b.y,w:S[1],h:S[2]},ox,oy)+bimBdsComp(n,ctx)+'">'+S[0]+(Lv&&ctx.edit&&!A3D_PLOT.on?bimLiveMarks(Lv):'')+'</div>';
+        }
+      }
       h='left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;';
       if(n.fit!=='auto-w')h+='width:'+bimBdsPx(b.w)+'px;';
       if(n.fit==='fixed')h+='height:'+bimBdsPx(b.h)+'px;overflow:hidden;';
-      h+='font-size:'+bimBrdPx(n.fs*0.352778*bimBobPxMm())+'px;font-weight:'+n.fw+';text-align:'+n.al+';color:'+n.col+';';
+      h+='font-size:'+bimBrdPx((n.fs||14)*0.352778*bimBobPxMm())+'px;font-weight:'+(n.fw||400)+';text-align:'+(n.al||'left')+';color:'+(n.col||'#0b0b0b')+';';
       Lv=n.bind?bimLiveShow(n,ctx.B||null,!!ctx.edit&&!A3D_PLOT.on):null;   /* __acad3dV175a: a live text's words, from the project now */
-      return '<div'+bimBdsAttr(n,'a3d-clb-dtxt'+(n.fit==='auto-w'?' aw':'')+(Lv?' lv':''),ctx)+' style="'+h+(Lv&&Lv.hint?'font-size:'+bimBrdPx(Math.min(n.fs,9)*0.352778*bimBobPxMm())+'px;font-weight:400;font-style:italic;':'')+bimBdsComp(n,ctx)+'">'+bimClbE(Lv?Lv.s:n.s)+(Lv&&ctx.edit&&!A3D_PLOT.on?bimLiveMarks(Lv):'')+'</div>';
+      return '<div'+bimBdsAttr(n,'a3d-clb-dtxt'+(n.fit==='auto-w'?' aw':'')+(Lv?' lv':''),ctx)+' style="'+h+(Lv&&Lv.hint?'font-size:'+bimBrdPx(Math.min(n.fs||14,9)*0.352778*bimBobPxMm())+'px;font-weight:400;font-style:italic;':'')+bimBdsComp(n,ctx)+'">'+bimClbE(Lv?Lv.s:n.s)+(Lv&&ctx.edit&&!A3D_PLOT.on?bimLiveMarks(Lv):'')+'</div>';
     }
     if(t==='image'){
       u=n.src?bimBimgUrl(n.src):null;
@@ -97880,6 +98220,7 @@ function bimRptPlan(families) {
   function bimBdeCommit(W,msg,sel){
     var F,T,Ly;
     bimBobLayApply(W,bimBdeFigBox(W),bimBdeMoveFig(W),false);   /* __acad3dV174b: the stacks laid out again */
+    bimTsSync(W.objs);   /* __acad3dV418 */
     bimLdrDimSync(W.objs);   /* __acad3dV390: a dimension stays on what it measures */
     F=bimBrdFigsValid(W.figs);
     if(!F){console.warn('[BIM] A board\'s new figures were not a list; nothing changed');return false;}
@@ -98357,6 +98698,229 @@ function bimRptPlan(families) {
     }
     return bimBdeCommit(W,'The board is a page: '+msg,[]);
   }
+/* type-panel.js -- V418 (docs/work-orders/v418/SPEC.md): a text's settings in Properties, and the Styles tab beside it. A control says what it
+   sets with data-ts (a press) or data-tsf (a field); the nearest data-tsfor says on what: sel, the texts selected, or a style, p:heading. */
+/* the Styles tab is offered while a sheet or a board is drawn on */
+function bimTsCan(){return A3D_CLB.open&&bimBrdEditing()&&!!bimBrdRec();}
+function bimTsTabOn(){return A3D_TS.tab&&bimTsCan();}
+function bimTsTexts(W){return W?bimBdeSel(W).map(function(id){return bimBobFind(W.objs,id).n;}).filter(function(n){return n.t==='text';}):[];}
+/* the words chosen in the one text selected, while they still stand there: {id, a, b, t}, or null */
+function bimTsAt(W){
+  var q=A3D_TS.at,T=bimTsTexts(W);
+  return q&&q.b>q.a&&T.length===1&&T[0].id===q.id&&T[0].s.slice(q.a,q.b)===q.t?q:null;
+}
+/* ---- the controls ---- */
+var BIM_TS_AL={left:'M4 6h16M4 12h10M4 18h13',center:'M4 6h16M7 12h10M5 18h14',right:'M4 6h16M10 12h10M7 18h13',justify:'M4 6h16M4 12h16M4 18h16'};
+function bimTsBtn(ts,on,name,face,cls){return '<button type="button" class="a3d-tsb'+(cls?' '+cls:'')+'" data-ts="'+ts+'" aria-pressed="'+!!on+'" aria-label="'+name+'" title="'+name+'">'+face+'</button>';}
+function bimTsNum(key,v,step,lo,hi,none){return '<input type="number" data-tsf="'+key+'" value="'+(v===undefined?'':Math.round(v*1000)/1000)+'" step="'+step+'" min="'+lo+'" max="'+hi+'"'+(none?' placeholder="As the text"':'')+'>';}
+/* the settings of k; own: the ones set over a style; chars: a character style's, where one not set stays as the text has it */
+function bimTsRows(k,own,chars){
+  var g='',P=/^(ft|in|ftin|ft-in)$/.test(A3D_UNITS.key)?['in',25.4,0.05]:['mm',1,1];
+  function row(l,key,h){g+=bimPropRow(l+(own&&own.indexOf(key)>=0?' \u2022':''),h);}
+  row('Font','ff','<input type="text" data-tsf="ff" list="a3d-tsfonts" maxlength="60" value="'+bimEsc(k.ff||'')+'" placeholder="'+(chars&&k.ff===undefined?'As the text':'The app\u2019s')+'">');
+  row('Size (pt)','fs',bimTsNum('fs',k.fs,1,4,400,chars));
+  g+=bimPropRow('Style','<div class="a3d-tsbs" role="group" aria-label="Style">'+bimTsBtn('tog:fw',k.fw===700,'Bold','B','b')+bimTsBtn('tog:it',k.it,'Italic','I','i')+bimTsBtn('tog:un',k.un,'Underline','U','u')+bimTsBtn('tog:up',k.up,'Capitals','AA')+'</div>');
+  if(!chars)g+=bimPropRow('Align','<div class="a3d-tsbs" role="group" aria-label="Align">'+['left','center','right','justify'].map(function(a){
+    return bimTsBtn('al:'+a,k.al===a,{left:'Left',center:'Centre',right:'Right',justify:'Justify'}[a],'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BIM_TS_AL[a]+'"/></svg>');}).join('')+'</div>');
+  row('Colour','col','<input type="color" data-tsf="col" value="'+(k.col||'#0b0b0b')+'">'+(chars&&k.col!==undefined?' '+bimTsAct('unset:col','As the text'):''));
+  if(!chars)row('Line spacing','lh',bimTsNum('lh',k.lh,0.05,0.7,4));
+  row('Letter spacing','ls',bimTsNum('ls',k.ls,10,-200,1000,chars));
+  if(!chars){
+    row('First line ('+P[0]+')','ti',bimTsNum('ti',k.ti/P[1],P[2],-100,200));
+    row('Space before (pt)','sb',bimTsNum('sb',k.sb,1,0,400));
+    row('Space after (pt)','sa',bimTsNum('sa',k.sa,1,0,400));
+  }
+  return g;
+}
+function bimTsAct(ts,label,title,danger){return '<button type="button" class="a3d-pedit'+(danger?' a3d-tsdel':'')+'" data-ts="'+ts+'"'+(title?' title="'+bimEsc(title)+'"':'')+'>'+bimEsc(label)+'</button>';}
+function bimTsFontList(){
+  var L=bimTsFonts().slice(1).map(function(f){return f[0];});
+  (A3D_TS.fonts||[]).forEach(function(f){if(L.indexOf(f)<0)L.push(f);});
+  return '<datalist id="a3d-tsfonts">'+L.map(function(f){return '<option value="'+bimEsc(f)+'"></option>';}).join('')+'</datalist>'+
+    (window.queryLocalFonts&&!A3D_TS.fonts?'<div class="a3d-pnote">'+bimTsAct('fonts','Fonts on this computer','Puts the fonts installed here in the list')+'</div>':'');
+}
+/* a text's groups in Properties; S: the ids selected, all of them texts */
+function bimTsPropsHtml(n,S,wordsRow){
+  var St=bimTsStyles(),own=bimTsOwn(n),k=bimTsOf({t:'text',ps:n.ps,fs:n.fs,fw:n.fw,al:n.al,col:n.col,ff:n.ff,it:n.it,un:n.un,up:n.up,lh:n.lh,ls:n.ls,ti:n.ti,sb:n.sb,sa:n.sa},0,St),g,h='',R,W2=S.length>1,mix=n.pp||n.rr,opt;
+  opt=function(v,t){return '<option value="'+v+'"'+((n.ps||'')===v?' selected':'')+'>'+bimEsc(t)+'</option>';};
+  if(!W2&&wordsRow)h+=bimPropGroup('Words',wordsRow);
+  g=bimPropRow('Paragraph style','<select data-tsf="ps">'+opt('','None')+St.p.map(function(q){return opt(q.id,q.nm);}).join('')+'</select>')+bimTsRows(k,own,false)+bimTsFontList()+
+    (own.length?'<div class="a3d-pnote">\u2022 is set here, over its style. '+bimTsAct('clear','Clear changes','Only its style is left')+'</div>':'')+
+    (mix?'<div class="a3d-pnote">Some of it has a style of its own, which these leave alone. '+bimTsAct('plain','Take those off')+'</div>':'');
+  h+='<div data-tsfor="sel">'+bimPropGroup('Type',g)+'</div>';
+  g=bimPropRow('Box','<select data-bdf="fit">'+[['auto-w','As wide as its words'],['auto-h','As high as its words'],['fixed','Fixed size']].map(function(q){return '<option value="'+q[0]+'"'+(n.fit===q[0]?' selected':'')+'>'+q[1]+'</option>';}).join('')+'</select>');
+  if(n.fit!=='auto-w')g+=bimPropRow('Columns',bimTsNum('cols',n.cols||1,1,1,6))+(n.cols>1?bimPropRow('Gap (mm)',bimTsNum('gut',n.gut,1,0,200)):'');
+  if(!W2&&n.fit==='fixed'&&bimTsIs(n)){R=bimTsLines(n);if(R.over)g+='<div class="a3d-pnote a3d-tswarn">'+R.over+' line'+(R.over===1?' does':'s do')+' not fit. Make the frame larger, or the text smaller.</div>';}
+  return h+'<div data-tsfor="sel">'+bimPropGroup('Text frame',g)+'</div>';
+}
+/* nothing selected on a sheet: the page */
+function bimTsPageHtml(){
+  var B=bimBrdRec(),pg=bimPgBoardPage(B);
+  return '<div class="a3d-ptypehd"><div class="a3d-ptypetx"><div class="a3d-ptypename">'+bimEsc((B.num?B.num+' ':'')+(B.name||'Untitled'))+'</div><div class="a3d-ptypesub">The page</div></div></div>'+
+    bimPropGroup('Page',bimPropText('Size',pg.label,true)+'<div class="a3d-pnote">'+bimTsAct('page','Page size and title block\u2026')+'</div>')+
+    '<div class="a3d-pnote">Click something on the page to change it.</div>';
+}
+/* ---- the Styles tab ---- */
+function bimTsTabHtml(){
+  var St=bimTsStyles(),W=bimBdeWork(),T=bimTsTexts(W),at=bimTsAt(W),h,say,on={p:{},c:{}};
+  T.forEach(function(n){
+    if(n.ps)on.p[n.ps]=1;
+    (n.pp||[]).forEach(function(v){if(v)on.p[v]=1;});
+    (n.rr||[]).forEach(function(r){if(!at||(r[0]<at.b&&r[1]>at.a))on.c[r[2]]=1;});
+  });
+  if(!T.length&&A3D_TS.cur)on.p[A3D_TS.cur]=1;
+  say=at?'For the words \u201c'+(at.t.length>28?at.t.slice(0,27)+'\u2026':at.t)+'\u201d, or their paragraph.':T.length>1?'For the '+T.length+' texts selected.':T.length?'For the text selected. Double-click it to choose some of its words.':'Nothing is selected: a paragraph style is for the next text.';
+  h='<div class="a3d-pnote a3d-tssay" role="status">'+bimEsc(say)+'</div>';
+  [['p','Paragraph styles'],['c','Character styles']].forEach(function(G){
+    var k=G[0],g='';
+    St[k].forEach(function(q){
+      var id=k+':'+q.id,K=bimTsOver(bimTsBase(),q),ed=A3D_TS.edit===id;
+      g+='<div class="a3d-tsrow'+(ed?' ed':'')+'"><button type="button" class="a3d-tsgive" data-ts="give:'+id+'" aria-pressed="'+!!on[k][q.id]+'"><span class="nm" style="font-family:'+bimTsStack(K.ff)+';font-weight:'+K.fw+(K.it?';font-style:italic':'')+(K.un?';text-decoration:underline':'')+(K.up?';text-transform:uppercase':'')+'">'+bimEsc(q.nm)+'</span>'+
+        '<small>'+(q.fs?q.fs+' pt':'')+'</small></button><button type="button" class="a3d-pedit" data-ts="edit:'+id+'" aria-expanded="'+ed+'" aria-label="'+(ed?'Close ':'Edit ')+bimEsc(q.nm)+'">'+(ed?'Close':'Edit')+'</button></div>';
+      if(ed)g+='<div class="a3d-tsform" data-tsfor="'+id+'">'+bimPropRow('Name','<input type="text" data-tsf="nm" maxlength="60" value="'+bimEsc(q.nm)+'">')+bimTsRows(k==='c'?q:K,null,k==='c')+bimTsFontList()+
+        '<div class="a3d-pnote">'+(k==='p'&&T.length===1?bimTsAct('take:'+id,'Match the selected text','The style becomes what the selected text is, everywhere'):'')+bimTsAct('del:'+id,'Delete','Text that has it keeps its look',true)+'</div></div>';
+    });
+    g+='<div class="a3d-pnote">'+(k==='p'?bimTsAct('new:p',T.length===1?'New from the selected text':'New paragraph style'):bimTsAct('new:c','New character style'))+'</div>';
+    h+='<div class="a3d-pgrp a3d-tshd" role="heading" aria-level="3">'+G[1]+'</div><div class="a3d-pgbody">'+g+'</div>';
+  });
+  return h;
+}
+/* ---- what they do ---- */
+/* the styles changed: every page that has them drawn again; one step to undo. lose: [kind, id] of one that goes */
+function bimTsStylesSet(St,lose){
+  var P=bimPresData(),old=bimTsStyles();
+  pushUndo();
+  P.boards.forEach(function(B){
+    if(!B.objs)return;
+    if(lose)B.objs=B.objs.map(function(n){return bimTsLose(n,lose[0],lose[1],old);});
+  });
+  P.styles=bimTsStylesValid(St);
+  P.boards.forEach(function(B){
+    if(!B.objs)return;
+    bimTsSync(B.objs);
+    if(B.lay)bimBobLayApply(B,bimBdsFigBoxer(B.figs||[]),bimBobFigMover(B.figs||[]),false);
+  });
+  saveSoon();bimBrdRedraw();bimPresPanelRefresh();refreshProps();
+}
+function bimTsCopy(){return JSON.parse(JSON.stringify(bimTsStyles()));}
+/* settings onto what a control is for; a null one goes back to the style's, or to what it is when nothing says */
+function bimTsPut(where,o){
+  var St,q,k,W,T;
+  if(where!=='sel'){
+    St=bimTsCopy();q=bimTsFind(St,where.charAt(0),where.slice(2));
+    if(!q)return;
+    for(k in o)if(o[k]===null)delete q[k];else q[k]=o[k];
+    bimTsStylesSet(St);return;
+  }
+  W=bimBdeWork();T=bimTsTexts(W);
+  if(!T.length)return;
+  T.forEach(function(n){for(k in o)if(o[k]===null)delete n[k];else n[k]=o[k];});
+  bimBdeCommit(W,null,bimBdeSel(W));
+}
+/* what a control is for has now */
+function bimTsNow(where){
+  var T,q;
+  if(where==='sel'){T=bimTsTexts(bimBdeWork());return T.length?bimTsOf({t:'text',ps:T[0].ps,fw:T[0].fw,it:T[0].it,un:T[0].un,up:T[0].up},0,bimTsStyles()):{};}
+  q=bimTsFind(bimTsStyles(),where.charAt(0),where.slice(2))||{};
+  return where.charAt(0)==='p'?bimTsOver(bimTsBase(),q):q;
+}
+/* a style given: to the words or the paragraph in hand, to the texts selected, or to the next text */
+function bimTsGiveNow(k,id){
+  var E=A3D_LDR.edit,a,b,oid,W,T,at,q=bimTsFind(bimTsStyles(),k,id),ij,n,all;
+  if(!q)return false;
+  if(E){
+    a=E.el.selectionStart;b=E.el.selectionEnd;
+    oid=E.end(true);
+    if(oid){bimBdeSelect([oid]);W=bimBdeWork();n=bimBobFind(W.objs,oid).n;b=Math.min(b,n.s.length);a=Math.min(a,b);at={id:oid,a:a,b:b,t:n.s.slice(a,b)};A3D_TS.at=at;}
+  }
+  W=bimBdeWork();T=bimTsTexts(W);
+  if(!at)at=bimTsAt(W);
+  if(!T.length){
+    if(k==='c'){a3dToast('Double-click a text and choose the words first');return false;}
+    A3D_TS.cur=A3D_TS.cur===id?'':id;refreshProps();
+    return true;
+  }
+  if(k==='c'){
+    if(!at||at.b<=at.a){a3dToast('Double-click the text and choose the words first');return false;}
+    n=T[0];
+    if(n.bind){a3dToast('A live text has one style: its words change with the project');return false;}
+    all=(n.rr||[]).some(function(r){return r[2]===id&&r[0]<=at.a&&r[1]>=at.b;});   /* a second press takes it off */
+    n.rr=bimTsMark(n.rr,at.a,at.b,all?'':id);if(!n.rr)delete n.rr;
+  }else T.forEach(function(n){
+    var o,x;
+    ij=at&&!n.bind?bimTsParas(n.s,at.a,at.b):null;
+    o=ij?bimTsGive(n,id,ij[0],ij[1]):bimTsGive(n,id);
+    for(x in o)if(o[x]===null)delete n[x];else n[x]=o[x];
+  });
+  return bimBdeCommit(W,null,bimBdeSel(W));
+}
+function bimTsPress(ts,where){
+  var p=ts.split(':'),k=p[1],id=p[2],St,q,n,o={},T;
+  if(p[0]==='give')bimTsGiveNow(k,id);
+  else if(p[0]==='edit'){A3D_TS.edit=A3D_TS.edit===k+':'+id?null:k+':'+id;refreshProps();}
+  else if(p[0]==='tog'){q=bimTsNow(where);o[k]=k==='fw'?(q.fw===700?400:700):!q[k];bimTsPut(where,o);}
+  else if(p[0]==='al')bimTsPut(where,{al:k});
+  else if(p[0]==='unset'){o[k]=null;bimTsPut(where,o);}
+  else if(p[0]==='clear'){bimTsKeys().forEach(function(K){o[K[0]]=null;});bimTsPut('sel',o);}
+  else if(p[0]==='plain')bimTsPut('sel',{pp:null,rr:null});
+  else if(p[0]==='page')bimBdePageDlg();
+  else if(p[0]==='fonts')bimTsFontsAsk();
+  else if(p[0]==='new'||p[0]==='take'){
+    St=bimTsCopy();T=bimTsTexts(bimBdeWork());n=k==='p'&&T.length===1?bimTsOf(T[0],0,St):null;
+    if(p[0]==='take'){
+      q=bimTsFind(St,k,id);if(!q||!n)return;
+      St.p[St.p.indexOf(q)]=bimTsOver({id:q.id,nm:q.nm},n);
+      bimTsStylesSet(St);a3dToast(q.nm+' is as the selected text now');return;
+    }
+    q=bimTsOver({id:bimTsNewId(St,k),nm:bimTsNewName(St,k,k==='p'?'Paragraph style':'Character style')},n||(k==='p'?{fs:10,lh:1.4}:{}));
+    St[k].push(q);A3D_TS.edit=k+':'+q.id;
+    bimTsStylesSet(St);
+    if(n)bimTsGiveNow('p',q.id);
+  }else if(p[0]==='del'){
+    St=bimTsCopy();q=bimTsFind(St,k,id);if(!q)return;
+    St[k].splice(St[k].indexOf(q),1);A3D_TS.edit=null;if(A3D_TS.cur===id&&k==='p')A3D_TS.cur='';
+    bimTsStylesSet(St,[k,id]);a3dToast(q.nm+' is deleted. Text that had it looks the same; Undo brings it back');
+  }
+}
+function bimTsField(t,where){
+  var f=t.getAttribute('data-tsf'),v=t.value,o={},K,i,L=bimTsKeys();
+  if(f==='ps'){
+    if(v)bimTsPut('sel',(o=bimTsGive({s:''},v),o));
+    else{K=bimTsTexts(bimBdeWork())[0];if(K&&K.ps)bimTsPut('sel',bimTsNoStyle(K));}
+    return;
+  }
+  if(f==='nm'){v=v.replace(/\s+/g,' ').trim();if(v)bimTsPut(where,{nm:v});else refreshProps();return;}
+  if(f==='cols'||f==='gut'){v=parseFloat(v);if(!isFinite(v))return;o[f]=f==='cols'&&v<2?null:v;if(f==='cols'&&v<2)o.gut=null;bimTsPut('sel',o);return;}
+  for(i=0;i<L.length;i++)if(L[i][0]===f)K=L[i];
+  if(!K)return;
+  if(K[1]==='num'){
+    if(String(v).trim()==='')o[f]=null;
+    else{v=parseFloat(v);if(!isFinite(v))return;if(f==='ti'&&/^(ft|in|ftin|ft-in)$/.test(A3D_UNITS.key))v*=25.4;o[f]=bimTsVal(K,v);}
+  }else if(f==='ff'){
+    v=v.trim();o.ff=v===''?null:bimTsFont(v);
+    if(v&&!o.ff){a3dToast('That is not a font\u2019s name');refreshProps();return;}
+  }else o[f]=bimTsVal(K,v);
+  if(o[f]!==undefined)bimTsPut(where,o);
+}
+/* no style: the text as it looks, its settings its own */
+function bimTsNoStyle(n){var St=bimTsStyles(),k=bimTsOver(bimTsFind(St,'p',n.ps)||{},bimTsTake(n)),o=bimTsOver({ps:null},k);delete o.id;delete o.nm;return o;}
+function bimTsFontsAsk(){
+  window.queryLocalFonts().then(function(L){
+    var S={};
+    L.forEach(function(f){var v=bimTsFont(f.family);if(v)S[v]=1;});
+    A3D_TS.fonts=Object.keys(S).sort();refreshProps();a3dToast(A3D_TS.fonts.length+' fonts are in the list');
+  }).catch(function(e){console.warn('[BIM] The fonts of this computer could not be read',e);a3dToast('The browser did not give the fonts. A font\u2019s name can be typed');});
+}
+/* once, on the panel */
+function bimTsWire(body){
+  if(!body||body.getAttribute('data-tswired'))return;
+  body.setAttribute('data-tswired','1');
+  function where(e){var w=e.closest('[data-tsfor]');return w?w.getAttribute('data-tsfor'):'sel';}
+  /* a press on a button leaves the cursor in the words being written, so what is chosen there is what it is for */
+  (body.closest('#a3d-propssec')||body).addEventListener('mousedown',function(ev){if(A3D_LDR.edit&&ev.target.closest('button'))ev.preventDefault();});
+  body.addEventListener('click',function(ev){var b=ev.target.closest('[data-ts]');if(b)bimTsPress(b.getAttribute('data-ts'),where(b));});
+  body.addEventListener('change',function(ev){if(ev.target.hasAttribute('data-tsf')){ev.stopPropagation();bimTsField(ev.target,where(ev.target));}},true);
+}
   /* ================= __acad3dV174a: a board's objects in the Layers tab and the Properties panel =================
      No panel of their own (the owner, 2026-11-08): a board's objects are listed in the Layers tab under the layer
      each is on, and the selected ones are shown in the Properties panel, as the model's objects are. Their Layer is
@@ -98417,6 +98981,7 @@ function bimRptPlan(families) {
     g+=bimPropRow('Blend','<select data-bdf="bm">'+bimBdeOpt('','ByLayer ('+(lb?lb[1]:'Normal')+')',bms)+bimBobBlends().map(function(x){return bimBdeOpt(x[0],x[1],bms);}).join('')+'</select>');
     if(!bimBdsPres())g+='<div class="a3d-pnote">Transparency and blend modes show in the Presentation appearance (Pres in the status bar) and in Present.</div>';
     h+=bimPropGroup('Graphics',g);
+    if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='text';}))h+=bimTsPropsHtml(n,S,n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="4000">'+bimEsc(n.s)+'</textarea>'));   /* __acad3dV418 */
     if(S.length===1){
       g='';
       if(n.t==='fig'){
@@ -98446,12 +99011,6 @@ function bimRptPlan(families) {
         bimPropRow('Direction','<select data-bdf="dk">'+bimBdeOpt('al','Along',n.dk)+bimBdeOpt('h','Across',n.dk)+bimBdeOpt('v','Up',n.dk)+'</select>')+bimBdeNum('Line stands off (mm)','off',n.off,1)+
         bimBdeNum('Text height (mm)','th',n.th,0.5,1,50)+bimPropRow('Words instead','<input type="text" data-bdf="s" maxlength="80" value="'+bimEsc(n.s||'')+'" placeholder="Its length">')+bimBdeCol('Colour','col',n.col,false);
       if(n.t==='line')g+=bimBdeChk('Arrow at its start','a0',n.a0)+bimBdeChk('Arrow at its end','a1',n.a1);
-      if(n.t==='text'){
-        g+=(n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="4000">'+bimEsc(n.s)+'</textarea>'))+bimBdeNum('Size (pt)','fs',n.fs,1,4,400)+bimBdeCol('Colour','col',n.col,false)+
-          bimPropRow('Align','<select data-bdf="al">'+bimBdeOpt('left','Left',n.al)+bimBdeOpt('center','Centre',n.al)+bimBdeOpt('right','Right',n.al)+'</select>')+
-          bimPropRow('Box','<select data-bdf="fit">'+bimBdeOpt('auto-w','Auto width',n.fit)+bimBdeOpt('auto-h','Auto height',n.fit)+bimBdeOpt('fixed','Fixed size',n.fit)+'</select>')+
-          bimBdeChk('Bold','fw',n.fw===700);
-      }
       if(n.t==='image')g+=bimPropRow('Fit','<select data-bdf="fit">'+bimBdeOpt('fill','Fill',n.fit)+bimBdeOpt('fit','Fit',n.fit)+bimBdeOpt('tile','Tile',n.fit)+'</select>')+
         bimPropRow('Image',bimBdeBtn('swapimg','Another image…'));
       if(g)h+=bimPropGroup('Other',g);
@@ -98557,7 +99116,6 @@ function bimRptPlan(families) {
       else if(f==='al'||f==='fit'||f==='fill'||f==='stroke'||f==='col'||f==='s'||f==='st'||f==='src'||f==='fr'||f==='ttl'||f==='nk'||f==='un'||f==='num'||f==='dk')o[f]=t.value;
       else if(f==='dt'){if(!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return;o.dt=t.value;}
       else if(f==='a0'||f==='a1'||f==='lk'||f==='cl'||f==='nt')o[f]=t.checked?true:null;
-      else if(f==='fw')o.fw=t.checked?700:400;
       else{v=parseFloat(t.value);if(!isFinite(v))return;o[f]=v;}
       bimBdeSet(null,o);
     },true);   /* __acad3dV175a: while the event goes down, before the panel's own change handlers: one of them (V118)
@@ -98570,7 +99128,7 @@ function bimRptPlan(families) {
 
 /* the tools: [key, name, the letters typed for it (AutoCAD's), how many points it takes; 0: as many as one likes] */
 var BIM_LDR_TOOLS=[['select','Select',[],0],['line','Line',['L','LINE'],0],['pline','Polyline',['PL','PLINE'],0],['rect','Rectangle',['REC','RECTANG','RECTANGLE'],2],
-  ['circle','Circle',['C','CIRCLE'],2],['arrow','Arrow',['LE','LEADER','ARROW'],2],['text','Text',['T','MT','TEXT','MTEXT'],1],
+  ['circle','Circle',['C','CIRCLE'],2],['arrow','Arrow',['LE','LEADER','ARROW'],2],['text','Text',['T','TEXT'],1],['tframe','Text frame',['TF','MT','MTEXT','FRAME'],2],
   ['dim','Dimension',['D','DI','DIM','DLI','DAL','DIMLINEAR','DIMALIGNED'],3],['map','Viewport',['MV','MVIEW','VPORTS'],2]];
 function bimLdrToolOf(k){var i;for(i=0;i<BIM_LDR_TOOLS.length;i++)if(BIM_LDR_TOOLS[i][0]===k)return BIM_LDR_TOOLS[i];return null;}
 function bimLdrAlias(s){var i,u=String(s||'').toUpperCase();for(i=0;i<BIM_LDR_TOOLS.length;i++)if(BIM_LDR_TOOLS[i][2].indexOf(u)>=0)return BIM_LDR_TOOLS[i][0];return null;}
@@ -98598,14 +99156,14 @@ function bimLdrTyped(kind,s,from,to,imp){
   if(P.length===2){
     a=bimLdrLen(P[0],imp);b=bimLdrLen(P[1],imp);
     if(a===null||b===null)return null;
-    if(kind==='rect'||kind==='map')return [bimLdrR(from[0]+(to&&to[0]<from[0]?-1:1)*Math.abs(a)),bimLdrR(from[1]+(to&&to[1]<from[1]?-1:1)*Math.abs(b))];
+    if(kind==='rect'||kind==='map'||kind==='tframe')return [bimLdrR(from[0]+(to&&to[0]<from[0]?-1:1)*Math.abs(a)),bimLdrR(from[1]+(to&&to[1]<from[1]?-1:1)*Math.abs(b))];
     return [bimLdrR(from[0]+a),bimLdrR(from[1]-b)];
   }
   a=bimLdrLen(t,imp);
   if(a===null)return null;
   dx=to?to[0]-from[0]:1;dy=to?to[1]-from[1]:0;L=Math.sqrt(dx*dx+dy*dy);
   if(L<1e-9){dx=1;dy=0;L=1;}
-  if(kind==='rect'||kind==='map')return [bimLdrR(from[0]+(dx<0?-1:1)*Math.abs(a)),bimLdrR(from[1]+(dy<0?-1:1)*Math.abs(a))];
+  if(kind==='rect'||kind==='map'||kind==='tframe')return [bimLdrR(from[0]+(dx<0?-1:1)*Math.abs(a)),bimLdrR(from[1]+(dy<0?-1:1)*Math.abs(a))];
   return [bimLdrR(from[0]+dx/L*a),bimLdrR(from[1]+dy/L*a)];
 }
 /* straight across or straight down from a point, whichever is nearer */
@@ -98792,7 +99350,7 @@ function bimLdrZoom(z,f,fit){return Math.max(Math.min(0.25,fit),Math.min(12,z*f)
 /* ---- grips: the points of an object that can be dragged, and the object with one of them moved. A corner keeps the one across from it ---- */
 function bimLdrGrips(n){
   var D;
-  if(n.t==='fig'||n.t==='text')return [];
+  if(n.t==='fig'||(n.t==='text'&&(n.fit==='auto-w'||!(n.fit==='fixed'||bimTsIs(n)))))return [];   /* __acad3dV418: a text frame has corners */
   if(n.t==='line')return [[n.x,n.y],[n.x+n.w,n.y+n.h]];
   if(n.t==='pline')return bimLdrPlinePts(n);
   if(n.t==='dim'){D=bimLdrDimLine(n);return [D.a,D.b,[(D.c[0]+D.d[0])/2,(D.c[1]+D.d[1])/2]];}
@@ -98835,6 +99393,7 @@ function bimLdrSay(tool,n,imp){
   if(tool==='line'||tool==='pline')return n<1?(tool==='line'?'Line':'Polyline')+': click the first point':
     (tool==='line'?'Line':'Polyline')+': next point, or type '+(imp?'2 or 2<30':'50 or 50<30')+(n>1?'. Enter ends it':'')+(n>2?', C closes it':'')+(n>1?', U takes a point back':'');
   if(tool==='rect')return n<1?'Rectangle: click a corner':'Rectangle: click the opposite corner, or type '+(imp?'3,2':'60,40');
+  if(tool==='tframe')return n<1?'Text frame: click a corner':'Text frame: click the opposite corner, or type '+(imp?'3,2':'60,40');
   if(tool==='circle')return n<1?'Circle: click its centre':'Circle: click a point on it, or type its radius';
   if(tool==='arrow')return n<1?'Arrow: click what it points at':'Arrow: click where it starts from';
   if(tool==='text')return 'Text: click where it goes';
@@ -98904,7 +99463,7 @@ function bimLdrPage(){return bimPgBoardPage(bimBrdRec());}
 
 /* ---- the page and its row of tools ---- */
 var BIM_LDR_ICONS={select:'M5 3l13 8-6 1.5L9 19z',line:'M4 20L20 4M3 19h3v3H3zM18 3h3v3h-3z',pline:'M3 19l5-12 6 9 7-12',rect:'M4 6h16v12H4z',circle:'M12 4a8 8 0 1 0 .01 0M12 11.5v1',
-  arrow:'M5 19L18 6M18 13V6h-7',text:'M5 6V4h14v2M12 4v16M9 20h6',dim:'M4 5v14M20 5v14M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3',map:'M3 5h18v14H3zM7 15l3-5 3 4 2-2 2 3z'};
+  arrow:'M5 19L18 6M18 13V6h-7',text:'M5 6V4h14v2M12 4v16M9 20h6',tframe:'M4 4h16v16H4zM8 9V8h8v1M12 8v8M10.5 16h3',dim:'M4 5v14M20 5v14M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3',map:'M3 5h18v14H3zM7 15l3-5 3 4 2-2 2 3z'};
 function bimLdrIcon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BIM_LDR_ICONS[k]+'"/></svg>';}
 function bimLdrBar(B){
   var h='<div class="a3d-clb-bar a3d-ldr-bar"><input type="text" class="a3d-clb-name" data-brdname="1" maxlength="80" value="'+bimClbE(B.name||'')+'" aria-label="The sheet\'s name" title="The sheet\'s name">'+
@@ -98925,7 +99484,7 @@ function bimLdrHtml(B){
 function bimLdrAfter(b){
   var S,d,o;
   if(!bimLdrOn()){
-    if(A3D_LDR.id){A3D_LDR.id=null;bimLdrReset();A3D_BMAP.f=1;}
+    if(A3D_LDR.id){A3D_LDR.id=null;bimLdrReset();A3D_BMAP.f=1;A3D_TS.page='';A3D_TS.at=null;refreshProps();}
     bimLdrFoot();return;
   }
   if(A3D_LDR.id!==A3D_CLB.cid){bimLdrReset();A3D_LDR.id=A3D_CLB.cid;A3D_LDR.fit=true;A3D_BMAP.f=1;}
@@ -98936,6 +99495,8 @@ function bimLdrAfter(b){
   d.appendChild(o);
   d.setAttribute('aria-label','The sheet: pick a tool to draw, or click something to change it');
   bimLdrPlace();bimLdrFoot();bimLdrOverlay();
+  o=[A3D_LDR.id,bimLdrPage().label,bimBrdRec().num,bimBrdRec().name].join('|');   /* __acad3dV418: the panel says which page this is */
+  if(o!==A3D_TS.page){A3D_TS.page=o;if(!A3D_BDE.sel.length)refreshProps();}
 }
 function bimLdrReset(){
   var P=A3D_LDR;
@@ -99185,6 +99746,12 @@ function bimLdrPoint(p){
   if(k==='dim'&&P.pts.length===2&&Math.abs(p[0]-P.pts[0][0])+Math.abs(p[1]-P.pts[0][1])<0.01){P.pts.pop();return;}
   if(P.pts.length<bimLdrToolOf(k)[3]){bimLdrOverlay();bimSyncStatusHint();return;}
   if(k==='map'){bimLdrViews(P.pts);return;}
+  if(k==='tframe'){   /* __acad3dV418 */
+    n=P.pts;S={x:Math.min(n[0][0],n[1][0]),y:Math.min(n[0][1],n[1][1]),w:Math.abs(n[0][0]-n[1][0]),h:Math.abs(n[0][1]-n[1][1])};
+    if(S.w<5||S.h<3){P.pts=[n[0]];return;}
+    P.pts=[];bimLdrWrite([S.x,S.y],null,S);bimLdrOverlay();
+    return;
+  }
   if(k==='dim'){
     F=bimLdrFrameOf(bimLdrCatchable().W.objs,P.pts[0],P.pts[1]);
     if(F){
@@ -99215,25 +99782,49 @@ function bimLdrViews(pts){
 }
 
 /* ---- words, typed where they stand ---- */
-function bimLdrWrite(p,id){
-  var S=bimLdrStage(),W=bimBdeWork(),f=id?bimBobFind(W.objs,id):null,t=document.createElement('textarea'),q=A3D_LDR.z*bimLdrK(),fs=f?f.n.fs:10,done=false;
+/* p: its corner, mm; id: the text whose words these are; fr: a new frame's box (V418). In a frame Enter starts a paragraph, and leaving it keeps
+   the words */
+function bimLdrWrite(p,id,fr){
+  var S=bimLdrStage(),W=bimBdeWork(),f=id?bimBobFind(W.objs,id):null,t=document.createElement('textarea'),q=A3D_LDR.z*bimLdrK(),St=bimTsStyles(),
+    ps=A3D_TS.cur&&bimTsFind(St,'p',A3D_TS.cur)?A3D_TS.cur:fr&&bimTsFind(St,'p','body')?'body':'',
+    n0=f?f.n:ps?{t:'text',ps:ps}:{t:'text',fs:10},k=bimTsOf(n0,0,St),box=fr||(f&&f.n.fit!=='auto-w'?f.n:null),done=false;
   if(!S)return;
-  t.className='a3d-ldr-write';t.rows=1;t.value=f?f.n.s:'';t.setAttribute('aria-label','Text on the sheet: Enter keeps it, Shift and Enter starts a line, Escape leaves it');
-  t.style.left=(A3D_LDR.x+p[0]*q)+'px';t.style.top=(A3D_LDR.y+p[1]*q)+'px';t.style.fontSize=Math.max(9,fs*0.352778*q)+'px';
-  function grow(){t.style.height='auto';t.style.height=t.scrollHeight+'px';t.style.width=Math.max(90,Math.max.apply(null,t.value.split('\n').map(function(l){return l.length;}))*fs*0.352778*q*0.62+24)+'px';}
-  function end(keep){
-    var s=t.value.replace(/\s+$/,'');
-    if(done)return;done=true;A3D_LDR.edit=null;
+  t.className='a3d-ldr-write'+(box?' fr':'');t.rows=1;t.value=f?f.n.s:'';
+  t.setAttribute('aria-label',box?'Text in the frame: Enter starts a paragraph, Escape or a click outside keeps it':'Text on the sheet: Enter keeps it, Shift and Enter starts a line, Escape leaves it');
+  t.style.left=(A3D_LDR.x+p[0]*q)+'px';t.style.top=(A3D_LDR.y+p[1]*q)+'px';t.style.fontSize=Math.max(9,k.fs*0.352778*q)+'px';
+  t.style.fontFamily=bimTsStack(k.ff);t.style.fontWeight=k.fw;t.style.fontStyle=k.it?'italic':'normal';t.style.lineHeight=k.lh;t.style.textAlign=k.al;t.style.color=k.col;
+  if(box){t.style.width=(box.w*q+13)+'px';t.style.minHeight=(box.h*q+7)+'px';}
+  function grow(){
+    t.style.height='auto';t.style.height=t.scrollHeight+'px';
+    if(!box)t.style.width=Math.max(90,Math.max.apply(null,t.value.split('\n').map(function(l){return l.length;}))*k.fs*0.352778*q*0.62+24)+'px';
+  }
+  function end(keep){   /* the id of the text the words are in, or null */
+    var s=t.value.replace(/\s+$/,''),n,made;
+    if(done)return null;
+    if(box)keep=true;
+    if(id&&t.selectionEnd>t.selectionStart)A3D_TS.at={id:id,a:Math.min(t.selectionStart,s.length),b:Math.min(t.selectionEnd,s.length),t:s.slice(t.selectionStart,t.selectionEnd)};
+    done=true;A3D_LDR.edit=null;
     if(t.parentNode)t.parentNode.removeChild(t);
-    if(!keep||!s.trim()){if(!id)bimLdrTool('select');return;}
-    if(id){if(s!==f.n.s)bimBdeSet(id,{s:s});return;}
-    A3D_LDR.tool='text';bimLdrKeep([bimLdrMake('text',[p],{s:s,fs:fs})],'Text written');
+    if(!keep||!s.trim()){if(!id)bimLdrTool('select');return keep&&id?id:null;}
+    if(id){if(s!==f.n.s)bimBdeSet(id,bimTsEdit(f.n,s));else if(A3D_TS.tab)refreshProps();return id;}
+    if(fr)n={t:'text',x:bimLdrR(fr.x),y:bimLdrR(fr.y),w:bimLdrR(fr.w),h:bimLdrR(fr.h),s:s,fit:'fixed'};
+    else n=bimLdrMake('text',[p],{s:s,fs:10});
+    if(ps){n.ps=ps;delete n.fs;}else if(fr)n.fs=10;
+    A3D_LDR.tool=fr?'tframe':'text';made=bimLdrKeep([n],'Text written');
+    if(made&&(fr||ps))bimBdeSelect(made);
+    return made?made[0]:null;
   }
   t.addEventListener('input',grow);
-  t.addEventListener('keydown',function(ev){ev.stopPropagation();if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();end(true);}});
+  t.addEventListener('keydown',function(ev){
+    var c=ev.ctrlKey||ev.metaKey,y=c&&/^[bi]$/i.test(ev.key)?(/b/i.test(ev.key)?'strong':'emphasis'):'';
+    ev.stopPropagation();
+    if(ev.key==='Escape'&&box){ev.preventDefault();end(true);}
+    else if(ev.key==='Enter'&&(box?c:!ev.shiftKey)){ev.preventDefault();end(true);}
+    else if(y){ev.preventDefault();if(t.selectionEnd>t.selectionStart)bimTsGiveNow('c',y);}
+  });
   t.addEventListener('blur',function(){end(true);});
   t.addEventListener('pointerdown',function(ev){ev.stopPropagation();});
-  A3D_LDR.edit={end:end};
+  A3D_LDR.edit={end:end,el:t,id:id};
   S.appendChild(t);grow();
   setTimeout(function(){if(!done){t.focus();t.select();}},0);
 }
@@ -99437,7 +100028,7 @@ function bimLdrOverlay(){
   if(P.tool!=='select'&&p.length){
     if(P.typed&&q)q=bimLdrTyped(P.tool,P.typed,p[p.length-1],q,bimLdrImp())||q;
     if(P.tool==='line'||P.tool==='pline'||P.tool==='arrow'){p.forEach(function(a,i){if(i)ln(p[i-1],a);});if(q)ln(p[p.length-1],q);}
-    else if(q&&(P.tool==='rect'||P.tool==='map'))box({x:Math.min(p[0][0],q[0]),y:Math.min(p[0][1],q[1]),w:Math.abs(p[0][0]-q[0]),h:Math.abs(p[0][1]-q[1])},'pv');
+    else if(q&&(P.tool==='rect'||P.tool==='map'||P.tool==='tframe'))box({x:Math.min(p[0][0],q[0]),y:Math.min(p[0][1],q[1]),w:Math.abs(p[0][0]-q[0]),h:Math.abs(p[0][1]-q[1])},'pv');
     else if(q&&P.tool==='circle')h+='<circle class="pv" cx="'+p[0][0]+'" cy="'+p[0][1]+'" r="'+bimLdrDist(p[0],q)+'" stroke-width="'+1.5*u+'"/>';
     else if(q&&P.tool==='dim'){
       if(p.length===1)ln(p[0],q);
@@ -99455,7 +100046,7 @@ function bimLdrDist(a,b){return Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a
 function bimLdrRead(tool,a,b){
   var g,F,S,s;
   if(tool==='dim')return '';
-  if(tool==='rect'||tool==='map')return bimLdrPaperLen(Math.abs(a[0]-b[0]))+' x '+bimLdrPaperLen(Math.abs(a[1]-b[1]));
+  if(tool==='rect'||tool==='map'||tool==='tframe')return bimLdrPaperLen(Math.abs(a[0]-b[0]))+' x '+bimLdrPaperLen(Math.abs(a[1]-b[1]));
   s=(tool==='circle'?'R ':'')+bimLdrPaperLen(bimLdrDist(a,b));
   if(tool!=='circle'){g=Math.round(Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI*10)/10;s+=' < '+(g<0?g+360:g);}
   F=bimLdrFrameOf(bimLdrCatchable().W.objs,a,b);S=F&&bimLdrCam(F);
@@ -99497,7 +100088,9 @@ function bimLdrMark(s,u){
   function bimLvSetText(s){
     var T=bimLvTarget(false);
     if(!T||(T.n.bind&&T.n.bind.k==='num'))return false;
-    bimBdeSet(T.n.id,bimLvTextPatch(T.n,String(s).slice(0,4000)));
+    var P=bimLvTextPatch(T.n,String(s).slice(0,4000)),E=bimTsEdit(T.n,P.s===undefined?T.n.s:P.s);   /* __acad3dV418: its styles stay on what they were on */
+    P.pp=E.pp;P.rr=E.rr;
+    bimBdeSet(T.n.id,P);
     return true;
   }
   /* ---- the menus ---- */
@@ -107272,10 +107865,10 @@ window.__acad3dV405='toolgroups,icons,ways,onestop';
 var BIM_RP_FIRST=['Use','Building','Asset','Dimensions','Setbacks','Constraints','Materials and Finishes','Finishes','Clearance','Graphics'];
 var BIM_RP_LAST=['Graphics \u2014 Technical','Graphics \u2014 Presentation','Identity Data','LOD','SketchUp','Dependencies','History'];
 
-/* s: {sel, shut, asked, building, results}: what is selected; what the panel was shut for; the tab pressed last; whether there is a
+/* s: {sel, shut, asked, building, results, sheet}: sheet (V418), a sheet or a board is drawn on, and its text styles are a tab; what is selected; what the panel was shut for; the tab pressed last; whether there is a
    building, and an analysis. A tab asked for stays while other things are selected. {open, tabs:[{id, name, on}]} */
 function bimRpTabs(s){
-  var T=[['props','Properties',true],['areas','Areas',!!s.building],['results','Results',!!s.results],['assistant','Assistant',true]],tabs,on='',open;
+  var T=[['props','Properties',true],['styles','Styles',!!s.sheet],['areas','Areas',!!s.building&&(!s.sheet||s.asked==='areas')],['results','Results',!!s.results&&!s.sheet],['assistant','Assistant',true]],tabs,on='',open;
   tabs=T.filter(function(t){return t[2];});
   tabs.forEach(function(t){if(t[0]===s.asked)on=t[0];});
   if(!on)on='props';
@@ -107693,18 +108286,19 @@ function bimRpSec(){return document.getElementById('a3d-propssec');}
 function bimRpPane(){return bimCsOne()?bimRpSec():document.getElementById('a3d-dockprops');}
 /* the tab that is on now, by what is open: each has its own switch, so a command that opens one needs to know nothing of this file */
 function bimRpAsked(){
-  return A3D_AS.open&&bimCsOne()?'assistant':A3D_AR.on?'areas':A3D_AW.on&&bimAwOwns()&&!A3D_AW.props?'results':'';
+  return A3D_AS.open&&bimCsOne()?'assistant':A3D_AR.on?'areas':bimTsTabOn()?'styles':bimLdrOn()?'':A3D_AW.on&&bimAwOwns()&&!A3D_AW.props?'results':'';
 }
 /* what the panel was shut for: another selection, another analysis or another view opens it again */
 function bimRpKey(sel){
   var k=A3D_AW.on&&A3D_AW.pick;
+  if(bimLdrOn())return 'sheet|'+A3D_LDR.id;   /* __acad3dV418: beside a sheet it is open, or shut, for the whole sheet */
   return [sel,A3D_AW.on?1:0,k?k.k+':'+k.id:'',A3D_AW.on?bimAwFocusNow()||'':'',A3D_CS.app?1:0].join('|');
 }
 function bimRpNow(){
-  var P=A3D_CS,sel=bimRtWhole()?'':bimCsSel(),off=!!P.off&&P.off===bimRpKey(bimCsSel()),asked=bimRpAsked();
-  if(off&&asked==='results')asked='';   /* shut, Analyze's answer waits behind its button */
+  var P=A3D_CS,sel=bimLdrOn()?'sheet':bimRtWhole()?'':bimCsSel(),off=!!P.off&&P.off===bimRpKey(bimCsSel()),asked=bimRpAsked();
+  if(off&&(asked==='results'||asked==='styles'))asked='';   /* shut, Analyze's answer waits behind its button */
   if(!asked&&!off&&(P.asked||bimCsGet().props||A3D_AW.on||P.app))asked='props';
-  return bimRpTabs({sel:sel,shut:off?sel:'',asked:asked,
+  return bimRpTabs({sheet:bimTsCan(),sel:sel,shut:off?sel:'',asked:asked,
     building:A3D_AR.on||bimRtIsOpen()||A3D.objs.some(function(o){return !o.context&&(o.t==='solid'||o.t==='room'||!!o.bim);}),
     results:!P.app&&(A3D_AW.on||!!bimDgState().last)});
 }
@@ -107713,12 +108307,12 @@ function bimRpOn(T){return T.tabs.filter(function(t){return t.on;})[0].id;}
 function bimRpDraw(T){
   var s=bimRpSec(),clean=bimCsClean(),one=A3D_CS.ready&&bimCsOne(),on,e,pane;
   if(!s||!A3D_CS.ready)return;
-  T=T||bimRpNow();on=clean?bimRpOn(T):A3D_AR.on?'areas':'props';
+  T=T||bimRpNow();on=clean?bimRpOn(T):A3D_AR.on?'areas':bimTsTabOn()?'styles':'props';
   if(one&&document.body.classList.contains('a3d-cs-props'))A3D_RP.last=on;
   document.body.classList.toggle('a3d-rp-one',one);
   [].forEach.call(s.querySelectorAll('[data-rptab]'),function(b){
     var k=b.getAttribute('data-rptab');
-    b.hidden=clean?!T.tabs.some(function(t){return t.id===k;}):k!=='props'&&k!=='areas';
+    b.hidden=clean?!T.tabs.some(function(t){return t.id===k;}):k!=='props'&&k!=='areas'&&!(k==='styles'&&bimTsCan());
     b.setAttribute('aria-selected',String(k===on));b.tabIndex=k===on?0:-1;
   });
   e=document.getElementById('a3d-assist');
@@ -107758,6 +108352,7 @@ function bimRpGo(t){
   var r=document.getElementById('a3d-right'),one=bimCsOne(),clean=bimCsClean();
   if(t==='assistant'){if(!one&&r)r.classList.remove('open');return bimAsOpen();}
   if(one&&A3D_AS.open)bimAsShut();
+  A3D_TS.tab=t==='styles';
   bimArTab(t==='areas');
   if(t==='results'){if(!A3D_AW.on)bimAwEnter();A3D_AW.props=false;A3D_AW.over=bimAwSelKey();}
   else if(clean&&t==='props'&&A3D_AW.on){A3D_AW.over=null;A3D_AW.props=true;}
@@ -113447,7 +114042,7 @@ function bimWdNote(q,T){
            would have meant two appendChild calls and two chances to leave the palette half
            split if one of them threw. */
         '<div id="a3d-propssec">'+
-          '<div class="a3d-palhd"><div class="a3d-rptabs" role="tablist" aria-label="The right panel"><button type="button" role="tab" class="a3d-rptab" data-rptab="props" aria-selected="true"><span id="a3d-rpttl">Properties</span></button><button type="button" role="tab" class="a3d-rptab" data-rptab="areas" aria-selected="false">Areas</button><button type="button" role="tab" class="a3d-rptab" data-rptab="results" aria-selected="false" hidden>Results</button><button type="button" role="tab" class="a3d-rptab" data-rptab="assistant" aria-selected="false" hidden>Assistant</button></div></div>'+   /* __acad3dV166d: the name its edge takes */
+          '<div class="a3d-palhd"><div class="a3d-rptabs" role="tablist" aria-label="The right panel"><button type="button" role="tab" class="a3d-rptab" data-rptab="props" aria-selected="true"><span id="a3d-rpttl">Properties</span></button><button type="button" role="tab" class="a3d-rptab" data-rptab="styles" aria-selected="false" hidden>Styles</button><button type="button" role="tab" class="a3d-rptab" data-rptab="areas" aria-selected="false">Areas</button><button type="button" role="tab" class="a3d-rptab" data-rptab="results" aria-selected="false" hidden>Results</button><button type="button" role="tab" class="a3d-rptab" data-rptab="assistant" aria-selected="false" hidden>Assistant</button></div></div>'+   /* __acad3dV166d: the name its edge takes */
           '<div id="a3d-propsbody" class="a3d-propsbody"></div>'+
           '<div id="a3d-areas" aria-label="Areas"></div>'+   /* __acad3dV392 */
         '</div>'+
