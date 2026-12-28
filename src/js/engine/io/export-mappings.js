@@ -82,6 +82,7 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
     out+=P(0,'ENDTAB')+P(0,'ENDSEC')+P(0,'SECTION')+P(2,'ENTITIES');
     var stats={lwpolyline:0,line:0,text:0,skipped:0};
     var EX=[0,0,0];   /* __acad3dV104: the current object's offset */
+    var INV='';   /* __acad3dV414: an object hidden by its own eye is written invisible, group 60, as its layer's off is */
     function DX(p){return (p[0]+EX[0]).toFixed(6);}
     function DY(p){return (-(p[1]+EX[2])).toFixed(6);}   /* north up: DXF +Y is -Z */
     function layerOf(o){
@@ -103,7 +104,7 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
       return s;
     }
     function poly(pts,closed,lay,bulges,o){
-      out+=P(0,'LWPOLYLINE')+P(8,lay)+own(o)+P(100,'AcDbEntity')+P(100,'AcDbPolyline')+P(90,pts.length)+P(70,closed?1:0)+
+      out+=P(0,'LWPOLYLINE')+P(8,lay)+INV+own(o)+P(100,'AcDbEntity')+P(100,'AcDbPolyline')+P(90,pts.length)+P(70,closed?1:0)+
         (o&&o.plWidth>0?P(43,(+o.plWidth).toFixed(6)):'');   /* __acad3dV265: its constant width */
       var q;
       for(q=0;q<pts.length;q++){
@@ -118,7 +119,7 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
       var g=bimHatchGraphics(o),pat=g.pattern||'diagonal',solid=pat==='solid',def=bimPatternDef(pat);
       var loops=[{pts:o.pts,bulges:o.bulges||null,flag:3}].concat((o.holes||[]).map(function(h){return {pts:h.pts,bulges:h.bulges||null,flag:2};}));
       var name=BIM_DXF_HATCH_OUT[pat]||'ANSI31',k,j;
-      out+=P(0,'HATCH')+P(8,lay)+own(o)+P(100,'AcDbEntity')+P(100,'AcDbHatch')+P(10,'0.0')+P(20,'0.0')+P(30,'0.0')+
+      out+=P(0,'HATCH')+P(8,lay)+INV+own(o)+P(100,'AcDbEntity')+P(100,'AcDbHatch')+P(10,'0.0')+P(20,'0.0')+P(30,'0.0')+
         P(210,'0.0')+P(220,'0.0')+P(230,'1.0')+P(2,name)+P(70,solid?1:0)+P(71,0)+P(91,loops.length);
       for(k=0;k<loops.length;k++){
         var L=loops[k],hb=bimHasBulge(L.bulges);
@@ -144,17 +145,18 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
       out+=P(98,0);
     }
     function line(a,b,lay){
-      out+=P(0,'LINE')+P(8,lay)+P(10,DX(a))+P(20,DY(a))+P(30,'0.0')+P(11,DX(b))+P(21,DY(b))+P(31,'0.0');
+      out+=P(0,'LINE')+P(8,lay)+INV+P(10,DX(a))+P(20,DY(a))+P(30,'0.0')+P(11,DX(b))+P(21,DY(b))+P(31,'0.0');
       stats.line++;
     }
     function text(pt,str,h,lay,rot){
-      out+=P(0,'TEXT')+P(8,lay)+P(10,DX(pt))+P(20,DY(pt))+P(30,'0.0')+P(40,h.toFixed(4))+P(1,String(str).replace(/[\r\n]+/g,' '))+
+      out+=P(0,'TEXT')+P(8,lay)+INV+P(10,DX(pt))+P(20,DY(pt))+P(30,'0.0')+P(40,h.toFixed(4))+P(1,String(str).replace(/[\r\n]+/g,' '))+
         (rot?P(50,(+rot).toFixed(4)):'');   /* __acad3dV254: its rotation, degrees counter-clockwise */
       stats.text++;
     }
     for(i=0;i<A3D.objs.length;i++){
       var o=A3D.objs[i],lay=layerOf(o),b=o.bim;
       EX=bimExportOffset(o);   /* __acad3dV104 */
+      INV=o.off?P(60,1):'';
       if(b&&b.type==='wall'&&b.centerline){
         poly(b.centerline,!!b.closed,lay);
         if(b.innerLoop&&b.outerLoop){

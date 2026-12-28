@@ -292,7 +292,6 @@ async def run():
             print("\n-- 7. analysis and data in Layers")
             await safe("()=>{document.querySelector('#a3d-rail [data-tab=\"layers\"]').click();}")
             await page.wait_for_timeout(200)
-            ck(await safe("()=>window.__a3dLySecVisible('analysis')") is None and 'Nothing in Analysis yet' in await toast(), "an empty group's eye says there is nothing in it")
             await safe("()=>{window.__a3dSelectFor([]);window.__a3dSetPropTab('site');window.__a3dRefreshProps();}")
             await set_field('[data-propmodel="suntz"]', '-5')
             await safe("()=>{window.__a3dColumnAt([0,0],0,6,6,15);window.__a3dSunHours({margin:25,cell:1});}")
@@ -302,30 +301,17 @@ async def run():
             await page.wait_for_timeout(400)
             await safe("()=>{window.__a3dLayerNew({name:'Context',color:'#9aa3ad'});}")
             await page.wait_for_timeout(200)
-            G = await safe("""()=>{var out={};[].forEach.call(document.querySelectorAll('.a3d-lysec'),function(s){var h=s.querySelector('.a3d-lysechd'),
-                e=h.querySelector('[data-lysecon]'),r=e.getBoundingClientRect();
-                out[s.getAttribute('data-lysec')]={car:!!h.querySelector('[data-lysectog]'),sw:!!h.querySelector('.a3d-lygsw'),name:h.querySelector('.a3d-lynm').textContent,
-                  cnt:h.querySelector('.a3d-lycnt').textContent,eye:Math.round(r.left),kid:(function(){var k=s.querySelector('[data-lyres] [data-lyreson]');return k?Math.round(k.getBoundingClientRect().left):null;})()};});
-              var l=document.querySelector('.a3d-lyrow [data-lyon]');out.layerEye=l?Math.round(l.getBoundingClientRect().left):null;
-              var lr=document.querySelectorAll('.a3d-lylist .a3d-lyrow'),last=lr[lr.length-1].getBoundingClientRect(),a=document.querySelector('.a3d-lysec .a3d-lysechd').getBoundingClientRect();
-              out.gap=Math.round(a.top-last.bottom);return out;}""") or {}
-            ck(rid and dad.get('id') and G.get('analysis', {}).get('car') and G['analysis']['sw'] and G['analysis']['name'] == 'Analysis' and G['analysis']['cnt'] == '1' and
-               G.get('data', {}).get('name') == 'Data' and G['data']['cnt'] == '1', "Analysis and Data: rows like a layer's, a caret, a swatch, a name and a count (%s)" % G)
-            ck(G.get('layerEye') is not None and G['analysis']['eye'] == G['layerEye'] and G['data']['eye'] == G['layerEye'] and
-               G['analysis']['kid'] == G['layerEye'] and G['data']['kid'] == G['layerEye'], "every eye in one column: the layers', the groups' and their layers'")
-            ck(G.get('gap') is not None and G['gap'] <= 6, "the groups right under the layers, no gap between (%s px)" % G.get('gap'))
-            await safe("()=>{document.querySelector('.a3d-lysec[data-lysec=\"analysis\"] [data-lysecon]').click();}")
+            # AMENDED FOR V414: no Analysis and Data groups: each result and data layer is a row of the one list
+            G = await safe("""()=>{var L=document.querySelector('.a3d-lylist'),eye=function(q){var e=L.querySelector(q);return e?Math.round(e.getBoundingClientRect().left):null;},lr=L.querySelectorAll('.a3d-lyrow');
+              return {groups:document.querySelectorAll('.a3d-lysec').length,layer:eye('.a3d-lyrow [data-lyon]'),res:eye('[data-lykind="analysis"] [data-lyreson]'),data:eye('[data-lykind="data"] [data-lyreson]'),
+                gap:Math.round(L.querySelector('[data-lykind]').getBoundingClientRect().top-lr[lr.length-1].getBoundingClientRect().bottom)};}""") or {}
+            ck(rid and dad.get('id') and G.get('groups') == 0 and G.get('layer') is not None and G['res'] == G['layer'] and G['data'] == G['layer'], "one list: the layers, the result and the data layer, every eye in one column (%s)" % G)
+            ck(G.get('gap') is not None and G['gap'] <= 6, "right under the layers, no gap between (%s px)" % G.get('gap'))
+            await safe("()=>{document.querySelector('[data-lykind=\"data\"] [data-lyreson]').click();}")
             await page.wait_for_timeout(150)
-            ck(await safe("()=>window.__a3dLySecHidden('analysis')") is True and await safe("()=>document.querySelector('.a3d-lysec[data-lysec=\"analysis\"]').classList.contains('dim')"),
-               "Analysis's eye hides its layers, and the group dims")
-            ck(await safe("()=>window.__a3dLySecHidden('data')") is False, "Data is left as it was")
-            await safe("()=>{document.querySelector('.a3d-lysec[data-lysec=\"analysis\"] [data-lysecon]').click();}")
-            await page.wait_for_timeout(100)
-            ck(await safe("()=>window.__a3dLySecHidden('analysis')") is False, "pressed again, shown")
-            await safe("()=>window.__a3dLySecVisible('data',false)")
-            ck(await safe("()=>window.__a3dDataLayers()[0].visible") is False, "Data's eye hides the data layers")
+            ck(await safe("()=>window.__a3dDataLayers()[0].visible") is False and await safe("()=>window.__a3dResultLayers()[0].visible") is not False, "a data layer's eye hides it alone")
             await safe("()=>window.__a3dUndo()")
-            ck(await safe("()=>window.__a3dDataLayers()[0].visible") is True, "one undo shows them again")
+            ck(await safe("()=>window.__a3dDataLayers()[0].visible") is True, "one undo shows it again")
             ck(not errs, "no page errors (%s)" % errs[:3])
             await ctx.close()
 

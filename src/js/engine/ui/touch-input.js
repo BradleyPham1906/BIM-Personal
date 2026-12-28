@@ -14,6 +14,7 @@ import { refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimIsoStop } from '../bim/interiors-views-model.js';
 import { bimFileNotWork, bimFileOpen, bimFileSave } from '../io/file-save.js';
+import { bimLyDeleteKey } from '../layers/layer-pick.js';
 import { bimDispLen, bimLenInputToMetres, bimLenLabel } from '../properties/palette.js';
 import { bimUnField, bimUnMark } from '../properties/units-project.js';
 import { bimClbKey } from '../site-analysis/climate-board.js';
@@ -350,6 +351,7 @@ import { bimTgOwn } from './tool-bar.js';
     if((ev.key==='Delete'||ev.key==='Backspace')&&!ev.ctrlKey&&!ev.metaKey){
       try{
         if(A3D.sel||(A3D.selSet&&A3D.selSet.length)||bimSelectedGrid())delSelection();   /* __acad3dV98's test */
+        else bimLyDeleteKey();   /* __acad3dV414: the pick of the Layers panel */
       }catch(eDel){console.warn('[BIM] Delete failed.',eDel);a3dToast('Could not delete the selection');}
       ev.preventDefault();ev.stopImmediatePropagation();return;
     }

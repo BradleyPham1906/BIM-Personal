@@ -34,6 +34,7 @@ import { bimUnMatter } from '../properties/units-text.js';
 import {
   bimDispNum, bimLenLabel, bimObjTypeLabel, bimPropGroup, bimPropLen, bimPropLenText, bimPropRow, bimPropText
 } from '../properties/palette.js';
+import { bimPqShort } from '../properties/props-short-run.js';
 import { bimUnAreaRow, bimUnFeet, bimUnField, bimUnLenOr, bimUnLotOr } from '../properties/units-project.js';
 import { bimUnQty, bimUnQtyRow } from '../properties/units-amounts.js';
 import { bimUsageLibraryHtml, bimUsagePropsHtml } from '../properties/usages.js';
@@ -377,19 +378,19 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     bimRtSoon();bimArSoon(bimAwOwns()||bimBdeOwnsProps());   /* __acad3dV392 */
     if(!el.propsbody)return;
     if(bimAwOwns()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
-    if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimBdePropsHtml());bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */
+    if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimPqShort(bimBdePropsHtml(),''));bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */
     var o=objById(A3D.sel);
     var gP=o?null:bimSelectedGrid();   /* __acad3dV98 */
-    if(gP){bimRenderInto(el.propsbody,bimGridPropsHtml(gP));return;}   /* __acad3dV118 */
+    if(gP){bimRenderInto(el.propsbody,bimPqShort(bimGridPropsHtml(gP),''));return;}   /* __acad3dV118 */
     if(!o){
       /* __acad3dV73: with nothing selected the inspector describes the MODEL, the way the
          reference tool does. "No object selected" wastes the panel exactly when a user is
          orienting themselves. Every field below is backed by state that already exists and is
          already persisted -- no new settings were invented to fill the space. */
-      bimRenderInto(el.propsbody,bimModelPropsHtml());   /* __acad3dV118 */
+      bimRenderInto(el.propsbody,bimPqShort(bimModelPropsHtml(),'model'));   /* __acad3dV118; __acad3dV415: short, on the clean screen */
       return;
     }
-    if(bimIsDiag(o)){bimRenderInto(el.propsbody,bimDgPropsHtml(o));return;}   /* __acad3dV164: a site analysis element */
+    if(bimIsDiag(o)){bimRenderInto(el.propsbody,bimPqShort(bimDgPropsHtml(o),''));return;}   /* __acad3dV164: a site analysis element */
     var h='';
     // ---- type selector header, as in Revit ----
     h+='<div class="a3d-ptypehd">'+
@@ -761,7 +762,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       else h+='<div class="a3d-propnote">Boundary is a snapshot'+(o.sourceType?(' of its source '+o.sourceType):'')+' \u2014 it will not update if that shape is edited later.</div>';
     }
     h+='<div class="a3d-papply"><button data-propf="apply">Apply</button></div>';
-    bimRenderInto(el.propsbody,bimRpSort(h));   /* __acad3dV407: in its order; __acad3dV118: the panel keeps the focus through its own rebuild */
+    bimRenderInto(el.propsbody,bimPqShort(bimRpSort(h),'obj'));   /* __acad3dV415: short; __acad3dV407: in its order; __acad3dV118: the panel keeps the focus through its own rebuild */
   }
   function bimMakeImportedSketch(pts,y,closed,bulges){
     if(!pts||pts.length<2)return null;

@@ -128,7 +128,7 @@ With **On the ground** ticked, every surface follows the terrain point by point.
 setting takes effect at the next `CONTEXT`. Select any of these to see its use, width, deck or
 height in Properties.
 
-**Properties > Site > Site Context** sets:
+**Properties > Site > Surroundings** sets:
 - the radius;
 - the kinds to get;
 - the Overpass server.
@@ -676,7 +676,7 @@ It works out:
 
 Analyze site draws the walk times in the model, on Layers, Site analysis (Walk times). The plan
 overlay of earlier versions is still there on request: `WALKTIMES` adds it as a **Walk times** layer
-under Analysis in Layers, and it follows the access data.
+in Layers, and it follows the access data.
 
 The people's figures are for the tract, its county and its state: population and density, age,
 households, income, renting, homes empty, households without a car, and how people get to work.

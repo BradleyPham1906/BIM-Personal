@@ -5,7 +5,7 @@ import { paint } from '../map/terrain-3d.js';
 import { A3D_SHELL_TIER } from '../assets/library-drag.js';
 import { fitScene } from './tool-palette.js';
 import { bimZoomAbout } from '../sheets/presentation-panel.js';
-import { bimCsDocks, bimCsFlip, bimCsShow } from './clean-screen.js';
+import { bimCsClean, bimCsDocks, bimCsFlip, bimCsShow } from './clean-screen.js';
 
 /* revit-dock.js -- V322: Revit's frame for both modes. The owner, 2026-11-29, with Revit's interface figures: "do we have
    exact set up like revit yet? ... the panels looks really messy with data that i have to scroll all the way down";
@@ -31,6 +31,8 @@ function bimUiParse(s){
   for(i=0;i<BIM_UI_ITEMS.length;i++){var k=BIM_UI_ITEMS[i][0];v[k]=k==='tabs'?!!(o&&o.tabs===true):!(o&&typeof o==='object'&&o[k]===false);}   /* __acad3dV389: the tabs at the bottom only when asked for */
   return v;
 }
+/* __acad3dV414: what the menu lists: on the clean screen the sheets are in Present alone, so it has no switch for their tabs */
+function bimUiList(clean){return BIM_UI_ITEMS.filter(function(it){return !clean||it[0]!=='tabs';});}
 /* the Properties pane's share of the dock: a fraction kept between 0.15 and 0.85, 0.45 when none is kept */
 function bimDockFrac(f){f=+f;return isFinite(f)&&f>0?Math.max(0.15,Math.min(0.85,f)):0.45;}
 
@@ -208,7 +210,7 @@ function bimUiMenu(anchor){
   var m=A3D_DOCK.menu,v=bimUiGet(),h='',pals;
   if(m&&m.parentNode){m.parentNode.removeChild(m);A3D_DOCK.menu=null;if(m.__from===anchor)return null;}
   m=document.createElement('div');m.className='a3d-uimenu';m.setAttribute('role','menu');m.__from=anchor;
-  BIM_UI_ITEMS.forEach(function(it){h+='<button type="button" role="menuitemcheckbox" aria-checked="'+v[it[0]]+'" data-uiitem="'+it[0]+'"><i>'+(v[it[0]]?'✓':'')+'</i>'+it[1]+'</button>';});
+  bimUiList(bimCsClean()).forEach(function(it){h+='<button type="button" role="menuitemcheckbox" aria-checked="'+v[it[0]]+'" data-uiitem="'+it[0]+'"><i>'+(v[it[0]]?'✓':'')+'</i>'+it[1]+'</button>';});
   pals=bimUiPalettes();
   if(pals.length){h+='<div class="a3d-uimenu-sep">Palettes</div>';pals.forEach(function(p){h+='<button type="button" role="menuitemcheckbox" aria-checked="'+p.on+'" data-uipal="'+p.id+'"><i>'+(p.on?'✓':'')+'</i>'+p.label+'</button>';});}
   m.innerHTML=h;document.body.appendChild(m);A3D_DOCK.menu=m;

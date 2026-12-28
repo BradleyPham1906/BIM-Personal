@@ -31,3 +31,22 @@ body.a3d-rp-one:not(.a3d-cs-app) #acad3d .a3d-tb{max-width:calc(100% - 190px - v
 /* a phone: its way in, under the cube and not over it */
 body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) .a3d-rdrawerbtn{position:absolute;top:104px;right:-48px;height:var(--h-touch);padding:0 var(--s-4);border-radius:var(--r-button);background:var(--n-1);font-size:var(--t-body)}
 body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) #a3d-cnums{max-width:calc(100vw - 144px)}
+/* ---- V415: Properties, a line a group (js/engine/properties/props-short-run.js) ---- */
+body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg{display:flex;align-items:center;justify-content:flex-start;gap:var(--s-2);width:100%;min-height:42px;margin:0;padding:0;border:0;border-top:1px solid var(--pp-line);border-radius:0;background:none;color:var(--n-ink);font:var(--w-head) var(--t-body)/1.2 var(--font);text-align:left;cursor:pointer}
+body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg:hover .a3d-pgname{color:var(--m-onink)}
+body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg .a3d-pgcar{flex:0 0 auto;width:var(--s-5);height:var(--s-6);margin:0;background:none}
+.a3d-psg .a3d-pgname{flex:0 0 auto;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3d-psg .a3d-pgsum{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--n-dim);font:var(--w-body) var(--t-small)/1.2 var(--font)}
+body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg+.a3d-pgbody{padding:0 0 var(--s-4)}
+.a3d-pgbody>[hidden]{display:none!important}
+.a3d-psq{padding:var(--s-3) 0}
+#a3d-right #a3d-propsbody .a3d-psq input[type=search]{width:100%;min-height:var(--h-control)}
+#a3d-right #a3d-propsbody .a3d-psmore{display:block;min-height:var(--h-control);padding:0;border:0;background:none;color:var(--m-onink);font:var(--w-name) var(--t-small)/1.2 var(--font);cursor:pointer}
+.a3d-pslook{display:flex;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-button);background:var(--n-2)}
+#a3d-right #a3d-propsbody .a3d-pslook button{flex:1 1 0;min-height:var(--h-line);border:0;border-radius:var(--r-field);background:none;color:var(--n-dim);font:var(--w-name) var(--t-small)/1.2 var(--font);cursor:pointer}
+#a3d-right #a3d-propsbody .a3d-pslook button[aria-pressed="true"]{background:var(--m-soft);color:var(--n-ink)}
+.a3d-pscol{flex:0 0 auto;width:var(--s-4);height:var(--s-4);border-radius:var(--r-field);border:1px solid var(--n-line)}
+#a3d-right #a3d-propsbody .a3d-pslet{flex:0 0 auto;width:var(--h-control);height:var(--h-control);padding:0;border:0;border-radius:var(--r-button);background:none;color:var(--n-dim);font-size:var(--t-head);cursor:pointer}
+#a3d-right #a3d-propsbody .a3d-pslet:hover{background:var(--n-3);color:var(--n-ink)}
+body.a3d-cs #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet):focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
+body.a3d-tier-phone #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet,.a3d-psq input){min-height:var(--h-touch)}

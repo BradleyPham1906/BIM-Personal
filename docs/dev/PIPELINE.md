@@ -191,6 +191,8 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 2026-12-28: V412 complete (`docs/work-orders/v412/`): in the split view Building keeps its Properties, Project Browser and ribbon; its page gets the 764 px it needs and is drawn smaller to fit (`bim/bim-frame-fit.js`).
 
 2026-12-28: V413 complete (`docs/work-orders/v413/`): the ten faults of the full regression, in one update. `npm run check` now fails when two engine files declare one name, and a unit test holds `BIM_APP_VERSION` to the newest phase of the engineering log.
+2026-12-28: V414 complete (`docs/work-orders/v414/`): no sheet tabs on the clean screen; Layers is one list with one pick, and an object's row has a colour, an eye and a lock (`layers/layer-pick.js`, `layers/object-rows.js`). Shorter Properties is V415.
+2026-12-28: V415 complete (`docs/work-orders/v415/`): Properties is a line a group on the clean screen, each saying what it holds, with a search, More, and one Look in drawings for the two Graphics groups (`properties/props-short.js`, `properties/props-short-run.js`).
 
 2026-12-28: V416 complete (`docs/work-orders/v416/`): the fifteen faults left once the old browser checks matched the app, in one update. A project of an older version is read after the page's start (`bimStoreOld`), not during it.
 

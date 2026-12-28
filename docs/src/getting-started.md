@@ -100,9 +100,8 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   - **Project:** the whole project in one list, **Storeys, Views, Sheets, Schedules** and **Families**, each with how many there
     are. Press a name to open or shut it, a row to open that view, sheet or schedule, and **plus** to add one. The search over
     it looks through all of it. The last line in the list of buildings, beside Storeys, is **New building**.
-  - **Layers:** the layer tree, with the objects on each layer; below it, **Analysis** (the
-    results you keep as layers) and **Data** (the site's data layers). See
-    [Analysis](analysis.html).
+  - **Layers:** the layer tree, with the objects on each layer. The results you keep as layers and
+    the site's data layers are in the same list. See [Layers](drawing.html#layers).
   - **Library:** a library of models, blocks and templates. Drag one onto the drawing.
   - **Analyze:** every analysis, in four groups, with a search. See [Analysis](analysis.html).
   - **Present:** the pages of the set, to present and print.
@@ -115,11 +114,15 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
 
   Its arrow shuts it for what is selected; select something else, or press the button at the bar's right end, and it is back. What is
   drawn stays where it is on the screen.
+- **Reading Properties.** Each group is one line: its name, and what it says now. Press a line to open it or shut it; the app
+  remembers which you left open. **More**, at the end of a group, shows what is rarely changed.
+  - **Find a property,** at the top, finds any of them by name, in groups that are shut too. Press the name of a group it found to go there. **Esc** ends the search.
+  - **Look in drawings** is how the thing is drawn: line weight and color, fill, pattern. It has two looks. **Technical** is used while Appearance is Technical,
+    for working drawings and prints; **Presentation** is used while it is Presentation, for boards and Present. The line says how many values differ from its type.
+  - The cross beside the name lets go of the thing.
 - **Properties with nothing selected** has three parts:
-  - **Project:** project, client and site name, the usages, and the statistics, including the
-    app's version.
-  - **Site:** Location (latitude, longitude, true north, the sun's date and time), Map, Site
-    Context, Data Layers.
+  - **Project:** project, client and site name, the uses, and the counts, with the app's version under **More**.
+  - **Site:** Location (latitude, longitude, true north, the sun's date and time), Map, Surroundings, Data layers, Standards.
   - **View:** active level and layer, colour by, appearance.
   - **Project** also holds the **History**: see [Sheets and files](sheets-files.html).
   - The analyses' settings are in **Analyze**, in each analysis's row.
@@ -250,7 +253,7 @@ model is drawn with it. Every draw is recorded once and replayed each frame with
 changing. The basemap and a terrain surface with the map draped on it are drawn with WebGPU too.
 WebGL draws while WebGPU starts, on browsers without it, or if the graphics driver resets.
 Properties → Project →
-Statistics shows which one drew the last frame. `GRAPHICS` switches this browser to WebGL and
+Counts → More shows which one drew the last frame. `GRAPHICS` switches this browser to WebGL and
 back, for a driver that misbehaves.
 
 **The rendered view.** `RENDER`, or Properties → View → Display → Rendered, shows the model in daylight: the
@@ -309,7 +312,7 @@ a click stays immediate on a city block. A smaller model is picked as before.
 
 **How fast is this device?** `BENCHMARK` draws 5,000 and then 20,000 elements for a few seconds,
 with WebGPU where the browser has it and with WebGL, and shows the time a frame takes in
-Properties → Project → Statistics. Your model is put back exactly as it was. Run it on each
+Properties → Project → Counts. Your model is put back exactly as it was. Run it on each
 phone, tablet and computer you use.
 
 **Outlines** are drawn a hair in front of the faces they lie on (0.02% of their distance from you),

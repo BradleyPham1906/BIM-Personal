@@ -22102,7 +22102,7 @@
     "ISOCHRONES",
     "SERVICEAREA"
    ],
-   "desc": "Draw the walk times (5, 10 and 15 minutes along the streets from the lot) on the plan, as a layer under Analysis",
+   "desc": "Draw the walk times (5, 10 and 15 minutes along the streets from the lot) on the plan, as a layer",
    "kind": "cmd",
    "where": [],
    "keys": null,

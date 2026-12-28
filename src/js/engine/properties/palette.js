@@ -8,6 +8,7 @@ import { bimTypeSay } from '../bim/type-instance-params.js';
 import { bimDimKind } from '../annotation/dimensions.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimUnKnown, bimUnNamed, bimUnRead, bimUnText } from './units-text.js';
+import { bimPqOn, bimPqPress } from './props-short-run.js';
 import { bimUnFeet, bimUnField, bimUnFresh, bimUnKeyed, bimUnTell } from './units-project.js';
 import { bimDgAn, bimIsDiag } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -28,10 +29,10 @@ import { bimLevelsFirst, bimUsageUnits } from '../bim/usages-live-areas.js';
      on selection, so they default closed: they are override editors, consulted deliberately,
      not read at a glance like Constraints/Dimensions. The user's toggle still persists for the
      session via bimPropGroupToggle. */
-  var A3D_PROP_GROUPS_OPEN={Constraints:true,Graphics:true,Dimensions:true,'Sketch Constraints':true,'Identity Data':true,Other:true,
-    'Graphics — Technical':false,'Graphics — Presentation':false,Standards:false};   /* __acad3dV167i: long; STANDARDS opens it */
+  var A3D_PROP_GROUPS_OPEN={'Graphics — Technical':false,'Graphics — Presentation':false,Standards:false};   /* __acad3dV167i: long; STANDARDS opens it. __acad3dV415: true is a command's or a press's; the clean screen's own are in props-short-run.js */
   function bimPropGroupToggle(g){
-    A3D_PROP_GROUPS_OPEN[g]=!A3D_PROP_GROUPS_OPEN[g];
+    if(bimPqOn())return bimPqPress(g);   /* __acad3dV415 */
+    A3D_PROP_GROUPS_OPEN[g]=A3D_PROP_GROUPS_OPEN[g]===false;
     refreshProps();
   }
   /* ================= __acad3dV77: one number format for the whole palette =================
@@ -132,7 +133,7 @@ import { bimLevelsFirst, bimUsageUnits } from '../bim/usages-live-areas.js';
   }
   function bimPropGroup(name,rowsHtml){
     if(!rowsHtml)return '';
-    var open=A3D_PROP_GROUPS_OPEN[name]!==false;
+    var open=A3D_PROP_GROUPS_OPEN[name]!==false||bimPqOn();   /* __acad3dV415: there, bimPqShort shuts them, reading what they say first */
     return '<div class="a3d-pgrp" data-a3dpgrp="'+bimEsc(name)+'">'+bimEsc(name==='Usages'?'Uses':name)+
       '<span class="a3d-pgcar">'+(open?'\u25b4':'\u25be')+'</span></div>'+
       (open?'<div class="a3d-pgbody">'+rowsHtml+'</div>':'');

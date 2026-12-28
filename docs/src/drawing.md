@@ -98,4 +98,14 @@ Dimensions and hatches follow what they are attached to.
 - freeze or lock them;
 - set colour, linetype and lineweight.
 
+An object's row, under its layer, has the same controls:
+- **the colour** at its left gives that object its own colour;
+- **the eye** hides or shows it. A hidden object is left out of views, sheets and prints, and stays hidden when you save. What the right-click menu's **Hide** put away also comes back here;
+- **the lock** keeps it from being moved;
+- a double-click on the name renames it.
+
+One thing is picked at a time: the row that is lit. **Delete** in the panel, or the Delete key, takes that alone. A layer with objects on it stays until they are moved or deleted. The dot marks the current layer, where new things are drawn.
+
+Results you keep as layers and the site's data layers are rows of the same list, after the layers.
+
 The layer tree is also the Layers tab on the left rail.

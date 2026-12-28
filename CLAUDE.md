@@ -161,8 +161,8 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/xr/                   the headset view's pure part; hands from the camera, drawn, simulated in Jolt, one pointer (V276); the tool ring around the hand (V372, xr/hand-ring.js, xr/hand-ring-ui.js)
     src/js/engine/structure/            member sections, schedules, the PennDOT input writer (analysis is BimCraft's, V333)
     src/js/engine/annotation/           dimensions, annotation overlay, picking, grips
-    src/js/engine/layers/               layer manager, rules, panel, plot-by-layer
-    src/js/engine/properties/           properties palette, usages, site data and standards fields; the project's unit, read and written (V374, units-text.js, units-project.js); schedules, areas, densities and earth in feet (V410, units-amounts.js)
+    src/js/engine/layers/               layer manager, rules, panel, plot-by-layer; one pick at a time and an object's row like a layer's (V414, layer-pick.js, object-rows.js)
+    src/js/engine/properties/           properties palette, usages, site data and standards fields; the project's unit, read and written (V374, units-text.js, units-project.js); schedules, areas, densities and earth in feet (V410, units-amounts.js); a line a group, the search and Look in drawings (V415, props-short.js, props-short-run.js)
     src/js/engine/views/                saved views, sections, schedules
     src/js/engine/sheets/               sheets, layouts, pages, presentation, editable boards; drawing on a sheet as in paper space (V390, layout-draw.js, layout-draw-run.js, layout-view.js, layout-point.js, layout-print.js); a schedule's columns as wide as their text (V413, schedule-columns.js); the list of views dragged onto a sheet, Update all views (V394, views-panel.js, views-panel-run.js)
     src/js/engine/assets/               library, families, blocks, templates, drag-in

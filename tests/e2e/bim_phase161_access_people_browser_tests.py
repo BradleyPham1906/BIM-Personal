@@ -20,7 +20,7 @@ formulas written out again.
   6. THE PEOPLE: the facts with their margins, the special values, shares by the derived-proportion
      formula (and its ratio fallback), sums, the pyramid, the year falling back, outside the US.
   7. FINDINGS: eight, classed by their references, each with its source and date; one undo step.
-  8. THE WALK TIMES LAYER: added once, in Layers under Analysis, drawn on the plan, follows its data.
+  8. THE WALK TIMES LAYER: added once, in Layers, drawn on the plan, follows its data.
   9. FAILURES: a source down is named and the rest kept; all down changes nothing; busy; a stopped
      request.
  10. THE BOARD: header, two rows of indicators with states, eight figures with titles, sources and
@@ -444,9 +444,9 @@ async def run():
             await page.wait_for_timeout(200)
             row = await safe("""(k)=>{var d=document.querySelector('#a3d-leftpanel [data-lyresd="'+k+'"]');if(!d)return null;
               return {leg:[].map.call(d.querySelectorAll('.a3d-lyleg span'),function(s){return s.textContent;}),meta:(d.querySelector('.a3d-lyresmeta')||{}).textContent,upd:!!d.querySelector('[data-lyresupd]'),
-                sec:d.closest('[data-lysec]').getAttribute('data-lysec')};}""", 'res:' + wid) or {}
+                sec:d.previousElementSibling.getAttribute('data-lykind')};}""", 'res:' + wid) or {}
             ck(row.get('sec') == 'analysis' and row.get('leg') == ['5 min or less', '5 to 10 min', '10 to 15 min', 'Bus or tram stop', 'Rail or metro'] and not row.get('upd') and
-               'from OpenStreetMap data of' in (row.get('meta') or ''), "in Layers under Analysis: its legend, what it shows, no Update button (%s)" % row)
+               'from OpenStreetMap data of' in (row.get('meta') or ''), "in Layers: its legend, what it shows, no Update button (%s)" % row)
             await safe("(i)=>window.__a3dResultLayerRemove(i)", wid)
             ck(not [x for x in await safe("()=>window.__a3dResultLayers()") if x['kind'] == 'walk'], "removed")
             await safe("()=>window.__a3dRunCmd('walktimes')")

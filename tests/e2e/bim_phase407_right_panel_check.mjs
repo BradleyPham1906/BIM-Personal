@@ -2,6 +2,7 @@
    node tests/e2e/bim_phase407_right_panel_check.mjs [part ...]; SHOTS=<folder> keeps pictures. */
 import { open, w } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { town, sel, on, box, ws } from './helpers/masses.mjs';
+import { openGroup } from './helpers/props.mjs';
 let bad = 0, all = 0;
 const parts = {}, part = (n, f, ctx) => { parts[n] = f; if (ctx) f.ctx = ctx; };
 const st = (p) => p.evaluate(() => {
@@ -45,11 +46,11 @@ part('size', async (p, ok, shot) => {
 });
 part('values', async (p, ok, shot) => {
   const [a] = await town(p, [[0, 0, 12, 10, 9]], { out: 2 }); await pick(p, [a]);
-  const G = await p.evaluate(() => [...document.querySelectorAll('#a3d-propsbody .a3d-pgrp')].map((e) => e.dataset.a3dpgrp)); ok(G[0] === 'Use' && G.indexOf('Constraints') < G.indexOf('Identity Data') && G.indexOf('Materials and Finishes') < G.indexOf('Graphics — Technical'), 'Use first, how it is filed last', G);
-  const f = p.locator('#a3d-propsbody [data-propf="posy"]'); await f.fill('6\''); await f.press('Tab'); await w(600); ok(Math.abs((await box(p, a))[1][0] - 1.8288) < .01, 'a length typed is applied', await box(p, a));
+  const G = await p.evaluate(() => [...document.querySelectorAll('#a3d-propsbody .a3d-pgrp')].map((e) => e.dataset.a3dpgrp)); ok(G[0] === 'Use' && G.indexOf('Constraints') < G.indexOf('Identity Data') && G.indexOf('Materials and Finishes') < G.indexOf('Look in drawings'), 'Use first, how it is filed last', G);
+  await openGroup(p, 'Constraints'); const f = p.locator('#a3d-propsbody [data-propf="posy"]'); await f.fill('6\''); await f.press('Tab'); await w(600); ok(Math.abs((await box(p, a))[1][0] - 1.8288) < .01, 'a length typed is applied', await box(p, a));
   const u = p.locator('#a3d-propsbody .a3d-pgbody').first().locator('select').first(), v = await u.evaluate((e) => [...e.options].find((o) => o.text === 'Office').value); await u.selectOption(v); await w(600); ok(await p.evaluate((i) => window.__a3dObjSnapshot(i).usage, a) === v, 'a use chosen is applied');
   const h = p.locator('#a3d-propsbody [data-a3dpgrp="Constraints"]'); await h.click(); await w(300); ok(await f.count() === 0, 'a group shuts'); await h.click(); await w(300); ok(await f.count() === 1, 'and opens'); await shot('values');
-  await pick(p, []); await tab(p, 'Properties').catch(async () => { await p.locator('#a3d-cbar [data-cs="props"]').click(); await w(500); }); await p.locator('#a3d-propsbody [data-ptabbtn="project"]').click(); await w(400); ok(await p.locator('#a3d-propsbody th', { hasText: 'Min ft²' }).count() === 1, 'the program\'s areas are in feet, as the project');
+  await pick(p, []); await tab(p, 'Properties').catch(async () => { await p.locator('#a3d-cbar [data-cs="props"]').click(); await w(500); }); await p.locator('#a3d-propsbody [data-ptabbtn="project"]').click(); await w(400); await openGroup(p, 'Programme'); ok(await p.locator('#a3d-propsbody th', { hasText: 'Min ft²' }).count() === 1, 'the program\'s areas are in feet, as the project');
 });
 part('app', async (p, ok, shot) => {
   await town(p, [[0, 0, 12, 10, 9]]); await p.locator('.a3d-ll-go', { hasText: /^Building/ }).click(); await p.waitForFunction(() => { const e = document.getElementById('a3d-bimprops'); return e && e.getClientRects().length; }, null, { timeout: 60000 }).catch(() => {}); await w(800);

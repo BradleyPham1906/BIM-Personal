@@ -51,7 +51,7 @@ The **Analyze** tab on the left rail is one list: every analysis and the site an
 | 5. Climate | Sun paths, Shadows, Winds | `ANALYZESITE` | Layers > Site analysis |
 | 7. Environmental risk | Noise | `ANALYZESITE` | Layers > Site analysis |
 | 8. Access and circulation | Street hierarchy, Cycling stress, Transit (with PTAL), Walk times, Vehicle access | `ANALYZESITE` | Layers > Site analysis |
-| 8. Access and circulation | Walk times to the places nearby, as a layer | `WALKTIMES` | Layers > Analysis |
+| 8. Access and circulation | Walk times to the places nearby, as a layer | `WALKTIMES` | Layers |
 | 10. People and place | Views, Daily needs | `ANALYZESITE` | Layers > Site analysis |
 | Model | Colour by usage, level, type, layer or any property | `COLOURBY` | Properties > View |
 | Model | Areas by usage | live | its row; the usages in Properties > Project |
@@ -71,7 +71,7 @@ On a phone or a tablet, the rows and buttons are sized for a finger.
 
 ## Results as layers
 
-**Add as layer** keeps a result as a layer, in the **Layers** tab under **Analysis**. It is there
+**Add as layer** keeps a result as a layer, in the **Layers** tab. It is there
 for the results drawn on the plan: sun hours, rain on terrain, a surface's slope, elevation or
 aspect, and a proposed surface's cut and fill.
 
