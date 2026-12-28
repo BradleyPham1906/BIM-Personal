@@ -18153,3 +18153,9 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `o.off`, saved with the object, hides it alone. `bimLayerShown` and `bimSelOk` read it, so drawing, picking, sheets, prints and glTF follow; DXF writes group 60. The right-click menu's Hide (`A3D_HID`) stays for the visit only.
 - An object's row (`layers/object-rows.js`) sets `o.color` for a line and `o.col` for the rest. Hatches, dimensions, room tags and openings show a dot: they are drawn in styles of their own.
 - Analysis and Data are rows of the list (`data-lykind`), not sections. The two group eyes and the hooks `__a3dLySecVisible` and `__a3dLySecHidden` are gone.
+
+## Phase 414 (V414) - Properties, short (2026-12-28)
+
+- `docs/work-orders/v414/`. The panel is put together as before. On the clean screen `bimPropGroup` always gives a group's rows, and `bimPqShort` (`properties/props-short-run.js`) then shuts the groups, reading from the rows what each line says. A new group needs nothing: its line shows its first value. `bimPqSum` and `BIM_PQ_LESS` (`props-short.js`) are where to say it better.
+- What is open is `A3D_PQ.kept`, by kind and group, in `acad3dPropShort`. `A3D_PROP_GROUPS_OPEN[name]===true` is a command asking, and wins until the group is pressed.
+- The engine's files are one function: a second `function` of the same name silently replaces the first. A first draft's `bimPsAll` replaced pick-several.js's. `bimRoofPlane` is declared twice in the same way (lod2-roofs.js, roofs-lidar.js), still to be put right.

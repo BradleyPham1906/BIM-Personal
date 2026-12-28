@@ -21,4 +21,4 @@ The owner, 2026-12-28: the lower panel still showed sheets; then, of a mock-up o
 ## 4. Not in this phase
 
 - Freezing one object: a layer's alone.
-- Properties, shorter: shown in the mock-up, waiting for the owner.
+- Properties, shorter: V414.

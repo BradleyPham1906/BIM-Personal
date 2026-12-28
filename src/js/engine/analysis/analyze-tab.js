@@ -7,6 +7,7 @@ import {
 import { bimSurveyCheck } from '../survey/survey-check.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_PROP_GROUPS_OPEN, bimDispNum } from '../properties/palette.js';
+import { bimPqAsked } from '../properties/props-short-run.js';
 import { bimSurveyCheckCommand } from '../properties/context-lod-data.js';
 import { A3D_SIM, BIM_SIM_RAMP, bimRainTerrain, bimSimStale, bimSolarTargets } from './simulation.js';
 import { bimAnalyzeDesign, bimDesignCard } from './design-study.js';
@@ -79,7 +80,7 @@ import { bimDesignPanelOpen } from '../commands/design-tools.js';
   /* a command's way to a model group: nothing selected, the group open, on its tab */
   function bimPropReveal(name){
     var tb=bimPropTabOf(name);
-    A3D_PROP_GROUPS_OPEN[name]=true;
+    A3D_PROP_GROUPS_OPEN[name]=true;bimPqAsked(name);   /* __acad3dV414 */
     bimCsPropsSet(true);   /* __acad3dV377 */
     if(A3D_AW.on)A3D_AW.props=true;   /* __acad3dV171c: in Analyze, the model's Properties, and a way back to the analysis above them */
     if(tb){A3D_PTAB=tb;try{localStorage.setItem(BIM_PTAB_KEY,tb);}catch(eS){}}
@@ -337,8 +338,8 @@ import { bimDesignPanelOpen } from '../commands/design-tools.js';
      Diagram elements carry no mesh, so schedules, quantities, the LOD checks and the IFC, DXF and
      CityJSON exports, which read meshes and building types, pass them by. */
 export {
-  A3D_ANZ, A3D_PTAB, BIM_ANZ_GROUP_OF, BIM_ANZ_MODEL, bimAnalyzeCommandTab, bimAnalyzeRefresh, bimAnzAct,
-  bimAnzBtn, bimAnzCards, bimAnzCountText, bimAnzFilter, bimAnzLayerAct, bimAnzStateText, bimAnzTerrainShown,
-  bimAnzView, bimAnzWordsHit, bimPTab, bimPropReveal, bimPropTabClick, bimPropTabOf, bimPropTabsHtml,
-  bimSaGoto, bimSetPropTab
+  A3D_ANZ, A3D_PTAB, BIM_ANZ_GROUP_OF, BIM_ANZ_MODEL, BIM_PTABS, bimAnalyzeCommandTab, bimAnalyzeRefresh,
+  bimAnzAct, bimAnzBtn, bimAnzCards, bimAnzCountText, bimAnzFilter, bimAnzLayerAct, bimAnzStateText,
+  bimAnzTerrainShown, bimAnzView, bimAnzWordsHit, bimPTab, bimPropReveal, bimPropTabClick, bimPropTabOf,
+  bimPropTabsHtml, bimSaGoto, bimSetPropTab
 };

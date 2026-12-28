@@ -87,4 +87,4 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     });
     panel.addEventListener('focusout',function(ev){var t=fld(ev);if(t)bimLyObjEndEdit(t,false);});
   }
-export { bimLyObjHtml, bimObjIsOff, bimObjSetShown, bimWireObjRows };
+export { bimLyObjHtml, bimObjColour, bimObjIsOff, bimObjSetShown, bimWireObjRows };

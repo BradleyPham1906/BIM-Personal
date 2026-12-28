@@ -52,4 +52,4 @@ Not sure where something is? **Find a tool** (Ctrl K) says where it lives. [Gett
   command opens its page in the [command reference](commands.html).
 - `DOCS` opens this guide; `RELEASENOTES` opens the notes for the version you are running.
 - **?** opens the keyboard shortcuts.
-- With nothing selected, **Properties > Project > Statistics** says which version you have.
+- With nothing selected, **Properties > Project > Counts > More** says which version you have.

@@ -40,6 +40,7 @@ import {
 } from '../layers/select-change.js';
 import { bimObjLookField } from '../layers/object-look.js';
 import { bimLenInputToMetres, bimPropGroupToggle } from '../properties/palette.js';
+import { bimPqWire } from '../properties/props-short-run.js';
 import { bimUnFeet, bimUnGet } from '../properties/units-project.js';
 import { bimUsagePropChange, bimUsagePropClick } from '../properties/usages.js';
 import { bimIntProgChange, bimIntProgClick } from '../properties/programme.js';
@@ -506,6 +507,7 @@ import { size } from './canvas-size.js';
     var bsearch=root.querySelector('#a3d-bsearch');
     if(bsearch)bsearch.addEventListener('input',function(){A3D.browserFilter=bsearch.value.trim().toLowerCase();refreshBrowser();});
     el.propsbody=root.querySelector('#a3d-propsbody');
+    bimPqWire();   /* __acad3dV414 */
     if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
       var g=ev.target&&ev.target.closest?ev.target.closest('[data-a3dpgrp]'):null;
       if(g){bimPropGroupToggle(g.getAttribute('data-a3dpgrp'));return;}

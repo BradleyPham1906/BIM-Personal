@@ -2,6 +2,7 @@
    node tests/e2e/bim_phase392_rooms_check.mjs [part ...]; SHOTS=<folder> keeps pictures. */
 import { open, w } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { town, sel } from './helpers/masses.mjs';
+import { openGroup } from './helpers/props.mjs';
 let bad = 0;
 const ok = (c, m, x) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + m + (!c && x !== undefined ? '  ' + JSON.stringify(x) : '')); };
 const T = '#a3d-roomtable ', cell = (p, k) => p.locator(T + `[data-rt="${k}"]`);
@@ -44,7 +45,7 @@ const parts = {
     await p.locator(T + '[data-rtb="all"]').click(); await w(600); await p.evaluate(() => window.__a3dCommandRun('cmd:ZOOM')); await w(500); ok(await p.locator('#a3d-areas path').count() === 3, 'the ring follows the drawing'); await shot('ring');
     await p.locator('#a3d-areas [data-arb="pick:gym"]').click(); await w(300); s = await S(p); ok(s.rooms.find((x) => x.id === s.sel).name === 'Gym', 'a part pressed chooses its rooms');
     await p.locator('#a3d-areas [data-ar="dev"]').fill('0'); await p.keyboard.press('Enter'); await w(300); await p.locator('#a3d-areas [data-arb="bars"]').click(); await w(300); ok(await p.locator('.a3d-ar-bars u').count() === 3, 'bars, with a mark at what is asked for'); await shot('bars');
-    await p.locator('#a3d-propssec [data-rptab="props"]').click(); await w(300); const c = p.locator('#a3d-right [data-propf="areatype"]'); ok(await c.count() === 1, 'Properties are one press away'); await c.selectOption('out'); await w(400); r = await rows(p); ok(r.find((x) => x.name === 'Gym').n === '0', 'a room that does not count leaves the sums', r);
+    await p.locator('#a3d-propssec [data-rptab="props"]').click(); await w(300); await openGroup(p, 'Identity Data'); const c = p.locator('#a3d-right [data-propf="areatype"]'); ok(await c.count() === 1, 'Properties are one press away'); await c.selectOption('out'); await w(400); r = await rows(p); ok(r.find((x) => x.name === 'Gym').n === '0', 'a room that does not count leaves the sums', r);
     await p.locator('#a3d-propssec [data-rptab="areas"]').click(); await p.locator('#a3d-areas [data-ar="view"]').selectOption('out'); await w(300); ok(/Gym/.test(await p.locator('#a3d-areas').innerText()), 'and stands under Not counted');
     await p.evaluate(() => document.body.classList.add('light-theme')); await p.locator('#a3d-areas [data-ar="view"]').selectOption('net'); await w(400); await p.locator('#a3d-areas [data-arb="ring"]').click(); await w(300); await shot('light'); ok(!errs.length, 'no errors on the page', errs); await close();
   },

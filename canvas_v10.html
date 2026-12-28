@@ -3830,6 +3830,25 @@ body.a3d-rp-one:not(.a3d-cs-app) #acad3d .a3d-tb{max-width:calc(100% - 190px - v
 /* a phone: its way in, under the cube and not over it */
 body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) .a3d-rdrawerbtn{position:absolute;top:104px;right:-48px;height:var(--h-touch);padding:0 var(--s-4);border-radius:var(--r-button);background:var(--n-1);font-size:var(--t-body)}
 body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) #a3d-cnums{max-width:calc(100vw - 144px)}
+/* ---- V414: Properties, a line a group (js/engine/properties/props-short-run.js) ---- */
+body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg{display:flex;align-items:center;justify-content:flex-start;gap:var(--s-2);width:100%;min-height:42px;margin:0;padding:0;border:0;border-top:1px solid var(--pp-line);border-radius:0;background:none;color:var(--n-ink);font:var(--w-head) var(--t-body)/1.2 var(--font);text-align:left;cursor:pointer}
+body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg:hover .a3d-pgname{color:var(--m-onink)}
+body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg .a3d-pgcar{flex:0 0 auto;width:var(--s-5);height:var(--s-6);margin:0;background:none}
+.a3d-psg .a3d-pgname{flex:0 0 auto;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3d-psg .a3d-pgsum{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--n-dim);font:var(--w-body) var(--t-small)/1.2 var(--font)}
+body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg+.a3d-pgbody{padding:0 0 var(--s-4)}
+.a3d-pgbody>[hidden]{display:none!important}
+.a3d-psq{padding:var(--s-3) 0}
+#a3d-right #a3d-propsbody .a3d-psq input[type=search]{width:100%;min-height:var(--h-control)}
+#a3d-right #a3d-propsbody .a3d-psmore{display:block;min-height:var(--h-control);padding:0;border:0;background:none;color:var(--m-onink);font:var(--w-name) var(--t-small)/1.2 var(--font);cursor:pointer}
+.a3d-pslook{display:flex;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-button);background:var(--n-2)}
+#a3d-right #a3d-propsbody .a3d-pslook button{flex:1 1 0;min-height:var(--h-line);border:0;border-radius:var(--r-field);background:none;color:var(--n-dim);font:var(--w-name) var(--t-small)/1.2 var(--font);cursor:pointer}
+#a3d-right #a3d-propsbody .a3d-pslook button[aria-pressed="true"]{background:var(--m-soft);color:var(--n-ink)}
+.a3d-pscol{flex:0 0 auto;width:var(--s-4);height:var(--s-4);border-radius:var(--r-field);border:1px solid var(--n-line)}
+#a3d-right #a3d-propsbody .a3d-pslet{flex:0 0 auto;width:var(--h-control);height:var(--h-control);padding:0;border:0;border-radius:var(--r-button);background:none;color:var(--n-dim);font-size:var(--t-head);cursor:pointer}
+#a3d-right #a3d-propsbody .a3d-pslet:hover{background:var(--n-3);color:var(--n-ink)}
+body.a3d-cs #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet):focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
+body.a3d-tier-phone #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet,.a3d-psq input){min-height:var(--h-touch)}
 /* V394: the step's toolbar at the edge the person chose (js/engine/ui/tool-place.js), and the window of kept panel layouts (kept-layouts.js) */
 #a3d-ctools .a3d-cgrip{width:24px;padding:0;background:var(--cs-bg);cursor:grab;touch-action:none}
 .a3d-cgrip i{display:block;width:8px;height:16px;margin:auto;background-image:radial-gradient(circle,var(--cs-dim) 1.2px,transparent 1.5px);background-size:4px 5.3px;pointer-events:none}
@@ -26471,10 +26490,10 @@ function bimUnNew(raw,lang){
      on selection, so they default closed: they are override editors, consulted deliberately,
      not read at a glance like Constraints/Dimensions. The user's toggle still persists for the
      session via bimPropGroupToggle. */
-  var A3D_PROP_GROUPS_OPEN={Constraints:true,Graphics:true,Dimensions:true,'Sketch Constraints':true,'Identity Data':true,Other:true,
-    'Graphics — Technical':false,'Graphics — Presentation':false,Standards:false};   /* __acad3dV167i: long; STANDARDS opens it */
+  var A3D_PROP_GROUPS_OPEN={'Graphics — Technical':false,'Graphics — Presentation':false,Standards:false};   /* __acad3dV167i: long; STANDARDS opens it. __acad3dV414: true is a command's or a press's; the clean screen's own are in props-short-run.js */
   function bimPropGroupToggle(g){
-    A3D_PROP_GROUPS_OPEN[g]=!A3D_PROP_GROUPS_OPEN[g];
+    if(bimPqOn())return bimPqPress(g);   /* __acad3dV414 */
+    A3D_PROP_GROUPS_OPEN[g]=A3D_PROP_GROUPS_OPEN[g]===false;
     refreshProps();
   }
   /* ================= __acad3dV77: one number format for the whole palette =================
@@ -26575,7 +26594,7 @@ function bimUnNew(raw,lang){
   }
   function bimPropGroup(name,rowsHtml){
     if(!rowsHtml)return '';
-    var open=A3D_PROP_GROUPS_OPEN[name]!==false;
+    var open=A3D_PROP_GROUPS_OPEN[name]!==false||bimPqOn();   /* __acad3dV414: there, bimPqShort shuts them, reading what they say first */
     return '<div class="a3d-pgrp" data-a3dpgrp="'+bimEsc(name)+'">'+bimEsc(name==='Usages'?'Uses':name)+
       '<span class="a3d-pgcar">'+(open?'\u25b4':'\u25be')+'</span></div>'+
       (open?'<div class="a3d-pgbody">'+rowsHtml+'</div>':'');
@@ -26610,6 +26629,261 @@ function bimUnNew(raw,lang){
     if(o.t==='sketch')return 'Lines : Model Lines';
     return (TYPES[o.t]&&TYPES[o.t].n)?('Generic Models : '+TYPES[o.t].n):'Generic Models';
   }
+/* props-short.js -- V414 (docs/work-orders/v414/SPEC.md): Properties, short. Each group is one line until it is opened, its name and what it
+   says now; what is rarely changed is under More; a search finds any property. Nothing is left out. Here, without the page: the names
+   shown, what is open at first, what is under More, what a shut group says, what a search finds. On the page it is props-short-run.js.
+   A row: {label, value, field, box, on, of, head, changed}: field, it can be changed; box, it is one tick; on and of, how many ticks of
+   how many; head, it is an item of a list; changed, it is not as its type says. */
+var BIM_PQ_LOOK='Look in drawings';
+var BIM_PQ_LOOKS=[
+  {id:'technical',name:'Technical',from:'Graphics \u2014 Technical',say:'Used while Appearance is Technical: working drawings and prints.'},
+  {id:'presentation',name:'Presentation',from:'Graphics \u2014 Presentation',say:'Used while Appearance is Presentation: boards and Present.'}];
+/* the shown name; the group keeps its own (data-a3dpgrp), which commands and searches still know */
+var BIM_PQ_NAMES={
+  model:{'Identity Data':'Project details','Site Context':'Surroundings','Data Layers':'Data layers',Usages:'Uses',Statistics:'Counts'},
+  obj:{'Identity Data':'Name and class',Constraints:'Position',Graphics:'Layer','Materials and Finishes':'Material',Dependencies:'Links','Make Building':'Make building',
+    'Sketch Constraints':'Constraints',LOD:'Level of detail'}};
+var BIM_PQ_OPEN={model:['Data Feature','Identity Data','Location','View'],obj:['Dimensions']};
+/* under More, by the row's name without its unit; one ending in a space is how several begin */
+var BIM_PQ_LESS={
+  model:{Location:['UTC Offset','Time Zone','Daylight Saving','Heights Above'],Map:['Opacity','Model 0,0'],
+    'Site Context':['Buildings','Ground Grid','Overpass','LOD','Sources'],'Data Layers':['Address','Area','Portals'],
+    Statistics:['Version','Graphics'],View:['Walker','Units']},
+  obj:{Dimensions:['Perimeter','Perimeter Points','Closed','Closure','Points','Triangles','Point of beginning','Boundary points','Survey Points','Extent','Leg '],
+    'Materials and Finishes':['Density','Young\u2019s Modulus','Poisson\u2019s Ratio','Yield Strength','Tensile Strength','Thermal Conductivity','Specific Heat','Thermal Expansion'],
+    'Look in drawings':['Opacity','Shadow'],'Identity Data':['Pinned','Classification','Source']}};
+
+function bimPqName(name,kind){var N=BIM_PQ_NAMES[kind]||{};return N.hasOwnProperty(name)?N[name]:name;}
+/* open at first: for the model, the groups named; for a thing, its first group, its sizes, and the words it is made of; a board's, all */
+function bimPqStart(name,kind,first,rows){
+  if(kind!=='model'&&kind!=='obj')return true;
+  if(BIM_PQ_OPEN[kind].indexOf(name)>=0)return true;
+  if(kind==='model')return false;
+  return !!first||rows.some(function(r){return r.field&&(r.label==='Text'||r.label==='Title');});
+}
+function bimPqBare(label){return String(label||'').replace(/\s*\([^()]*\)\s*$/,'');}
+function bimPqUnit(label){var m=/\(([^()]*)\)\s*$/.exec(String(label||''));return m&&m[1]!=='ft-in'&&m[1]!=='approx.'?m[1]:'';}
+/* whether a row is under More. One that still needs an answer, or that was changed, stays in view */
+function bimPqLess(name,kind,row){
+  var L=(BIM_PQ_LESS[kind]||{})[name],b=bimPqBare(row.label);
+  if(!L||row.changed)return false;
+  if(!L.some(function(x){return x.charAt(x.length-1)===' '?b.indexOf(x)===0:b===x;}))return false;
+  if(b==='UTC Offset')return row.value!=='';
+  if(b==='Pinned')return !row.on;
+  if(b==='Classification')return row.value==='(none)';
+  return true;
+}
+function bimPqAt(rows,label){
+  var i;
+  for(i=0;i<rows.length;i++)if(bimPqBare(rows[i].label)===label)return rows[i];
+  return {label:'',value:'',on:0,of:0};
+}
+function bimPqMany(n,one){return n+' '+one+(n===1?'':'s');}
+function bimPqSize(rows){
+  var L=['Length','Width','Depth','Height','Thickness'],u='',V=rows.filter(function(r){return L.indexOf(bimPqBare(r.label))>=0&&/\d/.test(r.value);}).slice(0,3);
+  if(!V.length)return '';
+  u=bimPqUnit(V[0].label);
+  return V.map(function(r){return r.value;}).join(' x ')+(u?' '+u:'');
+}
+/* what a shut group says. x: {changed, state, items}: values changed in the looks, a state said in words, the items of a list with no rows */
+function bimPqSum(name,kind,rows,x){
+  var a,b,i,n,v=function(l){return bimPqAt(rows,l).value;};
+  x=x||{};
+  if(name===BIM_PQ_LOOK)return x.changed?bimPqMany(x.changed,'change'):'As its type';
+  if(name==='History')return x.state||(x.items?'In '+bimPqMany(x.items,'version'):'Not in a version yet');
+  if(kind==='model'){
+    if(name==='Identity Data')return v('Project')||'Not named';
+    if(name==='Location'){
+      a=v('Latitude');b=v('Longitude');
+      if(a===''||b==='')return 'Not set';
+      return Math.abs(+a).toFixed(2)+(+a<0?' S, ':' N, ')+Math.abs(+b).toFixed(2)+(+b<0?' W':' E');
+    }
+    if(name==='Map')return v('Basemap');
+    if(name==='Site Context'){a=bimPqAt(rows,'Get');return v('Radius')+' m, '+(a.on===a.of?'all kinds':a.on+' of '+a.of+' kinds');}
+    if(name==='Data Layers'||name==='Usages'){
+      n=rows.filter(function(r){return r.head;}).length;
+      return name==='Usages'?bimPqMany(n,'use'):n?bimPqMany(n,'layer'):'None';
+    }
+    if(name==='Standards')return /^Not set/.test(v('Place'))?'Place not set':v('Place');
+    if(name==='View')return [v('Active Level'),v('View')].filter(Boolean).join(', ');
+    if(name==='Statistics')return bimPqMany(+v('Objects')||0,'object');
+  }
+  if(kind==='obj'){
+    if(name==='Dimensions'){a=bimPqSize(rows);if(a)return a;}
+    if(name==='Constraints')return v('Level')&&v('Level')!=='-'?v('Level'):v('Base Offset')?'At '+v('Base Offset')+(bimPqUnit(bimPqAt(rows,'Base Offset').label)?' '+bimPqUnit(bimPqAt(rows,'Base Offset').label):''):'';
+    if(name==='Materials and Finishes')return /none/.test(v('Material'))?'None':v('Material');
+    if(name==='Identity Data')return v('Name');
+    if(name==='Make Building')return v('Made')?'Made':'Not made';
+    if(name==='Dependencies'){n=rows.filter(function(r){return r.value!=='';}).length;return n?bimPqMany(n,'link'):'Not linked';}
+    if(name==='Sketch Constraints'){n=rows.filter(function(r){return bimPqBare(r.label)!=='Degrees of Freedom';}).length;return n?String(n):'None';}
+  }
+  for(i=0;i<rows.length;i++)if(rows[i].value!==''&&!rows[i].box)return rows[i].value+(bimPqUnit(rows[i].label)&&/^-?[\d.,]+$/.test(rows[i].value)?' '+bimPqUnit(rows[i].label):'');
+  return '';
+}
+/* every word typed is in the text, whatever its case */
+function bimPqHit(q,text){
+  text=String(text||'').toLowerCase();
+  return String(q||'').toLowerCase().split(/\s+/).every(function(w){return text.indexOf(w)>=0;});
+}
+/* what a search shows of a group: all of it (its name was typed), some rows (which ones), or none */
+function bimPqFind(q,name,kind,rows){
+  var all=bimPqHit(q,bimPqName(name,kind)+' '+name),at=[];
+  rows.forEach(function(r,i){if(r.label&&bimPqHit(q,r.label+' '+(r.words||'')))at.push(i);});
+  return {all:all,rows:at,any:all||at.length>0};
+}
+/* props-short-run.js -- V414 (docs/work-orders/v414/SPEC.md): Properties on the clean screen, short. The panel is put together as before, every
+   group with its rows; here that is brought down to a line a group before it is shown. The rules are in props-short.js. The full screen
+   keeps its panel as it was.
+   kept: what a person opened and shut, by kind and group, remembered in this browser. A command that opens a group still sets
+   A3D_PROP_GROUPS_OPEN: it holds until the group is pressed. */
+var BIM_PQ_KEY='acad3dPropShort';
+var A3D_PQ={kept:bimPqRead(),more:{},q:'',look:'',kind:'',sel:null};
+function bimPqRead(){
+  try{var o=JSON.parse(localStorage.getItem(BIM_PQ_KEY));return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}
+  catch(eR){return {};}
+}
+function bimPqKeep(){try{localStorage.setItem(BIM_PQ_KEY,JSON.stringify(A3D_PQ.kept));}catch(eK){console.warn('[BIM] Which groups of Properties are open is not remembered.',eK);}}
+function bimPqOn(){return bimCsClean();}
+function bimPqKeyOf(name){return A3D_PQ.kind+':'+name;}
+function bimPqIsOpen(name,first,rows){
+  if(A3D_PROP_GROUPS_OPEN[name]===true)return true;
+  var k=A3D_PQ.kept[bimPqKeyOf(name)];
+  return typeof k==='boolean'?k:bimPqStart(name,A3D_PQ.kind,first,rows);
+}
+/* one row of the panel, as the rules read it */
+function bimPqRow(e){
+  var v=e.querySelector('.a3d-pval'),l=e.querySelector('.a3d-plabel'),b=v?v.querySelectorAll('input[type=checkbox]'):[],
+    f=v?v.querySelector('select,textarea,input:not([type=checkbox])'):null,s=v?v.querySelector('.a3d-pstatic'):null,t='';
+  if(f)t=f.nodeName==='SELECT'?(f.selectedIndex>=0?f.options[f.selectedIndex].text:''):f.value;
+  else if(v&&!b.length)t=(s||(v.querySelector('button')&&!v.querySelector('[data-propsel]')?null:v)||{textContent:''}).textContent;
+  return {label:l?l.textContent.trim():'',value:String(t).trim(),field:!!(f||b.length),box:!f&&b.length>0,
+    on:[].filter.call(b,function(x){return x.checked;}).length,of:b.length,head:e.classList.contains('a3d-uhead'),
+    changed:!!e.querySelector('[data-propgfxreset]'),words:v?[].map.call(v.querySelectorAll('label,button'),function(x){return x.textContent;}).join(' '):''};
+}
+function bimPqKids(body){return [].slice.call(body.children);}
+function bimPqIsRow(e){return e.classList.contains('a3d-prow');}
+function bimPqRows(body){return bimPqKids(body).filter(bimPqIsRow).map(bimPqRow);}
+/* the two looks of a thing are one group, one look at a time */
+function bimPqLook(root){
+  var G=BIM_PQ_LOOKS.map(function(l){return root.querySelector('[data-a3dpgrp="'+l.from+'"]');}),at,h,b,n=0,L;
+  if(!G[0]||!G[1])return 0;
+  at=(A3D_PQ.look||(A3D.presentMode?'presentation':'technical'))==='presentation'?1:0;L=BIM_PQ_LOOKS[at];
+  G.forEach(function(g){n+=g.nextElementSibling.querySelectorAll('[data-propgfxreset]').length;});
+  h=G[0];b=h.nextElementSibling;
+  if(at)b.innerHTML=G[1].nextElementSibling.innerHTML;
+  G[1].parentNode.removeChild(G[1].nextElementSibling);G[1].parentNode.removeChild(G[1]);
+  h.setAttribute('data-a3dpgrp',BIM_PQ_LOOK);
+  b.insertAdjacentHTML('afterbegin','<div class="a3d-pslook" role="group" aria-label="'+BIM_PQ_LOOK+'">'+BIM_PQ_LOOKS.map(function(l,i){
+    return '<button type="button" data-pslook="'+l.id+'" aria-pressed="'+(i===at)+'">'+l.name+'</button>';}).join('')+'</div><div class="a3d-propnote">'+L.say+'</div>');
+  return n;
+}
+/* the rows under More, out of sight until it is pressed; what follows a row, such as a note, goes with it. One row is not worth a press */
+function bimPqTuck(name,body,rows){
+  var i=-1,less=false,std=false,L=[],n=0,open=!!A3D_PQ.more[bimPqKeyOf(name)];
+  bimPqKids(body).forEach(function(e){
+    if(e.classList.contains('a3d-stdarea')||e.classList.contains('a3d-stdrow'))std=true;
+    if(bimPqIsRow(e)){i++;less=std||bimPqLess(name,A3D_PQ.kind,rows[i]);if(less)n++;}
+    if(less||std)L.push(e);
+  });
+  if(n<2)return;
+  if(!open)L.forEach(function(e){e.hidden=true;});
+  body.insertAdjacentHTML('beforeend','<button type="button" class="a3d-psmore" data-psmore="'+bimEsc(name)+'" aria-expanded="'+open+'">'+(open?'Fewer':'More ('+n+')')+'</button>');
+}
+function bimPqHead(h,open,title,sum){
+  var b=document.createElement('button');
+  b.type='button';b.className='a3d-pgrp a3d-psg';b.setAttribute('data-a3dpgrp',h.getAttribute('data-a3dpgrp'));b.setAttribute('aria-expanded',String(open));
+  b.innerHTML='<span class="a3d-pgcar" aria-hidden="true">'+(open?'\u25be':'\u25b8')+'</span><span class="a3d-pgname">'+bimEsc(title)+'</span><span class="a3d-pgsum"'+(sum?' title="'+bimEsc(sum)+'"':'')+'>'+bimEsc(sum)+'</span>';
+  h.parentNode.replaceChild(b,h);
+}
+function bimPqAll(root,changed){
+  var q=A3D_PQ.kind==='model'||A3D_PQ.kind==='obj'?A3D_PQ.q.trim():'',seen={},any=0;
+  [].slice.call(root.querySelectorAll('.a3d-pgrp')).forEach(function(h,at){
+    var name=h.getAttribute('data-a3dpgrp'),body=h.nextElementSibling,rows,title,F,i=-1,open,pane,hs,sum;
+    if(!body||!body.classList.contains('a3d-pgbody'))return;
+    rows=bimPqRows(body);title=seen[name]?name:bimPqName(name,A3D_PQ.kind);seen[name]=1;   /* a file's own set may be called the same */
+    if(q){
+      F=bimPqFind(q,name,A3D_PQ.kind,rows);
+      if(!F.any){body.parentNode.removeChild(body);h.parentNode.removeChild(h);return;}
+      any++;
+      if(!F.all)bimPqKids(body).forEach(function(e){
+        if(bimPqIsRow(e)){i++;if(F.rows.indexOf(i)>=0)return;}
+        else if(e.classList.contains('a3d-pslook'))return;
+        body.removeChild(e);
+      });
+      pane=h.closest('[data-ptab]');
+      bimPqHead(h,true,title,pane?(BIM_PTABS.filter(function(t){return t.id===pane.getAttribute('data-ptab');})[0]||{label:''}).label:'');
+      return;
+    }
+    open=bimPqIsOpen(name,at===0,rows);
+    if(open)bimPqTuck(name,body,rows);
+    else{
+      hs=body.querySelector('.a3d-histst');
+      sum=bimPqSum(name,A3D_PQ.kind,rows,{changed:changed,state:hs?hs.textContent:'',items:body.querySelectorAll('.a3d-histd').length});
+      body.parentNode.removeChild(body);
+    }
+    bimPqHead(h,open,title,open?'':sum);
+  });
+  return q?any:-1;
+}
+/* what the panel says, short. kind: 'model', 'obj', or '' for a board's, a grid's or an analysis's, whose groups open as they did */
+function bimPqShort(html,kind){
+  var t,r,n,hd,o;
+  if(!bimPqOn())return html;
+  if(A3D_PQ.sel!==A3D.sel||A3D_PQ.kind!==kind)A3D_PQ.q='';   /* a search is of what was shown */
+  A3D_PQ.sel=A3D.sel;A3D_PQ.kind=kind;
+  try{
+    t=document.createElement('template');t.innerHTML=html;r=t.content;
+    n=bimPqAll(r,kind==='obj'?bimPqLook(r):0);
+    if(!kind)return t.innerHTML;
+    hd=r.querySelector('.a3d-ptypehd');o=hd&&objById(A3D.sel);
+    if(o){
+      hd.insertAdjacentHTML('beforeend','<button type="button" class="a3d-pslet" data-pslet="1" title="Let go of it" aria-label="Let go of '+bimEsc(o.name)+'">\u00d7</button>');
+      hd.insertAdjacentHTML('afterbegin','<span class="a3d-pscol" style="background:'+bimEsc(bimObjColour(o))+'" aria-hidden="true"></span>');
+    }
+    if(n>=0){
+      [].forEach.call(r.querySelectorAll('.a3d-ptabpane'),function(p){p.classList.add('on');});
+      if(r.querySelector('.a3d-ptabs'))r.querySelector('.a3d-ptabs').remove();
+    }
+    n='<div class="a3d-psq"><input type="search" data-psq="1" value="'+bimEsc(A3D_PQ.q)+'" placeholder="Find a property, such as offset" aria-label="Find a property" autocomplete="off" spellcheck="false"></div>'+
+      (n===0?'<div class="a3d-propnote" role="status">No property has that name.</div>':'');
+    if(hd)hd.insertAdjacentHTML('afterend',n);
+    else{o=document.createElement('template');o.innerHTML=n;r.insertBefore(o.content,r.firstChild);}
+    return t.innerHTML;
+  }catch(eS){
+    console.warn('[BIM] Properties could not be shortened; every group is shown.',eS);a3dToast('Properties is shown in full - see the console');
+    return html;
+  }
+}
+/* a group's name pressed: it opens or shuts. In a search it is gone to: the search ends, the group open where it is */
+function bimPqPress(name){
+  var h=el.propsbody.querySelector('[data-a3dpgrp="'+(window.CSS&&CSS.escape?CSS.escape(name):name)+'"]'),p=h&&h.closest('[data-ptab]'),found=!!A3D_PQ.q.trim();
+  A3D_PQ.kept[bimPqKeyOf(name)]=found||!(h&&h.getAttribute('aria-expanded')==='true');
+  delete A3D_PROP_GROUPS_OPEN[name];
+  bimPqKeep();
+  if(found){A3D_PQ.q='';if(p)bimSetPropTab(p.getAttribute('data-ptab'));}
+  refreshProps();
+  if(found){h=el.propsbody.querySelector('[data-a3dpgrp="'+(window.CSS&&CSS.escape?CSS.escape(name):name)+'"]');if(h)h.scrollIntoView({block:'nearest'});}
+}
+/* a command asked for a group: all of it is in view */
+function bimPqAsked(name){A3D_PQ.q='';A3D_PQ.more['model:'+name]=true;}
+function bimPqClick(ev){
+  var b=ev.target.closest('[data-psmore],[data-pslook],[data-pslet]'),k;
+  if(!b)return;
+  if(b.hasAttribute('data-psmore')){k=bimPqKeyOf(b.getAttribute('data-psmore'));A3D_PQ.more[k]=!A3D_PQ.more[k];}
+  else if(b.hasAttribute('data-pslook'))A3D_PQ.look=b.getAttribute('data-pslook');
+  else{A3D.sel=null;A3D.sel2=null;A3D.selSet=[];refreshTree();paint();}
+  refreshProps();
+}
+function bimPqWire(){
+  var b=el.propsbody;
+  if(!b)return;
+  b.addEventListener('click',bimPqClick);
+  b.addEventListener('input',function(ev){if(ev.target.hasAttribute('data-psq')){A3D_PQ.q=ev.target.value;refreshProps();}});
+  b.addEventListener('keydown',function(ev){
+    if(!ev.target.hasAttribute('data-psq')||ev.key!=='Escape'||!A3D_PQ.q)return;
+    ev.preventDefault();ev.stopPropagation();A3D_PQ.q='';refreshProps();   /* the search first, then the selection */
+  });
+}
 /* units-project.js -- V374 C-12 (docs/work-orders/v374/SPEC.md): the project's unit where it is read and typed. In a project
    in metres, centimetres or millimetres every number is as it was: the functions named ...Or are handed today's text and give
    it back unless the project is in feet. The model is in metres throughout. A lot's lines are in decimal feet, as a survey
@@ -29113,7 +29387,7 @@ function bimDesignPropsHtml(){
   /* a command's way to a model group: nothing selected, the group open, on its tab */
   function bimPropReveal(name){
     var tb=bimPropTabOf(name);
-    A3D_PROP_GROUPS_OPEN[name]=true;
+    A3D_PROP_GROUPS_OPEN[name]=true;bimPqAsked(name);   /* __acad3dV414 */
     bimCsPropsSet(true);   /* __acad3dV377 */
     if(A3D_AW.on)A3D_AW.props=true;   /* __acad3dV171c: in Analyze, the model's Properties, and a way back to the analysis above them */
     if(tb){A3D_PTAB=tb;try{localStorage.setItem(BIM_PTAB_KEY,tb);}catch(eS){}}
@@ -39524,19 +39798,19 @@ var BIM_ZD_SAY={
     bimRtSoon();bimArSoon(bimAwOwns()||bimBdeOwnsProps());   /* __acad3dV392 */
     if(!el.propsbody)return;
     if(bimAwOwns()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
-    if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimBdePropsHtml());bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */
+    if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimPqShort(bimBdePropsHtml(),''));bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */
     var o=objById(A3D.sel);
     var gP=o?null:bimSelectedGrid();   /* __acad3dV98 */
-    if(gP){bimRenderInto(el.propsbody,bimGridPropsHtml(gP));return;}   /* __acad3dV118 */
+    if(gP){bimRenderInto(el.propsbody,bimPqShort(bimGridPropsHtml(gP),''));return;}   /* __acad3dV118 */
     if(!o){
       /* __acad3dV73: with nothing selected the inspector describes the MODEL, the way the
          reference tool does. "No object selected" wastes the panel exactly when a user is
          orienting themselves. Every field below is backed by state that already exists and is
          already persisted -- no new settings were invented to fill the space. */
-      bimRenderInto(el.propsbody,bimModelPropsHtml());   /* __acad3dV118 */
+      bimRenderInto(el.propsbody,bimPqShort(bimModelPropsHtml(),'model'));   /* __acad3dV118; __acad3dV414: short, on the clean screen */
       return;
     }
-    if(bimIsDiag(o)){bimRenderInto(el.propsbody,bimDgPropsHtml(o));return;}   /* __acad3dV164: a site analysis element */
+    if(bimIsDiag(o)){bimRenderInto(el.propsbody,bimPqShort(bimDgPropsHtml(o),''));return;}   /* __acad3dV164: a site analysis element */
     var h='';
     // ---- type selector header, as in Revit ----
     h+='<div class="a3d-ptypehd">'+
@@ -39908,7 +40182,7 @@ var BIM_ZD_SAY={
       else h+='<div class="a3d-propnote">Boundary is a snapshot'+(o.sourceType?(' of its source '+o.sourceType):'')+' \u2014 it will not update if that shape is edited later.</div>';
     }
     h+='<div class="a3d-papply"><button data-propf="apply">Apply</button></div>';
-    bimRenderInto(el.propsbody,bimRpSort(h));   /* __acad3dV407: in its order; __acad3dV118: the panel keeps the focus through its own rebuild */
+    bimRenderInto(el.propsbody,bimPqShort(bimRpSort(h),'obj'));   /* __acad3dV414: short; __acad3dV407: in its order; __acad3dV118: the panel keeps the focus through its own rebuild */
   }
   function bimMakeImportedSketch(pts,y,closed,bulges){
     if(!pts||pts.length<2)return null;
@@ -113338,6 +113612,7 @@ function bimWdNote(q,T){
     var bsearch=root.querySelector('#a3d-bsearch');
     if(bsearch)bsearch.addEventListener('input',function(){A3D.browserFilter=bsearch.value.trim().toLowerCase();refreshBrowser();});
     el.propsbody=root.querySelector('#a3d-propsbody');
+    bimPqWire();   /* __acad3dV414 */
     if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
       var g=ev.target&&ev.target.closest?ev.target.closest('[data-a3dpgrp]'):null;
       if(g){bimPropGroupToggle(g.getAttribute('data-a3dpgrp'));return;}

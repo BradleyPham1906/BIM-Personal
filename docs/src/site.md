@@ -128,7 +128,7 @@ With **On the ground** ticked, every surface follows the terrain point by point.
 setting takes effect at the next `CONTEXT`. Select any of these to see its use, width, deck or
 height in Properties.
 
-**Properties > Site > Site Context** sets:
+**Properties > Site > Surroundings** sets:
 - the radius;
 - the kinds to get;
 - the Overpass server.

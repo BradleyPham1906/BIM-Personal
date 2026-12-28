@@ -3,6 +3,7 @@
 import { go } from './helpers/places.mjs';
 import { open, w } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { town, ws, solids, box, sel } from './helpers/masses.mjs';
+import { openGroup } from './helpers/props.mjs';
 let bad = 0;
 const ok = (c, m, x) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + m + (!c && x !== undefined ? '  ' + JSON.stringify(x) : '')); };
 const rows = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-storeys .a3d-st-row')].map((r) => ({ n: (r.querySelector('b') || r.querySelector('input')).textContent, a: (r.querySelector('small') || {}).textContent, h: r.querySelector('.a3d-st-h').value || r.querySelector('.a3d-st-h').textContent, on: r.classList.contains('on'), eye: r.querySelector('[data-st="eye"]') ? r.querySelector('[data-st="eye"]').getAttribute('aria-pressed') : null })));
@@ -47,7 +48,7 @@ const parts = {
     let s = await S(p), W = s.objs.filter((o) => o.t === 'room'); ok(W.length === 1, 'a room in the plan', s.objs); ok(/64[56]/.test((await rows(p))[0].a), 'its area is the storey\'s', await rows(p));
     await sel(p, [W[0].id]); await w(200); await p.keyboard.press('Shift+F10'); await w(300); await shot('menu_up'); await p.locator('#a3d-objmenu button', { hasText: 'Copy to the storey above' }).click(); await w(900);
     s = await S(p); const c = s.objs.filter((o) => o.t === 'room' && o.twin); ok(c.length === 2 && s.levels.length === 2 && c[1].lv === s.levels[1].id, 'copied to a new storey, linked', s); ok((await rows(p))[0].on, 'its plan is open'); await shot('room_up');
-    const b = p.locator('#a3d-right [data-propf="unique"]'); ok(await b.count() === 1, 'Properties says it is linked'); ok(await p.locator('#a3d-right [data-propf="storey"] option').count() === 2, 'and which storey it is on');
+    await openGroup(p, 'Identity Data'); await openGroup(p, 'Constraints'); const b = p.locator('#a3d-right [data-propf="unique"]'); ok(await b.count() === 1, 'Properties says it is linked'); ok(await p.locator('#a3d-right [data-propf="storey"] option').count() === 2, 'and which storey it is on');
     await b.scrollIntoViewIfNeeded(); await b.click(); await w(400); s = await S(p); ok(!s.objs.find((o) => o.id === c[1].id).twin, 'Make unique');
     await p.locator('#a3d-right [data-propf="storey"]').selectOption(s.levels[0].id); await w(500); s = await S(p); ok(s.objs.find((o) => o.id === c[1].id).lv === s.levels[0].id && Math.abs(s.objs.find((o) => o.id === c[1].id).y) < 0.01, 'moved to the other storey', s.objs);
     ok(!errs.length, 'no errors on the page', errs); await close();
