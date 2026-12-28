@@ -64,6 +64,9 @@ body.a3d-bimpanels #a3d-dockprops:has(#a3d-bimprops) > #a3d-right{display:none!i
 .a3d-mir dd > input:not([type=checkbox]):not([type=radio]),.a3d-mir dd > select{flex:1 1 auto;min-width:0;width:100%}
 .a3d-mir dt.bc-mp-wide:empty{display:none}
 .a3d-mir dd.bc-mp-wide{grid-column:1 / -1}
+/* __acad3dV412: a row too narrow for its field, button and note puts them under one another, never a button a letter wide */
+#a3d-bimprops td:has(>button),#a3d-bimprops dd:has(>button),#a3d-bimprops :is(span,div,label):has(>button):not(.ws-palette-heading){flex-wrap:wrap}
+#a3d-bimprops button{flex-shrink:0;max-width:100%}
 #a3d-bimprops p.bc-muted,#a3d-bimprops .ws-note,.a3d-bim-left .ws-browser-hint{display:none}
 #a3d-bimprops .ws-props-units{position:sticky;bottom:0;background:var(--n-1);border-top:1px solid rgba(255,255,255,.08);padding:4px 10px}
 /* the Project Browser as Revit's tree; a row's or a group's own actions by right click */

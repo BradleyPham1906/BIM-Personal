@@ -18137,3 +18137,8 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `docs/work-orders/v411/`. V407 moved the camera to make up for the drawing getting narrower, which is right at one depth only. Now the projection goes off centre: `A3D.cam.sh`, in heights of the drawing.
 - Anything that projects a point or turns a pixel into a ray uses `camMid(W,H)`, never `W/2`. Anything that puts the camera somewhere sets `sh` to 0. `tests/unit/camera-aside.test.mjs` holds the readers together.
 - The split view (V349e) watches the drawing as well as what it stands in, so a panel opened beside it leaves no empty strip.
+
+## Phase 412 (V412) - Building's Properties beside the model (2026-12-28)
+
+- `docs/work-orders/v412/`. Under 761 px BimCraft's page takes `section.ws-properties`, the Project Browser and the ribbon out. `bimBffFit` (`bim/bim-frame-fit.js`) gives the frame 764 px and scales it down, on a computer only.
+- `bimBffWatch` finds the copied parts again when the page changes layout, and `bimCraftAppPanels` empties `#a3d-bimprops` when there is no Properties to copy.

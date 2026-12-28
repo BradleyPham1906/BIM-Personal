@@ -2091,6 +2091,9 @@ body.a3d-bimpanels #a3d-dockprops:has(#a3d-bimprops) > #a3d-right{display:none!i
 .a3d-mir dd > input:not([type=checkbox]):not([type=radio]),.a3d-mir dd > select{flex:1 1 auto;min-width:0;width:100%}
 .a3d-mir dt.bc-mp-wide:empty{display:none}
 .a3d-mir dd.bc-mp-wide{grid-column:1 / -1}
+/* __acad3dV412: a row too narrow for its field, button and note puts them under one another, never a button a letter wide */
+#a3d-bimprops td:has(>button),#a3d-bimprops dd:has(>button),#a3d-bimprops :is(span,div,label):has(>button):not(.ws-palette-heading){flex-wrap:wrap}
+#a3d-bimprops button{flex-shrink:0;max-width:100%}
 #a3d-bimprops p.bc-muted,#a3d-bimprops .ws-note,.a3d-bim-left .ws-browser-hint{display:none}
 #a3d-bimprops .ws-props-units{position:sticky;bottom:0;background:var(--n-1);border-top:1px solid rgba(255,255,255,.08);padding:4px 10px}
 /* the Project Browser as Revit's tree; a row's or a group's own actions by right click */
@@ -51217,7 +51220,7 @@ function bimCraftAppLoad(id,blank){
      the view control and status bars, panes that drag and dock): the BIM mode starts in it; one chosen in its Settings stays */
   try{if(!window.localStorage.getItem(BIM_CRAFT_APP.ws))window.localStorage.setItem(BIM_CRAFT_APP.ws,'autorev');}catch(eW){}
   bimCraftAppTheme();
-  D.frame.onload=function(){if(++loads>1){D.blank=false;D.shut=true;}D.ready=true;D.st='ready';hubEmit('bim.ready',{});bimDesignMirror(D.frame,0);bimCraftAppWatch();bimCraftAppTheme();
+  D.frame.onload=function(){if(++loads>1){D.blank=false;D.shut=true;}D.ready=true;D.st='ready';hubEmit('bim.ready',{});bimBffWatch();bimDesignMirror(D.frame,0);bimCraftAppWatch();bimCraftAppTheme();
     /* __acad3dV318: inside the app, BimCraft's own title row, ribbon, view controls and status bar give way to the app's
        (brand.css html.a3d-embedded); the app's ribbon and view control bar show and press its own */
     try{D.frame.contentDocument.documentElement.classList.add('a3d-embedded');}catch(eE){}
@@ -51403,6 +51406,7 @@ function bimCraftAppFit(){
   if(!(r.width>0&&r.height>0))return false;
   D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
   D.el.style.right='auto';D.el.style.bottom='auto';
+  bimBffFit();   /* __acad3dV412 */
   bimCraftAppPalPlace();try{bimNavPlace();}catch(eN){}
   if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_BCA.open)bimCraftAppFit();});D.ro.observe(v);}
   return true;
@@ -51427,7 +51431,7 @@ function bimCraftAppPanels(){
     props=document.getElementById('a3d-bimprops');
     if(!props){props=document.createElement('div');props.id='a3d-bimprops';props.className='a3d-mir';dock.appendChild(props);}
     if(!D.mirP||D.mirP.src!==P){bimMirStop(D.mirP);D.mirP=bimMirStart(P,props,D.frame.contentWindow);}
-  }else{bimMirStop(D.mirP);D.mirP=null;}
+  }else{bimMirStop(D.mirP);D.mirP=null;props=document.getElementById('a3d-bimprops');if(props)props.innerHTML='';}   /* __acad3dV412: no old copy is left; ours show */
   if(R){
     right=document.getElementById('a3d-bimright');
     if(!right){
@@ -51489,6 +51493,38 @@ function bimCraftAppPanelsOff(){
   document.body.classList.remove('a3d-bimpanels');
 }
 
+/* __acad3dV412: Building in a narrow place, such as half of the drawing beside the model (Split, view-split.js).
+   Under 761 px its page goes over to its layout for a phone and takes its Properties, its Project Browser and its ribbon
+   out, which our panels and ribbon copy: they were left empty. On a computer the page is given the width it needs and is
+   drawn smaller to fit. On a phone or tablet its own layout for one stays. */
+
+var BIM_BFF={need:764};   /* what its page needs (its styles: max-width 760px), with a little over */
+
+/* how much smaller it is drawn: 1 where there is the width */
+function bimBffScale(width,desktop){
+  if(!desktop||!(width>0)||width>=BIM_BFF.need)return 1;
+  return width/BIM_BFF.need;
+}
+function bimBffFit(){
+  var f=A3D_BCA.frame,w=f&&f.parentNode&&f.parentNode.clientWidth,k,s;
+  if(!w)return 1;
+  k=bimBffScale(w,!document.body.classList.contains('a3d-tier-overlay'));s=f.style;
+  if(k===1){s.flex=s.width=s.height=s.transform=s.transformOrigin='';}
+  else{s.flex='none';s.width=BIM_BFF.need+'px';s.height=f.parentNode.clientHeight/k+'px';s.transformOrigin='0 0';s.transform='scale('+k+')';}
+  return k;
+}
+/* its page went from one layout to the other: what is copied from it is found again */
+function bimBffWatch(){
+  var f=A3D_BCA.frame,t=0;
+  f.contentWindow.addEventListener('resize',function(){
+    clearTimeout(t);
+    t=setTimeout(function(){
+      var D=A3D_BCA,P=null;
+      try{P=D.frame.contentDocument.querySelector('section.ws-properties');}catch(e){return;}
+      if(D.open&&D.ready&&P!==(D.mirP?D.mirP.src:null)){bimRibMode('bim');bimCraftAppPanels();}
+    },300);
+  });
+}
 
 
 /* bim-press.js -- V373 C-10 and C-11 (docs/work-orders/v373/SPEC.md): a tool of BimCraft's, pressed from anywhere in the app. The
