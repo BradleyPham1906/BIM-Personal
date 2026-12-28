@@ -32,7 +32,6 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
 import { bimVdSig } from './views-panel.js';
 import { bimVdSync } from './views-panel-run.js';
 
-
   /* ================= __acad3dV174a: drawing on a board, in Edit =================
      docs/research/research-presentation-boards.md, 11a. The board's Draw menu puts a rectangle, an ellipse, a line, an
      arrow, a polygon, a star, text or an image on the board, on the current layer, as AutoCAD draws on the current

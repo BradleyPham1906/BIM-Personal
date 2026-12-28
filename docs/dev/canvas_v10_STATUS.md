@@ -18175,3 +18175,9 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A sheet or board on its own screen is `A3D_CLB.open`, not `bimSheetOnScreen()`: anything that asks "is the model showing" asks both.
 - The dock is not drawn with the ribbon on. What was pinned on it is the ribbon's Pinned panel (`bimRibPinned`), drawn once a person has changed the pins.
 
+## Phase 417 (V417) - Polish, in one update (2026-12-28)
+
+- `docs/work-orders/v417/`. Shadows in the 3D view; the app's own question box in place of the browser's; the step follows a mass drawn; messages clear of the ribbon and of each other; finger-sized buttons; arrow keys in a length field; the time zone found from a typed latitude and longitude.
+- Shadows in 3D are flat shapes on the ground projected through the camera. A corner behind the eye is cut at the near plane first (`bimShadowNear`), and the solids' own outlines are cut out, as the shadows are drawn over them. Elevations have a pitch of 0.02, so `bimShadowView` asks for more than 0.1.
+- `bimAskYes` and `bimAskText` answer later, by a function: nothing may wait on their return as it did on `confirm()`. A browser check answers them with `tests/e2e/helpers/asks.py`.
+- A style put into BimCraft's page from its frame's `onload` did not stay. What is ours there goes in `tools/bimcraft/brand.css`, its copy in `runtime/`, `FILES.json` and `MANIFEST.json`.

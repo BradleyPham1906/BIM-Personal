@@ -1,6 +1,5 @@
 import { bimSplatOrderFast } from './splats.js';
 
-
   /* ================= __acad3dV205 WO-06: splats drawn in the rendered view =================
      docs/work-orders/v205/SPEC.md. A capture's splats as one instanced square each, stretched on the screen to the
      splat's spread seen from the camera and faded as a Gaussian, drawn back to front over the model (depth tested,

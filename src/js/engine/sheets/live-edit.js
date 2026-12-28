@@ -14,8 +14,6 @@ import { bimLbdRun } from './live-board-draw.js';
 import { A3D_BDE, bimBdeAdd, bimBdeCommit, bimBdeSel, bimBdeSet, bimBdeWork } from './board-design-edit.js';
 import { bimBdeBtn, bimBdeOpt } from './board-design-props.js';
 
-
-
   /* ================= __acad3dV175a: live text on a board, in Edit =================
      docs/research/research-presentation-live.md, 4.3 to 4.6; docs/work-orders/v175/SPEC.md. The board's Draw menu
      puts a Field into a text or a Number on the board, each picked from a menu (D14: a field is seldom typed). The

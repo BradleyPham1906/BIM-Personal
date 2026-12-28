@@ -15,7 +15,6 @@ import { bimTilBuild, bimTilesItems } from '../map/tiles3d-layer.js';
 import { bimWtrBuild, bimWtrItems } from './water-layer.js';
 import { bimSunVector } from '../site/shadows.js';
 
-
   /* ================= __acad3dV194: the rendered view, its scene =================
      docs/research/research-rendered-view.md. What the rendered view draws, as plain numbers, with nothing of three.js
      here, so Node tests it. The model is V152's description (bimSceneSync: chunks of merged triangles and a table of

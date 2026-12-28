@@ -10,7 +10,6 @@ import { bimDgRunAll } from './land-use.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 
-
   /* ===== __acad3dV248: the shape of the ground on the boards (docs/work-orders/v248/SPEC.md, WO-04, WO-05) =====
      Curvature, ruggedness and a viewshed, laid down as Analyze's other land analyses are (bands of cells
      outlined by bimLandRings, a legend, a method and a source), on the ground bimLandGround gives. The

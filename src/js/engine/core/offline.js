@@ -2,7 +2,6 @@ import { a3dToast } from './app-util.js';
 import { A3D_SAVE_DUE, save3d, saveT, setSaveT } from './objects-save.js';
 import { A3D_SPILL, bimSpillWhenIdle } from './idb-store.js';
 
-
   /* ================= __acad3dV172h: installable and offline =================
      docs/research/research-local-storage.md, part 15 (option C; the owner's Q1-Q7, 2026-11-08). The Pages site's page
      carries <meta name="a3d-sw" content="sw.js"> (tools/build_pwa.py writes it there only), so the one-file build, a

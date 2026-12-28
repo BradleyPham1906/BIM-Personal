@@ -11,8 +11,6 @@ import { bimRibSoon } from '../ui/ribbon.js';
 import { bimPwNext, bimPwOff } from '../hub/press-wait.js';
 import { HUB_BIM_TOOLS } from '../hub/bim-tools.js';
 
-
-
 /* bim-press.js -- V373 C-10 and C-11 (docs/work-orders/v373/SPEC.md): a tool of BimCraft's, pressed from anywhere in the app. The
    press waits while the building opens; with none in the project it starts an empty one with the project's levels and goes on. The
    empty one is only open in BIM: it becomes the project's when something drawn there is applied, as any change is. A tool that opens

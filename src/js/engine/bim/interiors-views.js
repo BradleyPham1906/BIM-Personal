@@ -21,7 +21,6 @@ function bimIsoHit(p, dx, dz, segs) {
   return bestT;
 }
 
-
 function bimIsovist(p, segs, n, maxR) {
   var count = (typeof n === 'number' && n >= 3) ? Math.floor(n) : 360;
   var R = (typeof maxR === 'number' && maxR > 0) ? maxR : 50;

@@ -74,11 +74,8 @@ async def main():
         await page.locator('[data-ptabbtn="view"]').click()
         await page.locator('[data-propmodel="rvweather"]').wait_for(timeout=60000)
 
-        async def accept_consent(dialog):
-            await dialog.accept()
-
-        page.once("dialog", accept_consent)
         await page.locator('[data-propmodel="rvweather"]').select_option("1")
+        await page.locator('#a3d-filedlg [data-a3dfd="yes"]').click()   # V417: the app's own box
         await page.wait_for_function(
             "() => { const s=window.__a3dSite(); return s.liveWeather && s.weather && s.weather.answer; }",
             timeout=15000,

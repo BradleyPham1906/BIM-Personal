@@ -71,7 +71,7 @@ function bimIntSharedLength(pa, pb, tol) {
   if (tol === undefined || tol === null || !isFinite(tol) || tol < 0) {
     tol = 0.5;
   }
-  
+
   // helper: project point q onto line from p1 to p2, return parameter t
   function projectOnEdge(p1, p2, q) {
     var dx = p2[0] - p1[0];
@@ -83,16 +83,16 @@ function bimIntSharedLength(pa, pb, tol) {
     var t = ((q[0] - p1[0]) * dx + (q[1] - p1[1]) * dz) / lenSq;
     return t;
   }
-  
+
   // helper: clip a parameter t to [0, 1] range
   function clipT(t) {
     if (t < 0) return 0;
     if (t > 1) return 1;
     return t;
   }
-  
+
   var total = 0;
-  
+
   // for each edge of pa
   for (var i = 0; i < pa.length; i++) {
     var j = (i + 1) % pa.length;
@@ -100,17 +100,17 @@ function bimIntSharedLength(pa, pb, tol) {
       (pa[j][1] - pa[i][1]) * (pa[j][1] - pa[i][1]));
     // skip edge shorter than 1e-9
     if (edgeLen < 1e-9) continue;
-    
+
     var pi = pa[i];
     var pj = pa[j];
-    
+
     // for each edge of pb
     for (var k = 0; k < pb.length; k++) {
       var l = (k + 1) % pb.length;
       // check if both ends of pb edge lie within tol of the line of pa edge
       var k1 = projectOnEdge(pi, pj, pb[k]);
       var k2 = projectOnEdge(pi, pj, pb[l]);
-      
+
       // both ends must lie within tol of the edge's line
       // distance from point to line
       function pointLineDist(p, p1, p2) {
@@ -124,7 +124,7 @@ function bimIntSharedLength(pa, pb, tol) {
         var closest = { x: p1[0] + t * dx, z: p1[1] + t * dz };
         return Math.sqrt((p[0] - closest.x) * (p[0] - closest.x) + (p[1] - closest.z) * (p[1] - closest.z));
       }
-      
+
       if (pointLineDist(pb[k], pi, pj) <= tol && pointLineDist(pb[l], pi, pj) <= tol) {
         // project both onto edge and compute overlap
         var t_k = clipT(k1);
@@ -133,7 +133,7 @@ function bimIntSharedLength(pa, pb, tol) {
         var tMax = Math.max(t_k, t_l);
         var overlapT1 = Math.max(tMin, 0);
         var overlapT2 = Math.min(tMax, 1);
-        
+
         if (overlapT1 < overlapT2) {
           var segLen = (overlapT2 - overlapT1) * edgeLen;
           total += segLen;
@@ -151,15 +151,15 @@ function bimIntDoorLinks(rooms, doors, reach) {
   if (reach === undefined || reach === null || !isFinite(reach) || reach <= 0) {
     reach = 0.4;
   }
-  
+
   var dirNorm = function(dx, dz) {
     var len = Math.sqrt(dx * dx + dz * dz);
     if (len === 0) return { dx: 0, dz: 0, len: 0 };
     return { dx: dx / len, dz: dz / len, len: len };
   };
-  
+
   var links = [];
-  
+
   for (var d = 0; d < doors.length; d++) {
     var door = doors[d];
     if (!door.center || door.dir === undefined || door.dir === null) continue;
@@ -167,16 +167,16 @@ function bimIntDoorLinks(rooms, doors, reach) {
     var dz = door.dir[1];
     var norm = dirNorm(dx, dz);
     var len = norm.len;
-    
+
     if (len === 0) continue;
-    
+
     // the points center ± (-dz, dx) / |dir| * reach
     var leftPoint = [door.center[0] + (-norm.dz) * reach, door.center[1] + norm.dx * reach];
     var rightPoint = [door.center[0] - (-norm.dz) * reach, door.center[1] - norm.dx * reach];
-    
+
     var leftRoom = 'outside';
     var rightRoom = 'outside';
-    
+
     if (rooms) {
       for (var r = 0; r < rooms.length; r++) {
         var rm = rooms[r];
@@ -188,9 +188,9 @@ function bimIntDoorLinks(rooms, doors, reach) {
         }
       }
     }
-    
+
     var width = door.width !== undefined && door.width !== null ? door.width : null;
-    
+
     // a link {a: <left>, b: <right>, door: id, width: width or null} unless both sides are the same
     if (leftRoom !== rightRoom) {
       links.push({ a: leftRoom, b: rightRoom, door: door.id, width: width });
@@ -202,7 +202,7 @@ function bimIntDistances(links, from, cost) {
   if (!links || links.length === 0 || !from) {
     return {};
   }
-  
+
   // cost: cost[door] when that is a number 0 or more, else 1
   function getCost(doorId) {
     if (cost && cost[doorId] !== undefined && isFinite(cost[doorId]) && cost[doorId] >= 0) {
@@ -210,7 +210,7 @@ function bimIntDistances(links, from, cost) {
     }
     return 1;
   }
-  
+
   // Build adjacency list: room -> [{room, cost}]
   var adj = {};
   for (var i = 0; i < links.length; i++) {
@@ -219,23 +219,23 @@ function bimIntDistances(links, from, cost) {
     var b = link.b;
     var door = link.door;
     var c = getCost(door);
-    
+
     if (!adj[a]) adj[a] = [];
     if (!adj[b]) adj[b] = [];
-    
+
     adj[a].push({ room: b, cost: c });
     adj[b].push({ room: a, cost: c });
   }
-  
+
   // Dijkstra
   var dist = {};
   var visited = {};
   var pq = [];
-  
+
   dist[from] = 0;
   // simple priority queue using array
   pq.push(from);
-  
+
   while (pq.length > 0) {
     // find unvisited with minimum distance
     var minDist = Infinity;
@@ -247,14 +247,14 @@ function bimIntDistances(links, from, cost) {
         minIdx = n;
       }
     }
-    
+
     if (minIdx === -1) break;
-    
+
     var u = pq[minIdx];
     // remove from pq
     pq.splice(minIdx, 1);
     visited[u] = true;
-    
+
     if (adj[u]) {
       for (var n = 0; n < adj[u].length; n++) {
         var v = adj[u][n].room;
@@ -269,7 +269,7 @@ function bimIntDistances(links, from, cost) {
       }
     }
   }
-  
+
   dist[from] = 0;
   return dist;
 }
@@ -277,7 +277,7 @@ function bimIntCheck(rel, facts) {
   if (!rel) {
     return { status: 'not evaluated', why: 'not a relation' };
   }
-  
+
   if (rel.status === 'rejected') {
     return { status: 'not evaluated', why: 'the relation was rejected' };
   }
@@ -286,7 +286,7 @@ function bimIntCheck(rel, facts) {
   if (!facts || !facts.rooms || facts.rooms[rel.a] === undefined || facts.rooms[rel.b] === undefined) {
     return { status: 'not evaluated', why: 'a room is not in the model' };
   }
-  
+
   // Shared length and door count read under 'a|b' or 'b|a'
   var sharedKey = rel.a + '|' + rel.b;
   var sharedLen = facts.shared && facts.shared[sharedKey] !== undefined ? facts.shared[sharedKey] : null;
@@ -294,14 +294,14 @@ function bimIntCheck(rel, facts) {
     sharedKey = rel.b + '|' + rel.a;
     sharedLen = facts.shared && facts.shared[sharedKey] !== undefined ? facts.shared[sharedKey] : null;
   }
-  
+
   var doorKey = rel.a + '|' + rel.b;
   var doorCount = facts.doors && facts.doors[doorKey] !== undefined ? facts.doors[doorKey] : null;
   if (doorCount === null) {
     doorKey = rel.b + '|' + rel.a;
     doorCount = facts.doors && facts.doors[doorKey] !== undefined ? facts.doors[doorKey] : null;
   }
-  
+
   // next: met when either is above 0 ('a door between them' when a door, else 'a shared wall'), else not met 'no shared wall or door'
   if (rel.rel === 'next') {
     if ( (sharedLen !== null && sharedLen > 0) || (doorCount !== null && doorCount > 0) ) {
@@ -314,7 +314,7 @@ function bimIntCheck(rel, facts) {
       return { status: 'not met', why: 'no shared wall or door' };
     }
   }
-  
+
   // apart: the reverse with the same reasons
   if (rel.rel === 'apart') {
     if (doorCount !== null && doorCount > 0) {
@@ -325,7 +325,7 @@ function bimIntCheck(rel, facts) {
     }
     return { status: 'met', why: 'no shared wall or door' };
   }
-  
+
   // near: facts.dist[a][b]; absent: not evaluated, 'no route between them'; else met 'route 9.0 m' when within nearM, else not met 'route 9.0 m, over 5 m' (one decimal, nearM as it is)
   if (rel.rel === 'near') {
     var distAB = facts.dist && facts.dist[rel.a] && facts.dist[rel.a][rel.b] !== undefined ? facts.dist[rel.a][rel.b] : null;
@@ -345,7 +345,7 @@ function bimIntCheck(rel, facts) {
       return { status: 'not met', why: 'route ' + formatted + ' m, over ' + nearM + ' m' };
     }
   }
-  
+
   if (rel.rel === 'access') {
     if (doorCount !== null && doorCount > 0) return { status: 'met', why: 'a door between them' };
     return { status: 'not met', why: 'no door between them' };
@@ -359,21 +359,21 @@ function bimIntMatch(items, rooms) {
   if (!items || items.length === 0 || !rooms) {
     return [];
   }
-  
+
   var result = [];
-  
+
   for (var i = 0; i < items.length; i++) {
     var item = items[i];
     var use = item.use;
     var count = item.count;
     var areaMin = item.areaMin;
     var areaMax = item.areaMax;
-    
+
     // the rooms of the same use in order (rooms)
     var sameUseRooms = [];
     var have = 0;
     var offArea = [];
-    
+
     if (rooms) {
       for (var r = 0; r < rooms.length; r++) {
         var rm = rooms[r];
@@ -389,7 +389,7 @@ function bimIntMatch(items, rooms) {
         }
       }
     }
-    
+
     // status: 'short' when fewer than count, 'over' when more, else 'area' when any is out of range, else 'ok'
     var status;
     if (have < count) {
@@ -401,7 +401,7 @@ function bimIntMatch(items, rooms) {
     } else {
       status = 'ok';
     }
-    
+
     result.push({
       id: item.id,
       use: use,

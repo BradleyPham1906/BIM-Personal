@@ -8,6 +8,7 @@ import {
   BIM_HATCH_PATTERNS, bimAssignTypeTo, bimEnsureTypes, bimFindType, bimMaterialByName, bimMaterialCards,
   bimPatternLabel, bimSetGraphicsOverride, bimSetMaterial, bimSetWallTypeOf
 } from '../bim/type-instance-params.js';
+import { bimAskYes } from '../ui/ask.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -300,11 +301,11 @@ import { groundPoint } from '../bim/csg-booleans.js';
     if(!e||e.builtin)return false;
     var kd=bimAssetKind(e);
     var what=kd==='template'?'Projects already made from it are not affected.':(kd==='block'?'Blocks already inserted are not affected.':'Models already placed are not affected.');
-    if(!confirm('Remove "'+e.name+'" from the library? '+what))return false;
-    if(!bimFamilyLibraryRemove(id))return false;
-    refreshFamilyPanel();
-    a3dToast('Removed "'+e.name+'" from the library');
-    return true;
+    return bimAskYes('Remove "'+e.name+'" from the library?',what,'Remove',function(){
+      if(!bimFamilyLibraryRemove(id))return;
+      refreshFamilyPanel();
+      a3dToast('Removed "'+e.name+'" from the library');
+    });
   }
   function refreshAssets(){
     var panel=document.getElementById('a3d-leftpanel');

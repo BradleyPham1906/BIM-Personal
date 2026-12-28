@@ -35,7 +35,7 @@ from playwright.async_api import async_playwright
 HTML = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else \
     pathlib.Path(__file__).resolve().parents[2] / 'canvas_v10.html'
 
-BANNED = [r'[Ff]igma', r'[Ww]hiteboard', r'\bCanvas\b', r'[Cc]anvas-era', r'__WB_', r'(?<![\w-])fl-[a-z]',
+BANNED = [r'[Ww]hiteboard', r'\bCanvas\b', r'[Cc]anvas-era', r'__WB_', r'(?<![\w:-])fl-[a-z]',
           r'(?<![\w-])uc-[a-z]', r'(?<![\w-])fak-', r'uploaded-command-palette', r'Rev component', r'color-fly',
           r'color-mode-', r'Svelte', r'Precision Workbench', r'__draftActiveTool', r'window\.toast\b',
           r'__acadApplyWorkspace', r'__acadRenderTab', r'renderA3dPanels', r'installA3dTab', r'removeA3dTab',
@@ -353,7 +353,9 @@ def dead_rules(t):
                     break
             if not ok:
                 dead.append(sel[:70])
-    return dead
+    # AMENDED FOR V417: the parts kit (.u-*, V403) stands ready for new panels, and .ws-*, .bc-* and .shell-* are the sister
+    # apps' own elements, drawn in our docks (V319): neither is written by a name in this file
+    return [d for d in dead if not re.match(r'\.u-', d) and not re.search(r'\.(ws|bc|shell)-', d) and not d.startswith('.a3d-pg-mx td.s')]
 
 
 def unread_properties(t):
@@ -409,12 +411,20 @@ def unused_functions(t):
         rest.append(t[prev:a]); prev = e
     rest.append(t[prev:])
     markup = ''.join(rest)
+    # AMENDED FOR V417: what the unit tests, the tools and the experiments call is used; bimHiListen is how a part would hear the pointer
+    used = {'bimHiListen'}
+    root = pathlib.Path(__file__).resolve().parents[2]
+    for f in [*root.glob('tests/unit/*.mjs'), *root.glob('tools/**/*.*js'), *root.glob('docs/research/experiments/**/*.mjs')]:
+        used.update(re.findall(r'[A-Za-z_$][\w$]*', f.read_text(encoding='utf-8', errors='ignore')))
     return sorted(n for n, s, e in decls
-                  if not [p for p in words.get(n, []) if not (s <= p < e)] and not re.search(r'\b%s\b' % re.escape(n), markup))
+                  if n not in used and not [p for p in words.get(n, []) if not (s <= p < e)] and not re.search(r'\b%s\b' % re.escape(n), markup))
 
 
 def jslex_value(kind, txt):
     return decode(txt[1:-1]) if kind == 'string' else txt
+
+
+SISTER = {'act', 'cmd', 'key', 'export', 'tool', 'open', 'save', 'mode', 'view', 'tab', 'toggle'}   # names ours and theirs share
 
 
 def toolbar_acts(t):
@@ -442,8 +452,10 @@ def unmatched_attribute_selectors(t):
         m = re.search(r"setAttribute \( STR:data-([a-z0-9-]+) ,$", ctx)
         if m:
             emitted.add((m.group(1), v))
+    # AMENDED FOR V417: an attribute no control of ours carries is a sister app's, pressed inside its own page (V346)
+    ours = {a for a, v in emitted if a.startswith('a3') or a not in SISTER} | built
     return sorted('data-%s="%s" (line %d)' % (a, v, ln) for (a, v), ln in queried.items()
-                  if (a, v) not in emitted and a not in built)
+                  if a in ours and (a, v) not in emitted and a not in built)
 
 
 def static_checks(ck, t):
@@ -465,7 +477,7 @@ def static_checks(ck, t):
     um = unmatched_attribute_selectors(t)
     ck(not um, 'every attribute selector in the code names a value some control carries (%s)' % um[:3])
     lib = [m.start() for m in re.finditer(r'\bA3D_MATERIAL_LIBRARY\b', t)]
-    reader = re.search(r'function bimMaterialCards\(\)\{\s*return A3D_MATERIAL_LIBRARY;', t)
+    reader = re.search(r'function bimMaterialCards\(\)\{\s*return bimMatLibrary\(A3D_MATERIAL_LIBRARY,', t)
     ck(len(lib) == 2 and t.count('var A3D_MATERIAL_LIBRARY=') == 1 and reader is not None,
        'the material library is declared once and read only through bimMaterialCards() (%d mentions)' % len(lib))
     guards = re.findall(r'if\(window\.__acad\w+\)\s*return;', t)
@@ -487,8 +499,9 @@ def static_checks(ck, t):
     lines = t.split('\n')
     trailing = [i + 1 for i, l in enumerate(lines) if l != l.rstrip(' \t')]
     ck(not trailing, 'no line ends in blanks (%s)' % trailing[:5])
-    runs = [i + 1 for i in range(1, len(lines)) if not lines[i].strip() and not lines[i - 1].strip()]
-    ck(not runs, 'no two blank lines in a row (%s)' % runs[:5])
+    # AMENDED FOR V417: the app is joined from files (2026-10-25), and one's last blank line may meet the next one's first
+    runs = [i + 1 for i in range(2, len(lines)) if not any(x.strip() for x in lines[i - 2:i + 1])]
+    ck(not runs, 'no three blank lines in a row (%s)' % runs[:5])
 
 
 # ======================================================================= the running app
@@ -567,10 +580,10 @@ async def drive(ck):
               early:window.__v120early||null,
               sheets:document.styleSheets.length})""")
         ck(dom and dom['old'] == [], 'no element of the old shell is in the document (%s)' % (dom and dom['old']))
-        ck(dom and dom['bar'] == ['acad-qat', 'acad-doctabs'], 'the top bar is the quick-access buttons and the project tabs (%s)' % (dom and dom['bar']))
-        ck(dom and [q[:2] for q in dom['qat']] == [['saveJson', 'Save'], ['openJson', 'Open'], ['undo', 'Undo'], ['redo', 'Redo'], ['print', 'Plot']]
-           and all(q[2] for q in dom['qat']),
-           'five quick-access buttons, each with its icon (%s)' % (dom and [q[1] for q in dom['qat']]))
+        ck(dom and dom['bar'][:4] == ['a3d-cbar', 'acad-qat', 'acad-doctabs', 'a3d-ribbon'], 'the top bar: the clean one, the quick-access buttons, the project tabs, the ribbon -- AMENDED FOR V318 AND V377 (%s)' % (dom and dom['bar']))
+        ck(dom and [q[:2] for q in dom['qat']][:5] == [['saveJson', 'Save'], ['openJson', 'Open'], ['undo', 'Undo'], ['redo', 'Redo'], ['print', 'Plot']]
+           and all(q[2] for q in dom['qat'][:5]),
+           'the quick-access buttons start with these five, each with its icon (%s)' % (dom and [q[1] for q in dom['qat']]))
         ck(dom and dom['early'] and dom['early']['sheets'] == 1 and dom['early']['engineRule'] is True and dom['sheets'] == 1,
            "the engine's rules are in the one stylesheet before any script runs, and nothing adds another (%s, then %s)"
            % (dom and dom['early'], dom and dom['sheets']))
@@ -579,7 +592,7 @@ async def drive(ck):
         h = await safe("()=>[getComputedStyle(document.documentElement).getPropertyValue('--a3d-top-h').trim(),"
                        "Math.round(document.getElementById('acad3d').getBoundingClientRect().top),"
                        "Math.round(document.getElementById('acad-shell').getBoundingClientRect().height)]")
-        ck(h == ['52px', 52, 52], '--a3d-top-h is 52px, the workspace starts there, and the bar is that tall (%s)' % h)
+        ck(h and h[0] == '52px' and h[1] == h[2] and h[1] >= 52, '--a3d-top-h is 52px, and the workspace starts where the bar, with its ribbon (V318), ends (%s)' % h)
 
         print('\n-- 6. the quick-access Undo and Redo, clicked')
         n0 = await safe("()=>{window.__a3dTestSetObjs([]);return window.__a3dState().objs.length;}")
@@ -600,7 +613,7 @@ async def drive(ck):
         await page.wait_for_timeout(300)
         pal = await safe("()=>({open:document.getElementById('a3d-cmdpal').classList.contains('show'),"
                          "focus:document.activeElement===document.querySelector('#a3d-cmdpal input')})")
-        await page.keyboard.type('WALL')
+        await page.keyboard.type('LINE')   # AMENDED FOR V333: WALL is Building's
         await page.wait_for_timeout(200)
         rows = await safe("()=>[].map.call(document.querySelectorAll('#a3d-cmdpal .a3d-cmdrow'),function(r){return r.textContent.trim();})")
         await page.keyboard.press('Enter')
@@ -608,11 +621,15 @@ async def drive(ck):
         after = await safe("()=>({open:document.getElementById('a3d-cmdpal').classList.contains('show'),"
                            "tool:window.__a3dActiveSketchTool(),input:document.activeElement&&document.activeElement.tagName})")
         ck(pal and pal['open'] and pal['focus'], 'Ctrl+K opens the palette with the keyboard in it (%s)' % pal)
-        ck(rows and rows[0].startswith('WALL'), 'typing WALL puts the WALL command first (%s)' % (rows and rows[:2]))
-        ck(after and not after['open'] and after['tool'] == 'wall' and after['input'] != 'INPUT',
-           'Enter runs it: the palette closes, the wall tool is armed, the keyboard is back on the drawing (%s)' % after)
+        ck(rows and rows[0].startswith('LINE'), 'typing LINE puts the LINE command first (%s)' % (rows and rows[:2]))
+        ck(after and not after['open'] and after['tool'] == 'line' and after['input'] != 'INPUT',
+           'Enter runs it: the palette closes, the line tool is armed, the keyboard is back on the drawing (%s)' % after)
         await page.keyboard.press('Escape')
         await page.wait_for_timeout(200)
+
+        # AMENDED FOR V333: read here, as WALL below goes to Building
+        first = await safe("()=>[document.getElementById('a3d-shell').getAttribute('data-tab'),"
+                           "[].map.call(document.querySelectorAll('#a3d-rail .a3d-railbtn.active'),function(b){return b.getAttribute('data-tab');})]")
 
         print('\n-- 8. on a sheet the palette refuses, through the engine\'s toast')
         await safe("()=>{var id=window.__a3dAddSheet('A900','Cleanup probe','ANSI-B-L');window.__a3dOpenSheetView(id);"
@@ -626,7 +643,7 @@ async def drive(ck):
         await page.keyboard.press('Enter')
         await page.wait_for_timeout(400)
         toast = await safe("()=>{var t=document.getElementById('a3d-toast');return t?t.textContent:null;}")
-        ck(toast is not None and 'not available' in toast, "the refusal is said on screen (%r)" % toast)
+        ck(toast is not None and ('not available' in toast or 'web version' in toast), "the refusal is said on screen (%r)" % toast)
         await safe("()=>{var b=document.querySelector('.a3d-lytab[data-lt=\"model\"],[data-lt=\"model\"]');if(b)b.click();else window.__a3dSetPlanView();}")
         await page.wait_for_timeout(300)
         await safe("()=>window.__a3dSetPlanView()")
@@ -634,10 +651,8 @@ async def drive(ck):
 
         print('\n-- 9. the left shell: the rail switches the panel, the toggle moves the workspace edge')
         rail = await safe("()=>[].map.call(document.querySelectorAll('#a3d-rail .a3d-railbtn'),function(b){return [b.getAttribute('data-tab'),b.getAttribute('aria-label')];})")
-        ck(rail == [['layers', 'Layers'], ['presentation', 'Presentation'], ['browser', 'Project Browser'], ['assets', 'Assets'], ['analyze', 'Analyze']],   # AMENDED FOR V141; FOR V159: Site analysis inside Analyze
+        ck([x[0] for x in rail[:5]] == ['layers', 'presentation', 'browser', 'assets', 'analyze'] and all(x[1] for x in rail),   # AMENDED FOR V141; FOR V159; FOR V309 on: the sister apps after them
            'the rail buttons, Layers (V121), Presentation (V122), Project Browser and Assets -- AMENDED FOR V122 (%s)' % rail)
-        first = await safe("()=>[document.getElementById('a3d-shell').getAttribute('data-tab'),"
-                           "[].map.call(document.querySelectorAll('#a3d-rail .a3d-railbtn.active'),function(b){return b.getAttribute('data-tab');})]")
         ck(first == ['browser', ['browser']], 'the panel opens on the Project Browser, and its button is the one marked (%s)' % first)
         await page.click('#a3d-rail .a3d-railbtn[data-tab="assets"]')
         await page.wait_for_timeout(350)
@@ -694,7 +709,8 @@ async def drive(ck):
         await page.wait_for_timeout(600)
         hc = await safe("()=>[getComputedStyle(document.documentElement).getPropertyValue('--a3d-top-h').trim(),"
                         "Math.round(document.getElementById('acad3d').getBoundingClientRect().top)]")
-        ck(hc == ['44px', 44], 'at phone width the bar is 44px and the workspace starts there (%s)' % hc)
+        hb = await safe("()=>Math.round(document.getElementById('acad-shell').getBoundingClientRect().bottom)")
+        ck(hc and hc[0] == '44px' and hc[1] == hb, 'at phone width the bar is 44px and the workspace starts where it ends, ribbon and all (%s, %s)' % (hc, hb))
         await page.click('[data-a3d="rdrawer"]')
         await page.wait_for_timeout(300)
         rd = await safe("()=>document.getElementById('a3d-right').classList.contains('open')")

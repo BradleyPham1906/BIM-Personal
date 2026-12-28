@@ -24,8 +24,6 @@ import { saveSoon } from '../core/objects-save.js';
 import { bimMassFtf, bimMeshSliceLoops, bimUsageById, bimUsageTarget } from '../bim/usages-live-areas.js';
 import { bimSgShow3d } from '../ui/step-go.js';
 
-
-
 /* mass-building-run.js -- V365 C-10 to C-13 (docs/work-orders/v365/SPEC.md): MAKEBUILDING. The selected masses become a
    building in BIM: their floors cut as their areas are counted (bim/usages-live-areas.js), one BimCraft change writes the
    levels, the outer walls and the floor slabs, and the building is drawn and measured. The masses are kept on a layer that is

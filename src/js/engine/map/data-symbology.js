@@ -10,7 +10,6 @@ import { bimDataById, bimDataFeats } from './data-layers.js';
 import { paint } from './terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 
-
   /* ================= __acad3dV173a: a data layer's graduated colours =================
      A data layer coloured by a number is classified by one of map/classify.js's methods into
      classes, each a colour of a ColorBrewer ramp (map/colour-ramps.js). The settings are kept

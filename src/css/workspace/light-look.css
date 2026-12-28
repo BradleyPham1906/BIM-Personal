@@ -1,10 +1,5 @@
 /* V394: the light look, finished (js/engine/ui/light-look.js). What was still dark, or pale words on white, in the panels, the bottom line,
    the small menus and the full screen's strips. The two dark colours of before are unchanged; every rule here is the light look's alone. */
-.a3d-cb.a3d-clight{display:inline-flex;align-items:center;justify-content:center;width:36px;padding:0}
-.a3d-clight svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
-.a3d-clight .half{fill:currentColor;stroke:none}
-@media (pointer:coarse){.a3d-cb.a3d-clight{width:44px}}
-@media (max-width:759px),(max-height:500px){.a3d-cb.a3d-clight{display:none}}   /* in the Menu there: Light look */
 body.light-theme{--lk-ink:var(--n-ink);--lk-dim:var(--n-dim);--lk-line:var(--n-line);--lk-hov:var(--n-3);--lk-on:var(--m-soft)}
 /* the left panel */
 body.light-theme :is(.a3d-palhd2,.a3d-palhd){color:var(--lk-ink);border-color:var(--lk-line)}

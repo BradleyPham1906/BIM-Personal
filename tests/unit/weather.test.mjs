@@ -74,10 +74,11 @@ test('weather requests, samples, cache timing and source order are stable', () =
   assert.equal(archived.stepHours, 1);
 });
 
-function weatherHarness(fetchImpl, confirmImpl) {
+/* the question the app asks before anything is sent (its own since V417): h.asked counts them, h.answer(k) presses a button */
+function weatherHarness(fetchImpl) {
   const globals = {
     fetch: globalThis.fetch,
-    confirm: globalThis.confirm,
+    createElement: globalThis.document.createElement,
     requestAnimationFrame: globalThis.requestAnimationFrame,
     cancelAnimationFrame: globalThis.cancelAnimationFrame,
     visibilityState: globalThis.document.visibilityState,
@@ -86,17 +87,19 @@ function weatherHarness(fetchImpl, confirmImpl) {
   const oldRv = Object.assign({}, E.A3D_RV);
   const frames = [];
   globalThis.fetch = fetchImpl;
-  globalThis.confirm = confirmImpl;
+  const h = { asked: 0, frames };
+  globalThis.document.createElement = () => { h.asked++; return {
+    style: {}, setAttribute() {}, querySelector: () => ({ textContent: '', focus() {} }), querySelectorAll: () => [],
+    addEventListener(t, f) { if (t === 'click') h.answer = (k) => f({ target: { closest: () => ({ getAttribute: () => k }) } }); } }; };
   globalThis.requestAnimationFrame = (callback) => { frames.push(callback); return frames.length; };
   globalThis.cancelAnimationFrame = () => {};
   globalThis.document.visibilityState = 'visible';
   Object.assign(E.A3D_RV, { on: true, weather: null, weatherRaf: 0, weatherLast: 0,
     weatherFetch: false, weatherSource: '', weatherError: '' });
-  return {
-    frames,
+  return Object.assign(h, {
     restore() {
       globalThis.fetch = globals.fetch;
-      globalThis.confirm = globals.confirm;
+      globalThis.document.createElement = globals.createElement;
       globalThis.requestAnimationFrame = globals.requestAnimationFrame;
       globalThis.cancelAnimationFrame = globals.cancelAnimationFrame;
       if (globals.visibilityState === undefined) delete globalThis.document.visibilityState;
@@ -105,14 +108,16 @@ function weatherHarness(fetchImpl, confirmImpl) {
       Object.keys(E.A3D_RV).forEach((key) => { if (!(key in oldRv)) delete E.A3D_RV[key]; });
       Object.assign(E.A3D_RV, oldRv);
     },
-  };
+  });
 }
 
 test('declining weather consent leaves live weather off and sends no request', () => {
-  const h = weatherHarness(() => { throw new Error('fetch must not run'); }, () => false);
+  const h = weatherHarness(() => { throw new Error('fetch must not run'); });
   try {
     E.A3D.site = { sun: currentSun(-5) };
     assert.equal(E.bimRvProp('rvweather', '1'), false);
+    assert.equal(h.asked, 1);
+    h.answer('cancel');
     assert.equal(E.A3D.site.weatherConsent, undefined);
     assert.equal(E.A3D.site.liveWeather, undefined);
     assert.equal(h.frames.length, 0);
@@ -130,7 +135,7 @@ test('a studied past date uses and caches that day from the Open-Meteo archive',
     requests++;
     assert.match(url, /archive-api\.open-meteo\.com.*start_date=2026-01-15/);
     return { ok: true, status: 200, json: async () => response };
-  }, () => true);
+  });
   try {
     E.A3D.site = { sun: { lat: 40, lon: -75, tz: -5, date: '2026-01-15', time: '12:00' },
       weatherConsent: true, liveWeather: true };
@@ -169,18 +174,20 @@ test('live weather asks once per project, stores the response and shows its cred
     wind_direction_10m: [350, 30], wind_gusts_10m: [3, 5] },
     hourly: { time: [start, start + 3600], cloud_cover: [40, 80], cloud_cover_low: [20, 60],
       cloud_cover_mid: [0, 0], cloud_cover_high: [10, 10], snow_depth: [0, 0] } };
-  let confirms = 0, requests = 0;
+  let requests = 0;
   const h = weatherHarness(async (url) => {
     requests++;
     assert.match(url, /forecast_minutely_15=96/);
     return { ok: true, status: 200, json: async () => response };
-  }, () => { confirms++; return true; });
+  });
   try {
     E.A3D.site = { sun: currentSun(-5) };
-    assert.equal(E.bimRvProp('rvweather', '1'), true);
+    E.bimRvProp('rvweather', '1');
+    assert.equal(E.A3D.site.weatherConsent, undefined);
+    h.answer('yes');
     assert.equal(E.A3D.site.weatherConsent, true);
     assert.equal(E.A3D.site.liveWeather, true);
-    assert.equal(confirms, 1);
+    assert.equal(h.asked, 1);
     h.frames.shift()(1000);
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(requests, 1);
@@ -190,7 +197,7 @@ test('live weather asks once per project, stores the response and shows its cred
     assert.match(E.bimRvPropsHtml(), /Weather data by Open-Meteo\.com/);
     E.bimRvProp('rvweather', '0');
     E.bimRvProp('rvweather', '1');
-    assert.equal(confirms, 1);
+    assert.equal(h.asked, 1);
   } finally { h.restore(); }
 });
 
@@ -206,7 +213,7 @@ test('live weather waits while the page is hidden and honors Retry-After without
   const h = weatherHarness(async () => {
     requests++;
     return { ok: false, status: 429, headers: { get: () => '120' } };
-  }, () => true);
+  });
   try {
     E.A3D.site = { sun: currentSun(-5), weatherConsent: true, liveWeather: true,
       weather: { answer, fetchedAt: 0, source: 'open-meteo' } };

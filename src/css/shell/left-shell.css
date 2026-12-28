@@ -47,7 +47,7 @@ body.light-theme .a3d-lpwbtn:hover{background:rgba(0,0,0,.06);color:var(--n-ink)
 /* and the collapse beside it, white on the light theme's white header until now */
 body.light-theme .a3d-panelcollapse{color:var(--n-dim)}
 body.light-theme .a3d-panelcollapse:hover{background:rgba(0,0,0,.06);color:var(--n-ink)}
-@media(pointer:coarse){.a3d-lpwbtn{width:36px;height:36px}}
+@media(pointer:coarse){.a3d-lpwbtn,.a3d-panelcollapse{width:40px;height:40px}}
 .a3d-tabbody{display:flex;flex-direction:column;min-height:0;flex:1;min-width:242px}
 /* __acad3dV149: the shell on a phone and a tablet. body.a3d-tier-overlay: the panel is a drawer
    over the drawing (a tablet upright, a phone either way); body.a3d-tier-phone: and the rail is a
@@ -123,7 +123,8 @@ body.a3d-tier-overlay.a3d-mode:has(#a3d-right.open) .a3d-tpal{display:none}
 .a3d-tpal.min .a3d-tptools,.a3d-tpal.min .a3d-tpgrip,.a3d-tpal.min .a3d-tptoggle{display:none}
 .a3d-tpal.min .a3d-tpcur{display:grid}
 .a3d-tpal.drag{box-shadow:var(--e-window);transform:scale(1.03)}
-body.a3d-tier-overlay:not(.a3d-tier-phone) #a3d-toast{top:108px!important}
+body.a3d-tier-overlay:not(.a3d-tier-phone) #a3d-toast{top:calc(var(--a3d-top-h,52px) + 56px)!important}
+body.a3d-paper:not(.a3d-tier-phone):not(.a3d-cs) #a3d-toast{margin-top:36px}   /* V417: under the sheet's own tools */
 body.a3d-tier-overlay .a3d-touchlen{bottom:80px}
 body.light-theme .a3d-tpal{background:rgba(250,250,252,.8);border-color:rgba(0,0,0,.1);box-shadow:var(--e-menu)}
 body.light-theme .a3d-tpb,body.light-theme .a3d-tptoggle{color:var(--n-ink)}

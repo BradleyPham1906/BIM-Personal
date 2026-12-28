@@ -1,5 +1,6 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
+import { bimAskYes } from './ask.js';
 import { bimDocsOpen } from './guide-versions.js';
 import { bimTpHome, bimTpHomeAct } from '../site-tools/start-kinds-run.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -304,7 +305,7 @@ function bimHomeAct(el,s){
   if(a==='sort'){bimHomeSortSet(k);s.rebuild();return true;}
   if(a==='clearempty'){   /* __acad3dV349h */
     if(!window.__a3dDocs||!window.__a3dDocs.clearEmpty){a3dToast('The project list is still loading; try again in a moment');return true;}
-    if(window.confirm('Remove up to '+k+' empty project'+(k==='1'?'':'s')+' from this browser?\n\nOnly closed projects with nothing in them go. Any project with work in it is kept. This cannot be undone.'))window.__a3dDocs.clearEmpty();
+    bimAskYes('Remove up to '+k+' empty project'+(k==='1'?'':'s')+' from this browser?','Only closed projects with nothing in them go. Any project with work in it is kept. This cannot be undone.','Remove',function(){window.__a3dDocs.clearEmpty();});
     return true;
   }
   if(a==='save'){if(!window.__a3dRunCmd||!window.__a3dRunCmd('saveJson'))a3dToast('Saving is still loading; try again in a moment');return true;}

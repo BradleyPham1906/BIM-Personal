@@ -16,7 +16,6 @@ import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 
-
   /* ================= __acad3dV180: Interiors I2 on the live model =================
      docs/work-orders/v180/SPEC.md, WO-07. A furniture or fixture model (an asset of the library, category Furniture or
      Fixtures) has a body: its footprint, the box of its own vertices in the frame it faces. It has a clearance zone when

@@ -2,6 +2,7 @@ import { A3D, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
+import { bimAskYes } from '../ui/ask.js';
 import { bimWithPlotPass } from '../layers/plot-by-layers.js';
 import { A3D_PLOT, bimLayerShown } from '../layers/layer-rules.js';
 import { bimUnSched } from '../properties/units-amounts.js';
@@ -87,8 +88,7 @@ import { refreshBrowser } from './presentation-panel.js';
   function bimConfirmDeleteSheet(id){
     var sh=bimSheetById(id);
     if(!sh)return false;
-    if(!window.confirm('Delete sheet "'+bimSheetLabel(sh)+'"? Undo (Ctrl+Z) brings it back.'))return false;
-    return bimDeleteSheet(id);
+    return bimAskYes('Delete sheet "'+bimSheetLabel(sh)+'"?','Undo (Ctrl+Z) brings it back.','Delete',function(){bimDeleteSheet(id);});
   }
   function bimSheetById(id){
     var i;for(i=0;i<A3D.sheets.length;i++)if(A3D.sheets[i].id===id)return A3D.sheets[i];
@@ -301,7 +301,12 @@ import { refreshBrowser } from './presentation-panel.js';
   function bimDrawScheduleViewport(ctx,vp,x,y,w,h){
     var def=SCHEDULE_DEFS[vp.refId];
     ctx.fillStyle='#ffffff';ctx.fillRect(x,y,w,h);
-    if(!def)return;
+    if(!def){   /* __acad3dV417: a kind of schedule no longer kept: it says so, and what to do */
+      ctx.strokeStyle='#999';ctx.lineWidth=0.5;ctx.strokeRect(x+0.5,y+0.5,w-1,h-1);
+      ctx.fillStyle='#555';ctx.font='10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+      ctx.fillText(bimScCut('This schedule is no longer kept: delete it, or place another',w-12,function(t){return ctx.measureText(t).width;}),x+6,y+Math.min(14,h/2));
+      return;
+    }
     var rows=[];
     try{rows=def.build();}catch(eB){rows=[];}
     def=bimUnSched(def.cols,rows);rows=def.rows;   /* __acad3dV410 */

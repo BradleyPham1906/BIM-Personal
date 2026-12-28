@@ -21,7 +21,6 @@ import { saveSoon } from '../core/objects-save.js';
 import { bimUsageById, bimUsageTarget, bimUsages } from '../bim/usages-live-areas.js';
 import { bimCsClean } from '../ui/clean-screen.js';
 
-
 /* clear-drawing.js -- V384 (docs/work-orders/v384/SPEC.md): what makes the design read among its neighbours. Its uses' colours, the
    streets quiet over a map, and what was just made brought into view. */
 var BIM_CD={mass:'#9fb7d6',street:0.38,small:0.3};

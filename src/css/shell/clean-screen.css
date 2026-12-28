@@ -79,10 +79,9 @@ body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone) #a3d-flip{display:none}
 body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{left:auto!important;right:calc(var(--right-w,0px) + var(--tb-w,0px) + 12px)}
 body.a3d-tier-overlay.a3d-cs:has(#a3d-right.open) .a3d-navbar{display:none}
 @media (max-height:560px){body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button:not(.a3d-navcs){display:none}}   /* a phone on its side: 2D or 3D, and Display with the rest */
-body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar:not(:has(button.on)){display:none}
 body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:90px;left:12px}
-#a3d-cnote{position:absolute;z-index:27;left:50%;bottom:90px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.35 var(--font);box-shadow:var(--e-menu)}
-#a3d-cnote button{flex:0 0 auto;height:32px;padding:0 12px;border:0;border-radius:var(--r-button);background:var(--cs-on);color:var(--n-white);font:inherit;font-weight:var(--w-head);cursor:pointer}
+#a3d-cnote{position:absolute;pointer-events:none;z-index:27;left:50%;bottom:90px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.35 var(--font);box-shadow:var(--e-menu)}
+#a3d-cnote button{pointer-events:auto;flex:0 0 auto;height:32px;padding:0 12px;border:0;border-radius:var(--r-button);background:var(--cs-on);color:var(--n-white);font:inherit;font-weight:var(--w-head);cursor:pointer}
 
 body.a3d-cs #acad3d .a3d-body{position:relative}
 
@@ -123,7 +122,13 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
   #a3d-cmenu section button,.a3d-clist button,#a3d-cmenu select{min-height:44px;font-size:var(--t-head)}
   #a3d-cmenu select{font-size:var(--t-touch)}
   .a3d-castep{min-height:44px}
+  /* V417: the line at the foot, a finger high too */
+  body.a3d-cs{--cs-foot:44px}
+  @media (max-height:360px){body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button{height:40px}}   /* a short phone on its side: the two view buttons clear of that line */
+  body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-statusbar{height:44px}
+  body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar :is(.a3d-stbtn,#a3d-cunit,.a3d-stlvl select){min-width:40px;min-height:40px;box-sizing:border-box}
 }
+@media (max-width:560px){body.a3d-cs:not(.a3d-cs-app) #a3d-sthint{display:none}}   /* V417: no room for a sentence: a cut-off letter of it stood there */
 @media (max-width:759px),(max-height:500px){
   .a3d-cname{max-width:none;flex:1 1 0;padding:0 6px}
   .a3d-csp{display:none}

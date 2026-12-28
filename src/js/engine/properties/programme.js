@@ -10,7 +10,6 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimRtUnit } from '../bim/room-table-run.js';
 
-
   /* ================= __acad3dV179: the Programme in Properties =================
      docs/work-orders/v179/SPEC.md part 1 and WO-10. With nothing selected, Properties' Project tab holds the active
      building's programme: each use, how many, the area range and why; under it the relations between uses. Each line

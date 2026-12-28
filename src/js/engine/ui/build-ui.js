@@ -32,6 +32,7 @@ import { bimRebuildWall, bimSetGraphicsOverride, bimSetMaterial } from '../bim/t
 import { bimClrPropChange, bimClrPropClick } from '../bim/interiors-clearance-model.js';
 import { bimSetRoomField } from '../bim/room-colour-fill.js';
 import { bimOpenProjectFileObj } from '../io/project-file.js';
+import { bimAskYes } from './ask.js';
 import { bimBuildColumnGeometry, bimRebuildColumn } from '../bim/columns-openings.js';
 import { bimRebuildFloor } from '../bim/ceiling-floor-profile.js';
 import { bimRebuildRoof } from '../bim/roofs.js';
@@ -408,9 +409,9 @@ import { size } from './canvas-size.js';
       if((b=cl('[data-a3dbfamdel]'))){
         ev.stopPropagation();
         var fid=b.getAttribute('data-a3dbfamdel'),fam=bimFamilyLibraryGet(fid);
-        if(fam&&confirm('Remove "'+fam.name+'" from the Family Library? Placed instances are unaffected.')){
+        if(fam)bimAskYes('Remove "'+fam.name+'" from the Family Library?','Placed instances are unaffected.','Remove',function(){
           bimFamilyLibraryRemove(fid);refreshBrowser();a3dToast('Removed from Family Library');
-        }
+        });
         return;
       }
       if((b=cl('[data-lladd]'))){bimLlPress(b.getAttribute('data-lladd'),b);return;}   /* __acad3dV406 */

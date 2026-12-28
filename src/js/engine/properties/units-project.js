@@ -68,7 +68,24 @@ function bimUnHint(ev){
 document.addEventListener('input',bimUnHint,true);
 document.addEventListener('change',bimUnHint,true);
 document.addEventListener('focusout',bimUnHint,true);
-document.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key==='Escape')bimUnHint(ev);},true);
+document.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key==='Escape')bimUnHint(ev);else bimUnArrow(ev);},true);
+/* __acad3dV417: the arrows step a length again, as they did in a field of numbers: an inch, or a hundredth of a metre (10 mm); with Shift a
+   foot, or a tenth. What is typed so waits for Enter or the next field, as anything typed there does */
+function bimUnStep(m,up,big){
+  var s=bimUnFeet()?(big?0.3048:0.0254):(big?0.1:0.01),n=m/s;
+  return Math.round((up?Math.floor(n+1e-6)+1:Math.ceil(n-1e-6)-1)*s*1e6)/1e6;
+}
+function bimUnArrow(ev){
+  var i=ev.target,v,up=ev.key==='ArrowUp';
+  if(!up&&ev.key!=='ArrowDown'||ev.altKey||ev.ctrlKey||ev.metaKey||!i||!i.getAttribute||i.getAttribute('data-unlen')!=='1'||i.readOnly||i.disabled)return;
+  v=bimUnGet(i);
+  if(!isFinite(v))return;
+  v=bimUnStep(v,up,ev.shiftKey);
+  if(v<0&&!/^\s*-/.test(i.value)&&up===false&&bimUnGet(i)>=0)v=0;   /* a size does not go under nothing; one below zero already may */
+  i.value=bimDispLen(v);i.setAttribute('data-unm',v);
+  ev.preventDefault();ev.stopPropagation();
+  i.dispatchEvent(new Event('input',{bubbles:true}));
+}
 /* ---- the project and the sister apps ---- */
 function bimUnRaw(){
   try{return localStorage.getItem('cc-units');}

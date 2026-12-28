@@ -34,10 +34,12 @@ for (const [name, view, out] of [['grid-3d', 'v:iso', 3], ['grid-plan', 'v:top',
   const m = await mass(p, { view, out }); await sel(p, [m.id]); await w(500);   /* Properties opens over the drawing's right side: a point under it is the panel's, not the building's */
   const free = await p.evaluate((L) => L.map((q) => (document.elementFromPoint(q[0], q[1]) || {}).id === 'a3d-canvas'), m.on), on = m.on.filter((_, i) => free[i]), pts = on.filter((_, i) => i % Math.ceil(on.length / 45) === 0), hy = (v) => v.map((q) => +(q[1] - v[0][1]).toFixed(4)).join();
   let handle = 0, tilt = 0, still = 0; const stuck = [];
+  const far = name === 'grid-close' ? 45 : 12;   /* V417: close up, a slide of less than half a grid square rightly stays on its square */
   for (const q of pts) {
     await sel(p, [m.id]); await p.mouse.move(q[0] - 2, q[1]); await p.mouse.move(q[0], q[1]);
-    if (await p.evaluate(() => { const k = window.__a3dGizmoHover().key; return k && !/^side/.test(k); })) handle++;   /* V393: the arrow of a side stands on that side */
-    const a = await verts(p, m.id); await p.mouse.down(); for (let k = 1; k <= 3; k++) await p.mouse.move(q[0] + 12 * k, q[1] - 4 * k); await p.mouse.up(); const b = await verts(p, m.id);
+    const key = await p.evaluate(() => window.__a3dGizmoHover().key || ''); if (/^side/.test(key)) continue;   /* V393: the arrow of a side stands on that side, and moves that side alone */
+    if (key) handle++;
+    const a = await verts(p, m.id); await p.mouse.down(); for (let k = 1; k <= 3; k++) await p.mouse.move(q[0] + far * k, q[1] - far / 3 * k); await p.mouse.up(); const b = await verts(p, m.id);
     if (hy(a) !== hy(b) || !near(a[0][1], b[0][1])) tilt++; if (near(a[0][0], b[0][0]) && near(a[0][2], b[0][2])) { still++; stuck.push([Math.round(q[0]), Math.round(q[1]), await p.evaluate(() => [...document.querySelectorAll('[class*="toast"],[id*="toast"]')].map((e) => e.textContent).join())]); } else await p.keyboard.press('Control+z');
   }
   await shot(name); ok(pts.length >= 30, 'enough points of the building tried', pts.length); ok(handle === 0, 'no handle answers on the building, but the arrow of a side', handle); ok(tilt === 0, 'no drag tilts or lifts it', tilt); ok(still === 0, 'and each one slides it', stuck);

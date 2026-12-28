@@ -2,7 +2,6 @@ import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimIdbGet, bimIdbPut, bimIdbPutMany } from '../core/idb-store.js';
 
-
   /* ================= __acad3dV174a: a board's images, kept once =================
      docs/research/research-presentation-boards.md, D4, and app-code-audit.md 6. The undo stack copies the whole
      project 50 times, so an image is never inline in a board: an element keeps its hash ('h' and 16 hex digits),

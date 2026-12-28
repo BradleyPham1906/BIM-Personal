@@ -18,9 +18,9 @@ const grip = async (p) => { const b = await box(p, '#a3d-ctools .a3d-cgrip'); re
 const said = (p, t) => p.evaluate((x) => (window.__tl || []).some((s) => (s.t || s.text || String(s)).includes(x)), t);
 
 part('views', async (p, ok, shot) => {
-  p.on('dialog', (d) => d.accept('Corner')); await toasts(p); await town(p, [[0, 0, 24, 16, 12], [40, 6, 14, 14, 6]]); await menu(p, 'Presentation'); let R = await rows(p), src = R[0][0];
+  await toasts(p); await town(p, [[0, 0, 24, 16, 12], [40, 6, 14, 14, 6]]); await menu(p, 'Presentation'); let R = await rows(p), src = R[0][0];
   ok(/^plan:/.test(src) && R.filter((r) => /^elevation:/.test(r[0])).length === 4, 'the views are listed: plans and four elevations', R);
-  await p.locator('#a3d-leftpanel [data-vd="save"]').click(); await w(500); R = await rows(p); const v3 = (R.find((r) => /^view:/.test(r[0])) || [])[0]; ok(!!v3, 'the view on the screen is saved into the list', R);
+  await p.locator('#a3d-leftpanel [data-vd="save"]').click(); await w(300); await p.locator('#a3d-filedlg input').fill('Corner'); await p.keyboard.press('Enter'); await w(500); R = await rows(p); const v3 = (R.find((r) => /^view:/.test(r[0])) || [])[0]; ok(!!v3, 'the view on the screen is saved into the list', R);
   /* no sheet is open: let go over the drawing for a new one */
   await drag(p, src, [800, 450], async () => { ok(/new sheet/.test(await p.locator('.a3d-vdghost').innerText()), 'dragged with no sheet open, it says it makes one'); }); let s = await L(p), M = await maps(p); ok(s.on && M.length === 1 && M[0].src === src && M[0].den > 1, 'a new sheet opens with the plan on it', { s, M }); await shot('first');
   /* the last seen at an edge: kept whole on the page */

@@ -10,6 +10,7 @@ import { bimDsSolids } from '../analysis/design-solids.js';
 import { A3D_ANIM, bimAnimLive } from '../site-analysis/motion.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_RV } from '../render/rendered-view.js';
+import { bimStuZoneSoon } from '../map/site-setup.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
 import { bimLevelAreas, bimLevelById } from '../views/schedules.js';
@@ -22,7 +23,9 @@ import { bimLkInk } from '../ui/light-look.js';
      elevation) and the model's own plan footprint is cut out of the result, so a building never
      shades its own roof in plan. Floors lying on the ground (top within 0.5 m) neither cast nor
      hide shadows: a shadow falling across a ground slab is drawn on it, as if at ground level.
-     Only the ground receives shadows -- not roofs, walls or other buildings -- and only in plan. */
+     Only the ground receives shadows -- not roofs, walls or other buildings.
+     __acad3dV417: in 3D too, while the eye is above the ground: what is cut out there is each solid as it is seen, since the
+     drawing the shadows are on lies over the solids. Not through a section, where a cut building would still cast whole. */
   function bimSunVector(sun){
     var a=(sun.azimuth+bimTrueNorthDeg())*Math.PI/180,e=sun.elevation*Math.PI/180;
     return [Math.cos(e)*Math.sin(a),Math.sin(e),-Math.cos(e)*Math.cos(a)];
@@ -47,38 +50,58 @@ import { bimLkInk } from '../ui/light-look.js';
   function bimShadowPoint(p,s,g){var h=Math.max(0,p[1]-g);return [p[0]-s[0]*h/s[1],p[2]-s[2]*h/s[1]];}
   /* Every face of every caster, projected by proj, filled as ONE nonzero path of triangles all
      wound the same way on screen, so overlapping faces union instead of cancelling. */
+  /* __acad3dV417: a triangle with a corner behind the eye, cut where it passes the near plane: its corners on screen, or null */
+  function bimShadowNear(T,V,W,H){
+    var out=[],i,p,q,a,b,t;
+    function far(r){return -((r[0]-V.eye[0])*V.d[0]+(r[1]-V.eye[1])*V.d[1]+(r[2]-V.eye[2])*V.d[2])-0.5;}
+    for(i=0;i<3;i++){
+      p=T[i];q=T[(i+1)%3];a=far(p);b=far(q);
+      if(a>=0)out.push(p);
+      if((a>=0)!==(b>=0)){t=a/(a-b);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1]),p[2]+t*(q[2]-p[2])]);}
+    }
+    return out.length<3?null:out.map(function(r){return toScreen(r,V,W,H);});
+  }
   function bimFillProjected(c,list,proj,V,W,H,g){
-    var n=0,i,j,k,it,sp,f,a,b,d,cr,pp;
+    var n=0,i,j,k,it,sp,f,a,b,d,cr,pp,w3,Q;
+    function tri(a,b,d){
+      cr=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);
+      if(Math.abs(cr)<1e-9)return;
+      c.moveTo(a[0],a[1]);
+      if(cr>0){c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);}else{c.lineTo(d[0],d[1]);c.lineTo(b[0],b[1]);}
+      c.closePath();n++;
+    }
     c.beginPath();
     for(i=0;i<list.length;i++){
-      it=list[i];sp=[];
-      for(k=0;k<it.w.length;k++){pp=proj(it.w[k]);sp.push(toScreen([pp[0],g,pp[1]],V,W,H));}
+      it=list[i];sp=[];w3=[];
+      for(k=0;k<it.w.length;k++){pp=proj(it.w[k]);pp=pp.length>2?pp:[pp[0],g,pp[1]];w3.push(pp);sp.push(toScreen(pp,V,W,H));}
       for(k=0;k<it.f.length;k++){
         f=it.f[k];
         if(!f||f.length<3)continue;
         for(j=1;j+1<f.length;j++){
           a=sp[f[0]];b=sp[f[j]];d=sp[f[j+1]];
           if(!a||!b||!d)continue;
-          cr=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);
-          if(Math.abs(cr)<1e-9)continue;
-          c.moveTo(a[0],a[1]);
-          if(cr>0){c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);}else{c.lineTo(d[0],d[1]);c.lineTo(b[0],b[1]);}
-          c.closePath();n++;
+          if(!A3D.flat&&(a[2]<=0.5||b[2]<=0.5||d[2]<=0.5)){   /* __acad3dV417: toScreen holds what is behind the eye at 0.5 m */
+            Q=bimShadowNear([w3[f[0]],w3[f[j]],w3[f[j+1]]],V,W,H);
+            if(Q){tri(Q[0],Q[1],Q[2]);if(Q[3])tri(Q[0],Q[2],Q[3]);}
+          }else tri(a,b,d);
         }
       }
     }
     c.fill('nonzero');
     return n;
   }
+  /* __acad3dV417: a view shadows are drawn in: a plan, or 3D from above the ground; not an elevation, which looks along it */
+  function bimShadowView(){return bimCameraIsPlan()||(!A3D.section&&A3D.cam.pitch>0.1);}
   function drawSunShadows(ctx,V,W,H){
     A3D.lastShadows=null;
     var own=A3D.pic&&A3D.pic.sun;   /* __acad3dV367: a picture's own moment */
-    if((!A3D.showSun&&!own)||!bimCameraIsPlan()||A3D_RV.drew)return;   /* __acad3dV119; __acad3dV194: the rendered view casts its own */
+    if((!A3D.showSun&&!own)||!bimShadowView()||A3D_RV.drew)return;   /* __acad3dV119; __acad3dV194: the rendered view casts its own */
     var sun=own||bimSunNow();
     if(sun.missing){A3D.lastShadows={missing:sun.missing};return;}
     if(!(sun.elevation>0)){A3D.lastShadows={night:true,elevation:sun.elevation,azimuth:sun.azimuth};return;}
     try{
-      var s=bimSunVector(sun),g=bimShadowGround(),list=bimShadowCasters(g),cv=ctx.canvas,n;
+      var s=bimSunVector(sun),g=bimShadowGround(),list=bimShadowCasters(g),cv=ctx.canvas,n,plan=bimCameraIsPlan();
+      if(!plan&&V.eye[1]<=g)return;
       var oc=A3D.shadowCanvas||(A3D.shadowCanvas=document.createElement('canvas'));
       if(oc.width!==cv.width)oc.width=cv.width;
       if(oc.height!==cv.height)oc.height=cv.height;
@@ -88,7 +111,7 @@ import { bimLkInk } from '../ui/light-look.js';
       c2.globalCompositeOperation='source-over';c2.fillStyle='#000000';
       n=bimFillProjected(c2,list,function(p){return bimShadowPoint(p,s,g);},V,W,H,g);
       c2.globalCompositeOperation='destination-out';
-      bimFillProjected(c2,list,function(p){return [p[0],p[2]];},V,W,H,g);
+      bimFillProjected(c2,list,plan?function(p){return [p[0],p[2]];}:function(p){return [p[0],Math.max(g,p[1]),p[2]];},V,W,H,g);
       c2.globalCompositeOperation='source-over';
       ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=0.32;ctx.drawImage(oc,0,0);ctx.restore();
       A3D.lastShadows={elevation:sun.elevation,azimuth:sun.azimuth,vector:s,ground:g,casters:list.length,triangles:n};
@@ -165,8 +188,9 @@ import { bimLkInk } from '../ui/light-look.js';
     paint();
     if(!A3D.showSun){a3dToast('Sun study off');return false;}
     var sun=bimSunNow(),st=sun.settings;
+    if(sun.missing&&bimStuZoneSoon()){a3dToast('Sun study on: finding the site\'s time zone');return true;}   /* __acad3dV417 */
     if(sun.missing)a3dToast('Sun study: set the site '+sun.missing.join(', ')+' in Properties, with nothing selected (Site: Location)');
-    else if(!bimCameraIsPlan())a3dToast('Sun study on: shadows and the sun path are drawn in plan');   /* __acad3dV119 */
+    else if(!bimShadowView())a3dToast('Sun study on: shadows are drawn in plan, and in 3D from above the ground');   /* __acad3dV119 */
     else if(!(sun.elevation>0))a3dToast('Sun study: the sun is below the horizon at '+st.time+' on '+st.date);
     else a3dToast('Sun study: '+st.time+' on '+st.date+', altitude '+sun.elevation.toFixed(1)+', azimuth '+sun.azimuth.toFixed(1)+' deg (NOAA)');
     return true;

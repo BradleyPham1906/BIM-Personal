@@ -13,7 +13,6 @@ import { A3D_DATA, bimDataById, bimDataList } from '../map/data-layers.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 
-
   /* ================= __acad3dV173c: Layers, listed by drawing order, source or selection =================
      ArcGIS Pro's Contents pane lists one map's layers by drawing order, by data source and by
      selection; the rail's Layers tab does the same over the app's own stores (the owner's D1). The

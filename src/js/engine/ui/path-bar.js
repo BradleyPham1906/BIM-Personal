@@ -211,7 +211,9 @@ function bimPbPlace(){
   c.style.maxHeight=Math.round(Math.max(120,Math.min(window.innerHeight*0.7,window.innerHeight-top-8)))+'px';
 }
 function bimPbOpen(k){
-  var P=A3D_PA,c=document.getElementById('a3d-pacard'),t=k&&bimPbAt(k),r,w,had,fresh=P.open!==k;
+  var P=A3D_PA,c,t,r,w,had,fresh=P.open!==k;
+  if(k&&fresh)bimCsPick(k);   /* __acad3dV417: the step whose card opens is the step in use: a mass drawn left Site marked beside Mass */
+  c=document.getElementById('a3d-pacard');t=k&&bimPbAt(k);
   if(!t){
     if(!c)return false;
     P.more='';had=c.contains(document.activeElement);

@@ -607,7 +607,7 @@
     else if(a==='del'){
       var card=st.closest('.st-card'), nmEl=card?card.querySelector('.st-name'):null;
       var nm=st.getAttribute('data-name')||(nmEl?nmEl.textContent:'this project');   /* __acad3dV349g: Home's rows carry the name */
-      if(window.confirm('Delete "'+nm+'" from this browser? This cannot be undone.')) docAct('remove',id);
+      if(window.__a3dAsk) window.__a3dAsk('Delete "'+nm+'" from this browser?','This cannot be undone.','Delete',function(){docAct('remove',id);});   /* __acad3dV417 */
     }
     else if(a==='doc'&&docAct('activate',id)) hideStart();
   });

@@ -36,6 +36,7 @@ saved-view mark is the record's; and the Project Browser marks that view's row a
 # read through window.__a3dMaterialCards() (window.__WB_MATERIAL_CARDS is gone).
 import asyncio, pathlib, sys
 from playwright.async_api import async_playwright
+from helpers.asks import answer_asks   # V417: the app asks in its own box
 
 HTML = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else \
     pathlib.Path(__file__).resolve().parents[2] / 'canvas_v10.html'
@@ -103,6 +104,7 @@ async def drive(ck):
         errs = []
         page.on('pageerror', lambda e: errs.append(str(e)[:160]))
         page.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
+        await answer_asks(page, lambda m: True)
         ev = page.evaluate
 
         async def safe(js, arg=None):
@@ -355,7 +357,7 @@ async def drive(ck):
         await consistent('back in 3D')
         await click_sel('#a3d-leftpanel [data-a3dbplan]')
         await draw_section()
-        await safe("()=>{window.prompt=function(){return 'Cut A';};}")
+        await safe("()=>{window.__askName='Cut A';}")
         await click_sel('#a3d-viewsave')
         x5 = await view()
         ck(x5 and x5['kind'] == 'saved' and x5['hud'] == 'Cut A' and x5['section'],
@@ -453,7 +455,7 @@ async def drive(ck):
            'the status bar\'s level switches the plan with it, and the HUD names it (%s)' % l2)
         await consistent('after the status bar level')
         await click_sel('#a3d-leftpanel [data-a3dbview3d]')
-        await safe("()=>{window.prompt=function(){return 'Walk';};}")
+        await safe("()=>{window.__askName='Walk';}")
         await click_sel('#a3d-viewsave')
         w1 = await view()
         ck(w1 and w1['kind'] == 'saved' and w1['hud'] == 'Walk', '+View in 3D saves the view, and it is the open one (%s)' % w1)
@@ -465,7 +467,7 @@ async def drive(ck):
         ck(w2 and w2['kind'] == '3d' and w2['hud'] == '3D View' and (w2['yaw'], w2['pitch'], w2['dist']) == cam_before,
            'deleting it while it is open leaves the 3D view it shows, named so, and moves nothing (%s)' % w2)
         await consistent('after deleting the open saved view')
-        await safe("()=>{window.prompt=function(){return 'Temp';};}")
+        await safe("()=>{window.__askName='Temp';}")
         await click_sel('#a3d-viewsave')
         nw0 = len((await safe("()=>window.__a3dState().objs")) or [])
         await safe("()=>window.__a3dWall([[10,0],[14,0]],0.3,3,'center',false)")   # a model change made in 'Temp'
@@ -481,7 +483,7 @@ async def drive(ck):
            'stays open with no saved view marked (%s, %s)' % (u1, u2))
         await consistent('after a redo in the plan')
         await click_sel('#a3d-leftpanel [data-a3dbview3d]')
-        await safe("()=>{window.prompt=function(){return 'Gone';};}")
+        await safe("()=>{window.__askName='Gone';}")
         await click_sel('#a3d-viewsave')
         g1 = await view()
         await key('Control+z')
@@ -494,7 +496,7 @@ async def drive(ck):
 
         # the view the camera shows, whichever kind: an elevation, a plan, a section
         await click_sel('#a3d-leftpanel [data-a3dbviewpreset="right"]')
-        await safe("()=>{window.prompt=function(){return 'Side';};}")
+        await safe("()=>{window.__askName='Side';}")
         await click_sel('#a3d-viewsave')
         r1 = await view()
         await click_sel('#a3d-leftpanel [data-a3dbviewdel="%s"]' % (r1 and r1['id']))
@@ -503,7 +505,7 @@ async def drive(ck):
            'a saved elevation deleted while open leaves the Right Elevation it shows (%s -> %s)' % (r1 and r1['hud'], r2 and r2['hud']))
         await consistent('after deleting an open saved elevation')
         await click_sel('#a3d-leftpanel [data-a3dbplan]')
-        await safe("()=>{window.prompt=function(){return 'Plan B';};}")
+        await safe("()=>{window.__askName='Plan B';}")
         await click_sel('#a3d-viewsave')
         r3 = await view()
         await key('Control+z')
@@ -524,7 +526,7 @@ async def drive(ck):
         await consistent('after leaving that section')
 
         # the saved-views list's Go (hidden since V84, still in the page) and the hook both open through the record
-        await safe("()=>{window.prompt=function(){return 'Kept';};}")
+        await safe("()=>{window.__askName='Kept';}")
         await click_sel('#a3d-viewsave')
         kept = (await view() or {}).get('id')
         await click_sel('#a3d-leftpanel [data-a3dbplan]')
@@ -582,8 +584,8 @@ async def drive(ck):
         await palette_run('SUNSTUDY')
         await palette_run('SUNSTUDY')
         toast = await safe("()=>{var t=document.getElementById('a3d-toast');return t?t.textContent:null;}")
-        ck(toast == 'Sun study on: shadows and the sun path are drawn in plan',
-           'turned on in the elevation, the sun study says it is drawn in plan (%r)' % toast)
+        ck(toast == 'Sun study on: shadows are drawn in plan, and in 3D from above the ground',   # AMENDED FOR V417
+           'turned on in the elevation, the sun study says where it is drawn (%r)' % toast)
         await consistent('in the Right Elevation')
 
         # -------------------------------------------------------------------------------------------

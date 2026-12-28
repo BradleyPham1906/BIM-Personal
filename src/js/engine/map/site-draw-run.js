@@ -20,7 +20,6 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
 import { closeDlg } from '../ui/touch-input.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
-
 /* site-draw-run.js -- V386 (docs/work-orders/v386/SPEC.md): a lot drawn on the map. The drawing is the app's own tool (A3D.sk, 'lot'), so
    snaps, typed lengths and the last point back are the ones there are; the card is the lots' own (site-lots-run.js), so what follows a
    lot found by its address follows this one. Where the City's zoning is known it is asked for while the corners are pressed. */

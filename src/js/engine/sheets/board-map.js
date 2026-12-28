@@ -20,7 +20,6 @@ import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
 import { bimLprVpTitle } from './layout-print.js';
 import { bimVd3d } from './views-panel.js';
 
-
   /* ================= __acad3dV174d: map frames on a board, and their surround =================
      docs/research/research-presentation-boards.md, 4.6, 5.5 (D15 to D18). A map frame is a board object that shows a
      plan, an elevation or a saved view of the model at a scale, drawn by the sheets' viewport machinery
@@ -62,7 +61,6 @@ import { bimVd3d } from './views-panel.js';
     return {den:bimBmapNiceDen(Math.max(1,1000*k*cam.dist/(1.2*H))),
       px:Math.round((d[0]*V.r[0]+d[1]*V.r[1]+d[2]*V.r[2])*1000)/1000,py:Math.round((d[0]*V.u[0]+d[1]*V.u[1]+d[2]*V.u[2])*1000)/1000};
   }
-  function bimBmapFitDen(n){return bimBmapFit(n).den;}
   /* the frame's picture, as a data URL, drawn when the model, the frame or the basemap's tiles have changed */
   function bimBmapHash(h,s){var i;for(i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;return ((h<<5)-h+124)|0;}
   function bimBmapUrl(n,bid){

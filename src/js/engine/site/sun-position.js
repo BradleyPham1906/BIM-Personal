@@ -5,6 +5,7 @@ import { bimSzKeep } from './site-zone.js';
 import { bimPropRow, bimPropText } from '../properties/palette.js';
 import { A3D_ANIM, bimAnimLive } from '../site-analysis/motion.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { bimStuZoneSoon } from '../map/site-setup.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 
@@ -191,7 +192,7 @@ import { saveSoon } from '../core/objects-save.js';
     if(nv===null)delete A3D.site.sun[field];else A3D.site.sun[field]=nv;
     if(field==='tz')delete A3D.site.sun.tzAuto;   /* __acad3dV171d: the owner's own offset, which the climate keeps */
     refreshProps();paint();saveSoon();
-    a3dToast('Sun: '+bimSunText(bimSunNow(true)));
+    if(!((field==='lat'||field==='lon')&&bimStuZoneSoon()))a3dToast('Sun: '+bimSunText(bimSunNow(true)));
     return true;
   }
 export {

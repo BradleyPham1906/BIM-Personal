@@ -17,7 +17,6 @@ import {
   A3D_BDE, bimBdeCommit, bimBdeFigBox, bimBdeMoveFig, bimBdePickable, bimBdeSel, bimBdeWork
 } from './board-design-edit.js';
 
-
   /* ================= __acad3dV174b, __acad3dV174c: a board's arranging tools and its page =================
      Align, distribute and tidy the selection (board-arrange.js); a layer's stack on this board; the board's page from
      the gallery (page-sizes.js) and its ISO 5457 frame and ISO 7200 title block, or a US title strip. Each change is

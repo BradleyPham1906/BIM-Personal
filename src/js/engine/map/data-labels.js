@@ -8,7 +8,6 @@ import { bimCakeLift } from './layer-cake.js';
 import { bimDataFeats, bimDataList } from './data-layers.js';
 import { bimDataModel } from './find-open-data.js';
 
-
   /* ================= __acad3dV173b: a data layer's labels =================
      A label is one field, or a template of fields and words such as {NAME} ({AREA} m2) (the owner's
      D12). An area is labelled at its pole of inaccessibility, the inside point furthest from every

@@ -7,7 +7,6 @@ import { A3D_CTX } from './site-context.js';
 import { bimCogRead, bimDatumShift, bimGeoidAt, bimGeoidFetch, bimProjectDatum } from './cog-datum.js';
 import { bimUtmFwd, bimUtmInv, bimUtmZone } from './cityjson.js';
 
-
   /* ===== __acad3dV202c: the surface model (docs/work-orders/v202/SPEC.md, part C) =====
      GEM-15's 15 m DSM (with its 5th, 50th, 95th percentiles and spread) and DTM, levelled to the local ground,
      and the heights of buildings and trees from them where nothing better gives one. */

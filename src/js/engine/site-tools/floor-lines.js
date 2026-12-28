@@ -4,7 +4,6 @@ import { toScreen } from '../io/import-entry.js';
 import { bimMassFtf, bimUsageById } from '../bim/usages-live-areas.js';
 import { bimXvPos } from '../views/explode-view.js';
 
-
 /* floor-lines.js -- V384 (docs/work-orders/v384/SPEC.md): the lines of a mass. A line round it at every storey, and its edges without
    the lines that only cut a flat face into triangles. Worked out once for a shape and kept beside it, never saved. The graphics card
    draws them with the edges (render/gpu-batches.js), the 2D drawing with each face (map/terrain-3d.js). */

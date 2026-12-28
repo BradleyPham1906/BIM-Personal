@@ -26,6 +26,7 @@ AutoCAD's file tabs and Revit's open projects work, with a Start page you can ac
 """
 import asyncio, json, pathlib, sys, tempfile
 from playwright.async_api import async_playwright
+from helpers.asks import answer_asks   # V417: the app asks in its own box
 
 HTML = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else \
     pathlib.Path(__file__).resolve().parents[2] / 'canvas_v10.html'
@@ -89,6 +90,7 @@ async def drive(ck):
             else:
                 await d.dismiss()
         page.on('dialog', lambda d: asyncio.ensure_future(on_dialog(d)))
+        await answer_asks(page, lambda m: dialogs.append(m) or answer['accept'])
         ev = page.evaluate
 
         async def ready():

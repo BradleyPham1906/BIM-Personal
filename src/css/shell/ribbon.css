@@ -23,7 +23,6 @@ body.a3d-ribbon #a3d-dock{display:none!important}
 .a3d-rib-stack{display:flex;flex-direction:column;gap:1px}
 .a3d-rib-stack .a3d-rib-tool{height:18px}
 .a3d-rib-note{align-self:center;color:var(--n-dim);padding:0 10px}
-.a3d-rib-sync{margin-left:auto;border-left:1px solid rgba(255,255,255,.08);border-right:0}
 body.light-theme .a3d-rib{background:var(--n-0);color:var(--n-ink);border-bottom-color:var(--n-line)}
 body.light-theme .a3d-rib-tabs{background:var(--n-3)}
 body.light-theme .a3d-rib-tab{color:var(--n-dim)}

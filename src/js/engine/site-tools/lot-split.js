@@ -4,7 +4,6 @@
    point by how far the edge is from the road's own line keeps every area, and straight cuts across s stay straight. */
 var BIM_LS={turn:29.2608,dead:45.72,most:228.6,near:0.002,max:300};   /* metres. 96 ft across, past 150 ft; past 750 ft a road needs its own approval: the fire code's Appendix D */
 function bimLsSum(R){var a=0,i,q;for(i=0;i<R.length;i++){q=R[(i+1)%R.length];a+=R[i][0]*q[1]-q[0]*R[i][1];}return a/2;}
-function bimLsArea(L){return L.reduce(function(s,R){return s+Math.abs(bimLsSum(R));},0);}
 /* the ring without points twice, points in the middle of a straight side, and spikes */
 function bimLsTidy(R,e){
   var P=R.slice(),i,a,b,c,L,m=e||1e-6,go=true;

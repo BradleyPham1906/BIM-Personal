@@ -21,7 +21,6 @@ import { bimLdrDimText } from './layout-draw-run.js';
 import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } from './live-edit.js';
 import { bimVd3d, bimVdSig } from './views-panel.js';
 
-
   /* ================= __acad3dV174a: a board's objects in the Layers tab and the Properties panel =================
      No panel of their own (the owner, 2026-11-08): a board's objects are listed in the Layers tab under the layer
      each is on, and the selected ones are shown in the Properties panel, as the model's objects are. Their Layer is

@@ -1,7 +1,6 @@
 import { bimRvMapCanvas } from './rendered-map.js';
 import { bimRvSplatMesh, bimRvSplatSort, bimRvSplatView } from './splat-draw.js';
 
-
   /* ================= __acad3dV194: the rendered view, its picture =================
      docs/research/research-rendered-view.md. A picture of the model in daylight: materials, the sun and the sky's
      light, soft shadows and the shading of corners, drawn by three.js (MIT, runtime/three, loaded when the view is

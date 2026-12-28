@@ -5,6 +5,7 @@ import {
   bimWxArchiveSample, bimWxArchiveUrl, bimWxBlend, bimWxBlendState, bimWxDue, bimWxSample, bimWxSource,
   bimWxState, bimWxUrl
 } from '../weather/weather-state.js';
+import { bimAskYes } from '../ui/ask.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropRow } from '../properties/palette.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -21,7 +22,6 @@ import { A3D_WALK } from '../walk/walk-mode.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimShadowGround } from '../site/shadows.js';
 import { cvScale } from '../ui/canvas-size.js';
-
 
   /* ================= __acad3dV194: the rendered view =================
      docs/research/research-rendered-view.md. A third way the 3D view is drawn, beside WebGPU and WebGL: the model in
@@ -353,10 +353,9 @@ import { cvScale } from '../ui/canvas-size.js';
   function bimRvWeatherSet(on){
     var site=A3D.site||(A3D.site={});
     if(on&&!site.weatherConsent){
-      if(!window.confirm('Live weather sends this project site\'s latitude and longitude to Open-Meteo and stores its response with this project. The free API is for non-commercial use. See https://open-meteo.com/en/terms. Continue?')){
-        refreshProps();return false;
-      }
-      site.weatherConsent=true;
+      bimAskYes('Turn on live weather?','Live weather sends this project site\'s latitude and longitude to Open-Meteo and stores its response with this project. The free API is for non-commercial use. See https://open-meteo.com/en/terms.','Turn on',
+        function(){site.weatherConsent=true;bimRvWeatherSet(true);},refreshProps);   /* __acad3dV417: nothing is sent before the answer */
+      return false;
     }
     site.liveWeather=!!on;
     if(on)bimRvWeatherStart();else bimRvWeatherStop();
