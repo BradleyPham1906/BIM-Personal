@@ -307,9 +307,10 @@ async def run():
 
             # let go off the drawing: nothing
             n0 = await n_objs()
+            # AMENDED AFTER V413: the note was scrolled into view after the row was measured, so the press missed the row;
+            # the drop is now aimed at the panel itself, a little above the row
             src = await centre_of('#a3d-leftpanel [data-a3dassets="family:builtin:sofa"]')
-            off = await centre_of('#a3d-leftpanel .a3d-asnote')
-            await drag(src, [off[0] + 40, off[1]] if off else None)
+            await drag(src, [src[0], src[1] - 90] if src else None)
             ck(await n_objs() == n0 and 'Drop onto the drawing' in await toast(),
                "let go over the panel, nothing is placed, and it says where to drop (%r)" % await toast())
             # out and back onto its own tile: the browser sends a click with that release, and it is

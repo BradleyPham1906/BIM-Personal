@@ -12,6 +12,10 @@ test('the version the app says is the newest phase of the engineering log', () =
   assert.deepEqual([E.BIM_APP_VERSION.v, E.BIM_APP_VERSION.date], ['V' + top[0], top[1]]);
 });
 
+test('the guide\'s command list is this version\'s: python3 tools/dump_catalog.py, then tools/build_docs.py', () => {
+  assert.equal(JSON.parse(read('docs/data/catalog.json')).version.v, E.BIM_APP_VERSION.v);
+});
+
 test('a shaped roof has its rise back, and a lidar plane its own fit', () => {
   const P = [[0, 0], [10, 0], [10, 6], [0, 6]], n = { gabled: 2, hipped: 4, pyramidal: 4, skillion: 1 };
   for (const shape of Object.keys(n)) {
