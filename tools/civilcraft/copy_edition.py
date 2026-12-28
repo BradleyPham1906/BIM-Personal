@@ -11,11 +11,11 @@ takes a name of its own). CivilCraft shares BimCraft's shell, so BimCraft's bran
 tools/upstream_update.py rewrites the five pins when CivilCraft publishes a release."""
 import importlib.util, pathlib
 
-VERSION = '0.16.0'
-TAG = 'civilcraft-v0.16.0'
-ZIP_NAME = 'civilcraft-browser-edition-v0.16.0.zip'
-ZIP_SHA256 = '4d22c6dc1b10211289f28d0d390eb0c13e29962e0ee83890afa55219484af7a5'
-TOP = 'civilcraft-browser-edition-v0.16.0/'
+VERSION = '0.17.0'
+TAG = 'civilcraft-v0.17.0'
+ZIP_NAME = 'civilcraft-browser-edition-v0.17.0.zip'
+ZIP_SHA256 = '7a9677f759b5f84e7d2d560085dcd7e2712824229f2f8309fb46011ffad820d0'
+TOP = 'civilcraft-browser-edition-v0.17.0/'
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('bimcraft_copy', HERE.parent / 'bimcraft' / 'copy_edition.py')

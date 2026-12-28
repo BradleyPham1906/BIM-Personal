@@ -1,0 +1,97 @@
+{
+  "format": "cadcraft-intersection-pack",
+  "version": 1,
+  "id": "uk-dmrb",
+  "name": "UK, DMRB trunk roads (selected values)",
+  "edition": "CD 123 version 2.1.0; CD 109 version 1.1.0",
+  "source": "National Highways Design Manual for Roads and Bridges, Crown copyright, Open Government Licence v3.0. Trunk roads; local streets often follow other guidance. Starting values from the cited items (radius: UK-012); every other starting width is an illustrative round number.",
+  "traffic": "left",
+  "sets": {
+    "m": {
+      "lane": 3.5,
+      "median": 0,
+      "shoulder": 0,
+      "gutter": 0,
+      "curb": 0,
+      "walk": 0,
+      "slope": 0.02,
+      "radius": 10,
+      "bay": 30,
+      "taper": 25,
+      "merge": 35,
+      "beyond": 10
+    }
+  },
+  "checks": {
+    "radius": {
+      "min": 10,
+      "level": "recommended",
+      "source": "National Highways, CD 123 Geometric design of at-grade priority and signal-controlled junctions, version 2.1.0, November 2021, 5.6.2 (UK-012)",
+      "applies": "simple priority junction, urban, with provision for the design vehicle"
+    },
+    "lane": {
+      "min": 3.0,
+      "max": 3.65,
+      "level": "mandatory",
+      "source": "National Highways, CD 123 Geometric design of at-grade priority and signal-controlled junctions, version 2.1.0, November 2021, 6.8 (UK-004)",
+      "applies": "through lane at a ghost island junction"
+    },
+    "turnLane": {
+      "min": 3.0,
+      "level": "mandatory",
+      "source": "National Highways, CD 123 Geometric design of at-grade priority and signal-controlled junctions, version 2.1.0, November 2021, 7.9 (UK-001)",
+      "applies": "dedicated left or right turn lane at a signal junction, minimum"
+    },
+    "storage": {
+      "min": 10,
+      "level": "mandatory",
+      "source": "National Highways, CD 123 Geometric design of at-grade priority and signal-controlled junctions, version 2.1.0, November 2021, 6.4 (UK-025)",
+      "applies": "turning length, minimum"
+    },
+    "skew": {
+      "max": 20,
+      "level": "mandatory",
+      "source": "National Highways, CD 123 Geometric design of at-grade priority and signal-controlled junctions, version 2.1.0, November 2021, 5.4 and 7.1 (UK-032)",
+      "applies": "priority and signal junctions, 70 degrees or more (90 preferred, UK-031)"
+    },
+    "grade": {
+      "max": 2,
+      "level": "recommended",
+      "source": "National Highways, CD 123 Geometric design of at-grade priority and signal-controlled junctions, version 2.1.0, November 2021, 5.3 (UK-037)",
+      "applies": "minor road gradient over the last 15 m, preferred maximum; absolute maximum 4%",
+      "roads": "minor"
+    }
+  },
+  "sight": {
+    "setback": 9.0,
+    "eye": 1.05,
+    "object": 0.26,
+    "distances": [
+      {
+        "speed": 50,
+        "d": 70
+      },
+      {
+        "speed": 60,
+        "d": 90
+      },
+      {
+        "speed": 70,
+        "d": 120
+      },
+      {
+        "speed": 85,
+        "d": 160
+      },
+      {
+        "speed": 100,
+        "d": 215
+      },
+      {
+        "speed": 120,
+        "d": 295
+      }
+    ],
+    "source": "Sight distance by design speed: desirable minimum stopping sight distance, National Highways, CD 109 Highway link design, Version 1.1.0, October 2026, Table 2.10 (UK-055) to UK-060. Setback (X distance) 9.0 m, 2.4 m minimum: National Highways, CD 123 Geometric design of at-grade priority and signal-controlled junctions, version 2.1.0, November 2021, 3.8 (UK-051). Eye 1.05 m and object 0.26 m are the low ends of the ranges: National Highways, CD 109 Highway link design, Version 1.1.0, October 2026, 3.1 (UK-054)."
+  }
+}

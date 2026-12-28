@@ -1,0 +1,20 @@
+{
+  "@locale": "so",
+  "@name": "Soomaali",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Hagaha dhaqdhaqaqa (C++)",
+  "pass": "Sawir",
+  "pass_shaded": "Mugdi leh",
+  "pass_wire": "Xadhig-qaab",
+  "pass_depth": "Qoto",
+  "pass_ids": "Midabka walxaha",
+  "quality": "Tayada geesaha iyo hadhowga",
+  "quality_low": "Hoose",
+  "quality_medium": "Dhexe",
+  "quality_high": "Sare",
+  "quality_extreme": "Aad u sare",
+  "no_frames": "Injiinka hagaha dhaqdhaqaqa wuxuu sameeyaa sawirro keliya, ma aha animeeshan.",
+  "no_camera": "Injiinka hagaha dhaqdhaqaqa wuxuu sameeyaa muuqaallo qoto-dheer iyo kuwa isbarbar socda oo keliya.",
+  "no_scene": "Wax la sawiro ma jiro: muuqaalka ma laha wejiyo.",
+  "too_big": "Moodeelka ama sawirku aad ayey u weyn yihiin injiinka hagaha dhaqdhaqaqa. Hoos u dhig tayada ama cabbirka."
+}

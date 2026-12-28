@@ -1,0 +1,20 @@
+{
+  "@locale": "sk",
+  "@name": "Slovenčina",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Sprievodca pohybom (C++)",
+  "pass": "Obrázok",
+  "pass_shaded": "Tieňovaný",
+  "pass_wire": "Drôtený",
+  "pass_depth": "Hĺbka",
+  "pass_ids": "Farby objektov",
+  "quality": "Kvalita hrán a tieňov",
+  "quality_low": "Nízka",
+  "quality_medium": "Stredná",
+  "quality_high": "Vysoká",
+  "quality_extreme": "Extrémna",
+  "no_frames": "Motor sprievodcu pohybom kreslí iba jednotlivé obrázky, nie animácie.",
+  "no_camera": "Motor sprievodcu pohybom kreslí iba perspektívne a rovnobežné pohľady.",
+  "no_scene": "Nie je čo kresliť: scéna nemá žiadne plochy.",
+  "too_big": "Model alebo obrázok je pre motor sprievodcu pohybom príliš veľký. Znížte kvalitu alebo veľkosť."
+}

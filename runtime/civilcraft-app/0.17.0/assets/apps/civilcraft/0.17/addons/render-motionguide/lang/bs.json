@@ -1,0 +1,20 @@
+{
+  "@locale": "bs",
+  "@name": "Bosanski",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Vodič pokreta (C++)",
+  "pass": "Slika",
+  "pass_shaded": "Sjenčeno",
+  "pass_wire": "Žičani model",
+  "pass_depth": "Dubina",
+  "pass_ids": "Boje objekata",
+  "quality": "Kvalitet ivica i sjenki",
+  "quality_low": "Nizak",
+  "quality_medium": "Srednji",
+  "quality_high": "Visok",
+  "quality_extreme": "Ekstreman",
+  "no_frames": "Motor vodiča pokreta crta samo pojedinačne slike, ne animacije.",
+  "no_camera": "Motor vodiča pokreta crta samo perspektivne i paralelne poglede.",
+  "no_scene": "Nema šta crtati: scena nema površina.",
+  "too_big": "Model ili slika su preveliki za motor vodiča pokreta. Smanji kvalitet ili veličinu."
+}

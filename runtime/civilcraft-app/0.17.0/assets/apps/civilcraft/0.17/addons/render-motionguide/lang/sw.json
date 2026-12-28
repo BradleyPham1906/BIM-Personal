@@ -1,0 +1,20 @@
+{
+  "@locale": "sw",
+  "@name": "Kiswahili",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Mwongozo wa mwendo (C++)",
+  "pass": "Picha",
+  "pass_shaded": "Yenye kivuli",
+  "pass_wire": "Fremu-waya",
+  "pass_depth": "Kina",
+  "pass_ids": "Rangi za vitu",
+  "quality": "Ubora wa kingo na kivuli",
+  "quality_low": "Chini",
+  "quality_medium": "Wastani",
+  "quality_high": "Juu",
+  "quality_extreme": "Kiwango cha juu zaidi",
+  "no_frames": "Injini ya mwongozo wa mwendo inachora picha moja tu, si uhuishaji.",
+  "no_camera": "Injini ya mwongozo wa mwendo inachora mionekano ya mtazamo na ya sambamba pekee.",
+  "no_scene": "Hakuna cha kuchora: eneo halina nyuso.",
+  "too_big": "Modeli au picha ni kubwa mno kwa injini ya mwongozo wa mwendo. Punguza ubora au ukubwa."
+}

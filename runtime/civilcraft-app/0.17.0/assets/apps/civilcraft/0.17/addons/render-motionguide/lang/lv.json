@@ -1,0 +1,20 @@
+{
+  "@locale": "lv",
+  "@name": "Latviešu",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Kustības ceļvedis (C++)",
+  "pass": "Attēls",
+  "pass_shaded": "Ēnots",
+  "pass_wire": "Karkass",
+  "pass_depth": "Dziļums",
+  "pass_ids": "Objektu krāsas",
+  "quality": "Malu un ēnu kvalitāte",
+  "quality_low": "Zema",
+  "quality_medium": "Vidēja",
+  "quality_high": "Augsta",
+  "quality_extreme": "Ekstrēma",
+  "no_frames": "Kustības ceļveža dzinējs zīmē tikai atsevišķus attēlus, nevis animācijas.",
+  "no_camera": "Kustības ceļveža dzinējs zīmē tikai perspektīvos un paralēlos skatus.",
+  "no_scene": "Nav ko zīmēt: ainai nav virsmu.",
+  "too_big": "Modelis vai attēls ir pārāk liels kustības ceļveža dzinējam. Samaziniet kvalitāti vai izmēru."
+}

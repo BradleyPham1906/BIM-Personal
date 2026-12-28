@@ -401,14 +401,6 @@
    "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
-   "path": "civilcraft-app/0.16.0/FILES.json",
-   "bytes": 569512,
-   "sha256": "70fe6df89e344eff16938bf1ec1e1156fb66d6ca52ba181faa73caba9b4ca1c1",
-   "tree": "civilcraft-app/0.16.0",
-   "from": "https://github.com/getcadcraft/civilcraft/releases/download/civilcraft-v0.16.0/civilcraft-browser-edition-v0.16.0.zip (SHA-256 4d22c6dc1b10211289f28d0d390eb0c13e29962e0ee83890afa55219484af7a5), English only, under the app's name and look (V310), copied by tools/civilcraft/copy_edition.py; its FILES.json pins each of its 4,165 files",
-   "licence": "Apache-2.0 (CivilCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 and Unlicense (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
-  },
-  {
    "path": "cadcraft-app/0.16.0/FILES.json",
    "bytes": 1083333,
    "sha256": "975f7f2639b433cdd187d729e41f220b2092d45a43202e16097a300dea2829ac",
@@ -444,6 +436,14 @@
    "tree": "bimcraft-app/0.17.0",
    "from": "https://github.com/getcadcraft/bimcraft/releases/download/bimcraft-v0.17.0/bimcraft-browser-edition-v0.17.0.zip (SHA-256 492912d2dcbee39d1636f965c1870da4c2eadd3199e598f59de15f9902f1627d), English only, under the app's name and look (V310), copied by tools/bimcraft/copy_edition.py; its FILES.json pins each of its 8,217 files",
    "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"
+  },
+  {
+   "path": "civilcraft-app/0.17.0/FILES.json",
+   "bytes": 689598,
+   "sha256": "b061e61d7d26100968d6e8b1cf4edfb6e9d88a8fc4fe4265aed7f3871c8bfe43",
+   "tree": "civilcraft-app/0.17.0",
+   "from": "https://github.com/getcadcraft/civilcraft/releases/download/civilcraft-v0.17.0/civilcraft-browser-edition-v0.17.0.zip (SHA-256 7a9677f759b5f84e7d2d560085dcd7e2712824229f2f8309fb46011ffad820d0), English only, under the app's name and look (V310), copied by tools/civilcraft/copy_edition.py; its FILES.json pins each of its 5,014 files",
+   "licence": "Apache-2.0 (CivilCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 and Unlicense (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
   }
  ],
  "three": "0.187.0",

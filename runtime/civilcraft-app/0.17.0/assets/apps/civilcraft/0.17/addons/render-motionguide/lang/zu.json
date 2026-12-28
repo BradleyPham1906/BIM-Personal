@@ -1,0 +1,20 @@
+{
+  "@locale": "zu",
+  "@name": "isiZulu",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Umhlahlandlela wokunyakaza (C++)",
+  "pass": "Isithombe",
+  "pass_shaded": "Eshadiwe",
+  "pass_wire": "Uhlaka lwewayifreme",
+  "pass_depth": "Ukujula",
+  "pass_ids": "Imibala yezinto",
+  "quality": "Ikhwalithi yemiphetho nezithunzi",
+  "quality_low": "Phansi",
+  "quality_medium": "Phakathi",
+  "quality_high": "Phezulu",
+  "quality_extreme": "Phezulu kakhulu",
+  "no_frames": "Injini yomhlahlandlela wokunyakaza idweba izithombe ezisodwa kuphela, hhayi izithombe ezinyakazayo.",
+  "no_camera": "Injini yomhlahlandlela wokunyakaza idweba imibono yokujula nemibono eqondile kuphela.",
+  "no_scene": "Akukho okuzodwetshwa: isimo asinazinhlangothi.",
+  "too_big": "Imodeli noma isithombe sikhulu kakhulu kwinjini yomhlahlandlela wokunyakaza. Nciphisa ikhwalithi noma usayizi."
+}

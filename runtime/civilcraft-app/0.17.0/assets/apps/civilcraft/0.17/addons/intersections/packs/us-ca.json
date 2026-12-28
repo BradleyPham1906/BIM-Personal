@@ -1,0 +1,63 @@
+{
+  "format": "cadcraft-intersection-pack",
+  "version": 1,
+  "id": "us-ca",
+  "name": "US, Caltrans (selected values)",
+  "edition": "Highway Design Manual Chapter 400, page revisions to September 29, 2023",
+  "source": "Caltrans Highway Design Manual Chapter 400. California State highways only, not a national standard. Starting values from the cited items (lane: US-006, taper: US-033); every other starting width is an illustrative round number.",
+  "traffic": "right",
+  "sets": {
+    "ft": {
+      "lane": 12,
+      "median": 0,
+      "shoulder": 0,
+      "gutter": 0,
+      "curb": 0,
+      "walk": 0,
+      "slope": 0.02,
+      "radius": 25,
+      "bay": 100,
+      "taper": 90,
+      "merge": 120,
+      "beyond": 30
+    }
+  },
+  "checks": {
+    "turnLane": {
+      "min": 3.6576,
+      "ft": {
+        "min": 12
+      },
+      "level": "mandatory",
+      "source": "Caltrans, Highway Design Manual, Chapter 400 Intersections at Grade, Chapter 400, latest page revision September 29, 2023, 405.2(2)(a) (US-006)",
+      "applies": "California left-turn lane on State highways; 11 ft minimum where posted 40 mph or less with low truck volume in urban areas and rural towns",
+      "turns": "left"
+    },
+    "storage": {
+      "min": 15.24,
+      "ft": {
+        "min": 50
+      },
+      "level": "recommended",
+      "source": "Caltrans, Highway Design Manual, Chapter 400 Intersections at Grade, Chapter 400, latest page revision September 29, 2023, 405.2(2)(e) (US-028)",
+      "applies": "California unsignalized, minimum (2 vehicles at 25 ft)",
+      "turns": "left"
+    },
+    "taper": {
+      "min": 18.288,
+      "ft": {
+        "min": 60
+      },
+      "level": "typical",
+      "source": "Caltrans, Highway Design Manual, Chapter 400 Intersections at Grade, Chapter 400, latest page revision September 29, 2023, 405.2(2)(c) (US-033)",
+      "applies": "California left-turn bay taper, urban 60 to 90 ft; 120 ft rural high speed",
+      "turns": "left"
+    },
+    "skew": {
+      "max": 15,
+      "level": "recommended",
+      "source": "Caltrans, Highway Design Manual, Chapter 400 Intersections at Grade, Chapter 400, latest page revision September 29, 2023, 403.3 (US-044)",
+      "applies": "interior angle 75 degrees or more, close to 90 practical"
+    }
+  }
+}

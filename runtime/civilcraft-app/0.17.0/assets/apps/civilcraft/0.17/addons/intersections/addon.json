@@ -1,0 +1,15 @@
+{
+  "id": "intersections",
+  "name": "Intersections",
+  "version": "0.1.0",
+  "apps": ["civilcraft"],
+  "api": "1.6",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": ["panel", "objects"],
+  "description": "Pick two roads, say how many through, left-turn and right-turn lanes each approach has, and get the pavement edges, turn bays, curb returns and ends as an intersection grading with a terrain. Also islands, slip lanes, cul-de-sacs, knuckles, roundabouts and interchanges with ramps. Driving on the right or on the left, feet or meters.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "default": "off",
+  "help": "./help/help.js"
+}

@@ -1,0 +1,20 @@
+{
+  "@locale": "sv",
+  "@name": "Svenska",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Rörelseguide (C++)",
+  "pass": "Bild",
+  "pass_shaded": "Skuggad",
+  "pass_wire": "Trådmodell",
+  "pass_depth": "Djup",
+  "pass_ids": "Objektfärger",
+  "quality": "Kant- och skuggkvalitet",
+  "quality_low": "Låg",
+  "quality_medium": "Medel",
+  "quality_high": "Hög",
+  "quality_extreme": "Extrem",
+  "no_frames": "Rörelseguidemotorn ritar bara enstaka bilder, inte animeringar.",
+  "no_camera": "Rörelseguidemotorn ritar bara perspektiv- och parallellvyer.",
+  "no_scene": "Det finns inget att rita: scenen har inga ytor.",
+  "too_big": "Modellen eller bilden är för stor för rörelseguidemotorn. Sänk kvaliteten eller storleken."
+}

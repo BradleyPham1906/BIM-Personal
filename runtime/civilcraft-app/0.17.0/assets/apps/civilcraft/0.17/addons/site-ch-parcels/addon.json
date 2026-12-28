@@ -1,0 +1,18 @@
+{
+  "id": "site-ch-parcels",
+  "name": "Parcel (Switzerland)",
+  "version": "0.16.0",
+  "apps": [
+    "civilcraft"
+  ],
+  "api": "1.0",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": [
+    "network"
+  ],
+  "description": "Reads the land parcel at the point from the Swiss official cadastral survey: outline, number and computed area (Switzerland only; not every canton publishes parcels). It asks only when you press its button in Surface › More › Address to site. No key; the answer is kept 24 hours.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "default": "off"
+}
