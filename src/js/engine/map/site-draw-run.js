@@ -116,10 +116,10 @@ function bimDlDropped(o){
 function bimDlCardHtml(b,row){
   var P=A3D.sk&&A3D.sk.pts||[],n=P.length,R=bimDlRing(P);
   if(A3D_SLT.st==='zoning')return '<b>The lot</b><p>Looking up its zoning ...</p>';
-  return '<b>Draw the lot</b><p>'+(!n?'Press each corner. Start along the street: the first side is taken as the front.':n<3?'Press the next corner, or type a length.':'Press the next corner, or the first one again to close it.')+'</p>'+
-    '<p>'+(n?n+(n===1?' corner':' corners')+(R.length>2?', '+bimSltM2(bimDlArea(R)):''):'')+'</p>'+
+  /* __acad3dV413: one height from the first corner to the last, its buttons there from the start: on a phone it grew over the map, and the next corner's tap was the card's */
+  return '<b>Draw the lot'+(n?'  \u00b7  '+n+(n===1?' corner':' corners')+(R.length>2?', '+bimSltM2(bimDlArea(R)):''):'')+'</b><p class="a3d-dlsay">'+(!n?'Press each corner. Start along the street: the first side is taken as the front.':n<3?'Press the next corner, or type a length.':'Press the next corner, or the first one again to close it.')+'</p>'+
     (bimMapOrigin()?'':'<p>The site has no address yet, so there is no map under it.</p>')+
-    row((n>2?b('done','Finish',true):'')+(n?b('back','Corner back'):'')+(bimMapOrigin()?b('map',bimMapSettings().style==='street'?'Satellite':'Street map'):'')+b('close','Stop'));
+    row(b('done','Finish',true,n<3)+b('back','Corner back',false,!n)+(bimMapOrigin()?b('map',bimMapSettings().style==='street'?'Satellite':'Street map'):'')+b('close','Stop'));
 }
 /* on every paint while the card is up: it follows the corners, and goes with the tool */
 function bimDlFollow(){

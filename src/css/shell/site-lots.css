@@ -19,6 +19,7 @@ body.light-theme .a3d-slts select,body.light-theme .a3d-slts input,body.light-th
 @media (max-width:759px){
   #a3d-lots{right:8px;left:8px;width:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   .a3d-slts span{flex-basis:96px}
+  #a3d-lots .a3d-dlsay{min-height:2lh}   /* V413: as high for one line as for two */
   .a3d-slts select,.a3d-slts input,.a3d-pafind input{height:40px;font-size:var(--t-touch)}
   .a3d-sltb .a3d-btn,.a3d-pafind .a3d-btn{min-height:40px;flex:1 1 auto}
 }

@@ -18142,3 +18142,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 
 - `docs/work-orders/v412/`. Under 761 px BimCraft's page takes `section.ws-properties`, the Project Browser and the ribbon out. `bimBffFit` (`bim/bim-frame-fit.js`) gives the frame 764 px and scales it down, on a computer only.
 - `bimBffWatch` finds the copied parts again when the page changes layout, and `bimCraftAppPanels` empties `#a3d-bimprops` when there is no Properties to copy.
+
+## Phase 413 (V413) - The ten faults of the full regression (2026-12-28)
+
+- `docs/work-orders/v413/`. The full regression of 2026-12-28 found ten faults a person meets; all ten are put right here, each at its cause.
+- Two engine files declared `bimRoofPlane`; joined into one function, only the later one was left, and every shaped roof came out flat since V208. `npm run modules -- --check` (in `npm run check`) now fails when two files declare one name.
+- `:focus-visible` turns true for a button pressed with the mouse as soon as any key is pressed. `bimTgOwn` keeps the button pressed instead, so Enter and Space reach a typed distance.
+- `BIM_APP_VERSION` had stayed at V304. `tests/unit/ten-bugs.test.mjs` holds it to the newest phase heading of this log: a new phase sets both.
+- What opens a view sets `A3D.cam.sh` to 0 (`bimAimPreset`, `toggleFlat`), which V411 missed.

@@ -1,6 +1,7 @@
 import { a3dToast } from '../core/app-util.js';
 import { bimRecordCmd } from '../drawing/drawing-input.js';
 import { A3D_KEYS } from '../ui/shortcuts.js';
+import { bimJoinOurs } from '../editing/drafting-modify.js';
 import { bimStartShowing } from '../ui/project-tabs.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { a3drIsUnimpl, a3drLabel } from '../ui/discipline-tabs.js';
@@ -352,7 +353,7 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
   }
   function bimCmdHandOff(cad){
     var a=bimCmdActOf(cad);
-    return !!a&&hubHandOff(a);
+    return !!a&&!(a==='bim:mergewalls'&&bimJoinOurs())&&hubHandOff(a);
   }
   /* __acad3dV128: the command a ribbon action answers to when typed: "  . type WALL or WA" */
   function bimActHint(act,cat){

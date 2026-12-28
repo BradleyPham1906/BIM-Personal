@@ -57,7 +57,8 @@ import { bimCjFaceSplit } from './cityjson.js';
     return true;
   }
   /* a plane h = a x + b z + c rising at slope k along unit d, from height m where p.d = o */
-  function bimRoofPlane(d,o,k,m){return {a:k*d[0],b:k*d[1],c:m-k*o};}
+  /* __acad3dV413: bimRoofPlane until then, the name map/roofs-lidar.js fits a plane under: joined into one function, only the later one was left */
+  function bimRoofRise(d,o,k,m){return {a:k*d[0],b:k*d[1],c:m-k*o};}
   function bimRoofH(pl,p){return pl.a*p[0]+pl.b*p[1]+pl.c;}
   /* keep the part of convex polygon Q where a x + b z + c <= 0 */
   function bimRoofClip(Q,a,b,c){
@@ -163,7 +164,7 @@ import { bimCjFaceSplit } from './cityjson.js';
     if(shape==='hipped'||shape==='mansard'||shape==='pyramidal'){
       if(convex){
         var unit=[];
-        for(var e=0;e<P.length;e++){var a0=P[e],d0=bimSkNorm(bimSkSub(P[(e+1)%P.length],a0)),n0=[-d0[1],d0[0]];unit.push(bimRoofPlane(n0,bimSkDot(a0,n0),1,0));}
+        for(var e=0;e<P.length;e++){var a0=P[e],d0=bimSkNorm(bimSkSub(P[(e+1)%P.length],a0)),n0=[-d0[1],d0[0]];unit.push(bimRoofRise(n0,bimSkDot(a0,n0),1,0));}
         tmax=0;
         bimRoofEnvelope(P,unit).forEach(function(r){r.poly.forEach(function(p){tmax=Math.max(tmax,bimRoofH(r.plane,p));});});
       }
@@ -193,24 +194,24 @@ import { bimCjFaceSplit } from './cityjson.js';
       how='to one apex over its centre';
     }else{
       var W2=half,s1,s2,kx=BIM_ROOF_KNEE.x,ky=BIM_ROOF_KNEE.y;
-      if(shape==='skillion')planes.push(bimRoofPlane([-V[0],-V[1]],-sv.hi,roofH/(sv.hi-sv.lo),E));
+      if(shape==='skillion')planes.push(bimRoofRise([-V[0],-V[1]],-sv.hi,roofH/(sv.hi-sv.lo),E));
       else if(shape==='gabled'||shape==='half-hipped'){
         s1=roofH/W2;
-        planes.push(bimRoofPlane(V,sv.lo,s1,E),bimRoofPlane([-V[0],-V[1]],-sv.hi,s1,E));
+        planes.push(bimRoofRise(V,sv.lo,s1,E),bimRoofRise([-V[0],-V[1]],-sv.hi,s1,E));
         if(shape==='half-hipped'){
-          planes.push(bimRoofPlane(U,su.lo,s1,E+BIM_ROOF_HALFHIP*roofH),bimRoofPlane([-U[0],-U[1]],-su.hi,s1,E+BIM_ROOF_HALFHIP*roofH));
+          planes.push(bimRoofRise(U,su.lo,s1,E+BIM_ROOF_HALFHIP*roofH),bimRoofRise([-U[0],-U[1]],-su.hi,s1,E+BIM_ROOF_HALFHIP*roofH));
           how+='; hipped above '+Math.round(BIM_ROOF_HALFHIP*100)+'% of the roof height';
         }
       }else if(shape==='gambrel'){
         s1=ky*roofH/(kx*W2);s2=(1-ky)*roofH/((1-kx)*W2);
-        planes.push(bimRoofPlane(V,sv.lo,s1,E),bimRoofPlane([-V[0],-V[1]],-sv.hi,s1,E),
-          bimRoofPlane(V,sv.lo+kx*W2,s2,E+ky*roofH),bimRoofPlane([-V[0],-V[1]],-sv.hi+kx*W2,s2,E+ky*roofH));
+        planes.push(bimRoofRise(V,sv.lo,s1,E),bimRoofRise([-V[0],-V[1]],-sv.hi,s1,E),
+          bimRoofRise(V,sv.lo+kx*W2,s2,E+ky*roofH),bimRoofRise([-V[0],-V[1]],-sv.hi+kx*W2,s2,E+ky*roofH));
         how+='; the knee at '+Math.round(ky*100)+'% of the roof height';
       }else if(shape==='mansard'){
         s1=ky*roofH/(kx*W2);s2=(1-ky)*roofH/((1-kx)*W2);
         for(i=0;i<P.length;i++){
           var ea=P[i],ed=bimSkNorm(bimSkSub(P[(i+1)%P.length],ea)),en=[-ed[1],ed[0]],eo=bimSkDot(ea,en);
-          planes.push(bimRoofPlane(en,eo,s1,E),bimRoofPlane(en,eo+kx*W2,s2,E+ky*roofH));
+          planes.push(bimRoofRise(en,eo,s1,E),bimRoofRise(en,eo+kx*W2,s2,E+ky*roofH));
         }
         how='steep below a knee at '+Math.round(ky*100)+'% of the roof height, shallow above, on every side';
       }
@@ -224,4 +225,4 @@ import { bimCjFaceSplit } from './cityjson.js';
       info:{shape:shape,height:Math.round(roofH*1000)/1000,from:rh.from,angle:rh.angle,eave:Math.round(eave*1000)/1000,
         how:how,clamped:clamped,faces:roofs.length}};
   }
-export { BIM_ROOF_ANGLE, bimOsmRoof, bimRoofCountText, bimRoofDir, bimRoofPlane };
+export { BIM_ROOF_ANGLE, bimOsmRoof, bimRoofCountText, bimRoofDir };

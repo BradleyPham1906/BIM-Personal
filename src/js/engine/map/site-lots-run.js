@@ -279,7 +279,7 @@ function bimSltFound(L){
 function bimSltList(A){return A.length>1?A.slice(0,-1).join(', ')+' and '+A[A.length-1]:A[0]||'';}
 function bimSltHtml(){
   var S=A3D_SLT,s=S.svc,h='',l,L,k,F,near,z;
-  function b(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-slt="'+act+'">'+t+'</button>';}
+  function b(act,t,pri,off){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-slt="'+act+'"'+(off?' disabled':'')+'>'+t+'</button>';}
   function row(x){return '<div class="a3d-sltb">'+x+'</div>';}
   if(S.st==='draw'||S.st==='zoning')return bimDlCardHtml(b,row);   /* __acad3dV386 */
   var type=b('property','Type its bearings'),other=type+b('import','Open a site file')+b('close','Close');

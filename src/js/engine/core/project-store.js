@@ -98,13 +98,24 @@ import { bimTabClaim } from './tab-lock.js';
   }
   /* a record kept from an older key has anything in it worth keeping; an older build writes an empty project under its
      keys at every start (e15 B), and that one is not kept */
+  /* __acad3dV413: nothing in it, or only boxes with nothing in them ({runs:{},layers:{}}) */
+  function bimHollow(v){
+    if(v===null||v===undefined||v===''||v===false)return true;
+    return typeof v==='object'&&Object.keys(v).every(function(k){return bimHollow(v[k]);});
+  }
+  /* work kept beside the model: the sister apps' and the project's own records */
+  function bimRecordExtras(r){
+    var f=r.field||{},p=r.freport||{},s=r.sheet||{};
+    return ![r.bimModel,r.crafts,r.workflow,r.proforma,r.splats,r.sdkApps,r.acl,r.tiles,r.matCards,s.cells,s.aliases,s.binds,f.sights,f.steps,p.items,p.days,p.struct,p.merge].every(bimHollow);
+  }
   function bimRecordEmpty(r){
     if(!r||typeof r!=='object')return true;
     function n(a){return Array.isArray(a)?a.length:0;}
     var hist=r.history&&Array.isArray(r.history.commits)?r.history.commits.length:0;
-    var site=r.site&&typeof r.site==='object'?Object.keys(r.site).filter(function(k){return k!=='name'&&k!=='start';}).length:0;
-    var tb=r.titleBlock&&typeof r.titleBlock==='object'?['project','client','drawnBy','checkedBy'].filter(function(k){return String(r.titleBlock[k]||'').trim();}).length:0;
+    var site=r.site&&typeof r.site==='object'?Object.keys(r.site).filter(function(k){return k!=='name'&&k!=='start'&&!bimHollow(r.site[k]);}).length:0;
+    var tb=r.titleBlock&&typeof r.titleBlock==='object'?['project','client','drawnBy','checkedBy'].filter(function(k){var t=String(r.titleBlock[k]||'').trim();return t&&!(k==='project'&&/^Project\d*$/.test(t));}).length:0;   /* the name every new project is given is not work */
     var boards=r.pres&&Array.isArray(r.pres.boards)?r.pres.boards.length:0;
+    if(bimRecordExtras(r))return false;
     return n(r.objs)+n(r.grids)+n(r.sheets)+n(r.views)+n(r.resultLayers)+n(r.classifications)+hist+site+tb+boards+
       (r.dataFeatures&&typeof r.dataFeatures==='object'?Object.keys(r.dataFeatures).length:0)+
       (n(r.levels)>1?1:0)+(n(r.layers)>1?1:0)+(n(r.buildings)>1?1:0)===0;

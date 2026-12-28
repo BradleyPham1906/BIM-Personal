@@ -87,10 +87,10 @@ function analyse(files) {
   (function find(n) { if (tryBlock) return; if (ts.isTryStatement(n)) { tryBlock = n.tryBlock; return; } ts.forEachChild(n, find); })(sf);
   if (!tryBlock) throw new Error('the engine has no try block');
 
-  var top = new Map();   // symbol -> {name, file}
+  var top = new Map(), twice = [];   // symbol -> {name, file}; a name two files declare is one variable once joined: the later wins (V413)
   tryBlock.statements.forEach(function (st) {
     var f = fileAt(st.getStart());
-    function add(id) { var s = ch.getSymbolAtLocation(id); if (s && !top.has(s)) top.set(s, { name: id.text, file: f }); }
+    function add(id) { var s = ch.getSymbolAtLocation(id); if (!s) return; if (!top.has(s)) top.set(s, { name: id.text, file: f }); else if (top.get(s).file !== f) twice.push(id.text + ': ' + top.get(s).file + ' and ' + f); }
     if (ts.isFunctionDeclaration(st) && st.name) add(st.name);
     else if (ts.isVariableStatement(st)) st.declarationList.declarations.forEach(function (d) { if (ts.isIdentifier(d.name)) add(d.name); });
   });
@@ -119,7 +119,7 @@ function analyse(files) {
   var exportsOf = {};
   files.forEach(function (f) { exportsOf[f] = new Set(); });
   files.forEach(function (f) { Object.keys(uses[f]).forEach(function (g) { uses[f][g].forEach(function (x) { exportsOf[g].add(x); }); }); });
-  return { uses: uses, exportsOf: exportsOf, writes: writes };
+  return { uses: uses, exportsOf: exportsOf, writes: writes, twice: twice };
 }
 
 function rel(from, to) {
@@ -200,12 +200,16 @@ function main(argv) {
     console.log('assigned outside the file that declares it (export a setter and call it):');
     a.writes.forEach(function (w) { console.log('  ' + w); });
   }
+  if (a.twice.length) {
+    console.log('declared in two files, so only the later one is left once they are joined (rename one):');
+    a.twice.forEach(function (w) { console.log('  ' + w); });
+  }
   if (check) {
     if (wrong.length) {
       console.log('imports or exports out of date in ' + wrong.length + ' file(s): ' + wrong.slice(0, 10).join(', ') +
         (wrong.length > 10 ? ', ...' : '') + '\nrun: node tools/engine_modules.cjs');
     }
-    if (wrong.length || a.writes.length) return 1;
+    if (wrong.length || a.writes.length || a.twice.length) return 1;
     console.log('engine modules: ' + modules.length + ' files, imports/exports and unit test API correct');
     return 0;
   }

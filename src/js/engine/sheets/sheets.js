@@ -13,6 +13,7 @@ import { saveSoon } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { SCHEDULE_DEFS, bimFmtScheduleValue, bimScheduleKeys } from '../structure/analysis-properties.js';
 import { A3D_VIEW, bimObjectLevelId, bimSetActiveView } from '../views/saved-views.js';
+import { bimScCols, bimScCut } from './schedule-columns.js';
 import { A3D_PAGES, bimPagesRefresh } from './pages-display.js';
 import { bimSheetOnScreen, bimShowModel } from './present.js';
 import { bimSheetVp } from './viewports.js';
@@ -304,23 +305,27 @@ import { refreshBrowser } from './presentation-panel.js';
     var rows=[];
     try{rows=def.build();}catch(eB){rows=[];}
     def=bimUnSched(def.cols,rows);rows=def.rows;   /* __acad3dV410 */
-    var pad=4,rowH=16,colW=w/Math.max(1,def.cols.length),i,j;
-    ctx.font='bold 10px system-ui,sans-serif';ctx.fillStyle='#222';ctx.textAlign='left';ctx.textBaseline='middle';
+    var pad=4,rowH=16,i,j,L,K;
+    var maxRows=Math.max(0,Math.floor((h-pad-rowH)/rowH)-1),shown=rows.slice(0,maxRows).map(function(r){
+      /* __acad3dV122: fmt is the number of decimals (V19), never a function -- calling it threw on
+         the first number, and every schedule on a sheet was a grey box. The table's own formatter. */
+      return def.cols.map(function(c){return bimFmtScheduleValue(r[c.key],c.fmt);});
+    });
+    /* __acad3dV413: each column as wide as its own text (sheets/schedule-columns.js) */
+    function len(t){return ctx.measureText(t).width;}
+    ctx.font='bold 10px system-ui,sans-serif';K=def.cols.map(function(c){return len(String(c.label));});
+    ctx.font='9.5px system-ui,sans-serif';shown.forEach(function(r){r.forEach(function(t,q){K[q]=Math.max(K[q],len(t));});});
+    L=bimScCols(K.map(function(v){return v+2*pad+2;}),w,0.7);
+    function put(t,q,yy){ctx.fillText(bimScCut(t,L.cols[q].w-2*pad*L.k,len),x+L.cols[q].x+pad*L.k,yy);}
+    ctx.font='bold '+10*L.k+'px system-ui,sans-serif';ctx.fillStyle='#222';ctx.textAlign='left';ctx.textBaseline='middle';
     var cy=y+pad+rowH/2;
-    for(i=0;i<def.cols.length;i++)ctx.fillText(String(def.cols[i].label),x+i*colW+pad,cy);
+    for(i=0;i<def.cols.length;i++)put(String(def.cols[i].label),i,cy);
     ctx.strokeStyle='#999';ctx.lineWidth=0.5;
     ctx.beginPath();ctx.moveTo(x,y+pad+rowH);ctx.lineTo(x+w,y+pad+rowH);ctx.stroke();
-    ctx.font='9.5px system-ui,sans-serif';
-    var maxRows=Math.max(0,Math.floor((h-pad-rowH)/rowH)-1);
-    for(i=0;i<Math.min(rows.length,maxRows);i++){
+    ctx.font=9.5*L.k+'px system-ui,sans-serif';
+    for(i=0;i<shown.length;i++){
       var ry=y+pad+rowH*(i+2)-rowH/2;
-      for(j=0;j<def.cols.length;j++){
-        var col=def.cols[j],val=rows[i][col.key];
-        /* __acad3dV122: fmt is the number of decimals (V19), never a function -- calling it threw on
-           the first number, and every schedule on a sheet was a grey box. The table's own formatter. */
-        var txt=bimFmtScheduleValue(val,col.fmt);
-        ctx.fillText(txt,x+j*colW+pad,ry);
-      }
+      for(j=0;j<def.cols.length;j++)put(shown[i][j],j,ry);
     }
     if(rows.length>maxRows){
       ctx.fillStyle='#888';ctx.font='italic 9px system-ui,sans-serif';
