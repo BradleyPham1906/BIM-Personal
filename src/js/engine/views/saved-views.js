@@ -61,7 +61,7 @@ import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
       record:(A3D_VIEW.kind==='sheet')?(A3D_LAST_MODEL_VIEW||{kind:'plan',id:A3D.activeLevel})
                                       :{kind:A3D_VIEW.kind,id:A3D_VIEW.id}};
     c.yaw=v.cam.yaw;c.pitch=v.cam.pitch;c.dist=v.cam.dist;
-    c.tx=v.cam.tx;c.ty=v.cam.ty;c.tz=v.cam.tz;
+    c.tx=v.cam.tx;c.ty=v.cam.ty;c.tz=v.cam.tz;c.sh=0;
     A3D.flat=!!v.flat;
     A3D.view=v.viewLabel||'Custom';
     if(v.levelId)A3D.activeLevel=v.levelId;

@@ -21,7 +21,7 @@ function bimSyOf(o,say){
 function bimSyIds(){return A3D.selSet&&A3D.selSet.length?A3D.selSet.slice():A3D.sel?[A3D.sel]:[];}
 /* do the keys have something to change */
 function bimSyHas(){return bimSyIds().some(function(id){return !!bimSyOf(objById(id));});}
-function bimSyView(id){var c=A3D.cam;return [id,A3D.flat,c.yaw,c.pitch,c.dist,c.tx,c.ty,c.tz,cvW(),cvH()].join('|');}
+function bimSyView(id){var c=A3D.cam;return [id,A3D.flat,c.yaw,c.pitch,c.dist,c.tx,c.ty,c.tz,c.sh,cvW(),cvH()].join('|');}
 /* does nothing of the page lie over the drawing where the bar s would stand. What only passes over it does not count */
 function bimSyOpen(s){
   var q=el.cv.getBoundingClientRect();

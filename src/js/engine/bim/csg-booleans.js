@@ -1,7 +1,7 @@
 import { bimV3Cross, bimV3Dot, bimV3Sub } from '../math/math.js';
 import { A3D } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import { TYPES, camVecs, faceNormal, meshOf } from '../core/mesh-primitives.js';
+import { TYPES, camMid, camVecs, faceNormal, meshOf } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -200,7 +200,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var V=camVecs(A3D.cam),W=cvW(),H=cvH(),f=H*1.2;
     if(A3D.flat){
       var k=f/Math.max(A3D.cam.dist,0.5);
-      var xc=(sx-W/2)/k,yc=(H/2-sy)/k;
+      var xc=(sx-camMid(W,H))/k,yc=(H/2-sy)/k;
       var px=V.eye[0]+V.r[0]*xc+V.u[0]*yc,pz=V.eye[2]+V.r[2]*xc+V.u[2]*yc;
       var dn=V.d[1];
       if(Math.abs(dn)<0.15)return null;
@@ -209,7 +209,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       px+=-V.d[0]*t2;pz+=-V.d[2]*t2;
       return [px,y0,pz];
     }
-    var a=(sx-W/2)/f,b=(H/2-sy)/f;
+    var a=(sx-camMid(W,H))/f,b=(H/2-sy)/f;
     var dir=[V.r[0]*a+V.u[0]*b-V.d[0],V.r[1]*a+V.u[1]*b-V.d[1],V.r[2]*a+V.u[2]*b-V.d[2]];
     if(Math.abs(dir[1])<1e-6)return null;
     var t=(y0-V.eye[1])/dir[1];

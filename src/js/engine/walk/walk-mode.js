@@ -186,7 +186,7 @@ import { A3D_VIEW, bimObjectVisibleOnLevel } from '../views/saved-views.js';
       W.phys=bimWalkPhys(J);W.seen={};
       bimWalkSyncModel();
       W.saved={cam:{yaw:c.yaw,pitch:c.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz},flat:!!A3D.flat};
-      A3D.flat=false;
+      A3D.flat=false;c.sh=0;
       W.p=bimWalkStart(W.cap);
       bimWalkPhysChar(W.phys,W.cap,W.p);
       W.yaw=c.yaw;W.pitch=0;W.mode='walk';W.view='first';W.ghost=false;W.held={};W.joy=null;W.last=0;W.jump=false;
@@ -214,7 +214,7 @@ import { A3D_VIEW, bimObjectVisibleOnLevel } from '../views/saved-views.js';
     bimSceneExtra([]);
     if(W.phys){try{bimWalkPhysFree(W.phys);}catch(eF){console.warn('[BIM] Walk: the physics could not be freed',eF);}W.phys=null;}
     W.seen={};
-    if(W.saved){for(k in W.saved.cam)if(W.saved.cam.hasOwnProperty(k))A3D.cam[k]=W.saved.cam[k];A3D.flat=W.saved.flat;W.saved=null;}
+    if(W.saved){for(k in W.saved.cam)if(W.saved.cam.hasOwnProperty(k))A3D.cam[k]=W.saved.cam[k];A3D.flat=W.saved.flat;A3D.cam.sh=0;W.saved=null;}
     paint();refreshProps();
     return true;
   }

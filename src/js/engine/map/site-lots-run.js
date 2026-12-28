@@ -172,7 +172,7 @@ function bimSltPress(sx,sy){
 /* the view turned down on the lots, wide enough for the chosen one and those beside it */
 function bimSltAim(){
   var l=bimSltLot(A3D_SLT.sel),P=l&&bimSltOuter(l),x,z,w=80;
-  A3D.cam.tx=0;A3D.cam.tz=0;
+  A3D.cam.tx=0;A3D.cam.tz=0;A3D.cam.sh=0;
   if(P){
     x=P.map(function(p){return p[0];});z=P.map(function(p){return p[1];});
     A3D.cam.tx=(Math.min.apply(null,x)+Math.max.apply(null,x))/2;A3D.cam.tz=(Math.min.apply(null,z)+Math.max.apply(null,z))/2;

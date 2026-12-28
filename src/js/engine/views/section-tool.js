@@ -202,7 +202,7 @@ import { closeDlg } from '../ui/touch-input.js';
     var prev=A3D.section.prevCam,prevFlat=A3D.section.prevFlat,prevView=A3D.section.prevView,
         rec=A3D.section.prevRecord;   /* __acad3dV119 */
     var c=A3D.cam;
-    c.yaw=prev.yaw;c.pitch=prev.pitch;c.dist=prev.dist;c.tx=prev.tx;c.ty=prev.ty;c.tz=prev.tz;
+    c.yaw=prev.yaw;c.pitch=prev.pitch;c.dist=prev.dist;c.tx=prev.tx;c.ty=prev.ty;c.tz=prev.tz;c.sh=0;
     A3D.flat=prevFlat;
     A3D.view=prevView||'Home';
     if(el.flip){el.flip.textContent=A3D.flat?'3D':'2D';el.flip.setAttribute('title',A3D.flat?'Go to 3D (>)':'Go to 2D (>)');}

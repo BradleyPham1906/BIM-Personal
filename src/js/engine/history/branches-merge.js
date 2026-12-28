@@ -20,7 +20,6 @@ import { bimUsageSummary } from '../bim/usages-live-areas.js';
 import { bimRpWide } from '../ui/right-tabs.js';
 import { bimCsOne, bimCsPropsSet, bimCsSync } from '../ui/clean-screen.js';
 import { A3D_RP, bimRpRoom, bimRpStill } from '../ui/right-tabs-run.js';
-import { size } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV151: branches and merge (the Hub's H2) =================
      A branch is a name at a version: a design option. Merging is three ways, element by element,
@@ -461,7 +460,7 @@ import { size } from '../ui/canvas-size.js';
   function bimRightToggleMin(on){
     if(bimCsPropsSet(on===undefined?undefined:!on))return bimRightApply();   /* __acad3dV377: it floats, and hides */
     var p=bimRightPrefs();p.min=on===undefined?!p.min:!!on;bimRightSave(p);
-    var r=bimRightApply();try{size();paint();}catch(eS){}
+    var r;bimRpStill(function(){r=bimRightApply();});paint();   /* __acad3dV411 */
     return r;
   }
   function bimRightWire(rp,sec){

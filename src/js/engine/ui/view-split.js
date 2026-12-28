@@ -67,7 +67,7 @@ function bimSplitSet(on){
   if(on)bimSplitFit();else document.documentElement.style.removeProperty('--a3d-split-m');
   document.body.classList.toggle('a3d-split',on);
   if(on&&!A3D_SPLIT.ro&&vp&&vp.parentElement&&window.ResizeObserver){
-    A3D_SPLIT.ro=new ResizeObserver(function(){if(A3D_SPLIT.on)bimSplitFit();});A3D_SPLIT.ro.observe(vp.parentElement);
+    A3D_SPLIT.ro=new ResizeObserver(function(){if(A3D_SPLIT.on)bimSplitFit();});A3D_SPLIT.ro.observe(vp.parentElement);A3D_SPLIT.ro.observe(vp);   /* __acad3dV411: a panel beside the drawing takes from it, not from what they stand in */
   }
   return on;
 }
@@ -119,4 +119,4 @@ function bimPageTabGo(id){
   });return true;}
   return false;
 }
-export { A3D_SPLIT, bimPageTabGo, bimPageTabsDraw, bimSplitRow, bimSplitToggle };
+export { A3D_SPLIT, bimPageTabGo, bimPageTabsDraw, bimSplitFit, bimSplitRow, bimSplitToggle };

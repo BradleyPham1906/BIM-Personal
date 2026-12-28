@@ -1,6 +1,4 @@
 import { A3D, A3D_DOCS, el } from '../core/state.js';
-import { objById } from '../core/app-util.js';
-import { camVecs } from '../core/mesh-primitives.js';
 import { bimRightDesktop } from '../history/branches-merge.js';
 import { bimDgState } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -8,9 +6,9 @@ import {
   A3D_AW, bimAwEnter, bimAwFocusNow, bimAwOwns, bimAwSelKey
 } from '../site-analysis/analysis-workspace.js';
 import { paint } from '../map/terrain-3d.js';
-import { bimGizmoCenter } from '../gizmo/transform-gizmo.js';
 import { bimRtIsOpen, bimRtWhole } from '../bim/room-table-run.js';
 import { A3D_AR, bimArTab } from '../bim/area-panel-run.js';
+import { bimSplitFit } from './view-split.js';
 import { A3D_AS } from '../ai/assist-run.js';
 import { bimAsOpen, bimAsShut } from '../ai/assist-ui.js';
 import { BIM_RP_FIRST, BIM_RP_LAST, bimRpOrder, bimRpTabs } from './right-tabs.js';
@@ -24,16 +22,7 @@ import { cvH, size } from './canvas-size.js';
    while its view is open. The drawing gets narrower and what is in it stays where it is on the screen, so that nothing moves from under
    the pointer. On a tablet and a phone the panel is the drawer and the sheet it was, and the Assistant has its own; the full screen has
    Properties and Areas in its dock, as before. The rules are right-tabs.js. */
-var A3D_RP={doc:null,last:'props',pin:null};
-/* how far from the eye the drawing is held still: at the thing selected when the panel opened, and there again when it shuts, so that opening
-   and shutting it leave the view where it was; a parallel view is one distance */
-function bimRpFar(R,c){
-  var o=!A3D.flat&&A3D.sel?objById(A3D.sel):null,p=document.body.classList.contains('a3d-cs-props')?A3D_RP.pin:null,z;
-  if(!p&&o)try{p=bimGizmoCenter(o);}catch(e){console.warn('[BIM] No middle for what is selected',e);}
-  A3D_RP.pin=p;
-  z=p&&!A3D.flat?(R.eye[0]-p[0])*R.d[0]+(R.eye[1]-p[1])*R.d[1]+(R.eye[2]-p[2])*R.d[2]:c.dist;
-  return Math.max(z>0.5?z:c.dist,0.5);
-}
+var A3D_RP={doc:null,last:'props'};
 function bimRpSec(){return document.getElementById('a3d-propssec');}
 /* where a sister app's Properties are shown: in this panel, or in the full screen's dock */
 function bimRpPane(){return bimCsOne()?bimRpSec():document.getElementById('a3d-dockprops');}
@@ -84,20 +73,19 @@ function bimRpRoom(){
   var r=document.getElementById('a3d-right'),on=document.body.classList.contains('a3d-cs-props');
   document.documentElement.style.setProperty('--right-w',(on&&r?Math.round(r.getBoundingClientRect().width):0)+'px');
 }
-/* a change of the drawing's width, with what is drawn left where it is on the screen: the eye goes aside by what the middle went */
+/* a change of the drawing's width, with what is drawn left where it is on the screen: the camera looks as much aside as the middle went (camMid) */
 function bimRpStill(fn){
-  var v=el.cv&&el.cv.parentNode,c=A3D.cam,a,b,R,k;
+  var v=el.cv&&el.cv.parentNode,a,b;
   function mid(){var r=v.getBoundingClientRect();return r.width>0?r.left+r.width/2:null;}
-  R=camVecs(c);k=bimRpFar(R,c);
   a=v&&A3D_RP.doc===A3D_DOCS.active?mid():null;A3D_RP.doc=A3D_DOCS.active;   /* another project's view is its own */
   fn();
   bimRpRoom();
   if(!v||!A3D.on)return;
+  bimSplitFit();
   try{size();}catch(e){console.warn('[BIM] The drawing could not take its new width',e);}
   b=mid();
-  if(a===null||b===null||Math.abs(a-b)<0.5||!(cvH()>0))return;
-  k*=(b-a)/(1.2*cvH());
-  c.tx+=R.r[0]*k;c.ty+=R.r[1]*k;c.tz+=R.r[2]*k;
+  if(a===null||b===null||Math.abs(a-b)<0.01||!(cvH()>0))return;
+  A3D.cam.sh=(A3D.cam.sh||0)+(a-b)/cvH();
   paint();
 }
 /* a tab pressed */
