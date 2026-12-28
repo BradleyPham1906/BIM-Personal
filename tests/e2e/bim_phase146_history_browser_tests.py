@@ -68,7 +68,7 @@ def py_canon(v):
     return json.dumps(v)
 
 
-PARTS = 10
+PARTS = 11   # AMENDED FOR V331: and the building model's own part
 
 
 async def run():

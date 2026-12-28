@@ -111,10 +111,9 @@ async def drive(ck):
         wall = await safe("()=>window.__a3dWall([[0,20],[6,20]],0.3,3,'center',false)")
         grid = await safe("()=>window.__a3dAddGrid([-5,-5],[-5,15])")
         wall2 = await safe("()=>window.__a3dWall([[0,24],[6,24]],0.3,3,'center',false)")
-        await safe("""(w)=>{window.__a3dSelectFor([w]);window.__a3dRefreshProps();
-            var s=document.querySelector('#a3d-propsbody select[data-propf="walltype"]');
-            s.value=s.options[s.options.length-1].value;s.dispatchEvent(new Event('change',{bubbles:true}));}""", wall2)
-        await safe("()=>window.__a3dTagAllRooms()")
+        # AMENDED FOR V333: a wall's type is set in Building; the hooks give the second wall another type and tag the room
+        await safe("(w)=>window.__a3dApplyWallType(w,window.__a3dWallTypes()[1].id)", wall2)
+        await safe("()=>window.__a3dTagRoomAt([4,4])")
         tag = await safe("()=>{var t=window.__a3dState().objs.filter(function(o){return o.t==='roomtag';})[0];return t?t.id:null;}")
 
         # -------------------------------------------------------------------------------------------
@@ -186,14 +185,14 @@ async def drive(ck):
         await blur()
 
         await select(wall2)
-        t0 = ((await obj(wall2)).get('bim') or {}).get('typeId')
+        t0 = ((await obj(wall2)).get('bim') or {}).get('align')
         await safe("()=>{var c=document.querySelector('#a3d-propsbody input[data-propf=\"locked\"]');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));}")
         await page.wait_for_timeout(150)
-        await focus_field('#a3d-propsbody select[data-propf="walltype"]')
+        await focus_field('#a3d-propsbody select[data-propf="align"]')
         await press('ArrowUp', 250)
-        dd = await safe("()=>{var s=document.querySelector('#a3d-propsbody select[data-propf=\"walltype\"]');return s?[s.value,document.activeElement===s]:null;}")
-        ck(t0 and dd == [t0, True] and ((await obj(wall2)).get('bim') or {}).get('typeId') == t0 and (await obj(wall2)).get('locked'),
-           'a Type change refused on a pinned wall leaves the dropdown showing the wall\'s type, still focused (V117 showed the '
+        dd = await safe("()=>{var s=document.querySelector('#a3d-propsbody select[data-propf=\"align\"]');return s?[s.value,document.activeElement===s]:null;}")
+        ck(t0 and dd == [t0, True] and ((await obj(wall2)).get('bim') or {}).get('align') == t0 and (await obj(wall2)).get('locked'),
+           'a change refused on a pinned wall leaves the dropdown showing the wall\'s own, still focused (V117 showed the '
            'refused one) (%s)' % (dd,))
         await safe("()=>{var c=document.querySelector('#a3d-propsbody input[data-propf=\"locked\"]');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}));}")
         await blur()
@@ -214,30 +213,35 @@ async def drive(ck):
 
         async def wall_state():
             o = await obj(wall)
-            return [o.get('pos'), (o.get('bim') or {}).get('typeId'), (o.get('bim') or {}).get('height')]
+            return [o.get('pos'), (o.get('bim') or {}).get('align'), (o.get('bim') or {}).get('height')]
 
         await select(wall)
-        opts = await safe("()=>{var s=document.querySelector('#a3d-propsbody select[data-propf=\"walltype\"]');"
+        opts = await safe("()=>{var s=document.querySelector('#a3d-propsbody select[data-propf=\"align\"]');"
                           "return s?[s.selectedIndex,Array.prototype.map.call(s.options,function(o){return o.value;})]:null;}")
         s0 = await wall_state()
-        await focus_field('#a3d-propsbody select[data-propf="walltype"]')
+        await focus_field('#a3d-propsbody select[data-propf="align"]')
         await press('ArrowDown')
         s1, f1 = await wall_state(), await focused()
         await press('ArrowDown')
         s2, f2 = await wall_state(), await focused()
         want = opts[1][opts[0] + 1:opts[0] + 3] if opts else None
-        ck(want and len(want) == 2 and [s1[1], s2[1]] == want and s2[0] == s0[0] and f1 == f2 == 'walltype',
-           'ArrowDown twice on the Type dropdown steps the type twice, the dropdown keeps the focus, and the wall does '
+        ck(want and len(want) == 2 and [s1[1], s2[1]] == want and s2[0] == s0[0] and f1 == f2 == 'align',
+           'ArrowDown twice on the Align dropdown steps it twice, the dropdown keeps the focus, and the wall does '
            'not move (%s -> %s -> %s)' % (s0[:2], s1[:2], s2[:2]))
 
-        await focus_field('#a3d-propsbody input[data-propf="height"]')
+        # AMENDED FOR V374: a length is typed as text, with its unit; a column's rotation is still a number with arrows
+        async def rot():
+            return ((await obj(col)).get('bim') or {}).get('rotation') or 0
+
+        await select(col)
+        q0 = await rot()
+        await focus_field('#a3d-propsbody input[data-propf="crot"]')
         await press('ArrowUp')
-        s3, f3 = await wall_state(), await focused()
+        q1, f3 = await rot(), await focused()
         await press('ArrowUp')
-        s4, f4 = await wall_state(), await focused()
-        ck(s2[2] is not None and s3[2] is not None and s4[2] is not None and s4[2] > s3[2] > s2[2] and s4[0] == s2[0]
-           and f3 == f4 == 'height',
-           'ArrowUp twice on the Height field raises the wall twice and keeps the field (%s -> %s -> %s)' % (s2[2], s3[2], s4[2]))
+        q2, f4 = await rot(), await focused()
+        ck(q2 > q1 > q0 and f3 == f4 == 'crot',
+           'ArrowUp twice on a column\'s Rotation turns it twice and keeps the field (%s -> %s -> %s)' % (q0, q1, q2))
         await blur()
 
         await select(None)
@@ -272,23 +276,13 @@ async def drive(ck):
         await blur()
 
         # -------------------------------------------------------------------------------------------
-        print('\n-- 3. the class: the dock keeps the focus through its own rebuild')
-        await select(col)
-        c0 = (await obj(col)).get('pos')
-        d0 = await safe("()=>window.__a3dDiscipline()")
-        okf = await focus_field('#a3d-discsel')
-        await press('ArrowDown', 300)
-        d1, f5 = await safe("()=>window.__a3dDiscipline()"), await focused()
-        await press('ArrowUp', 300)
-        d2, f6 = await safe("()=>window.__a3dDiscipline()"), await focused()
-        ck(okf and d1 != d0 and d2 == d0 and f5 == f6 == 'a3d-discsel' and (await obj(col)).get('pos') == c0,
-           'the dock\'s Discipline dropdown steps down and back up with the focus kept, and the column stays put (%s %s %s)'
-           % (d0, d1, d2))
-        await blur()
+# 3 was the dock's Discipline dropdown. AMENDED FOR V349c: the ribbon stands where that dock did, on every screen,
+        # so nobody can put the focus there; the ribbon's own focus is phase 349c's check
 
         # -------------------------------------------------------------------------------------------
         print('\n-- 4. an open dialog owns the keyboard')
         await select(col)
+        c0 = (await obj(col)).get('pos')
         n0 = len((await safe("()=>window.__a3dState().objs")) or [])
         await safe("()=>window.__a3dOpenDlg('box')")
         hd = await safe("()=>{var d=document.querySelector('.a3d-dlg .a3d-dlghd');if(!d)return null;var r=d.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];}")

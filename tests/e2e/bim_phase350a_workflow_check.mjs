@@ -18,6 +18,8 @@ const ck = (ok, msg) => { if (ok) pass++; else fail++; console.log((ok ? 'PASS '
 const errs = [];
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
 const page = await ctx.newPage();
+/* AMENDED FOR V389: Home's workflow tools start folded, one press away */
+const unfold = () => page.evaluate(() => { const b = document.querySelector('#acad-start [data-hmsec="flow"] h2 [data-home="fold"]'); if (b && b.getAttribute('aria-expanded') === 'false') b.click(); });
 page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
 page.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 300)); });
 const boot = async () => {
@@ -91,7 +93,7 @@ await page.keyboard.press('Escape');
 await page.click('#acad-doctabs [data-dt="start"]'); await page.waitForSelector('#acad-start.show .hm');
 const cards = await page.evaluate(() => [...document.querySelectorAll('#acad-start .hm-flowcard')].map((c) => c.getAttribute('data-k') + ':' + c.querySelector('.hm-wsd').textContent));
 ck(cards.length === 6 && cards[0] === 'tasks:0 open of 1', 'Home has the six workflow tools with what the project holds (' + cards + ')');
-await page.click('#acad-start .hm-flowcard[data-k="events"]');
+await unfold(); await page.click('#acad-start .hm-flowcard[data-k="events"]');
 await page.waitForSelector('#a3d-wf');
 ck(await page.evaluate(() => document.querySelector('#a3d-wf [data-wftab="events"]').classList.contains('on') && !document.getElementById('acad-start').classList.contains('show')), 'a card leaves Home and opens its tab');
 

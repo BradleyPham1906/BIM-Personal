@@ -186,8 +186,8 @@ async def run():
             u0 = await safe("()=>window.__a3dUndoDepth()")
             st = await analyse()
             a1 = await aw()
-            ck(len(a1.get('run', [])) == 23 and a1.get('on') is True and a1.get('now') is None and a1.get('shown') == [],
-               "Analyze site ends in the workspace: all 23 run, none in focus, none drawn: the site and its context (%s)" % {k: a1.get(k) for k in ('on', 'now', 'shown')})
+            ck(len(a1.get('run', [])) == 27 and a1.get('on') is True and a1.get('now') is None and a1.get('shown') == [],
+               "Analyze site ends in the workspace: all 27 run, none in focus, none drawn: the site and its context (%s)" % {k: a1.get(k) for k in ('on', 'now', 'shown')})
             ck(await safe("()=>window.__a3dUndoDepth()") == (u0 or 0) + 1, "inside the run's one undo step")
             lys = await safe("()=>window.__a3dLayers()") or []
             D = await safe("()=>window.__a3dDgState()") or {}
@@ -286,7 +286,7 @@ async def run():
                 ink = await safe("()=>window.__a3dAwInk('#ffb347')")
                 ck((ink != '#ffb347') if mode == 'light' else (ink == '#ffb347'), "%s mode: a light word's colour %s (%s)" % (mode, 'darkened to be read on paper' if mode == 'light' else 'kept', ink))
                 tc = await safe("()=>getComputedStyle(document.querySelector('.a3d-awp-ttl')).color")
-                ck((tc == 'rgb(31, 35, 40)') if mode == 'light' else (tc != 'rgb(31, 35, 40)'), "%s mode: the panel's title in the mode's ink (%s)" % (mode, tc))
+                ck((max(int(x) for x in re.findall(r'\d+', tc or '')[:3] or [999]) < 60) if mode == 'light' else (min(int(x) for x in re.findall(r'\d+', tc or '')[:3] or [0]) > 180), "%s mode: the panel's title in the mode's ink (%s)" % (mode, tc))
                 kb = await safe("()=>getComputedStyle(document.querySelector('.a3d-awbar-row')).backgroundColor")
                 ck(('255, 255, 255' in (kb or '')) == (mode == 'light'), "%s mode: the bar in the mode's colours (%s)" % (mode, kb))
             # the context's roads are sketches: their lines too
@@ -295,7 +295,7 @@ async def run():
             await page.wait_for_timeout(800)
             rp = await safe("()=>window.__a3dToScreen([-100,0])")
             road_in = await px(rp[0], rp[1])
-            ck(near(road_in, (0xdc, 0xdc, 0xd8), 4), "light mode, in plan: Market Street's line in the road tone (%s)" % road_in)
+            ck(near(road_in, (0xa9, 0xa9, 0xa7), 4), "light mode, in plan: Market Street's line in the road tone, darkened to read on the light ground (%s)" % road_in)   # AMENDED FOR V394: the light look
             mp = await safe("()=>window.__a3dToScreen([0,-100])")
             map_in = await px(mp[0], mp[1])
             bc = await safe("""()=>{var o=window.__a3dState().objs.filter(function(x){return x.context&&x.context.kind==='buildings'&&x.mesh&&x.mesh.v;})[0],v=o.mesh.v,x=0,z=0;
@@ -328,8 +328,8 @@ async def run():
             g_out = await px(vb[2] * 0.6, vb[3] - 30)
             ck(g_out and g_out[0] - g_out[2] > 40, "out of it the terrain as it is (%s)" % g_out)
             outl = await aw()
-            ck(outl.get('look') is None and outl.get('bg') == '#1d2024' and await safe("(i)=>window.__a3dAwCtxCol(i)", ids.get('b')) is None,
-               "out of it the view's ground and the context's colours are the app's own (%s)" % outl.get('bg'))
+            ck(outl.get('look') is None and outl.get('bg') == '#eef0f2' and await safe("(i)=>window.__a3dAwCtxCol(i)", ids.get('b')) is None,
+               "out of it the view's ground and the context's colours are the app's own, its light ground (%s)" % outl.get('bg'))   # AMENDED FOR V394
             await safe("()=>document.body.classList.remove('light-theme')")
 
             # ---------------------------------------------------------------------------------

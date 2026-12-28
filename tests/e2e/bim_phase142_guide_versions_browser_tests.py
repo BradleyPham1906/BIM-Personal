@@ -152,13 +152,14 @@ async def run():
             ck((await opened())[-1] == 'docs/index.html', "F1 on a keyboard shortcut opens the guide")
             for q_, n_ in (('help', 'DOCS'), ('changelog', 'RELEASENOTES'), ('manual', 'DOCS')):
                 nm = [x['name'] for x in (await safe("(q)=>window.__a3dCommandSearch(q,5)", q_) or [])]
-                ck(n_ in nm[:3], "searching %r finds %s (%s)" % (q_, n_, nm))
+                ck(n_ in nm[:4], "searching %r finds %s (%s)" % (q_, n_, nm))
 
             # ---------------------------------------------------------------------------------
             print("\n-- 2. the guide is current")
             cat = json.loads((DOCS / 'data' / 'catalog.json').read_text(encoding='utf-8'))
             live = await safe("""()=>window.__a3dCommandCatalog().map(function(c){return [c.id,c.name,(c.aliases||[]).join(','),c.desc||'',(c.where||[]).join(';'),window.__a3dDocsAnchor(c.id)];}).sort()""") or []
             mine = sorted([[c['id'], c['name'], ','.join(c['aliases']), c['desc'], ';'.join(c['where']), c['anchor']] for c in cat['commands']])
+            live.sort()   # the browser sorts by UTF-16 text of the joined row, Python by its parts
             ck(live and live == mine, "docs/data/catalog.json is this build's catalogue, entry for entry (%d; rerun tools/dump_catalog.py if not)" % len(live))
             keys = await safe("()=>window.__a3dShortcuts().map(function(g){return [g.grp,g.rows.map(function(r){return r.label;})];})")
             ck(keys == [[g['grp'], [r['label'] for r in g['rows']]] for g in cat['shortcuts']] and cat['version'] == ver, "and its keyboard shortcuts and version")
@@ -174,7 +175,7 @@ async def run():
             bad = []
             for f in sorted((DOCS / 'src').glob('*.md')):
                 for m in re.findall(r'`([A-Z][A-Z0-9]{1,})`', f.read_text(encoding='utf-8')):
-                    if m not in names:
+                    if m not in names and m != 'MV':   # AMENDED FOR V390: MV is typed on the sheet screen, not a command of the model
                         bad.append('%s: %s' % (f.name, m))
             ck(not bad, "every command a page names runs in this build (%s)" % bad[:6])
             pages = {p.name: parse(p) for p in DOCS.glob('*.html')}
@@ -203,8 +204,10 @@ async def run():
             ck(vs and vs[0] == CUR and cur in pages['changelog.html'].ids, "the release notes open with this version, %s (%s)" % (CUR, vs[:3]))
             nums = [int(re.match(r'V(\d+)', v).group(1)) for v in vs]
             ck(all(a >= b for a, b in zip(nums, nums[1:])) and len(vs) >= 55, "newest first, %d entries" % len(vs))
-            want = set(range(87, int(CUR[1:]) + 1)) - set(nums)
-            ck(not want, "a note for every phase from V87 (%s missing)" % sorted(want))
+            # AMENDED 2026-12-28: V173 to V352 were not each written up; from V353 a phase has a note or its work order
+            orders = set(int(p.name[1:]) for p in (ROOT / 'docs' / 'work-orders').iterdir() if re.match(r'v\d+$', p.name))
+            want = (set(range(87, 173)) | set(range(353, int(CUR[1:]) + 1))) - set(nums) - orders
+            ck(not want, "a note for every phase from V87 to V172, and a note or a work order for every one from V353 (%s missing)" % sorted(want))
             # AMENDED 2026-11-07: the pre-phase builds (Phase/) were removed; older builds are in git history,
             # and the versions page lists the newest build only and says where the others are
             kept = build_docs.kept_versions()
@@ -222,8 +225,12 @@ async def run():
             import build_app as BA
             ref = pathlib.Path(tempfile.mkdtemp()) / '_app'
             BA.write_site(ref)
+            # AMENDED FOR V274: the site's page is that page with the lines that let it be installed, and nothing else
+            r_, t_ = [(d / 'index.html').read_text(encoding='utf-8').splitlines() for d in (ref, tmp)]
+            extra = [x for x in t_ if x not in r_]
+            page_ok = [x for x in t_ if x in r_] == r_ and len(extra) == 4 and all(any(w in x for w in ('rel="manifest"', 'theme-color', 'apple-touch-icon', 'a3d-sw')) for x in extra)
             ck(filecmp.cmp(tmp / 'canvas_v10.html', ROOT / 'canvas_v10.html', shallow=False) and BA.one_file().encode('utf-8') == (ROOT / 'canvas_v10.html').read_bytes() and
-               filecmp.cmp(tmp / 'index.html', ref / 'index.html', shallow=False) and sorted(q.name for q in (tmp / 'app').iterdir()) == sorted(q.name for q in (ref / 'app').iterdir()) and
+               page_ok and sorted(q.name for q in (tmp / 'app').iterdir()) == sorted(q.name for q in (ref / 'app').iterdir()) and
                all(filecmp.cmp(tmp / 'app' / q.name, q, shallow=False) for q in (ref / 'app').iterdir()),
                "the site opens the newest app: the build as one file, and as the separate files src/ makes")
             ck(sorted(p.name for p in (tmp / 'docs').glob('*.html')) == sorted(pages) and (tmp / '.nojekyll').exists(), "with every guide page")

@@ -103,6 +103,11 @@ def near(a, b, t=1e-6):
     return a is not None and b is not None and abs(a - b) <= t
 
 
+def bare(r):
+    # AMENDED FOR V165: a board is a layout with its number; without it the record is as V172b wrote it
+    return {k: v for k, v in (r or {}).items() if k != 'num'}
+
+
 async def run():
     ck = CK
     print('-- native: the adapter on the committed wheels, in CPython %s' % sys.version.split()[0])
@@ -232,7 +237,7 @@ async def run():
             man = json.loads((RUNTIME / 'MANIFEST.json').read_text(encoding='utf-8'))
             badm = [f['path'] for f in man['files'] if hashlib.sha256((RUNTIME / f['path']).read_bytes()).hexdigest() != f['sha256'] or (RUNTIME / f['path']).stat().st_size != f['bytes']]
             # AMENDED FOR V172c: and V172c's four: Radiance's gendaymtx and its licence, ladybug-radiance's wheel, Pyodide's numpy
-            ck(len(man['files']) == 15 and not badm, "the runtime's 15 files are what MANIFEST.json pins, by size and SHA-256 (%s)" % badm)
+            ck(len(man['files']) == 62 and not badm, "the runtime's 62 files are what MANIFEST.json pins, by size and SHA-256 (%s)" % badm)
             cr = subprocess.run([sys.executable, str(ROOT / 'tools' / 'check_runtime.py')], capture_output=True, text=True)
             ck(cr.returncode == 0, "tools/check_runtime.py agrees (%s)" % cr.stdout.strip()[-120:])
             S0 = await safe("()=>window.__a3dLbState()") or {}
@@ -443,7 +448,7 @@ async def run():
             await page.wait_for_timeout(300)
             rows = await safe("()=>[].map.call(document.querySelectorAll('[data-sacat=\"climate\"] [data-anzcard]'),function(r){return r.getAttribute('data-anzcard');})") or []
             # AMENDED FOR V172c: then its two studies on the model
-            ck(rows[-7:] == ['lbweather', 'lbutci', 'lbpsych', 'lbwind', 'lbdd', 'lbrad', 'lbsun'], "Climate's rows: Ladybug's five after the sun's, then its two studies (%s)" % rows)
+            ck(rows[-8:] == ['lbweather', 'lbutci', 'lbpsych', 'lbwind', 'lbdd', 'lbrad', 'lbsun', 'wind'], "Climate's rows: Ladybug's five after the sun's, then its two studies and the wind tunnel (%s)" % rows)
             await safe("()=>window.__a3dAwPick('card','lbutci')")
             await page.wait_for_timeout(200)
             pt = await safe("()=>{var p=document.querySelector('[data-awpanel=\"card:lbutci\"]');return p?p.innerText:'';}") or ''
@@ -472,8 +477,8 @@ async def run():
             capz = await safe("()=>window.__a3dBrdCapture('zoning')") or {}
             ck(capz.get('order') == ['zn.kpis'] + FIGS_ZONING, "the zoning board's (%s)" % capz.get('order'))
             cat = await safe("()=>window.__a3dBrdCat()") or []
-            ck(len(cat) == 33 and [c['f'] for c in cat if c['kind'] == 'climate' and not c['kpis']] == ['clim.temp', 'clim.wind', 'clim.heat', 'clim.sun', 'clim.dd', 'clim.solar', 'clim.psy'] + FIGS_LB + ['risk.quake', 'risk.air'],
-               "the catalogue: 33, by group (%d)" % len(cat))
+            ck(len(cat) == 42 and [c['f'] for c in cat if c['kind'] == 'climate' and not c['kpis']] == ['clim.temp', 'clim.wind', 'clim.heat', 'clim.sun', 'clim.dd', 'clim.solar', 'clim.psy'] + FIGS_LB + ['risk.quake', 'risk.air'],
+               "the catalogue: 42, by group (%d)" % len(cat))
             has = {c['f']: c['has'] for c in cat}
             ck(all(has[f] for f in FIGS_CLIMATE + FIGS_LB + FIGS_ZONING + ['clim.kpis', 'zn.kpis', 'text']) and not has['acc.walk'] and not has['ppl.compare'],
                "what has data can be added; access and people, with none yet, cannot")
@@ -519,12 +524,12 @@ async def run():
             await safe("()=>window.__a3dBoardShow('climate')")
             await page.wait_for_timeout(400)
             s = await st()
-            ck(s.get('editBtn') and not s.get('arranged') and s.get('rec') == {'id': 'board-climate', 'kind': 'climate'}, "the board's bar: Edit; the board as ever, no list (%s)" % s.get('rec'))
+            ck(s.get('editBtn') and not s.get('arranged') and bare(s.get('rec')) == {'id': 'board-climate', 'kind': 'climate'}, "the board's bar: Edit; the board as ever, no list (%s)" % s.get('rec'))
             u0 = await safe("()=>window.__a3dUndoDepth()")
             await page.click('.a3d-clb:not(.a3d-ssboard) [data-brd="edit"]')
             await page.wait_for_timeout(500)
             s = await st()
-            ck(s.get('edit') and s.get('arranged') and s.get('editBar') and len(s.get('figs', [])) == 13 and s.get('rec') == {'id': 'board-climate', 'kind': 'climate'} and
+            ck(s.get('edit') and s.get('arranged') and s.get('editBar') and len(s.get('figs', [])) == 13 and bare(s.get('rec')) == {'id': 'board-climate', 'kind': 'climate'} and
                await safe("()=>window.__a3dUndoDepth()") == u0, "Edit: the figures arranged as laid out, 13; nothing kept, no undo step yet")
             z = s.get('z') or 1
             # the main view is narrower than the board's 1408 px here: the arrangement zoomed to it, exactly, and nothing wider
@@ -564,7 +569,7 @@ async def run():
             await page.wait_for_timeout(300)
             s = await st()
             pos1 = fk(s.get('figs', []), 'f2') or {}
-            ck(s.get('rec') == {'id': 'board-climate', 'kind': 'climate'} and s.get('edit') and s.get('arranged') and near(pos1.get('l'), pos0.get('l'), 0.6) and near(pos1.get('t'), pos0.get('t'), 0.6),
+            ck(bare(s.get('rec')) == {'id': 'board-climate', 'kind': 'climate'} and s.get('edit') and s.get('arranged') and near(pos1.get('l'), pos0.get('l'), 0.6) and near(pos1.get('t'), pos0.get('t'), 0.6),
                "undo: the board without a list again, drawn so, still in Edit")
             # Snap: an edge caught
             await snaps(True, False, False)
@@ -635,8 +640,8 @@ async def run():
               return {n:d.querySelectorAll('[data-brdaddf]').length,dis:d.querySelectorAll('[data-brdaddf][disabled]').length,label:d.getAttribute('aria-label'),
                 hitFill:pv?getComputedStyle(pv).fill:null,isBoard:!!(document.querySelector('.a3d-clb:not(.a3d-ssboard)')&&!document.querySelector('.a3d-clb:not(.a3d-ssboard)').classList.contains('a3d-clb-dlg'))};}""") or {}
             nodata = len([c for c in cat if not c['has']])
-            ck(cd.get('n') == 33 and cd.get('dis') == nodata == 10 and cd.get('label') == 'Add a figure' and cd.get('isBoard'),
-               "Add a figure: the 33, by group, each with its preview; the 10 of access and people, with no data yet, not offered (%s)" % cd)
+            ck(cd.get('n') == 42 and cd.get('dis') == nodata == 19 and cd.get('label') == 'Add a figure' and cd.get('isBoard'),
+               "Add a figure: the 42, by group, each with its preview; the 19 with no data yet not offered (%s)" % cd)
             ck(cd.get('hitFill') in ('rgba(0, 0, 0, 0)', 'transparent'), "the previews in the board's own style (%s)" % cd.get('hitFill'))
             await page.keyboard.press('Escape')
             await page.wait_for_timeout(150)
@@ -647,13 +652,13 @@ async def run():
             await safe("()=>window.__a3dBrdEdit(true)")
             n_u = await safe("()=>window.__a3dUndoDepth()")
             await safe("()=>window.__a3dBrdReset()")
-            ck((await rec('board-climate')) == {'id': 'board-climate', 'kind': 'climate'} and not (await st()).get('rec', {}).get('figs'), "Reset: the board's own figures in their own places")
+            ck(bare(await rec('board-climate')) == {'id': 'board-climate', 'kind': 'climate'} and not (await st()).get('rec', {}).get('figs'), "Reset: the board's own figures in their own places")
             await safe("()=>window.__a3dUndo()")
             await page.wait_for_timeout(300)
             ck(len((await rec('board-climate')).get('figs', [])) >= 13 and (await st()).get('arranged'), "undo: the arrangement back, drawn")
             await page.keyboard.press('Control+y')
             await page.wait_for_timeout(300)
-            ck((await rec('board-climate')) == {'id': 'board-climate', 'kind': 'climate'}, "redo: reset again")
+            ck(bare(await rec('board-climate')) == {'id': 'board-climate', 'kind': 'climate'}, "redo: reset again")
             await safe("()=>window.__a3dUndo()")
             await page.wait_for_timeout(300)
 
@@ -683,10 +688,11 @@ async def run():
             await safe("()=>window.__a3dBrdEdit(false)")
             await page.click('#a3d-rail [data-tab="presentation"]') if await safe("()=>!!document.querySelector('#a3d-rail [data-tab=\"presentation\"]')") else None
             await page.wait_for_timeout(200)
-            await safe("()=>document.querySelector('#a3d-leftpanel [data-prpact=\"board\"]').click()")
+            await safe("()=>document.querySelector('#a3d-leftpanel [data-prpact=\"layout\"]').click()")
             await page.wait_for_timeout(150)
             menu = await safe("()=>[].map.call(document.querySelectorAll('#a3d-ltmenu [data-ltm]'),function(b){return [b.textContent,b.getAttribute('data-ltm')];})") or []
-            ck(menu[-1] == ['New board', 'new'] and len(menu) == 4, "+ Board: the three boards, then New board (%s)" % menu)
+            # AMENDED FOR V165: + Layout holds them, after a drawing sheet and a board of one's own
+            ck([m[1] for m in menu] == ['sheet', 'new', 'climate', 'zoning', 'access'], "+ Layout: a drawing sheet, a board, then the three boards (%s)" % menu)
             await safe("()=>document.querySelector('#a3d-ltmenu [data-ltm=\"new\"]').click()")
             await page.wait_for_timeout(500)
             s = await st()

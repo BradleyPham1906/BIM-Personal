@@ -71,7 +71,7 @@ SETUP = """()=>{
   var s2=window.__a3dAddSheet('A201','Elevations','ANSI-B-L');
   window.__a3dAddViewport(s2,'elevation',pick('elevation').refId,'fit',100);
   var s3=window.__a3dAddSheet('A601','Room Schedule','A3-L');
-  window.__a3dAddViewport(s3,'schedule','room','fit',100);
+  window.__a3dAddViewport(s3,'schedule','arealevel','fit',100);
   return {walls:w,room:room,s:[s1,s2,s3]};
 }"""
 
@@ -723,14 +723,19 @@ async def drive(ck):
         await settle(400)
         html = await capture_print('[data-prpact="print"]')
         ck(re.findall(r'<div class="a3dpg" data-page="([^"]+)"', html) == S, 'Print set in the panel prints the set in order')
-        await page.click('[data-prpact="new"]')
-        await settle(700)
-        o4 = await order()
+        # AMENDED FOR V165 and V390: + Layout asks which kind, and a new drawing sheet opens on the sheet screen
+        await page.click('[data-prpact="layout"]')
+        await settle(250)
+        await page.click('#a3d-ltmenu [data-ltm="sheet"]')
+        await settle(900)
+        sp = await safe("()=>window.__a3dClbState()") or {}
+        await page.locator('button:visible', has_text='Back to the model').first.click()
+        await settle(500)
         pn = await thumbs_drawn()
-        sp = await safe("()=>window.__a3dSheetSpace()") or {}
-        ck(len(o4) == 4 and o4[:3] == S and pn.get('head') == '4 pages' and [i['id'] for i in pn.get('items', [])] == o4 and sp.get('sheet') == o4[3],
-           '+ Page adds a sheet as the last page and opens it (%s)' % pn.get('head'))
-        await safe("(x)=>window.__a3dDeleteSheet(x)", o4[3])
+        o4 = [i['id'] for i in pn.get('items', [])]   # AMENDED FOR V390: the new sheet is a layout, listed with the sheets
+        ck(len(o4) == 4 and o4[:3] == S and pn.get('head') == '4 pages' and sp.get('open'),
+           '+ Layout, Drawing sheet, adds a sheet as the last page and opens it (%s)' % pn.get('head'))
+        await safe("(x)=>window.__a3dBoardRemove(x)", o4[-1])
         await settle(400)
         # a model change redraws the thumbnails
         k0 = await safe("()=>window.__a3dPresPanel().items.map(function(i){return i.drawn;})")

@@ -196,7 +196,8 @@ async def run():
             # ---------------------------------------------------------------------------------
             print("\n-- 1. Analyze holds Site analysis")
             tabs = await safe("()=>[].map.call(document.querySelectorAll('#a3d-rail .a3d-railbtn[data-tab]'),function(b){return b.getAttribute('data-tab');})")
-            ck(tabs == ['layers', 'presentation', 'browser', 'assets', 'analyze'], "no Site tab on the rail: Site analysis is in Analyze (%s)" % tabs)
+            ck(tabs[:5] == ['layers', 'presentation', 'browser', 'assets', 'analyze'] and not [t for t in tabs if 'site' in t],   # AMENDED FOR V349: the sister apps' tabs follow
+               "no Site tab on the rail: Site analysis is in Analyze (%s)" % tabs)
             await safe("()=>window.__a3dAnzView('analyses')")
             await page.wait_for_timeout(150)
             sw = await safe("""()=>{var w=document.querySelector('.a3d-analyze-wrap');if(!w)return null;

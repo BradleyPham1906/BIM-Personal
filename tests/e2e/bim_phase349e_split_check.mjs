@@ -41,7 +41,8 @@ ck(await ptOn() === 'model', 'Model is on');
 
 // 2. Sheets opens a sheet; Schedules a schedule; Model the model again
 await pt('sheets');
-ck(await ptOn() === 'sheets' && await page.evaluate(() => getComputedStyle(document.getElementById('a3d-sheetview')).display !== 'none'), 'Sheets opens the project\'s sheet');
+/* AMENDED FOR V390: a sheet opens on the sheet screen */
+ck(await ptOn() === 'sheets' && await page.evaluate(() => !!window.__a3dClbState().open), 'Sheets opens the project\'s sheet');
 await pt('schedules');
 ck(await ptOn() === 'schedules' && await page.evaluate(() => document.getElementById('a3d-schedwrap').classList.contains('open')), 'Schedules opens a schedule');
 await pt('model');

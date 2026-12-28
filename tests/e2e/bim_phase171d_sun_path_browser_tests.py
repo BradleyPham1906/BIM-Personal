@@ -300,7 +300,7 @@ async def run():
             ck(nw['dg']['sym'] and dist(nw['dg']['sym']['p'], q) < 1e-6 and dist(nw['dg']['g']['pts'][1], q) < 1e-6, "the sun now on the dome, its ray from the centre")
             vals = await safe("()=>window.__a3dSunVals()") or {}
             ox = R.owner_xyz(D['R'], rn['azimuth'], rn['elevation'])
-            ck(vals.get('xyz') == 'X %s, Y %s, Z %s m' % (disp(ox[0], 2), disp(ox[1], 2), disp(ox[2], 2)), "in the owner's axes, X = R cos(alt) sin(az), Y = R sin(alt), Z = R cos(alt) cos(az): %s" % vals.get('xyz'))
+            ck(vals.get('xyz') == 'X %s, Y %s, Z %s m' % (disp(ox[0], 2), disp(ox[2], 2), disp(ox[1], 2)), "in the displayed axes, X east, Y north, Z up: %s" % vals.get('xyz'))   # AMENDED FOR V277a: as the gizmo shows them
             an = await el('angles')
             lbs = [l['t'] for l in an['dg']['lb']]
             ck(len(an['dg']['g']['lines']) == 5 and lbs == ['A %s°' % disp(rn['azimuth'], 1), 'α %s°' % disp(rn['elevation'], 1)],
@@ -475,7 +475,7 @@ async def run():
             ck(rowv.get('place') == '40° N, 75° W' and rowv.get('day') == words_date(st['date']) and rowv.get('time') == st['time'] + ' (UTC−5, America/New_York)' and
                rowv.get('alt') == disp(rn['elevation'], 2) + '°' and rowv.get('az') == disp(rn['azimuth'], 2) + '° from true north',
                "the sun now: the place, the day, the time with its offset and zone, the altitude and azimuth (%s)" % {k: rowv.get(k) for k in ('time', 'alt', 'az')})
-            ck('X = R cos α sin A, Y = R sin α, Z = R cos α cos A' in (await text('.a3d-sun-f') or ''), "the formula, in the owner's axes")
+            ck('X = R cos α sin A, Y = R cos α cos A, Z = R sin α' in (await text('.a3d-sun-f') or ''), "the formula, in the axes its numbers are in")   # AMENDED FOR V277a
             sl = await safe("()=>[].map.call(document.querySelectorAll('[data-sunsl]'),function(s){return [s.getAttribute('data-sunsl'),s.min,s.max,s.step,s.value];})") or []
             ck([s[0] for s in sl] == ['lat', 'lon', 'date', 'time'] and sl[0][1:4] == ['-89.9', '89.9', '0.1'] and sl[3][1:] == ['0', '1435', '5', str(mins(st['time']))],
                "four sliders: latitude, longitude, date and time (%s)" % sl)

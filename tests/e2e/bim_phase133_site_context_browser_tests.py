@@ -250,6 +250,11 @@ async def run():
                 'Access-Control-Expose-Headers': 'x-amz-meta-x-imagery-sources',
                 'x-amz-meta-x-imagery-sources': 'srtm/N39W076.tif, ned19/x75y40.tif' if x % 2 == 0 else 'srtm/N39W076.tif'})
         await ctx.route('https://s3.amazonaws.com/**', ter_route)
+        # AMENDED FOR V202: the app asks 3DEP, the bridge inventory, the city's heights and GEM-15 first; here they have nothing, so the ground is the tiles'
+        for h in ('https://elevation.nationalmap.gov/**', 'https://storage.googleapis.com/**'):
+            await ctx.route(h, lambda r: r.abort())
+        await ctx.route('https://services.arcgis.com/**', lambda r: r.fulfill(status=200, body='{"type":"FeatureCollection","features":[]}',
+                                                                              headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'}))
 
         await within(page.goto('file://' + str(HTML)), 'goto')
         await page.wait_for_timeout(2300)
@@ -310,9 +315,9 @@ async def run():
             print("\n-- 1. nothing until asked")
             ck(SRV['ext'] == [], "the page asked no server for anything on its way up")
             st = await safe("()=>window.__a3dCtxSettings()")
-            ck(st == {'radius': 150, 'kinds': {k: True for k in ('buildings', 'roads', 'water', 'green', 'trees', 'rail', 'airports', 'power', 'landuse', 'terrain')},   # AMENDED FOR V157: rail, airports, power, land use
+            ck(st == {'radius': 150, 'kinds': {k: True for k in ('buildings', 'roads', 'water', 'green', 'trees', 'rail', 'airports', 'power', 'landuse', 'terrain', 'surface')},   # AMENDED FOR V157: rail, airports, power, land use; V202c: the surface model
                       'overpass': 'https://overpass-api.de/api/interpreter',
-                      'onGround': True}, "150 m, all six kinds, overpass-api.de, by default (%s)" % st)   # AMENDED FOR V137: buildings on the terrain
+                      'onGround': True, 'cell': 5, 'edges': False}, "150 m, every kind, overpass-api.de, by default (%s)" % st)   # AMENDED FOR V137: buildings on the terrain
             await nosel()
             h = await props_html()
             ck('data-a3dpgrp="Site Context"' in h and h.index('data-a3dpgrp="Map"') < h.index('data-a3dpgrp="Site Context"') < h.index('data-a3dpgrp="View"'),
@@ -360,7 +365,7 @@ async def run():
                "unticked kinds leave the query")
             await safe("()=>window.__a3dCtxSet('kind:buildings',false)")
             ck(await safe("()=>window.__a3dCtxQuery()") == '', "with no OSM kind ticked, no query")
-            await safe("()=>window.__a3dCtxSet('kind:terrain',false)")
+            await safe("()=>{window.__a3dCtxSet('kind:terrain',false);window.__a3dCtxSet('kind:surface',false);}")   # AMENDED FOR V202c: the surface model is a kind, and stays off here
             n0 = len(SRV['ext'])
             r = await fetch()
             ck(r is None and 'Tick at least one kind' in await toast() and len(SRV['ext']) == n0, "nothing ticked: refused, nothing asked")
@@ -475,7 +480,7 @@ async def run():
             byid = {l['id']: l for l in L}
             par = [l for l in L if l['name'] == 'Context']
             kids = {l['name']: l for l in L if par and l.get('parent') == par[0]['id']}
-            ck(par and set(kids) == {'Context ' + k for k in ('buildings', 'roads', 'water', 'green', 'trees', 'rail', 'airports', 'power', 'landuse', 'terrain')},   # AMENDED FOR V157
+            ck(par and set(kids) == {'Context ' + k for k in ('buildings', 'roads', 'water', 'green', 'trees', 'rail', 'airports', 'power', 'landuse', 'terrain', 'surface')},   # AMENDED FOR V157, V202c
                "a Context layer with a sub-layer for each kind")
             ck(all(byid.get(o['layer'], {}).get('name') == 'Context ' + o['context']['kind'] for o in await ctx_objs()),
                "every object on its kind's layer")
@@ -493,7 +498,7 @@ async def run():
             await safe("()=>window.__a3dMapSet('style','off')")
             await safe("(i)=>{window.__a3dSelectFor([i]);window.__a3dRefreshProps();}", B.get(101, {}).get('id'))
             h = await props_html()
-            ck('data-a3dpgrp="Context"' in h and 'from its height tag' in h and 'https://www.openstreetmap.org/way/101' in h and 'Old Mill' in h,
+            ck('data-a3dpgrp="Context"' in h and 'OpenStreetMap height' in h and 'https://www.openstreetmap.org/way/101' in h and 'Old Mill' in h,
                "a building's page: its Context, height and where it came from, a link to it on OSM, its tags")
             await safe("(i)=>{window.__a3dSelectFor([i]);window.__a3dRefreshProps();}", B.get(103, {}).get('id'))
             ck('assumed: OSM gives no height or levels' in await props_html(), "an assumed height says so")
@@ -650,7 +655,7 @@ async def run():
             ck(await safe("()=>window.__a3dCtxDatum()") == 120, "and so does the datum")
             # remove
             await safe("()=>window.__a3dRunCmd('contextremove')")
-            ck(not await ctx_objs() and 'Site context removed: %d objects' % nb in await toast(), "CONTEXTREMOVE takes every context object away")
+            ck(not await ctx_objs() and 'Site context removed: %d objects' % nb in await toast(), "CONTEXTREMOVE takes every context object away (%s; %s of %s)" % (await toast(), len(await ctx_objs()), nb))
             await safe("()=>window.__a3dUndo()")
             await page.wait_for_timeout(100)
             ck(len(await ctx_objs()) == nb, "in one undo step")
