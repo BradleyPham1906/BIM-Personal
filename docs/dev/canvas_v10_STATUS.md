@@ -18142,3 +18142,7 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 
 - `docs/work-orders/v412/`. Under 761 px BimCraft's page takes `section.ws-properties`, the Project Browser and the ribbon out. `bimBffFit` (`bim/bim-frame-fit.js`) gives the frame 764 px and scales it down, on a computer only.
 - `bimBffWatch` finds the copied parts again when the page changes layout, and `bimCraftAppPanels` empties `#a3d-bimprops` when there is no Properties to copy.
+
+## Phase 413a (V413) - No sheet tabs on the clean screen (2026-12-28)
+
+- V389 changed the default alone: a browser with `a3dUserInterface` `{"tabs":true}` still drew the page and sheet tabs at the foot. The clean screen now never does (`layouts-pages-present.css`), and its User interface menu has no switch for them (`bimUiList`, `ui/revit-dock.js`). The full screen keeps both.

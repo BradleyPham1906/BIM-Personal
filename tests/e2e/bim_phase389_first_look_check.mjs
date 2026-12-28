@@ -41,8 +41,10 @@ const parts = {
     await p.locator('.a3d-prp [data-prpact="layout"]').click(); await w(300); await p.locator('#a3d-ltmenu button', { hasText: 'oard' }).first().click(); await w(1200); await esc(p); if (await p.locator('.a3d-clb-dlg:visible').count()) await esc(p);
     const B = p.locator('.a3d-prp .a3d-prpbrd').first(); await B.click({ button: 'right' }); await w(300); await p.locator('#a3d-ltmenu button', { hasText: 'Number' }).click(); await w(300);
     await p.locator('.a3d-prp input.a3d-prpren').fill('B-07'); await p.keyboard.press('Enter'); await w(500); ok(/B-07/.test(await B.innerText()), 'a board is numbered in the panel', await B.innerText());
-    /* the tabs, for who wants them */
-    await go(p, 'cs:ui'); await w(400); await p.locator('.a3d-uimenu [data-uiitem="tabs"]').click(); await w(400); s = await S(p); await shot('tabs_on'); ok(s.lt && s.pt, 'User interface brings the tabs back', s);
+    /* V413: a browser that had the tabs on has none on the clean screen, and no switch for them */
+    await p.evaluate(() => localStorage.setItem('a3dUserInterface', '{"tabs":true}')); await go(p, 'cs:ui'); await w(400); ok(await p.locator('.a3d-uimenu [data-uiitem]').count() === 4 && !(await p.locator('.a3d-uimenu [data-uiitem="tabs"]').count()), 'User interface has no switch for the tabs');
+    await p.keyboard.press('Escape'); await p.reload(); await p.waitForFunction(() => window.__a3dPath, null, { timeout: 60000 }); await p.evaluate(() => window.__a3dEnter && window.__a3dEnter()); await w(1200); s = await S(p); await shot('tabs_kept_on');
+    ok(await p.evaluate(() => document.body.classList.contains('a3d-ui-tabs')) && !s.lt && !s.pt, 'kept on from before, the tabs stay out of the clean screen', s);
     ok(!errs.length, 'no errors on the page', errs); await close();
   },
   async made() {

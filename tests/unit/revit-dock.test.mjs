@@ -11,6 +11,12 @@ test('User Interface: every part shows unless kept off; unknown and broken value
   assert.deepEqual(E.bimUiParse('not json'), { props: true, browser: true, nav: true, status: true, tabs: false });
 });
 
+test('User Interface on the clean screen has no switch for the sheet tabs; the full screen keeps it', () => {
+  const ids = (clean) => Array.from(E.bimUiList(clean), (it) => it[0]);
+  assert.deepEqual(ids(true), ['props', 'browser', 'nav', 'status']);
+  assert.deepEqual(ids(false), ['props', 'browser', 'nav', 'status', 'tabs']);
+});
+
 test('the dock splitter keeps Properties between 15 and 85 percent, 45 by default', () => {
   assert.equal(E.bimDockFrac(null), 0.45);
   assert.equal(E.bimDockFrac('0.6'), 0.6);

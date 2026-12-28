@@ -844,7 +844,7 @@ body.light-theme .a3d-sbi{color:var(--n-dim);border-color:var(--n-line)}
 /* __acad3dV349e: the page tabs, before the layout tabs (ui/view-split.js) */
 .a3d-pagetabs{display:flex;align-items:stretch;align-self:stretch;flex:0 0 auto;margin-left:-10px;border-right:2px solid #101214}
 .a3d-pagetabs + .a3d-laytabs{margin-left:0}
-body:not(.a3d-ui-tabs) :is(#a3d-pagetabs,#a3d-laytabs){display:none}   /* V389: the pages are in Presentation, at the left; Screen, User interface brings the tabs back */
+body:is(.a3d-cs,:not(.a3d-ui-tabs)) :is(#a3d-pagetabs,#a3d-laytabs){display:none}   /* V389: the pages are in Presentation, at the left; User interface brings the tabs back on the full screen alone (V413: a browser that had them on kept them on the clean one) */
 .a3d-prpmodel{display:block;width:100%;min-height:30px;margin:0 0 8px;border:1px solid var(--n-line);border-radius:var(--r-button);background:transparent;color:inherit;font:inherit;font-weight:var(--w-head);text-align:left;padding:0 10px;cursor:pointer}
 .a3d-prpmodel:hover{background:rgba(127,140,155,.16)}
 .a3d-pt{flex:0 0 auto;background:transparent;border:0;border-right:1px solid #101214;color:var(--n-dim);padding:0 10px;font:inherit;cursor:pointer;white-space:nowrap}
@@ -101942,6 +101942,8 @@ function bimUiParse(s){
   for(i=0;i<BIM_UI_ITEMS.length;i++){var k=BIM_UI_ITEMS[i][0];v[k]=k==='tabs'?!!(o&&o.tabs===true):!(o&&typeof o==='object'&&o[k]===false);}   /* __acad3dV389: the tabs at the bottom only when asked for */
   return v;
 }
+/* __acad3dV413: what the menu lists: on the clean screen the sheets are in Present alone, so it has no switch for their tabs */
+function bimUiList(clean){return BIM_UI_ITEMS.filter(function(it){return !clean||it[0]!=='tabs';});}
 /* the Properties pane's share of the dock: a fraction kept between 0.15 and 0.85, 0.45 when none is kept */
 function bimDockFrac(f){f=+f;return isFinite(f)&&f>0?Math.max(0.15,Math.min(0.85,f)):0.45;}
 
@@ -102119,7 +102121,7 @@ function bimUiMenu(anchor){
   var m=A3D_DOCK.menu,v=bimUiGet(),h='',pals;
   if(m&&m.parentNode){m.parentNode.removeChild(m);A3D_DOCK.menu=null;if(m.__from===anchor)return null;}
   m=document.createElement('div');m.className='a3d-uimenu';m.setAttribute('role','menu');m.__from=anchor;
-  BIM_UI_ITEMS.forEach(function(it){h+='<button type="button" role="menuitemcheckbox" aria-checked="'+v[it[0]]+'" data-uiitem="'+it[0]+'"><i>'+(v[it[0]]?'✓':'')+'</i>'+it[1]+'</button>';});
+  bimUiList(bimCsClean()).forEach(function(it){h+='<button type="button" role="menuitemcheckbox" aria-checked="'+v[it[0]]+'" data-uiitem="'+it[0]+'"><i>'+(v[it[0]]?'✓':'')+'</i>'+it[1]+'</button>';});
   pals=bimUiPalettes();
   if(pals.length){h+='<div class="a3d-uimenu-sep">Palettes</div>';pals.forEach(function(p){h+='<button type="button" role="menuitemcheckbox" aria-checked="'+p.on+'" data-uipal="'+p.id+'"><i>'+(p.on?'✓':'')+'</i>'+p.label+'</button>';});}
   m.innerHTML=h;document.body.appendChild(m);A3D_DOCK.menu=m;

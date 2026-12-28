@@ -177,8 +177,8 @@ Text on a board can follow the project, so a board says what the model says.
 - **Layouts:** every drawing sheet and board is a layout, a page of the set, in the Presentation panel at the left, numbered
   in one series (A101, A102 ...). **+ Layout**, in that panel, makes a drawing sheet, a blank board, or a site analysis
   board. Double-click a page's name to change it; **Number**, in a board's right-click menu, changes its number. A
-  number used twice is said in the panel. The row of tabs at the foot of the window is put away: **All tools**, View,
-  **User Interface**, **Page and Sheet Tabs** brings it back.
+  number used twice is said in the panel. There is no row of sheet tabs at the foot of the window. The full screen
+  (**Pin all tools**) can have one: View, **User Interface**, **Page and Sheet Tabs**.
 - **Snap, Grid and Ortho** are the status bar's, one set for the model, sheets and boards (F3, F9, F8). On a sheet
   they apply when a viewport is moved or sized: Grid keeps whole millimetres, Ortho a straight move, Snap catches the
   paper's and the other viewports' edges and middles. **Technical style** and **Presentation style**, beside them,
