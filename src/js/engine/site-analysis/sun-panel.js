@@ -70,7 +70,7 @@ import { paint } from '../map/terrain-3d.js';
         (z.zone&&!st.trial?'<div class="a3d-awp-r"><span>Daylight saving</span><b><button type="button" class="a3d-awl-lk" data-awact="sun:dst" aria-pressed="'+z.dst+'" '+
           'title="Off: standard time all year. Auto: each date\'s own offset, by the time zone">'+(z.dst?'Auto, by the time zone':'Off, standard time all year')+'</button></b></div>':'')+
         bimSunRow('Altitude \u03b1','alt',v.alt)+bimSunRow('Azimuth A','az',v.az)+bimSunRow('On the dome','xyz',v.xyz)+bimSunRow('The day','dayf',v.dayf)+bimSunRow('Temperature','heat',v.heat)+'</div>'+
-        '<p class="a3d-awp-note a3d-sun-f">X = R cos \u03b1 sin A, Y = R sin \u03b1, Z = R cos \u03b1 cos A, with the dome\'s R of '+v.R+' m, Y up and Z to true north; the sun by NOAA\'s solar position equations.</p>';
+        '<p class="a3d-awp-note a3d-sun-f">X = R cos \u03b1 sin A, Y = R cos \u03b1 cos A, Z = R sin \u03b1, with the dome\'s R of '+v.R+' m, X to the east, Y to true north and Z up; the sun by NOAA\'s solar position equations.</p>';
       h+=bimAwSec('Try it')+'<div class="a3d-sun-sl">'+
         bimSunSliderHtml('lat','Latitude',-89.9,89.9,0.1,st.lat,bimSunLatText(st.lat))+
         bimSunSliderHtml('lon','Longitude',-180,180,0.1,st.lon,bimSunLonText(st.lon))+

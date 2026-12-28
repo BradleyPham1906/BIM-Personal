@@ -1,4 +1,5 @@
 import { a3dToast } from '../core/app-util.js';
+import { bimEndSketch } from '../drawing/command-ending.js';
 import { A3D_BCA } from '../bim/bimcraft-app.js';
 import { bimBprGo } from '../bim/bim-press.js';
 import { A3D_CCA, civilCraftAppPress, civilCraftAppUrl } from '../civil/civilcraft-app.js';
@@ -167,8 +168,10 @@ function hubHandOff(act,cmd){
   /* __acad3dV337b: a civil tool goes to CivilCraft: the Civil tab opened, its tool pressed once it is ready */
   if(p&&p.press&&hubCraftApi(b)){
     if(!hubCraftApi(b).url(window.location&&window.location.protocol,''))return false;   /* a page it cannot run in (file://, offline): the app's own tool */
+    bimEndSketch();   /* __acad3dV416: what was being drawn is kept, as before any other tool */
     hubCraftPress(b,p.press);hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return true;}
   if(!p||!p.press||b!=='bimcraft')return false;
+  bimEndSketch();   /* __acad3dV416 */
   /* __acad3dV373: the press waits for the building, and starts an empty one when there is none (bim/bim-press.js) */
   bimBprGo({label:m.label,sel:p.press,tab:p.tab,done:function(ok){hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:ok});}});
   return true;

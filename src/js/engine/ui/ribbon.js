@@ -15,7 +15,9 @@ import {
 } from '../detail/detailcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab, fitScene } from './tool-palette.js';
-import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
+import {
+  A3DR_TABS, A3D_DISC_CUR, a3drIcon, a3drIsUnimpl, a3drLabel, bimDockPins
+} from './discipline-tabs.js';
 import { bimAtOf, bimAtTools } from './all-tools.js';
 import { bimUiMenu } from './revit-dock.js';
 import {
@@ -27,7 +29,8 @@ import { bimCdockSync } from './craft-docks.js';
 import { bimCsClean, bimCsPin } from './clean-screen.js';
 import { HUB_CRAFTS, HUB_MANIFESTS } from '../hub/manifests.js';
 import { hubRibbonModel, hubRun } from '../hub/hub.js';
-import { bimRunAct } from './dock-tooltips.js';
+import { bimDockLabelsOn, bimRunAct } from './dock-tooltips.js';
+import { bimLoadUIPanelPrefs } from './build-ui.js';
 
 /* ribbon.js -- V318: one Revit-style ribbon and one view control bar for the whole app, both modes. The owner, 2026-11-29:
    "this nav bar should just be our main nav not just BIM mode"; "we missing this feature on our main app" (the view
@@ -214,6 +217,12 @@ function bimRibDrop(b,on){
   A3D_RIB.drop=on?b.getAttribute('data-ribdrop'):null;
   if(on){r=b.getBoundingClientRect();var tl=p.querySelector('.a3d-rib-tools');tl.style.top=Math.round(r.bottom+2)+'px';tl.style.left=Math.round(Math.max(8,Math.min(r.left,window.innerWidth-tl.offsetWidth-8)))+'px';}
 }
+/* __acad3dV416: the pinned tools (All tools' pin), the last panel of our own tabs once a person has changed what is pinned (the first set is in the ribbon's own panels); the dock they stood on gave way to the ribbon */
+function bimRibPinned(ids,label,icon,names){
+  if(!ids.length)return '';
+  return '<section class="a3d-rib-panel a3d-rib-pinned'+(names?'':' a3d-rib-bare')+'"><div class="a3d-rib-tools">'+
+    bimRibColumns(ids.map(function(a){return {id:a,label:label(a),icon:icon(a)};}),'data-ribact')+'</div><div class="a3d-rib-title">Pinned</div></section>';
+}
 /* __acad3dV408: the clean screen's tabs, and the sister app's that is open */
 function bimRibSeven(full){
   var craft=full.filter(function(t){return t.craft&&t.id===A3D_RIB.tab;})[0];
@@ -274,9 +283,10 @@ function bimRibRender(){
   A3D_RIB.full=model;
   if(!clean){model=bimWsModel(model,A3D_RIB.tab);A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);}   /* __acad3dV347b: the workspace's tabs */
   end+=bimCsPin();   /* __acad3dV377 */
-  if(clean)el.innerHTML=bimRibHtml(bimRibSeven(model),bimAtOf(A3D_RIB.tab),attr,'','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV408 */
-  else if(bimWsrOn())el.innerHTML=bimRibHtml(bimWsrBuild(A3D_RIB.full),'ws:'+bimWsCur(),'data-ribact','','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV349c */
-  else el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
+  var pin=attr==='data-ribact'?bimRibPinned((bimLoadUIPanelPrefs().dockPins||{})[A3D_DISC_CUR]?bimDockPins(A3D_DISC_CUR):[],a3drLabel,a3drIcon,bimDockLabelsOn()):'';
+  if(clean)el.innerHTML=bimRibHtml(bimRibSeven(model),bimAtOf(A3D_RIB.tab),attr,pin,'<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV408 */
+  else if(bimWsrOn())el.innerHTML=bimRibHtml(bimWsrBuild(A3D_RIB.full),'ws:'+bimWsCur(),'data-ribact',pin,'<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV349c */
+  else el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,pin,'<span class="a3d-rib-info">'+end+'</span>');
   el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
   bimVcRender();

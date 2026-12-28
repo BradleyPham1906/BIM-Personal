@@ -392,14 +392,15 @@ async def drive(ck):
            % (e0 and e0['hud'], e1 and e1['hud'], e2 and e2['hud']))
         await consistent('back in the Front Elevation')
 
-        # a sheet opened over a section leaves it live, and the Model tab comes back to it
+        # a sheet opened over a section leaves it live, and the Model tab comes back to it (AMENDED FOR V416: a sheet is drawn
+        # on its own screen since V390, over the view's record; the name over the drawing is the sheet's)
         await click_sel('#a3d-leftpanel [data-a3dbplan]')
         await draw_section()
         await click_sel('#a3d-laytabs [data-lt="sheet"],#a3d-laytabs [data-lt="board"]')   # AMENDED FOR V390: the one sheet, whose id changes once it is opened there
         m1 = await view()
         await click_sel('#a3d-laytabs [data-lt="model"]')
         m2 = await view()
-        ck(m1 and m1['kind'] == 'sheet' and m1['section'] and m2 and m2['kind'] == 'section' and m2['section'] and m2['hud'] == 'Section',
+        ck(m1 and m1['hud'] != 'Section' and m1['section'] and m2 and m2['kind'] == 'section' and m2['section'] and m2['hud'] == 'Section',
            'a sheet opened over a section leaves the cut live, and the Model tab goes back to the section (%s -> %s)'
            % (m1 and m1['hud'], m2 and m2['hud']))
         await consistent('back in the section from the sheet')
@@ -417,7 +418,7 @@ async def drive(ck):
         await click_sel('#a3d-laytabs [data-lt="model"]')
         m4 = await view()
         t4 = await safe("()=>{var t=document.getElementById('a3d-toast');return t?t.textContent:'';}")
-        ck(bool(other) and m3 and m3['kind'] == 'sheet' and not m3['section'] and m4 and m4['kind'] == 'plan'
+        ck(bool(other) and m3 and not m3['section'] and m4 and m4['kind'] == 'plan'
            and m4['pitch'] > 1.4 and 'no longer open' not in (t4 or ''),
            'with the section ended behind the sheet, the Model tab goes back to the plan it was cut from (%s -> %s; %r)'
            % (m3 and m3['hud'], m4 and m4['hud'], t4))

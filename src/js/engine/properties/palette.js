@@ -1,4 +1,4 @@
-import { A3D, A3D_BOOT_IDB } from '../core/state.js';
+import { A3D, A3D_BOOT_IDB, A3D_BOOT_OLD } from '../core/state.js';
 import { TYPES } from '../core/mesh-primitives.js';
 import { bimIsPoint } from '../drawing/point-node.js';
 import { bimIsProperty } from '../site/property.js';
@@ -68,7 +68,7 @@ import { bimLevelsFirst, bimUsageUnits } from '../bim/usages-live-areas.js';
     if(own)bimUnTell(key);   /* __acad3dV374c: a project that has set its unit sets the sister apps' too */
   }
   if(A3D.units)bimApplyUnitState(A3D.units);
-  else if(!A3D_BOOT_IDB){bimApplyUnitState(bimUnFresh());bimLevelsFirst(A3D.levels,bimUnFeet());}   /* __acad3dV374c: a first visit is a new project */
+  else if(!A3D_BOOT_IDB&&!A3D_BOOT_OLD){bimApplyUnitState(bimUnFresh());bimLevelsFirst(A3D.levels,bimUnFeet());}   /* __acad3dV374c: a first visit is a new project */
   function bimUnitDef(){return BIM_UNITS[A3D_UNITS.key]||BIM_UNITS.m;}
   function bimUnitLabel(){return bimUnitDef().label;}
   function bimUnitDp(){

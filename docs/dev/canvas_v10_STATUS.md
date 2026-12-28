@@ -18150,3 +18150,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `:focus-visible` turns true for a button pressed with the mouse as soon as any key is pressed. `bimTgOwn` keeps the button pressed instead, so Enter and Space reach a typed distance.
 - `BIM_APP_VERSION` had stayed at V304. `tests/unit/ten-bugs.test.mjs` holds it to the newest phase heading of this log: a new phase sets both.
 - What opens a view sets `A3D.cam.sh` to 0 (`bimAimPreset`, `toggleFlat`), which V411 missed.
+
+## Phase 416 (V416) - The fifteen faults the old checks found (2026-12-28)
+
+- `docs/work-orders/v416/`. What was left failing for a real reason once the old browser checks were brought up to date, put right together.
+- A project of a version before V172f was read by `core/state.js` during the page's start. Its readers use values of files that come later (`BIM_DRN_CAMS`, `BIM_DIMSTYLE_DEFAULT` and more), so one threw and the rest of the project was dropped. `A3D_BOOT_OLD` now holds the record and `bimStoreOld` reads it at the start of `bimStoreStart`, by `bimLoadProjectRecord`. Nothing reads a project while the files are still being set up; a unit test holds that.
+- A sheet or board on its own screen is `A3D_CLB.open`, not `bimSheetOnScreen()`: anything that asks "is the model showing" asks both.
+- The dock is not drawn with the ribbon on. What was pinned on it is the ribbon's Pinned panel (`bimRibPinned`), drawn once a person has changed the pins.
+

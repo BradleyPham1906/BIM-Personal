@@ -6,6 +6,7 @@ import { bimCraftDocsForFile, bimCraftDocsFromFile } from './craft-docs.js';
 import { bimHcForFile, bimHcFromFile } from '../xr/hand-calib.js';
 import { fitScene } from '../ui/tool-palette.js';
 import { bimProjectRecord } from '../core/objects-save.js';
+import { A3D_STORE } from '../core/idb-store.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimDocsOpenData } from '../assets/templates.js';
 import { frImagesForFile } from '../field/fr-panel.js';
@@ -73,10 +74,20 @@ import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
      Revit. It used to replace the model on screen behind a confirm(), so the only way to look at a
      second project was to give up the first. Nothing is replaced now, so there is nothing to
      confirm; the project that was on screen stays in its own tab. */
+  /* __acad3dV416: a file opened while the browser's own projects are still being read waits for them, then opens */
+  function bimProjWait(run,name){
+    var t0=Date.now();
+    function busy(){return A3D_STORE.mode==='migrating'||(A3D_STORE.mode==='boot'&&A3D_STORE.v2);}
+    if(!busy())return false;
+    a3dToast('Opening '+name+' as soon as your projects have been read');
+    (function look(){if(busy()&&Date.now()-t0<60000)setTimeout(look,100);else run();})();
+    return true;
+  }
   function bimImportProjectFile(text,filename){
     filename=filename||'project.acad3d.json';
     var res=bimParseProjectEnvelope(text);
     if(res.error){a3dToast(filename+': '+res.error);return false;}
+    if(bimProjWait(function(){bimImportProjectFile(text,filename);},filename))return false;
     if(res.imgs)bimBimgFromFile(res.imgs);   /* __acad3dV174a */
     if(res.crafts)bimCraftDocsFromFile(res.crafts);   /* __acad3dV345 */
     if(res.hand)bimHcFromFile(res.hand);   /* __acad3dV362 */

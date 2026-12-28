@@ -3,6 +3,7 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimBoundaryEdges } from './rooms.js';
 import { bimLayerById, bimLayerZero } from '../layers/layer-rules.js';
+import { A3D_CLB } from '../site-analysis/climate-board.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimCutSource, bimGraphObjKey, bimGraphPropagate, bimGraphRoomSourceId } from './dependency-graph.js';
 import {
@@ -10,6 +11,8 @@ import {
   bimRegionPlaneY, bimRegionTraceAt, bimRemeasureRoomFromSource
 } from './region-dependents.js';
 import { A3D_VIEW } from '../views/saved-views.js';
+import { bimBoardById } from '../sheets/boards.js';
+import { bimBoardLabel } from '../sheets/board-figures.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 
   /* ================= __acad3dV99: regenerate regions whose plane changed ================= */
@@ -90,7 +93,8 @@ import { refreshTree } from '../sheets/presentation-panel.js';
        elevation, a saved view by its own name, a sheet by its number and name. It showed the camera's
        orientation word (Plan, Isometric) and left the name to the view dropdown's label, which V119
        removed; one record of the active view now feeds the one readout. */
-    if(el.view)el.view.textContent=A3D_VIEW.name;
+    var bd=A3D_CLB.open&&A3D_CLB.board?bimBoardById(A3D_CLB.board):null;   /* __acad3dV416: a sheet or board on the screen is what is named */
+    if(el.view)el.view.textContent=bd?bimBoardLabel(bd):A3D_VIEW.name;
     if(el.count)el.count.textContent=A3D.objs.length+' object'+(A3D.objs.length===1?'':'s');
   }
 export { bimAdoptLayers, bimRegenerateRegions, refreshHud };

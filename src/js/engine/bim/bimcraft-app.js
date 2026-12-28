@@ -362,20 +362,31 @@ function bimCraftAppPalPlace(){
 }
 /* Revit's right click in the Project Browser: a row's or a group's own actions (BimCraft's buttons beside it, hidden in
    the copy), pressed in the copy and so in BimCraft's page */
+/* __acad3dV416: the copy is redrawn within a moment of the press, so a choice looks its button up again: the same row, by
+   its kind, its words and its place among those alike, and the same button of it */
+function bimCraftAppRowKey(row){var g=row.querySelector(':scope > .bc-pb-go,:scope > summary');return row.tagName+'|'+String((g||row).textContent||'').replace(/\s+/g,' ').trim();}
+function bimCraftAppRowActs(row){return [].slice.call(row.querySelectorAll(row.tagName==='LI'?':scope > button:not(.bc-pb-go)':':scope > .bc-pb-actions button'));}
+function bimCraftAppRows(root,key){return [].filter.call(root.querySelectorAll('li,details'),function(r){return bimCraftAppRowKey(r)===key;});}
 function bimCraftAppCtx(ev){
-  var t=ev.target,row=t&&t.closest&&(t.closest('li')||t.closest('details')),acts=[],m;
+  var root=ev.currentTarget,key,nth,t=ev.target,row=t&&t.closest&&(t.closest('li')||t.closest('details')),acts=[],m;
   if(!row)return;
-  if(row.tagName==='LI')acts=[].slice.call(row.querySelectorAll(':scope > button:not(.bc-pb-go)'));
-  else acts=[].slice.call(row.querySelectorAll(':scope > .bc-pb-actions button'));
+  acts=bimCraftAppRowActs(row);
   if(!acts.length)return;
   ev.preventDefault();
-  m=document.querySelector('.a3d-uimenu');if(m)m.parentNode.removeChild(m);
+  key=bimCraftAppRowKey(row);nth=bimCraftAppRows(root,key).indexOf(row);
+  m=document.querySelector('.a3d-uimenu:not(#a3d-uimenu)');if(m)m.parentNode.removeChild(m);
   m=document.createElement('div');m.className='a3d-uimenu';m.setAttribute('role','menu');
   acts.forEach(function(b,i){var o=document.createElement('button');o.type='button';o.setAttribute('role','menuitem');o.textContent=(b.getAttribute('title')||b.textContent||'').trim();o.setAttribute('data-ctx',String(i));m.appendChild(o);});
   document.body.appendChild(m);
   m.style.top=Math.round(Math.min(ev.clientY,window.innerHeight-m.offsetHeight-8))+'px';m.style.left=Math.round(Math.min(ev.clientX,window.innerWidth-m.offsetWidth-8))+'px';
-  m.addEventListener('click',function(e2){var o=e2.target.closest('[data-ctx]');if(o)acts[+o.getAttribute('data-ctx')].click();if(m.parentNode)m.parentNode.removeChild(m);});
+  m.addEventListener('click',function(e2){var o=e2.target.closest('[data-ctx]');if(o)bimCraftAppCtxDo(root,key,nth,+o.getAttribute('data-ctx'));if(m.parentNode)m.parentNode.removeChild(m);});
   setTimeout(function(){document.addEventListener('pointerdown',function off(e3){if(m.contains(e3.target))return;document.removeEventListener('pointerdown',off,true);if(m.parentNode)m.parentNode.removeChild(m);},true);},0);
+}
+function bimCraftAppCtxDo(root,key,nth,i){
+  var row=bimCraftAppRows(root,key)[nth],b=row&&bimCraftAppRowActs(row)[i];
+  if(!b){a3dToast('That row has changed: right-click it again');return false;}
+  b.click();
+  return true;
 }
 function bimCraftAppPanelsOff(){
   var D=A3D_BCA,left=document.querySelector('#a3d-leftpanel .a3d-bim-left'),right=document.getElementById('a3d-bimright'),props=document.getElementById('a3d-bimprops');

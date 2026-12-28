@@ -85,6 +85,8 @@
     {sel:'.a3d-bgrp',why:'Project Browser group header'},
     {sel:'[data-a3dassets]',why:'a library item: click to place or apply it, or drag it onto the drawing'},
     {sel:'[data-a3dassetgrp]',why:'a library group header: folds and unfolds the group'},
+    {sel:'[data-design-open]',why:'Analyze: opens parking, paths and bioretention'},   /* __acad3dV416 */
+    {sel:'[data-vd],[data-vdsrc]',why:'the list of views for a sheet: saves, updates and places them'},
     {sel:'input',why:'a field, not an action'},
     {sel:'select',why:'a field, not an action'}
   ];

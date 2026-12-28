@@ -122,7 +122,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
           '<span class="a3d-rkcmd">'+(it?'type '+bimEsc(it.name):'')+'</span><span class="a3d-rkkeys">';
         if(ks)for(k=0;k<ks.length;k++)rows+=(k?'<span class="a3d-rkplus">+</span>':'')+'<kbd>'+bimEsc(ks[k])+'</kbd>';
         rows+='</span>'+(off?'<span class="a3d-rkpinx"></span>':'<button type="button" class="a3d-rkpin" data-rkpin="'+bimEsc(a)+'" aria-pressed="'+(pinned?'true':'false')+'"'+
-          ' aria-label="'+bimEsc((pinned?'Take '+lab+' off the dock':'Put '+lab+' on the dock'))+'" title="'+(pinned?'On the dock: click to take it off':'Put it on the dock')+'">'+A3DR_PIN_ICON+'</button>')+'</div>';
+          ' aria-label="'+bimEsc((pinned?'Unpin '+lab:'Pin '+lab))+'" title="'+(pinned?'Pinned: click to unpin it':'Pin it: here, and at the end of the ribbon')+'">'+A3DR_PIN_ICON+'</button>')+'</div>';
       }
       if(!n)continue;
       nTools+=n-nTwice;
@@ -162,9 +162,9 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
       '<span class="a3d-rkshown" aria-live="polite"></span></div>'+
       '<div class="a3d-rkbody"><nav class="a3d-rknav" aria-label="Categories">'+
       '<button type="button" class="a3d-rkcat on" data-rkcat="all" aria-pressed="true"><span>All</span><span class="a3d-rkn">'+(nTools+total)+'</span></button>'+
-      '<button type="button" class="a3d-rkcat" data-rkcat="__pinned"><span>On the dock</span><span class="a3d-rkn a3d-rkpinn">'+nPinned+'</span></button>'+
+      '<button type="button" class="a3d-rkcat" data-rkcat="__pinned"><span>Pinned</span><span class="a3d-rkn a3d-rkpinn">'+nPinned+'</span></button>'+
       '<div class="a3d-rknavh">Tools</div>'+tnav+'<div class="a3d-rknavh">Keys</div>'+nav+
-      '<div class="a3d-rknote">Pin a tool to put it on the dock. Every command by name: <kbd>'+bimEsc(A3D_MODKEY)+'</kbd>+<kbd>K</kbd>, or start typing on the drawing.</div></nav>'+
+      '<div class="a3d-rknote">Pin a tool to keep it in Pinned, here and at the end of the ribbon. Every command by name: <kbd>'+bimEsc(A3D_MODKEY)+'</kbd>+<kbd>K</kbd>, or start typing on the drawing.</div></nav>'+
       '<div class="a3d-rukeys">'+tlist+list+'<div class="a3d-rkempty" hidden>Nothing matches. Try what it does, like \u201csnap\u201d, or a key, like \u201cF8\u201d.</div></div></div>';
   }
   /* the tools' rows were numbered before their header was: number the list again, as it stands */
@@ -311,7 +311,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
         '<button class="a3d-ruitem'+(A3D_OB.mode==='night'?' on':'')+'" data-a3druitem="appear:obnight">OpenBridge night</button>'+
         (A3D_OB.mode?'<div class="a3d-ruhd" data-obsum>'+bimObSummary()+'</div>':'')+
         '<div class="a3d-rusep"></div>'+   /* __acad3dV129 */
-        '<button class="a3d-ruitem'+(bimDockLabelsOn()?' on':'')+'" data-a3druitem="appear:docknames">Tool names on the dock</button>'+
+        '<button class="a3d-ruitem'+(bimDockLabelsOn()?' on':'')+'" data-a3druitem="appear:docknames">Names on pinned tools</button>'+
         '<button class="a3d-ruitem'+(bimDockLabelsOn()?'':' on')+'" data-a3druitem="appear:dockicons">Icons only</button>'+
         '<div class="a3d-rusep"></div>'+   /* __acad3dV377 */
         '<button class="a3d-ruitem'+(bimCsClean()?' on':'')+'" data-a3druitem="appear:clean">Clean screen</button>'+
@@ -345,7 +345,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
   function bimFilterShortcuts(p,q){
     var norm=function(s){return String(s).toLowerCase().replace(/cmd|ctrl|control|meta|\u2318/g,'mod');};
     var cat=p.getAttribute('data-rkcat')||'all',note=null;   /* __acad3dV129: the category chosen on the left */
-    var kind=p.getAttribute('data-rkkind')||'all',pinnedOnly=cat==='__pinned';   /* __acad3dV130: Tools or Keys, and On the dock */
+    var kind=p.getAttribute('data-rkkind')||'all',pinnedOnly=cat==='__pinned';   /* __acad3dV130: Tools or Keys, and Pinned */
     if(pinnedOnly)cat='all';
     var words=norm(q).split(/\s+/).filter(function(w){return !!w;}),kids=p.querySelectorAll('.a3d-rukeys > *'),i,grp=null,any=false,shown=0;
     for(i=0;i<kids.length;i++){

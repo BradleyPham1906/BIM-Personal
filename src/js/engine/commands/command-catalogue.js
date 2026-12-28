@@ -244,7 +244,7 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     if(k>0&&!it.craft)return {tier:4,hl:bimRange(k,t.length)};
     var words=bimCmdWords(it.desc+' '+it.terms+' '+(it.keys?it.keys.join(' '):''));
     for(i=0;i<words.length;i++)if(words[i].indexOf(t)===0)return {tier:5};
-    if(k<0&&t.length>=2&&nm.charAt(0)===t.charAt(0)){var sq=bimSubseq(nm,t);if(sq)return {tier:6,hl:sq};}   /* an abbreviation: from the first letter */
+    if(k<0&&t.length>=2&&nm.charAt(0)===t.charAt(0)){var sq=bimSubseq(nm,t);if(sq)return {tier:6+(sq[sq.length-1]+1-t.length)/100,hl:sq};}   /* an abbreviation: from the first letter; __acad3dV416: the closer its letters stand the better (filet: FILLET, not FIELDREPORT) */
     var ww=bimCmdWords(it.where.join(' '));
     for(i=0;i<ww.length;i++)if(ww[i].indexOf(t)===0)return {tier:7};
     if(k>0)return {tier:7.5,hl:bimRange(k,t.length)};
@@ -254,6 +254,14 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
       for(i=0;i<words.length;i++)if(words[i].length>=4&&bimEditWithin1(t,words[i]))return {tier:8,typo:true};
     }
     return {tier:-1};
+  }
+  /* __acad3dV416: ours comes before a sister app's tool that fits as well; one of theirs that fits only loosely (the app's name,
+     letters inside a word) comes after a slip of the keys in one of our own names */
+  function bimCmdRank(it,tier){return it.craft&&tier>=0?tier+(tier<6?1.6:3):tier;}
+  function bimCmdDirect(res,n){
+    var direct=res.filter(function(r){return !r.typo;}),slip=res.filter(function(r){return r.typo&&!r.it.craft;});
+    if(slip.length&&direct.every(function(r){return r.it.craft&&r.s>=9*n;}))return slip;
+    return direct.length?direct:res;
   }
   function bimCmdUsage(){
     try{var u=JSON.parse(localStorage.getItem(BIM_CMD_USE_KEY)||'{}');return (u&&typeof u==='object')?u:{};}
@@ -305,15 +313,14 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
       for(j=0;j<toks.length;j++){
         var r=bimCmdTier(it,toks[j]);
         if(r.tier<0){ok=false;break;}
-        sum+=r.tier;if(r.hl&&!hl)hl=r.hl;if(r.typo)typo=true;
+        sum+=bimCmdRank(it,r.tier);if(r.hl&&!hl)hl=r.hl;if(r.typo)typo=true;
       }
       if(!ok)continue;
       var u=use[it.id];
       res.push({it:it,s:sum,n:toks.length&&u?u.n:0,i:i,hl:hl,typo:typo});
     }
     /* a typo is offered only when nothing matched as typed (VS Code's "similar commands") */
-    var direct=res.filter(function(r){return !r.typo;});
-    if(direct.length)res=direct;
+    res=bimCmdDirect(res,toks.length);
     res.sort(function(a,b){return (a.s-b.s)||(b.n-a.n)||(a.i-b.i);});
     if(s)res=bimCmdWorded(s,cat,res);
     res=res.filter(function(r){return !r.it.soon;}).concat(res.filter(function(r){return r.it.soon;}));   /* __acad3dV408: what works leads */

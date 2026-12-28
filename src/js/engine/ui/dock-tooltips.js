@@ -79,7 +79,7 @@ import {
 import { bimRoRun } from './roles-run.js';
 import { hubHandOff } from '../hub/hub.js';
 import { BIM_ACT_CMD, bimCmdCatalog } from '../commands/command-catalogue.js';
-import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
+import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs, bimUiPanelsMenu } from './build-ui.js';
 import { BIM_SHEET_ACTS } from '../commands/command-map.js';
 import { bimFlwOpen } from '../commands/flows-panel.js';
 
@@ -288,7 +288,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:layers'){bimRoRun('tab:layers');return;}   /* __acad3dV408: each opens where it lives */
     if(act==='bim:levels'){A3D_BROWSER_OPEN.storeys=true;bimRoRun('tab:browser');return;}
     if(act==='bim:classification'){openClassificationDlg();return;}
-    if(act==='bim:uipanels'){var um=document.getElementById('a3d-uimenu');if(um)um.classList.toggle('open');return;}
+    if(act==='bim:uipanels'){bimUiPanelsMenu();return;}   /* __acad3dV416 */
     if(act==='bim:dimang'){startAngularDimTool();return;}
     if(act==='bim:dimrad'){startRadialDimTool(false);return;}
     if(act==='bim:dimdia'){startRadialDimTool(true);return;}

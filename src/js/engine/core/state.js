@@ -78,6 +78,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
   var A3D_PROJECT_DEFAULTS=JSON.stringify(bimProjectRecord());
   var A3D_BOOT_DOC=null;
   var A3D_BOOT_IDB=null;   /* __acad3dV172d: the project on screen is in the browser's database (core/idb-store.js) */
+  var A3D_BOOT_OLD=null;   /* __acad3dV416: a project as versions before the database kept it, still to be read */
   function bimApplyStoredState(st){
       st=bimGeoPublicState(st);   /* __acad3dV370: no owners' names */
       if(st&&st.objs&&st.objs.length){A3D.objs=st.objs;}
@@ -188,7 +189,11 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       if(st&&st.idb===1&&typeof st.docId==='string'&&!Array.isArray(st.objs)){
         A3D_BOOT_IDB=st.docId;
         if(st.titleBlock&&typeof st.titleBlock.project==='string')A3D.titleBlock.project=st.titleBlock.project;
-      }else bimApplyStoredState(st);
+      }else if(st&&typeof st==='object'){
+        /* __acad3dV416: read once every file is ready, as the projects in the database are (bimStoreOld); its name now */
+        A3D_BOOT_OLD={raw:raw,st:st};
+        if(st.titleBlock&&typeof st.titleBlock.project==='string')A3D.titleBlock.project=st.titleBlock.project;
+      }
       if(st&&typeof st.docId==='string'&&st.docId)A3D_BOOT_DOC=st.docId;   /* __acad3dV115 */
     }
   }catch(e0){
@@ -199,7 +204,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
   var A3D_DOCS=bimDocsBoot();
   var A3D_DOC_RT={};
 export {
-  A3D, A3D_BOOT_DOC, A3D_BOOT_IDB, A3D_BOOT_V2, A3D_DOCS, A3D_DOCS_KEY, A3D_DOC_PREFIX, A3D_DOC_RT,
-  A3D_INDEX_KEY, A3D_JOURNAL_PREFIX, A3D_MATERIAL_LIBRARY, A3D_NO_STORAGE, A3D_PROJECT_DEFAULTS, DEFCAM, LSK,
-  SCALE, bimApplyStoredState, el
+  A3D, A3D_BOOT_DOC, A3D_BOOT_IDB, A3D_BOOT_OLD, A3D_BOOT_V2, A3D_DOCS, A3D_DOCS_KEY, A3D_DOC_PREFIX,
+  A3D_DOC_RT, A3D_INDEX_KEY, A3D_JOURNAL_PREFIX, A3D_MATERIAL_LIBRARY, A3D_NO_STORAGE, A3D_PROJECT_DEFAULTS,
+  DEFCAM, LSK, SCALE, bimApplyStoredState, el
 };

@@ -1,6 +1,6 @@
 {
  "version": {
-  "v": "V413",
+  "v": "V416",
   "date": "2026-12-28"
  },
  "commands": [
@@ -5508,18 +5508,6 @@
    "where": [],
    "keys": null,
    "anchor": "cmd-DOCS"
-  },
-  {
-   "id": "cmd:DONUT",
-   "name": "DONUT",
-   "aliases": [
-    "DO"
-   ],
-   "desc": "Donut",
-   "kind": "cmd",
-   "where": [],
-   "keys": null,
-   "anchor": "cmd-DONUT"
   },
   {
    "id": "cmd:DONUT",

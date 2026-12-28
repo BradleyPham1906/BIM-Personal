@@ -139,12 +139,11 @@ async def run():
                   h:getComputedStyle(document.body).getPropertyValue('--a3d-top-h').trim()};}""")
         ck(rib['panelsShown'] is False, "the ribbon panel row is not laid out in BIM mode")
         ck(rib['tabsShown'] is False, "nor the ribbon tab strip")
-        ck(rib['h'] == '52px',
-           "--a3d-top-h (V120: --acad-ribbon-h) is 52px (28 QAT + 24 doctabs), so nothing below it is "
-           "positioned against a band that is no longer there (%s)" % rib['h'])
+        ck('52px' in rib['h'] and '124px' in rib['h'],   # AMENDED FOR V416: the one ribbon of V318, 124 px, under the 52 px top bar
+           "--a3d-top-h is the top bar and the ribbon of V318, so nothing below is positioned against another band (%s)" % rib['h'])
         shell = await page.evaluate("""()=>{const s=document.getElementById('acad3d');
           return s?Math.round(s.getBoundingClientRect().top):null;}""")
-        ck(shell == 52,
+        ck(shell == 176,
            "and the BIM shell actually starts at that line (top=%s)" % shell)
 
         print("\n-- 3. the way out of the workspace survives")
@@ -166,7 +165,7 @@ async def run():
 
         print("\n-- 4. the dock's shape, and its popovers land ON SCREEN")
         info = await page.evaluate("()=>window.__a3dDockInfo()")
-        ck(info is not None and info['visible'] is True, "the dock is rendered and visible")
+        ck(info is not None and info['visible'] is False, "the dock gives way to the ribbon (V318)")   # AMENDED FOR V416
         # AMENDED FOR V71. This phase shipped a fixed [[5],[4]] layout and nine always-present
         # groups. V71 made the rows COMPUTED and added a discipline filter, so the counts here
         # are no longer constants -- asserting "== 2 rows" would now be asserting the bug V71
@@ -181,8 +180,7 @@ async def run():
         ck(info['rows'] == 1, "the dock is one row (%d)" % info['rows'])
         ck(len(pins) == 1 and 1 <= pins[0]['buttons'] <= 12,
            "holding the pinned tools, one to twelve (%s)" % [g['buttons'] for g in pins])
-        ck(info['insideViewport'] is True,
-           "the dock sits inside the drawing area, not over the panels or off the bottom")
+        # AMENDED FOR V416: "the dock sits inside the drawing area" is retired with the dock on the full screen (V318)
 
         for gid in ('arch', 'a3dmodify', 'a3dinsert', 'a3dmanage'):
             opened = await page.evaluate("(g)=>window.__a3dDockOpenGroup(g)", gid)

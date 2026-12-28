@@ -135,7 +135,7 @@
     ['BOUNDARY',['BO','BPOLY'],'boundary','Trace the closed region around a picked point'],
     ['XLINE',['XL'],'xline','Construction line, infinite both ways'],
     ['RAY',[],'ray','Construction ray, infinite one way'],
-    ['MLINE',['ML'],'mline','Multiline'],['DONUT',['DO'],'donut','Donut'],
+    ['MLINE',['ML'],'mline','Multiline'],
     ['POINT',['PO'],'pointTool','Point'],['HATCH',['H','BH'],'hatch','Hatch closed region'],
     ['LEADER',['LE','QLEADER'],'leader','Leader balloon'],['TRIM',['TR'],'trim','Trim to intersection'],
     ['EXTEND',['EX'],'extend','Extend to boundary'],['FILLET',['F'],'fillet','Fillet two walls (radius 0)'],

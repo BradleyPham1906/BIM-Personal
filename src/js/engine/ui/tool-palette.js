@@ -152,8 +152,9 @@ import { bimRunAct } from './dock-tooltips.js';
     p.id='a3d-tpal';p.className='a3d-tpal';p.setAttribute('role','toolbar');p.setAttribute('aria-label','Tools');
     p.innerHTML=bimTPalHtml();
     document.body.appendChild(p);
-    var moved=false;
+    var moved=false,skip=0;
     p.addEventListener('pointerdown',function(ev){
+      skip=0;
       var g=ev.target.closest('[data-tpgrip],[data-tpcur]');
       if(!g)return;
       var r=p.getBoundingClientRect();
@@ -178,11 +179,12 @@ import { bimRunAct } from './dock-tooltips.js';
         var r=p.getBoundingClientRect(),A=bimTPalArea(),edge=Math.min(72,(A.r-A.l)*0.18);
         bimTPalDrop(ev.clientX<A.l+edge?A.l:ev.clientX>A.r-edge?A.r:r.left+r.width/2,r.top+r.height/2);
       }
-      else if(ev.target.closest&&ev.target.closest('[data-tpcur]'))bimTPalFold(false);   /* a tap on the folded button opens it */
+      else if(ev.target.closest&&ev.target.closest('[data-tpcur]')){skip=Date.now()+700;bimTPalFold(false);}   /* a tap on the folded button opens it */
     }
     p.addEventListener('pointerup',up);
     p.addEventListener('pointercancel',up);
     p.addEventListener('click',function(ev){
+      if(Date.now()<skip){skip=0;return;}   /* __acad3dV416: the end of the tap that opened it, on whatever tool came under the finger */
       var b=ev.target.closest('[data-tpact]');
       if(b){bimTPalAct(b.getAttribute('data-tpact'));return;}
       if(ev.target.closest('[data-tptoggle]'))bimTPalFold(true);

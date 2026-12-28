@@ -1,4 +1,4 @@
-import { A3D_BOOT_IDB, A3D_BOOT_V2 } from './state.js';
+import { A3D_BOOT_IDB, A3D_BOOT_OLD, A3D_BOOT_V2 } from './state.js';
 import { a3dToast } from './app-util.js';
 import { A3D_SAVE_FAILED, save3d, saveT, setA3D_SAVE_FAILED, setSaveT } from './objects-save.js';
 import { bimIndexTouch, bimJournalDrop } from './project-store.js';
@@ -101,7 +101,7 @@ import { bimIndexTouch, bimJournalDrop } from './project-store.js';
   function bimIsIdbPointer(st){return !!(st&&typeof st==='object'&&st.idb===1&&typeof st.docId==='string'&&!Array.isArray(st.objs));}
   /* the projects' database copies: one write at a time, the newest of each waiting; the record in flight and the one
      waiting are what the pagehide journal keeps (core/project-store.js) */
-  var A3D_SPILL={on:false,loading:!!A3D_BOOT_IDB,busy:false,next:null,inflight:null,dirty:false,idle:[],failed:{}};
+  var A3D_SPILL={on:false,loading:!!(A3D_BOOT_IDB||A3D_BOOT_OLD),busy:false,next:null,inflight:null,dirty:false,idle:[],failed:{}};
   function bimSpillSave(id,s,rec){
     if(A3D_SPILL.busy){
       /* a waiting write of another project is written first, so no project's last state is dropped */
