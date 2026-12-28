@@ -1,5 +1,5 @@
-/* V414: Properties, short: a line a group, a search, one Look in drawings (docs/work-orders/v414/SPEC.md).
-   node tests/e2e/bim_phase414_properties_check.mjs [part ...]; SHOTS=<folder> keeps pictures. */
+/* V415: Properties, short: a line a group, a search, one Look in drawings (docs/work-orders/v415/SPEC.md).
+   node tests/e2e/bim_phase415_properties_check.mjs [part ...]; SHOTS=<folder> keeps pictures. */
 import { open, w, devices } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { town, on } from './helpers/masses.mjs';
 let bad = 0;

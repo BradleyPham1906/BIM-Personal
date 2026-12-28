@@ -12,7 +12,7 @@ import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 
-  /* ================= __acad3dV413: an object's row has a layer's controls =================
+  /* ================= __acad3dV414: an object's row has a layer's controls =================
      The owner (2026-12-28): "objects under layer should share same system like layers where i can color, show hide".
      Its colour, its eye and its lock stand in the columns of a layer's row, and a double-click renames it. An object
      hidden by its eye (o.off, saved) is as if its layer were off for it alone: not drawn, not caught, not printed.

@@ -67,7 +67,7 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lyty{flex:0 40 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--n-dim);font-size:var(--t-note)}
 .a3d-lyobj .a3d-lynm{color:var(--n-dim)}
 .a3d-lyempty{padding:8px;color:var(--n-dim)}
-/* __acad3dV148: results and data layers; .a3d-lysec, a group when listed by source (V413: rows of the one list otherwise) */
+/* __acad3dV148: results and data layers; .a3d-lysec, a group when listed by source (V414: rows of the one list otherwise) */
 .a3d-lysec{margin:0;padding:0}   /* __acad3dV158: a layer group in the tree, as Context is */
 .a3d-lysechd{display:flex;align-items:center;gap:3px;height:26px;padding:0 2px 0 4px;border-radius:var(--r-button);user-select:none}
 .a3d-lysechd:hover{background:rgba(255,255,255,.06)}
@@ -99,7 +99,7 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lyhint{padding:4px 8px 8px 26px;line-height:1.4}
 @media(pointer:coarse){
 .a3d-lysechd{height:40px}
-:is(.a3d-lyrow,.a3d-lyobj,.a3d-lyres){height:44px}   /* __acad3dV413: every row of the list alike */
+:is(.a3d-lyrow,.a3d-lyobj,.a3d-lyres){height:44px}   /* __acad3dV414: every row of the list alike */
 .a3d-lyi{width:36px;height:36px;flex-basis:36px}
 .a3d-lyresacts button{min-height:36px;padding:0 14px}
 .a3d-lyopl input[type=range]{height:32px}

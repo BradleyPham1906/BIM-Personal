@@ -80,7 +80,7 @@ import { bimDesignPanelOpen } from '../commands/design-tools.js';
   /* a command's way to a model group: nothing selected, the group open, on its tab */
   function bimPropReveal(name){
     var tb=bimPropTabOf(name);
-    A3D_PROP_GROUPS_OPEN[name]=true;bimPqAsked(name);   /* __acad3dV414 */
+    A3D_PROP_GROUPS_OPEN[name]=true;bimPqAsked(name);   /* __acad3dV415 */
     bimCsPropsSet(true);   /* __acad3dV377 */
     if(A3D_AW.on)A3D_AW.props=true;   /* __acad3dV171c: in Analyze, the model's Properties, and a way back to the analysis above them */
     if(tb){A3D_PTAB=tb;try{localStorage.setItem(BIM_PTAB_KEY,tb);}catch(eS){}}

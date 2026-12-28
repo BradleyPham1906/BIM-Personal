@@ -31,7 +31,7 @@ body.a3d-rp-one:not(.a3d-cs-app) #acad3d .a3d-tb{max-width:calc(100% - 190px - v
 /* a phone: its way in, under the cube and not over it */
 body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) .a3d-rdrawerbtn{position:absolute;top:104px;right:-48px;height:var(--h-touch);padding:0 var(--s-4);border-radius:var(--r-button);background:var(--n-1);font-size:var(--t-body)}
 body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) #a3d-cnums{max-width:calc(100vw - 144px)}
-/* ---- V414: Properties, a line a group (js/engine/properties/props-short-run.js) ---- */
+/* ---- V415: Properties, a line a group (js/engine/properties/props-short-run.js) ---- */
 body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg{display:flex;align-items:center;justify-content:flex-start;gap:var(--s-2);width:100%;min-height:42px;margin:0;padding:0;border:0;border-top:1px solid var(--pp-line);border-radius:0;background:none;color:var(--n-ink);font:var(--w-head) var(--t-body)/1.2 var(--font);text-align:left;cursor:pointer}
 body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg:hover .a3d-pgname{color:var(--m-onink)}
 body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg .a3d-pgcar{flex:0 0 auto;width:var(--s-5);height:var(--s-6);margin:0;background:none}

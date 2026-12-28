@@ -73,7 +73,7 @@ import { cvScale } from '../ui/canvas-size.js';
   }
   function bimLayerShown(o){
     var s=bimObjLayerState(o);
-    return !o.off&&s.on&&!s.frozen&&(s.plot||!A3D_PLOT.on);   /* __acad3dV413: o.off, hidden by its own eye in Layers */
+    return !o.off&&s.on&&!s.frozen&&(s.plot||!A3D_PLOT.on);   /* __acad3dV414: o.off, hidden by its own eye in Layers */
   }
   /* __acad3dV325: Revit's selection toggles, at the status bar's end (ui/revit-dock.js): links (an xref, the project's
      BIM building), underlay (what is on a level other than the active one) and pinned (an object pinned in the Layers

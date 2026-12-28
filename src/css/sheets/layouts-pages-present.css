@@ -71,7 +71,7 @@
 /* __acad3dV349e: the page tabs, before the layout tabs (ui/view-split.js) */
 .a3d-pagetabs{display:flex;align-items:stretch;align-self:stretch;flex:0 0 auto;margin-left:-10px;border-right:2px solid #101214}
 .a3d-pagetabs + .a3d-laytabs{margin-left:0}
-body:is(.a3d-cs,:not(.a3d-ui-tabs)) :is(#a3d-pagetabs,#a3d-laytabs){display:none}   /* V389: the pages are in Presentation, at the left; User interface brings the tabs back on the full screen alone (V413: a browser that had them on kept them on the clean one) */
+body:is(.a3d-cs,:not(.a3d-ui-tabs)) :is(#a3d-pagetabs,#a3d-laytabs){display:none}   /* V389: the pages are in Presentation, at the left; User interface brings the tabs back on the full screen alone (V414: a browser that had them on kept them on the clean one) */
 .a3d-prpmodel{display:block;width:100%;min-height:30px;margin:0 0 8px;border:1px solid var(--n-line);border-radius:var(--r-button);background:transparent;color:inherit;font:inherit;font-weight:var(--w-head);text-align:left;padding:0 10px;cursor:pointer}
 .a3d-prpmodel:hover{background:rgba(127,140,155,.16)}
 .a3d-pt{flex:0 0 auto;background:transparent;border:0;border-right:1px solid #101214;color:var(--n-dim);padding:0 10px;font:inherit;cursor:pointer;white-space:nowrap}

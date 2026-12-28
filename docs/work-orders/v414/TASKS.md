@@ -1,11 +1,13 @@
 # V414 tasks
 
-- [x] 1. `[Claude]` What is open, what is under More, what a shut line says, what a search finds. `src/js/engine/properties/props-short.js`; `tests/unit/props-short.test.mjs`
-- [x] 2. `[Claude]` The panel brought down to it. `src/js/engine/properties/props-short-run.js`, `src/js/engine/properties/palette.js`, `src/js/engine/site-analysis/panel.js`, `src/css/shell/right-panel.css`
-- [x] 3. `[Claude]` One browser check: `tests/e2e/bim_phase414_properties_check.mjs`
+- [x] 1. `[Claude]` No sheet tabs on the clean screen. `src/js/engine/ui/revit-dock.js`, `src/css/sheets/layouts-pages-present.css`; `tests/unit/revit-dock.test.mjs`
+- [x] 2. `[Claude]` One pick in Layers, and Delete by it. `src/js/engine/layers/layer-pick.js`; `tests/unit/layers-one-list.test.mjs`
+- [x] 3. `[Claude]` An object's colour, eye, lock and name in its row. `src/js/engine/layers/object-rows.js`, `src/js/engine/layers/layer-rules.js`; `tests/unit/layers-one-list.test.mjs`
+- [x] 4. `[Claude]` Results and data layers in the one list. `src/js/engine/layers/analysis-data-rows.js`; `tests/unit/layers-one-list.test.mjs`
+- [x] 5. `[Claude]` One browser check: `tests/e2e/bim_phase414_layers_check.mjs`
 
 ## Checked, 2026-12-28
 
-- 1,823 unit tests pass, and `npm run check`. The browser check passes on a computer and a phone, in the dark and the light look.
-- The V391, V392 and V407 checks open the group they type in now (`tests/e2e/helpers/props.mjs`). V391 and V392 pass whole; of V407, the values part was run.
+- 1,818 unit tests pass, and `npm run check`. The browser check passes: 26 of 26, on a computer and a phone.
+- The V148, V158 and V161 suites were changed to the one list and only compiled, not run.
 - No full regression.

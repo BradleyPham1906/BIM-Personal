@@ -1,4 +1,4 @@
-// V414 (docs/work-orders/v414/SPEC.md): Properties, short: what a shut group says, what is under More, what a search finds
+// V415 (docs/work-orders/v415/SPEC.md): Properties, short: what a shut group says, what is under More, what a search finds
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEngine } from './helpers/engine.mjs';

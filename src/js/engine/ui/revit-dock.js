@@ -31,7 +31,7 @@ function bimUiParse(s){
   for(i=0;i<BIM_UI_ITEMS.length;i++){var k=BIM_UI_ITEMS[i][0];v[k]=k==='tabs'?!!(o&&o.tabs===true):!(o&&typeof o==='object'&&o[k]===false);}   /* __acad3dV389: the tabs at the bottom only when asked for */
   return v;
 }
-/* __acad3dV413: what the menu lists: on the clean screen the sheets are in Present alone, so it has no switch for their tabs */
+/* __acad3dV414: what the menu lists: on the clean screen the sheets are in Present alone, so it has no switch for their tabs */
 function bimUiList(clean){return BIM_UI_ITEMS.filter(function(it){return !clean||it[0]!=='tabs';});}
 /* the Properties pane's share of the dock: a fraction kept between 0.15 and 0.85, 0.45 when none is kept */
 function bimDockFrac(f){f=+f;return isFinite(f)&&f>0?Math.max(0.15,Math.min(0.85,f)):0.45;}

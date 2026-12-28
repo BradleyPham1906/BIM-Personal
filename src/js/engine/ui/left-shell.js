@@ -57,7 +57,7 @@
     {sel:'[data-dgact]',why:'a site analysis element: reset it to the analysis, or run the analysis again'},
     {sel:'[data-anzact]',why:'an analysis: run it, show or hide it, or open its settings in Properties'},
     {sel:'[data-anztog]',why:'an analysis row: opens and closes it, to its whole status, legend and other actions'},   /* __acad3dV148 */
-    {sel:'[data-lyrescar]',why:'opens or closes a result layer or a data layer in the Layers panel'},   /* __acad3dV413 */
+    {sel:'[data-lyrescar]',why:'opens or closes a result layer or a data layer in the Layers panel'},   /* __acad3dV414 */
     {sel:'[data-lyoon]',why:'shows or hides an object in the Layers panel'},
     {sel:'[data-lyocol]',why:'an object\'s own colour, in the Layers panel'},
     {sel:'[data-lyreson]',why:'shows or hides a result layer or a data layer'},

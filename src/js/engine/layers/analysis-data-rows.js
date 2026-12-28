@@ -101,7 +101,7 @@ import { A3D_BDE, bimBdeSelect } from '../sheets/board-design-edit.js';
       '<button type="button" class="danger" data-lyresdel="'+bimEsc(key)+'">Remove</button></div></div>';
     return h;
   }
-  /* __acad3dV413: in the one list, after the layers, each a row like theirs: no Analysis and Data under it, and nothing when there are none */
+  /* __acad3dV414: in the one list, after the layers, each a row like theirs: no Analysis and Data under it, and nothing when there are none */
   function bimLyMoreRowsHtml(f){
     var h='';
     function hit(s){return !f||String(s).toLowerCase().indexOf(f)>=0;}
@@ -176,7 +176,7 @@ import { A3D_BDE, bimBdeSelect } from '../sheets/board-design-edit.js';
   }
   function bimLyResClick(t){
     var b,k;
-    if((b=t.closest('[data-lyrescar]'))){k=b.getAttribute('data-lyrescar');A3D_LY.rsel=A3D_LY.rsel===k?null:k;refreshLayers();return true;}   /* __acad3dV413 */
+    if((b=t.closest('[data-lyrescar]'))){k=b.getAttribute('data-lyrescar');A3D_LY.rsel=A3D_LY.rsel===k?null:k;refreshLayers();return true;}   /* __acad3dV414 */
     if((b=t.closest('[data-lyreson]'))){bimLyResVisible(b.getAttribute('data-lyreson'));return true;}
     if((b=t.closest('[data-lyresupd]'))){bimResultLayerUpdate(bimLyKey(b.getAttribute('data-lyresupd')).id);return true;}
     if((b=t.closest('[data-lyresdel]'))){bimLyResRemove(b.getAttribute('data-lyresdel'));return true;}
@@ -184,7 +184,7 @@ import { A3D_BDE, bimBdeSelect } from '../sheets/board-design-edit.js';
     if((b=t.closest('[data-lyresset]'))){bimAnzAct('open:Data Layers');return true;}
     if((b=t.closest('[data-lydmv]'))){k=b.getAttribute('data-lydmv');bimDataLayerStep(k.slice(k.indexOf(':')+1),k.slice(0,k.indexOf(':')));return true;}   /* __acad3dV173c */
     if(t.closest('input')||t.closest('[data-lyresd]'))return !!t.closest('[data-lyresd],[data-lyres]');
-    if((b=t.closest('[data-lyres]'))){bimLyPickRes(b.getAttribute('data-lyres'));return true;}   /* __acad3dV413 */
+    if((b=t.closest('[data-lyres]'))){bimLyPickRes(b.getAttribute('data-lyres'));return true;}   /* __acad3dV414 */
     return false;
   }
   function bimLayersPanelRefresh(){
@@ -208,7 +208,7 @@ import { A3D_BDE, bimBdeSelect } from '../sheets/board-design-edit.js';
     refreshLayers();
   }
   function bimLyAct(a){
-    if(a==='del'){bimLyDeletePicked();return;}   /* __acad3dV413 */
+    if(a==='del'){bimLyDeletePicked();return;}   /* __acad3dV414 */
     var sel=bimLyActLayer(),n;
     if(a==='new'){
       n=bimLayerNew({from:sel?sel.id:null});
@@ -244,12 +244,12 @@ import { A3D_BDE, bimBdeSelect } from '../sheets/board-design-edit.js';
         if((b=t.closest('[data-lyfrz]'))){l=bimLayerById(b.getAttribute('data-lyfrz'));if(l)bimLayerSet(l.id,'frozen',!l.frozen);return;}
         if((b=t.closest('[data-lylock]'))){l=bimLayerById(b.getAttribute('data-lylock'));if(l)bimLayerSet(l.id,'locked',!l.locked);return;}
         if((b=t.closest('[data-lypin]'))){var po=objById(b.getAttribute('data-lypin'));if(po)bimSetLocked(po,!bimIsLocked(po));return;}
-        if((b=t.closest('[data-lyoon]'))){var eo=objById(b.getAttribute('data-lyoon'));if(eo)bimObjSetShown(eo.id,bimObjIsOff(eo));return;}   /* __acad3dV413 */
+        if((b=t.closest('[data-lyoon]'))){var eo=objById(b.getAttribute('data-lyoon'));if(eo)bimObjSetShown(eo.id,bimObjIsOff(eo));return;}   /* __acad3dV414 */
         if(t.closest('.a3d-lyres,.a3d-lyresd')){bimLyResClick(t);return;}   /* __acad3dV148: a result or a data layer */
         if(t.closest('input'))return;
         if((b=t.closest('[data-lybo]'))){var bo=b.getAttribute('data-lybo');bimBdeSelect(ev.shiftKey||ev.ctrlKey||ev.metaKey?(A3D_BDE.sel.indexOf(bo)>=0?A3D_BDE.sel.filter(function(x){return x!==bo;}):A3D_BDE.sel.concat([bo])):[bo]);return;}   /* __acad3dV174a: a board's object */
         if((b=t.closest('[data-lyobj]'))){A3D_BDE.sel=[];bimLyPickObj(b.getAttribute('data-lyobj'));return;}   /* __acad3dV174a: a model object: the board's selection let go */
-        if((b=t.closest('[data-lyid]'))){bimLyPickLayer(b.getAttribute('data-lyid'));return;}   /* __acad3dV413 */
+        if((b=t.closest('[data-lyid]'))){bimLyPickLayer(b.getAttribute('data-lyid'));return;}   /* __acad3dV414 */
       }catch(eL){
         console.warn('[BIM] A Layers panel action failed',eL);
         a3dToast('That layer action could not be completed');
@@ -282,7 +282,7 @@ import { A3D_BDE, bimBdeSelect } from '../sheets/board-design-edit.js';
       var t=ev.target;
       if(t&&t.hasAttribute&&t.hasAttribute('data-lyren'))bimLyEndEdit(t,false);
     });
-    bimWireObjRows(panel);   /* __acad3dV413 */
+    bimWireObjRows(panel);   /* __acad3dV414 */
     /* drag an object onto a layer to move it there; a layer onto a layer to put it under it, or onto
        the list below the rows to bring it back to the top */
     panel.addEventListener('dragstart',function(ev){
@@ -297,7 +297,7 @@ import { A3D_BDE, bimBdeSelect } from '../sheets/board-design-edit.js';
     });
     panel.addEventListener('dragover',function(ev){
       var t=ev.target;
-      if(A3D_LY.drag&&inLyp(t)&&/^(obj|layer):/.test(A3D_LY.drag)&&!t.closest('.a3d-lyres,.a3d-lyresd')&&(t.closest('[data-lyid]')||t.closest('[data-lylist]')))ev.preventDefault();   /* __acad3dV413: not onto a result or a data layer */
+      if(A3D_LY.drag&&inLyp(t)&&/^(obj|layer):/.test(A3D_LY.drag)&&!t.closest('.a3d-lyres,.a3d-lyresd')&&(t.closest('[data-lyid]')||t.closest('[data-lylist]')))ev.preventDefault();   /* __acad3dV414: not onto a result or a data layer */
       else if(A3D_LY.drag&&A3D_LY.drag.indexOf('rl:')===0&&inLyp(t)&&t.closest('[data-lyres^="res:"]'))ev.preventDefault();
       else if(A3D_LY.drag&&A3D_LY.drag.indexOf('dl:')===0&&inLyp(t)&&t.closest('[data-lyres^="data:"]'))ev.preventDefault();   /* __acad3dV173c */
     });

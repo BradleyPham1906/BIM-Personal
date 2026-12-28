@@ -18143,19 +18143,19 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `docs/work-orders/v412/`. Under 761 px BimCraft's page takes `section.ws-properties`, the Project Browser and the ribbon out. `bimBffFit` (`bim/bim-frame-fit.js`) gives the frame 764 px and scales it down, on a computer only.
 - `bimBffWatch` finds the copied parts again when the page changes layout, and `bimCraftAppPanels` empties `#a3d-bimprops` when there is no Properties to copy.
 
-## Phase 413a (V413) - No sheet tabs on the clean screen (2026-12-28)
+## Phase 414a (V414) - No sheet tabs on the clean screen (2026-12-28)
 
 - V389 changed the default alone: a browser with `a3dUserInterface` `{"tabs":true}` still drew the page and sheet tabs at the foot. The clean screen now never does (`layouts-pages-present.css`), and its User interface menu has no switch for them (`bimUiList`, `ui/revit-dock.js`). The full screen keeps both.
 
-## Phase 413b (V413) - Layers: one list, one pick, the same controls on an object's row (2026-12-28)
+## Phase 414b (V414) - Layers: one list, one pick, the same controls on an object's row (2026-12-28)
 
-- `docs/work-orders/v413/`. A layer's row and an object's were lit apart, and the panel's Delete took the layer whatever was lit. `bimLyPicked` (`layers/layer-pick.js`) is now the one answer to what is picked: the drawing's or board's selection, else a result or data layer, else the layer pressed. Every row's light and Delete ask it.
+- `docs/work-orders/v414/`. A layer's row and an object's were lit apart, and the panel's Delete took the layer whatever was lit. `bimLyPicked` (`layers/layer-pick.js`) is now the one answer to what is picked: the drawing's or board's selection, else a result or data layer, else the layer pressed. Every row's light and Delete ask it.
 - `o.off`, saved with the object, hides it alone. `bimLayerShown` and `bimSelOk` read it, so drawing, picking, sheets, prints and glTF follow; DXF writes group 60. The right-click menu's Hide (`A3D_HID`) stays for the visit only.
 - An object's row (`layers/object-rows.js`) sets `o.color` for a line and `o.col` for the rest. Hatches, dimensions, room tags and openings show a dot: they are drawn in styles of their own.
 - Analysis and Data are rows of the list (`data-lykind`), not sections. The two group eyes and the hooks `__a3dLySecVisible` and `__a3dLySecHidden` are gone.
 
-## Phase 414 (V414) - Properties, short (2026-12-28)
+## Phase 415 (V415) - Properties, short (2026-12-28)
 
-- `docs/work-orders/v414/`. The panel is put together as before. On the clean screen `bimPropGroup` always gives a group's rows, and `bimPqShort` (`properties/props-short-run.js`) then shuts the groups, reading from the rows what each line says. A new group needs nothing: its line shows its first value. `bimPqSum` and `BIM_PQ_LESS` (`props-short.js`) are where to say it better.
+- `docs/work-orders/v415/`. The panel is put together as before. On the clean screen `bimPropGroup` always gives a group's rows, and `bimPqShort` (`properties/props-short-run.js`) then shuts the groups, reading from the rows what each line says. A new group needs nothing: its line shows its first value. `bimPqSum` and `BIM_PQ_LESS` (`props-short.js`) are where to say it better.
 - What is open is `A3D_PQ.kept`, by kind and group, in `acad3dPropShort`. `A3D_PROP_GROUPS_OPEN[name]===true` is a command asking, and wins until the group is pressed.
-- The engine's files are one function: a second `function` of the same name silently replaces the first. A first draft's `bimPsAll` replaced pick-several.js's. `bimRoofPlane` is declared twice in the same way (lod2-roofs.js, roofs-lidar.js), still to be put right.
+- The engine's files are one function: a second `function` of the same name silently replaces the first. A first draft's `bimPsAll` replaced pick-several.js's. V413's rule in `npm run check` catches this now.

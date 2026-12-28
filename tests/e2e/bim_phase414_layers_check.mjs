@@ -1,5 +1,5 @@
-/* V413: the Layers panel, one list and one pick; an object's row has a layer's controls (docs/work-orders/v413/SPEC.md).
-   node tests/e2e/bim_phase413_layers_check.mjs [part ...]; SHOTS=<folder> keeps pictures. */
+/* V414: the Layers panel, one list and one pick; an object's row has a layer's controls (docs/work-orders/v414/SPEC.md).
+   node tests/e2e/bim_phase414_layers_check.mjs [part ...]; SHOTS=<folder> keeps pictures. */
 import { open, w, devices } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { town, on } from './helpers/masses.mjs';
 let bad = 0;

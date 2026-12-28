@@ -82,7 +82,7 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
     out+=P(0,'ENDTAB')+P(0,'ENDSEC')+P(0,'SECTION')+P(2,'ENTITIES');
     var stats={lwpolyline:0,line:0,text:0,skipped:0};
     var EX=[0,0,0];   /* __acad3dV104: the current object's offset */
-    var INV='';   /* __acad3dV413: an object hidden by its own eye is written invisible, group 60, as its layer's off is */
+    var INV='';   /* __acad3dV414: an object hidden by its own eye is written invisible, group 60, as its layer's off is */
     function DX(p){return (p[0]+EX[0]).toFixed(6);}
     function DY(p){return (-(p[1]+EX[2])).toFixed(6);}   /* north up: DXF +Y is -Z */
     function layerOf(o){

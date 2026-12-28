@@ -190,8 +190,8 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-28: V412 complete (`docs/work-orders/v412/`): in the split view Building keeps its Properties, Project Browser and ribbon; its page gets the 764 px it needs and is drawn smaller to fit (`bim/bim-frame-fit.js`).
 
-2026-12-28: V413 complete (`docs/work-orders/v413/`): no sheet tabs on the clean screen; Layers is one list with one pick, and an object's row has a colour, an eye and a lock (`layers/layer-pick.js`, `layers/object-rows.js`). Shorter Properties is V414.
-2026-12-28: V414 complete (`docs/work-orders/v414/`): Properties is a line a group on the clean screen, each saying what it holds, with a search, More, and one Look in drawings for the two Graphics groups (`properties/props-short.js`, `properties/props-short-run.js`).
+2026-12-28: V414 complete (`docs/work-orders/v414/`): no sheet tabs on the clean screen; Layers is one list with one pick, and an object's row has a colour, an eye and a lock (`layers/layer-pick.js`, `layers/object-rows.js`). Shorter Properties is V415.
+2026-12-28: V415 complete (`docs/work-orders/v415/`): Properties is a line a group on the clean screen, each saying what it holds, with a search, More, and one Look in drawings for the two Graphics groups (`properties/props-short.js`, `properties/props-short-run.js`).
 
 2026-12-27: V408 complete, All tools on the clean screen (`docs/work-orders/v408/`): seven tabs, Build, Draw, Modify, Annotate, Site, View and Project, made from `A3DR_TABS` by the map in `ui/all-tools.js`; the open sister app's tab last. A tool that is not built yet is not drawn, and Find says so (`bimCmdSoon()`). The full screen keeps its sixteen tabs and its workspaces.
 

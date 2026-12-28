@@ -507,7 +507,7 @@ import { size } from './canvas-size.js';
     var bsearch=root.querySelector('#a3d-bsearch');
     if(bsearch)bsearch.addEventListener('input',function(){A3D.browserFilter=bsearch.value.trim().toLowerCase();refreshBrowser();});
     el.propsbody=root.querySelector('#a3d-propsbody');
-    bimPqWire();   /* __acad3dV414 */
+    bimPqWire();   /* __acad3dV415 */
     if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
       var g=ev.target&&ev.target.closest?ev.target.closest('[data-a3dpgrp]'):null;
       if(g){bimPropGroupToggle(g.getAttribute('data-a3dpgrp'));return;}

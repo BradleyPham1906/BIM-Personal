@@ -93,7 +93,7 @@ import { ric } from '../ui/touch-input.js';
   }
   function bimLayersPanelHtml(){
     var con=bimLayerContents(),f=String(A3D_LY.filter||'').toLowerCase(),cur=A3D.activeLayer;
-    var sel=bimLyPickedLayer(),memo={},seen={},more;   /* __acad3dV413: lit only when it is the pick; the current layer has its dot */
+    var sel=bimLyPickedLayer(),memo={},seen={},more;   /* __acad3dV414: lit only when it is the pick; the current layer has its dot */
     function hit(s){return String(s).toLowerCase().indexOf(f)>=0;}
     function match(l){
       if(memo.hasOwnProperty(l.id))return memo[l.id];
@@ -126,7 +126,7 @@ import { ric } from '../ui/touch-input.js';
       objs.forEach(function(o){if(!f||hit(o.name)||hit(l.name))h+=bimLyObjHtml(o,depth+1);});
     }
     A3D.layers.forEach(function(l){if(!bimLayerParentOk(l))render(l,0);});
-    more=bimLyMoreRowsHtml(f);h+=more;   /* __acad3dV413: results and data layers, rows of the one list */
+    more=bimLyMoreRowsHtml(f);h+=more;   /* __acad3dV414: results and data layers, rows of the one list */
     if(f&&!more&&!Object.keys(seen).length)h+='<div class="a3d-lyempty">Nothing matches</div>';
     return h+'</div></div>';
   }

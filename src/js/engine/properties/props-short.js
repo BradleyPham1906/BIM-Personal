@@ -1,4 +1,4 @@
-/* props-short.js -- V414 (docs/work-orders/v414/SPEC.md): Properties, short. Each group is one line until it is opened, its name and what it
+/* props-short.js -- V415 (docs/work-orders/v415/SPEC.md): Properties, short. Each group is one line until it is opened, its name and what it
    says now; what is rarely changed is under More; a search finds any property. Nothing is left out. Here, without the page: the names
    shown, what is open at first, what is under More, what a shut group says, what a search finds. On the page it is props-short-run.js.
    A row: {label, value, field, box, on, of, head, changed}: field, it can be changed; box, it is one tick; on and of, how many ticks of

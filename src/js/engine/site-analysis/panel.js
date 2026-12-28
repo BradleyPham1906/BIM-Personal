@@ -387,7 +387,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
          reference tool does. "No object selected" wastes the panel exactly when a user is
          orienting themselves. Every field below is backed by state that already exists and is
          already persisted -- no new settings were invented to fill the space. */
-      bimRenderInto(el.propsbody,bimPqShort(bimModelPropsHtml(),'model'));   /* __acad3dV118; __acad3dV414: short, on the clean screen */
+      bimRenderInto(el.propsbody,bimPqShort(bimModelPropsHtml(),'model'));   /* __acad3dV118; __acad3dV415: short, on the clean screen */
       return;
     }
     if(bimIsDiag(o)){bimRenderInto(el.propsbody,bimPqShort(bimDgPropsHtml(o),''));return;}   /* __acad3dV164: a site analysis element */
@@ -762,7 +762,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       else h+='<div class="a3d-propnote">Boundary is a snapshot'+(o.sourceType?(' of its source '+o.sourceType):'')+' \u2014 it will not update if that shape is edited later.</div>';
     }
     h+='<div class="a3d-papply"><button data-propf="apply">Apply</button></div>';
-    bimRenderInto(el.propsbody,bimPqShort(bimRpSort(h),'obj'));   /* __acad3dV414: short; __acad3dV407: in its order; __acad3dV118: the panel keeps the focus through its own rebuild */
+    bimRenderInto(el.propsbody,bimPqShort(bimRpSort(h),'obj'));   /* __acad3dV415: short; __acad3dV407: in its order; __acad3dV118: the panel keeps the focus through its own rebuild */
   }
   function bimMakeImportedSketch(pts,y,closed,bulges){
     if(!pts||pts.length<2)return null;

@@ -14,7 +14,7 @@ import { delSelection } from '../editing/selection-tools.js';
 import { A3D_BDE, bimBdeDo, bimBdeOwnsProps, bimBdeSelect } from '../sheets/board-design-edit.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 
-  /* ================= __acad3dV413: one thing picked in the Layers panel =================
+  /* ================= __acad3dV414: one thing picked in the Layers panel =================
      The owner (2026-12-28): "when i tried to delete certain layer or object in the layer, i select both layer and
      object". A layer's row and an object's were lit apart, and the panel's Delete only ever took the layer. Now the
      panel has one pick: what is chosen in the drawing (or on a board), else the opened result or data layer, else

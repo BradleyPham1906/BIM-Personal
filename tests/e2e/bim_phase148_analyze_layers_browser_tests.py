@@ -316,7 +316,7 @@ async def run():
             # ---------------------------------------------------------------------------------
             print("\n-- 4. Layers: the Analysis section")
             await tab('layers')
-            # AMENDED FOR V413: no Analysis and Data groups under the list: a result is a row of it, after the layers
+            # AMENDED FOR V414: no Analysis and Data groups under the list: a result is a row of it, after the layers
             one = await safe("()=>{var L=document.querySelector('#a3d-leftpanel [data-lylist]');return [document.querySelectorAll('#a3d-leftpanel .a3d-lyp [data-lysec]').length,L.querySelectorAll('[data-lykind=\"analysis\"]').length,L.querySelectorAll('[data-lykind=\"data\"]').length];}")
             ck(one == [0, 1, 0], "in the one list: the result's row, and nothing of Data while there is none (%s)" % one)
             after = await safe("()=>{var r=document.querySelectorAll('#a3d-leftpanel [data-lylist] .a3d-lyrow'),s=document.querySelector('#a3d-leftpanel [data-lykind=\"analysis\"]');return r[r.length-1].getBoundingClientRect().bottom<=s.getBoundingClientRect().top+1;}")

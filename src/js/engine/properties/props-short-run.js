@@ -12,7 +12,7 @@ import { paint } from '../map/terrain-3d.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimCsClean } from '../ui/clean-screen.js';
 
-/* props-short-run.js -- V414 (docs/work-orders/v414/SPEC.md): Properties on the clean screen, short. The panel is put together as before, every
+/* props-short-run.js -- V415 (docs/work-orders/v415/SPEC.md): Properties on the clean screen, short. The panel is put together as before, every
    group with its rows; here that is brought down to a line a group before it is shown. The rules are in props-short.js. The full screen
    keeps its panel as it was.
    kept: what a person opened and shut, by kind and group, remembered in this browser. A command that opens a group still sets

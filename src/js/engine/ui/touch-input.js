@@ -351,7 +351,7 @@ import { bimTgOwn } from './tool-bar.js';
     if((ev.key==='Delete'||ev.key==='Backspace')&&!ev.ctrlKey&&!ev.metaKey){
       try{
         if(A3D.sel||(A3D.selSet&&A3D.selSet.length)||bimSelectedGrid())delSelection();   /* __acad3dV98's test */
-        else bimLyDeleteKey();   /* __acad3dV413: the pick of the Layers panel */
+        else bimLyDeleteKey();   /* __acad3dV414: the pick of the Layers panel */
       }catch(eDel){console.warn('[BIM] Delete failed.',eDel);a3dToast('Could not delete the selection');}
       ev.preventDefault();ev.stopImmediatePropagation();return;
     }

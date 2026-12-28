@@ -1,4 +1,4 @@
-// V413: the Layers panel is one list, with one pick; an object's row has a layer's controls (layer-pick.js, object-rows.js).
+// V414: the Layers panel is one list, with one pick; an object's row has a layer's controls (layer-pick.js, object-rows.js).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEngine } from './helpers/engine.mjs';

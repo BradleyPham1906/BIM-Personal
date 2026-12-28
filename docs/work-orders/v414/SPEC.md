@@ -1,24 +1,24 @@
-# V414 spec: Properties, short
+# V414 spec: the sheet tabs, and the Layers panel as one system
 
-The owner, 2026-12-28: "clean up property panel since too much easily overcrowded by info. dont remove we must find a way"; of Graphics - Technical and Graphics - Presentation: "i dont know the use of these 2"; and, of the mock-up, "Build Properties".
+The owner, 2026-12-28: the lower panel still showed sheets; then, of a mock-up of regrouped layers: "no i like the system but here is the problem. there is a different system within this system ... they shouldn't be separate", "when i tried to delete certain layer or object in the layer, i select both", and "objects under layer should share same system like layers where i can color, show hide".
 
 ## 1. What it does for the user
 
-- Each group is one line, its name and what it says now. The first group and Dimensions are open for a thing; Project details, Location and View for the project. What a person opens or shuts is remembered in the browser.
-- What is rarely changed is under More, at the end of its group.
-- A search at the top finds any property, on every tab and in shut groups.
-- The two Graphics groups are one, Look in drawings, with a switch and a line saying when each look is used.
-- A thing's colour is beside its name, and a cross lets go of it.
+- 414a: no sheet tabs at the foot of the clean screen, for anyone.
+- 414b: one list in Layers, with results and data layers in it. One thing picked at a time, and Delete takes that. An object's row has a colour, an eye and a lock, in the columns of a layer's.
 
 ## 2. Decided
 
-- Nothing is left out. The browser check compares every field of the full screen's panel with this one.
-- The clean screen only. The full screen keeps its panel as it was.
-- A group keeps its own name in `data-a3dpgrp`; only the shown name is plainer (Constraints is Position). A search knows both.
-- A row that still needs an answer (an empty UTC offset) or that differs from its type is never under More. One row alone is not put there.
-- A command that asks for a group opens all of it.
-- A board's, a grid's and an analysis's groups open as they did, all of them.
+- The layer system stays as it is: no sorting into standard groups.
+- An object hidden by its eye is saved so, and is left out of views, sheets and prints, as a layer that is off. The right-click menu's Hide stays for the visit.
+- A layer with objects on it is still not deleted.
+- Listed by selection, a layer can be picked beside the objects, since the rows are the layers of what is selected.
 
-## 3. Not in this phase
+## 3. What went
 
-- One button that puts every value of a look back to its type: each value has its own.
+- The eye that hid all of Analysis, or all of Data, at once. Each row has its own.
+
+## 4. Not in this phase
+
+- Freezing one object: a layer's alone.
+- Properties, shorter: V415.
