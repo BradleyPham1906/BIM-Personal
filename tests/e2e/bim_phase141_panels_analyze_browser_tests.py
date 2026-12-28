@@ -58,6 +58,7 @@ async def within(aw, what):
 
 GROUP_TAB = {'Identity Data': 'project', 'Statistics': 'project', 'Location': 'site', 'Map': 'site', 'Site Context': 'site',
              'Data Layers': 'site', 'View': 'view', 'Usages': 'project',   # AMENDED FOR V166b: no Analysis tab; Usages on Project
+             'Programme': 'project',   # AMENDED FOR V392: the program's targets, on Project
              'History': 'project',   # AMENDED FOR V146: the History group, on the Project tab
              'Standards': 'site'}   # AMENDED FOR V167: the standards registry's group, on Site after Data Layers
 
@@ -140,7 +141,7 @@ async def run():
             ck(s['tabs'][0][2] and s['tabs'][0][3] == 'true' and not any(t[2] for t in s['tabs'][1:]), "Project is the first shown")
             # AMENDED FOR V146: and History, after Statistics
             # AMENDED FOR V166b: and the Usages, after Identity Data
-            ck(s.get('groups') == ['Identity Data', 'Usages', 'Statistics', 'History'], "on it, only Identity Data, Usages, Statistics and History (%s)" % s.get('groups'))
+            ck(s.get('groups') == ['Identity Data', 'Programme', 'Usages', 'Statistics', 'History'], "on it, only Identity Data, Programme, Usages, Statistics and History (%s)" % s.get('groups'))
             all_g = await safe("()=>[].map.call(document.querySelectorAll('#a3d-propsbody [data-a3dpgrp]'),function(e){return [e.getAttribute('data-a3dpgrp'),e.closest('[data-ptab]').getAttribute('data-ptab')];})") or []
             ck(dict(all_g) == GROUP_TAB, "each group on its tab, every one still in the page (%s)" % all_g)
             tabof = await safe("()=>['Identity Data','Location','Map','Site Context','Data Layers','View','Floor Loads: Level 2','Analysis','Areas by Usage','Usages','Statistics','Constraints'].map(window.__a3dPropTabOf)")
@@ -219,7 +220,7 @@ async def run():
             # ---------------------------------------------------------------------------------
             print("\n-- 4. Analyze")
             rail = await safe("()=>[].map.call(document.querySelectorAll('#a3d-rail .a3d-railbtn'),function(b){return [b.getAttribute('data-tab'),b.getAttribute('title'),!!b.querySelector('svg path')];})")
-            ck(rail and [r[0] for r in rail] == ['layers', 'presentation', 'browser', 'assets', 'analyze'] and rail[4][1] == 'Analyze' and rail[4][2],   # AMENDED FOR V159: Site analysis inside Analyze
+            ck(rail and [r[0] for r in rail][:5] == ['layers', 'presentation', 'browser', 'assets', 'analyze'] and rail[4][1] == 'Analyze' and rail[4][2],   # AMENDED FOR V159: Site analysis inside Analyze
                "the rail: Analyze below Assets, with its icon (%s)" % rail)
             await page.click('#a3d-rail [data-tab="analyze"]')
             await page.wait_for_timeout(250)
@@ -241,14 +242,12 @@ async def run():
             # the wind rose and the design days
             # AMENDED FOR V172c: and its two studies on the model, incident radiation and direct sun hours
             ck(pc and [c['id'] for c in pc] == ['dgframe', 'dglanduse', 'dgfigure', 'dgzoning', 'dgcontours', 'dgslope', 'dgaspect', 'survey', 'terrain', 'grading', 'dgflow', 'dgponds', 'dgflood', 'rain',
-                                               'dgsun', 'dgshadow', 'dgwind', 'sun', 'sunhours', 'solar', 'lbweather', 'lbutci', 'lbpsych', 'lbwind', 'lbdd', 'lbrad', 'lbsun', 'dggreen', 'dgnoise',
+                                               'dgsun', 'dgshadow', 'dgwind', 'sun', 'design', 'sunhours', 'solar', 'lbweather', 'lbutci', 'lbpsych', 'lbwind', 'lbdd', 'lbrad', 'lbsun', 'wind', 'dggreen', 'dgnoise',
                                                'dgstreets', 'dgcycling', 'dgtransit', 'dgwalk', 'dgvehicles', 'dgtraffic', 'dgviews', 'dgneeds',
                                                'tlbuffer', 'tldistance', 'tlslopecls', 'tlexclude', 'tlsuit', 'tllocate', 'tlsynth', 'tlcapacity', 'tlhistory',
-                                               'lens', 'areas', 'lod', 'stats', 'structure'],
-               "seven cards: structure, sun, colour by, areas, survey, LOD, statistics (%s)" % (pc and [c['id'] for c in pc]))
+                                               'lens', 'areas', 'lod', 'stats'],   # AMENDED FOR V333: frame analysis is Building's
+               "six cards: sun, colour by, areas, survey, LOD, statistics (%s)" % (pc and [c['id'] for c in pc]))
             P = {c['id']: c for c in pc or []}
-            ck(P.get('structure', {}).get('st') == 'No frame yet: place columns and beams' and P['structure']['btns'][0][2] and
-               P['structure']['btns'][0][3] == 'Place columns and beams first', "Structure: no frame yet, Run disabled with the reason")
             ck(P.get('sun', {}).get('st', '').startswith('Set the site latitude, longitude') and P['sun']['state'] == 'Off', "Sun: the site is not placed, Off")
             ck(P.get('survey', {}).get('btns', [[0, 0, False]])[0][2] and P.get('lod', {}).get('btns', [[0, 0, False]])[0][2], "Survey and LOD checks disabled with nothing to check")
             ck(P.get('stats', {}).get('st', '').startswith('0 objects, 1 level'), "Statistics: 0 objects, 1 level (%s)" % P.get('stats', {}).get('st'))
@@ -256,20 +255,7 @@ async def run():
             ids = await safe("()=>{var a=window.__a3dColumnAt([0,0],0,0.4,0.4,3),b=window.__a3dColumnAt([6,0],0,0.4,0.4,3);var bm=window.__a3dBeam([0,0],[6,0],0.3,0.5);window.__a3dRefreshProps();return [a,b,bm];}")
             await page.wait_for_timeout(150)
             P = {c['id']: c for c in await panel_cards() or []}
-            ck(P.get('structure', {}).get('st') == '2 columns, 1 beam' and not P['structure']['btns'][0][2], "the panel follows the model: 2 columns, 1 beam, Run enabled")
-            await act('structure', 'structure:run')
-            await page.wait_for_timeout(250)
-            P = {c['id']: c for c in await panel_cards() or []}
-            ck(P['structure']['state'] == 'On' and 'forces and deflection shown' in P['structure']['st'] and 'Largest moment' in await toast(),
-               "Run solves the frame: On, and the toast gives the result")
-            await act('structure', 'structure:off')
-            await page.wait_for_timeout(150)
-            ck((await cards())['structure']['state'] == 'off', "Hide turns it off")
-            # AMENDED FOR V166b: its settings are in its row, not behind a Settings button in Properties
-            await safe("()=>window.__a3dAwPick('card','structure')")   # AMENDED FOR V171c: in its panel
-            fs = await safe("()=>[].map.call(document.querySelectorAll('#a3d-propsbody [data-awpanel=\"card:structure\"] [data-propstr]'),function(e){return e.getAttribute('data-propstr');})")
-            ck(fs == ['combo', 'selfweight', 'display', 'deflected'] and not await safe("()=>!!document.querySelector('[data-anzact=\"open:Analysis\"]')"),
-               "Frame analysis's settings are in its row (%s)" % fs)
+            ck(P.get('stats', {}).get('st', '').startswith('3 objects, '), "the panel follows the model: 3 objects (%s)" % P.get('stats', {}).get('st'))
             # the sun
             await nosel()   # AMENDED FOR V166b: Settings used to clear the selection on its way to Properties
             await act('sun', 'open:Location')   # AMENDED FOR V171c: in Analyze the panel is the analysis; the sun's Settings open Location in Properties

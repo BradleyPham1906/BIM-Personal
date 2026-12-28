@@ -220,9 +220,11 @@ async def drive(ck):
         sk = await safe("()=>{var s=window.__a3dState();return [s.sk&&s.sk.tool,s.sel];}")
         await page.keyboard.type('5')
         await page.wait_for_timeout(100)
-        t1 = await safe("()=>window.__a3dTyping()")
+        # AMENDED FOR V393: a length then its angle, so the hook says more; what is being typed is these two
+        TY = "()=>{const t=window.__a3dTyping();return {active:t.active,buf:t.buf};}"
+        t1 = await safe(TY)
         await press('Backspace')
-        t2 = await safe("()=>window.__a3dTyping()")
+        t2 = await safe(TY)
         ck(sk == ['line', c5] and t1 == {'active': True, 'buf': '5'} and t2 == {'active': False, 'buf': ''} and c5 in await ids(),
            'while a point is being typed, Backspace edits the number, with the object still selected and still there (%s %s %s)' % (sk, t1, t2))
         await press('Escape')
@@ -242,25 +244,26 @@ async def drive(ck):
         await press('Delete')
         ck(c5 not in await ids(), 'and on the Model tab it erases the object')
 
+        # AMENDED FOR V333: a wall's type is Building's; Properties keeps its Align dropdown, which this drives now
         # a dropdown is a field too: its plain keys are its own, its Ctrl shortcuts are the app's
         w = await safe("()=>window.__a3dWall([[0,4],[6,4]],0.3,3,'center',false)")
 
         async def wall():
             return await safe("(id)=>{var o=window.__a3dState().objs.filter(function(x){return x.id===id;})[0];"
-                              "return o?[o.pos,o.bim&&o.bim.typeId]:null;}", w)
+                              "return o?[o.pos,o.bim&&o.bim.align]:null;}", w)
 
         async def focus_type():
             await safe("(id)=>{window.__a3dSelectFor([id]);window.__a3dRefreshProps();}", w)
             await page.wait_for_timeout(150)
-            return await safe("()=>{var s=document.querySelector('#a3d-propsbody select[data-propf=\"walltype\"]');"
-                              "if(!s)return null;s.focus();return [document.activeElement===s,s.value,s.options[1]&&s.options[1].value];}")
+            return await safe("()=>{var s=document.querySelector('#a3d-propsbody select[data-propf=\"align\"]');"
+                              "if(!s)return null;s.focus();return [document.activeElement===s,s.value,s.options[s.selectedIndex+1]&&s.options[s.selectedIndex+1].value];}")
 
         w0 = await wall()
         fs = await focus_type()
         await press('ArrowDown')
         w1 = await wall()
         ck(fs and fs[0] and w0 and w1 and w1[0] == w0[0] and w1[1] == fs[2] and w1[1] != w0[1],
-           'with the wall\'s Type dropdown focused, ArrowDown steps the dropdown -- the wall takes the next type '
+           'with the wall\'s Align dropdown focused, ArrowDown steps the dropdown -- the wall takes the next one '
            'and does not move (V116 moved it a metre) (%s -> %s)' % (w0, w1))
         fs2 = await focus_type()
         await press('Delete')
@@ -269,7 +272,7 @@ async def drive(ck):
         await press('Control+z')
         w2 = await wall()
         ck(fs3 and fs3[0] and w2 and w0 and w2[1] == w0[1] and w2[0] == w0[0],
-           'but Ctrl+Z there is still the app\'s: the type change is undone (%s)' % (w2,))
+           'but Ctrl+Z there is still the app\'s: the change is undone (%s)' % (w2,))
         await blur()
 
         # -------------------------------------------------------------------------------------------

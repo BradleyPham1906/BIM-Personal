@@ -299,21 +299,24 @@ async def run():
         await open_group(page, 'sheets')
         st_sheet = await click_leaf(page, 'a3dbsheetgo', sheet_id)
         print("     " + str(st_sheet))
-        ck(st_sheet and st_sheet['sheetOpen'] is True, "the sheet row opens the paper canvas")
-        ck(st_sheet and st_sheet['kind'] == 'sheet',
-           "and it is the active view (%s)" % (st_sheet and st_sheet['kind']))
-        ck(st_sheet and st_sheet['label'] == st_sheet['name']
-           and 'A101' in (st_sheet['label'] or ''),
-           "the label names the sheet (%r)" % (st_sheet and st_sheet['label']))
-        ck(st_sheet and st_sheet['ws'] == 'da',
-           "a sheet is documentation, so it keeps the drafting tool set (%s)"
-           % (st_sheet and st_sheet['ws']))
-
+        # AMENDED AFTER V413: a sheet opens on its own drawing screen (V390), named there; the model keeps its view
+        # behind it, and "Back to the model" is the way out.
+        PAPER = """()=>{const c=window.__a3dClbState(),b=[...document.querySelectorAll('button')].filter(e=>/Back to the model/.test(e.textContent)&&e.getBoundingClientRect().height>0);
+          const seen=[...document.querySelectorAll('body *')].some(e=>e.childElementCount===0&&/^A101$/.test(e.textContent.trim())&&e.getBoundingClientRect().height>0);
+          return {open:!!c.open,board:c.board,back:b.length,named:seen};}"""
+        paper = await page.evaluate(PAPER)
+        ck(paper['open'] is True, "the sheet row opens the sheet's drawing screen (%s)" % paper)
+        ck(paper['named'], "and the screen names the sheet, A101")
+        ck(paper['back'] >= 1, "with a way back to the model")
+        if paper['back']:
+            await page.locator('button:visible', has_text='Back to the model').first.click()
+            await page.wait_for_timeout(500)
+        after = await page.evaluate(PAPER)
+        ck(after['open'] is False, "which closes the sheet's screen (%s)" % after)
+        await page.locator('#a3d-rail [data-tab="browser"]').first.click()
+        await page.wait_for_timeout(300)
         st_leave = await click_leaf(page, 'a3dbview3d', 'iso')
-        ck(st_leave and st_leave['sheetOpen'] is False,
-           "leaving for another view CLOSES the paper canvas -- it covers the model canvas, so a "
-           "sheet left open means opening a view you cannot see (%s)"
-           % (st_leave and st_leave['sheetOpen']))
+        ck(st_leave and st_leave['flat'] is False, "and the views can be opened again (%s)" % (st_leave and st_leave['name']))
 
         # ------------------------------------------------------------------ 6
         print("\n-- 6. a saved view carries its own tool set")

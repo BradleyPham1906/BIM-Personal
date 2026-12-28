@@ -112,6 +112,11 @@ async def run():
             z, x, y = (int(v) for v in m.groups())
             await route.fulfill(status=200, body=M133.terrarium_png(z, x, y), headers={'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*'})
         await ctx.route('https://s3.amazonaws.com/**', ter)
+        # AMENDED FOR V202: the app asks 3DEP, the bridge inventory, the city's heights and GEM-15 first; here they have nothing, so the ground is the tiles'
+        for h in ('https://elevation.nationalmap.gov/**', 'https://storage.googleapis.com/**'):
+            await ctx.route(h, lambda r: r.abort())
+        await ctx.route('https://services.arcgis.com/**', lambda r: r.fulfill(status=200, body='{"type":"FeatureCollection","features":[]}',
+                                                                              headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'}))
 
         await within(page.goto('file://' + str(HTML)), 'goto')
         await page.wait_for_timeout(2300)

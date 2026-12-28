@@ -96,7 +96,8 @@ HDR = {'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json'}
 OVERPASS = ('https://overpass-api.de/**', 'https://overpass.private.coffee/**', 'https://maps.mail.ru/**', 'https://overpass.kumi.systems/**')
 HOSTS = OVERPASS + ('https://archive-api.open-meteo.com/**', 'https://air-quality-api.open-meteo.com/**', 'https://earthquake.usgs.gov/**',
                     'https://tigerweb.geo.census.gov/**', 'https://api.census.gov/**', 'https://s3.amazonaws.com/**',
-                    'https://nominatim.openstreetmap.org/**', 'https://hazards.fema.gov/**')   # AMENDED FOR V165: FEMA
+                    'https://nominatim.openstreetmap.org/**', 'https://hazards.fema.gov/**',   # AMENDED FOR V165: FEMA
+                    'https://elevation.nationalmap.gov/**', 'https://services.arcgis.com/**', 'https://storage.googleapis.com/**')   # AMENDED FOR V202: nothing there, so the ground is the tiles'
 
 
 def route_handler(store):
@@ -106,6 +107,10 @@ def route_handler(store):
     async def handle(route):
         u = route.request.url
         mode = store.get('mode', {})
+        if 'services.arcgis.com' in u:   # no bridge inventory, no city heights
+            await route.fulfill(status=200, body='{"type":"FeatureCollection","features":[]}', headers=HDR); return
+        if 'elevation.nationalmap.gov' in u or 'storage.googleapis.com' in u:
+            await route.abort(); return
         if '/api/interpreter' in u:
             q = unquote(u)
             svc = 'ctx' if '["building"]' in q else 'acc'

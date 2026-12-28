@@ -34,7 +34,7 @@ await boot();
 
 // 1. the file toolbar: Home, Export, Find a tool
 const q = await page.evaluate(() => [...document.querySelectorAll('#acad-qat [data-acad-ui]')].map((b) => b.textContent));
-ck(JSON.stringify(q) === JSON.stringify(['Home', 'Export', 'Find a tool']), 'the top bar has Home, Export and Find a tool (' + q + ')');
+ck(JSON.stringify(q) === JSON.stringify(['Home', 'Export', 'Workflow', 'Find a tool']), 'the top bar has Home, Export, Workflow and Find a tool (' + q + ')');
 await page.click('#acad-qat [data-acad-ui="home"]'); await page.waitForTimeout(400);
 ck(await page.evaluate(() => document.getElementById('acad-start').classList.contains('show')), 'Home opens the Home page');
 await page.click('#acad-start .hm-go'); await page.waitForTimeout(400);

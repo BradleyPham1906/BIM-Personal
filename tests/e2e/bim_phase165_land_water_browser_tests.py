@@ -916,7 +916,7 @@ async def run():
                      'Traffic and people',   # AMENDED FOR V171: and the simulation's, after movement's
                      'Land use', 'Figure-ground', 'Green and trees', 'Zoning around']   # AMENDED FOR V168: and the land's
             ck(again_ in tl and tl == [t for t in every if t in tl], "an analysis turned on again keeps its key in the small view, the one shown longest ago giving way; the rest in their order (%s turned on: %s)" % (again_, tl))
-            await page.set_viewport_size({'width': 1440, 'height': 900})
+            await page.set_viewport_size({'width': 1440, 'height': 1500})   # AMENDED 2026-12-28: 27 analyses' keys need the room
             await page.wait_for_timeout(300)
             L2 = await safe("()=>window.__a3dDgLegend()") or {}
             sb = [b for b in L2.get('blocks', []) if b['title'] == 'Slope']

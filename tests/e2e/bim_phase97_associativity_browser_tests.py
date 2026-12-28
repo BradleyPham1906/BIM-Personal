@@ -238,17 +238,10 @@ async def run():
         await page.evaluate("(o)=>window.__a3dTestSetObjs(o)", [sk('F', RECT)])
         fid = await page.evaluate("()=>window.__a3dCreateFloorAt?null:null")
         await page.evaluate("()=>window.__a3dSelectFor(['F'])")
-        await palette_run(page, 'FLOOR')
-        dlg = await page.evaluate("()=>!!document.querySelector('.a3d-dlg')")
-        if dlg:
-            await page.click('.a3d-dlg [data-a3dlg="ok"]')
-            await page.wait_for_timeout(400)
-        else:
-            await page.evaluate("()=>window.__a3dPlacePoint(2,1.5)")
-            await page.wait_for_timeout(300)
-            if await page.evaluate("()=>!!document.querySelector('.a3d-dlg')"):
-                await page.click('.a3d-dlg [data-a3dlg="ok"]')
-                await page.wait_for_timeout(400)
+        # AMENDED FOR V333: floors, ceilings and roofs are drawn in Building. The makers behind the app's own floor and
+        # roof are called here, as a project that holds one follows its sketch still; no ceiling can be made here now
+        await page.evaluate("()=>window.__a3dFloorOnRegionAt([2,1.5],0,0.2)")
+        await page.wait_for_timeout(300)
         objs = await page.evaluate("()=>window.__a3dState().objs")
         fl = [o for o in objs if o.get('bim') and o['bim'].get('type') == 'floor']
         ck(len(fl) == 1 and fl[0].get('sourceId') == 'F',
@@ -261,32 +254,9 @@ async def run():
             ck(len(prof) == 4 and any(near(p[0], 6) and near(p[1], 5) for p in prof),
                "and its slab profile follows the moved vertex to (6,5) (%s)" % prof)
 
-        await page.evaluate("(o)=>window.__a3dTestSetObjs(o)", [sk('K', RECT)])
-        await palette_run(page, 'CEILING')
-        await page.evaluate("()=>window.__a3dPlacePoint(2,1.5)")
-        await page.wait_for_timeout(300)
-        if await page.evaluate("()=>!!document.querySelector('.a3d-dlg')"):
-            await page.click('.a3d-dlg [data-a3dlg="ok"]')
-            await page.wait_for_timeout(400)
-        objs = await page.evaluate("()=>window.__a3dState().objs")
-        ce = [o for o in objs if o.get('bim') and o['bim'].get('type') == 'ceiling']
-        ck(len(ce) == 1 and ce[0].get('sourceId') == 'K',
-           "a ceiling records its source (%s)" % (ce[0].get('sourceId') if ce else 'no ceiling'))
-        if ce:
-            await page.evaluate("()=>window.__a3dDragGripTo('K',2,6,5)")
-            k1 = await snap(page, ce[0]['id'])
-            prof = k1['bim']['profile'] if k1 else []
-            ck(any(near(p[0], 6) and near(p[1], 5) for p in prof),
-               "and follows its sketch (%s)" % prof)
-        await page.keyboard.press('Escape')
-
         await page.evaluate("(o)=>window.__a3dTestSetObjs(o)", [sk('T', RECT)])
-        await palette_run(page, 'ROOF')
-        await page.evaluate("()=>window.__a3dPlacePoint(2,1.5)")
+        await page.evaluate("()=>window.__a3dBuildRoof(window.__a3dFindRoofBoundary([2,1.5],0),30,0,0.2,{style:'shed'})")
         await page.wait_for_timeout(300)
-        if await page.evaluate("()=>!!document.querySelector('.a3d-dlg')"):
-            await page.click('.a3d-dlg [data-a3dlg="ok"]')
-            await page.wait_for_timeout(450)
         objs = await page.evaluate("()=>window.__a3dState().objs")
         rf = [o for o in objs if o.get('bim') and o['bim'].get('type') == 'roof']
         ck(len(rf) == 1 and rf[0]['bim'].get('sourceId') == 'T',

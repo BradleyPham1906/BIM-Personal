@@ -184,18 +184,14 @@ async def run():
             return await safe("""()=>{window.__a3dTestSetObjs([]);
               var lv=window.__a3dLevels();if(lv.length<2)window.__a3dAddLevel();
               window.__a3dSetLevel(window.__a3dLevels()[0].id);
-              window.__a3dStructSettings({show:false,selfWeight:false,combo:'D',diagram:'M',deflected:true,res:null});
               window.__a3dTestClearUndo();window.__a3dSelectFor([]);
               var up=function(){window.__a3dSetLevel(window.__a3dLevels()[1].id);};
               var down=function(){window.__a3dSetLevel(window.__a3dLevels()[0].id);};
               return (""" + js + """)();}""")
 
         async def set_type(oid, tid):
-            """through the Properties Type list, as a person would"""
-            return await safe("""(a)=>{window.__a3dSelectFor([a[0]]);window.__a3dRefreshProps();
-              var s=document.querySelector('[data-propf="objtype"]');if(!s)return 'no Type list';
-              s.value=a[1];if(s.value!==a[1])return 'no such option';
-              s.dispatchEvent(new Event('change',{bubbles:true}));return true;}""", [oid, tid])
+            """AMENDED FOR V333: a member's Type list is Building's; the type is given as that list gave it"""
+            return await safe("(a)=>{var ok=window.__a3dAssignType(a[0],a[1]);window.__a3dSelectFor([a[0]]);window.__a3dRefreshProps();return ok;}", [oid, tid])
 
         def snap(o):
             return safe("(id)=>window.__a3dObjSnapshot(id)", o)
@@ -265,7 +261,7 @@ async def run():
             r = await scene("""function(){up();var b=window.__a3dBeam([0,0],[5,0],0.3,0.5),c=window.__a3dBeam([0,0],[0,4],0.3,0.5);down();
               var k=window.__a3dColumnAt([8,0],0,0.4,0.4,3);return {b:b,c:c,k:k};}""")
             ck(await set_type(r['b'], 'bt-w16x40') is True and await set_type(r['c'], 'bt-c10x15') is True
-               and await set_type(r['k'], 'ct-w12x65') is True, "a beam, a second beam and a column take steel types from the Type list")
+               and await set_type(r['k'], 'ct-w12x65') is True, "a beam, a second beam and a column take steel types")
             bb = await bounds(r['b'])
             W16 = SHAPES['ibeam']
             ck(bb and rel(bb[1][1], 3, 1e-9) and rel(bb[1][1] - bb[0][1], W16['d'], 1e-9) and rel(bb[1][2] - bb[0][2], W16['bf'], 1e-9),
@@ -298,28 +294,11 @@ async def run():
             ck(kv and rel(kv, props(W12)['A'] * 3, 1e-9), "and is still an I, not a box of its size (%s m^3)" % kv)
 
             # ---------------------------------------------------------------------------------
-            print("\n-- 4. the analysis reads the section")
+            print("\n-- 4. the member's section")
             r = await scene("""function(){var c=window.__a3dColumnAt([0,0],0,0.4,0.4,3),d=window.__a3dColumnAt([5,0],0,0.4,0.3,3);return {c:c,d:d};}""")
             await set_type(r['c'], 'ct-w10x49')
-            await safe("""(id)=>{window.__a3dSelectFor([id]);window.__a3dStructEditFor(id,{loads:[{lc:'D',kind:'lateral',v:10,dir:'x'}]});window.__a3dSelectFor([]);}""", r['c'])
-            m = await safe("()=>window.__a3dStructModel()")
-            s = await safe("()=>window.__a3dStructSolve('D',false)")
-            W10 = {'shape': 'ibeam', 'd': 10.0 * IN, 'bf': 10.0 * IN, 'tf': 0.560 * IN, 'tw': 0.340 * IN}
-            pw = props(W10)
-            ec = m and [e for e in m['els'] if e['member'] == r['c']]
-            ck(ec and rel(ec[0]['A'], pw['A'], 1e-12) and rel(ec[0]['Iz'], pw['Iz'], 1e-12) and rel(ec[0]['J'], pw['J'], 1e-12)
-               and rel(ec[0]['E'], 210e6, 1e-12),
-               "the W10x49 column is analysed with its own A, I and J, and Steel's 210 GPa")
-            if s and not s.get('error'):
-                tip = [d for d, n in zip(s['disp'], m['nodes']) if n['p'][1] > 2.9 and abs(n['p'][0]) < 1e-9]
-                want = 10 * 27 / (3 * 210e6 * pw['Iz'])
-                ck(tip and rel(tip[0][0], want, 1e-6),
-                   "a 3 m W10x49 cantilever under 10 kN sways PL^3/3EI = %.3f mm (%s)" % (want * 1000, tip and '%.3f' % (tip[0][0] * 1000)))
-            else:
-                ck(False, "the W column solves (%s)" % s)
-            ed = m and [e for e in m['els'] if e['member'] == r['d']]
-            ck(ed and rel(ed[0]['A'], 0.12) and rel(ed[0]['Iz'], 0.3 * 0.4 ** 3 / 12) and rel(ed[0]['J'], saint_venant_J(0.4, 0.3))
-               and rel(ed[0]['E'], 32e6), "a column with no section is V125's rectangle, unchanged")
+            # AMENDED FOR V333: the frame's own analysis is BimCraft's; what every reader here takes is the member's section
+            pw = props({'shape': 'ibeam', 'd': 10.0 * IN, 'bf': 10.0 * IN, 'tf': 0.560 * IN, 'tw': 0.340 * IN})
             sw = await safe("(id)=>window.__a3dMemberSection(id)", r['c'])
             ck(sw and sw['section']['shape'] == 'ibeam' and rel(sw['props']['A'], pw['A']),
                "the member's section, read the one way everything reads it")
@@ -328,32 +307,15 @@ async def run():
             print("\n-- 5. Properties")
             r = await scene("""function(){up();var b=window.__a3dBeam([0,0],[6,0],0.3,0.5);down();
               var c=window.__a3dColumnAt([0,0],0,0.4,0.4,3),d=window.__a3dColumnAt([6,0],0,0.4,0.4,3);return {b:b,c:c,d:d};}""")
-            groups = await safe("""(id)=>{window.__a3dSelectFor([id]);window.__a3dRefreshProps();var s=document.querySelector('[data-propf="objtype"]');
-              return s?Array.prototype.map.call(s.querySelectorAll('optgroup'),g=>g.label):null;}""", r['b'])
-            ck(groups and 'Steel' in groups and 'Concrete' in groups, "the Type list is grouped by material (%s)" % groups)
-            m0 = await safe("()=>window.__a3dStructModel()")
             f0 = (await snap(r['b']))['mesh']['f']
             await safe("()=>window.__a3dTestClearUndo()")
-            ck(await set_type(r['b'], 'bt-w16x40') is True, "the beam is made a W16x40 in the Type list")
+            ck(await set_type(r['b'], 'bt-w16x40') is True, "the beam is made a W16x40")
             b1 = await snap(r['b'])
-            m1 = await safe("()=>window.__a3dStructModel()")
-            A0 = [e['A'] for e in m0['els'] if e['member'] == r['b']]
-            A1 = [e['A'] for e in m1['els'] if e['member'] == r['b']]
-            ck(b1['bim'].get('section', {}).get('shape') == 'ibeam' and len(b1['mesh']['f']) != len(f0) and A1 and rel(A1[0], props(W16)['A']),
-               "its solid is rebuilt as an I, and the frame's model takes the W's area (%s -> %s)" % (A0, A1))
-            txt = await safe("""()=>{var b=document.querySelector('.a3d-pgrp[data-a3dpgrp="Structural"]');if(!b)return null;
-              var body=b.nextElementSibling;return body?body.textContent:'(folded)';}""")
-            want_A = '%.2f' % (props(W16)['A'] * 1e4)
-            ck(txt and 'W16x40' in txt and ('Area (cm²)' + want_A.rstrip('0').rstrip('.')) in txt and 'fillets not modelled' in txt,
-               "the Structural page shows the section, its area (%s cm^2), and that fillets are not modelled" % want_A)
-            kgm = props(W16)['A'] * 7900
-            ck(txt and ('%.1f (Steel)' % kgm).replace('.0 (', ' (') in txt, "and its mass, %.1f kg/m of Steel" % kgm)
+            ck(b1['bim'].get('section', {}).get('shape') == 'ibeam' and len(b1['mesh']['f']) != len(f0), "its solid is rebuilt as an I")
+            # AMENDED FOR V333: the Structural page and Edit Type are Building's
             await safe("()=>window.__a3dUndo()")
             b2 = await snap(r['b'])
-            m2 = await safe("()=>window.__a3dStructModel()")
-            A2 = [e['A'] for e in m2['els'] if e['member'] == r['b']]
-            ck(not b2['bim'].get('section') and len(b2['mesh']['f']) == len(f0) and A2 and rel(A2[0], A0[0]),
-               "one Undo takes the beam back to its rectangle, in the model and the analysis")
+            ck(not b2['bim'].get('section') and len(b2['mesh']['f']) == len(f0), "one Undo takes the beam back to its rectangle")
             # a profiled type back to a rectangle
             await set_type(r['b'], 'bt-w16x40')
             ck(await set_type(r['b'], 'bt-400x700') is True, "the W16x40 is made a 400 x 700 concrete beam again")
@@ -374,15 +336,6 @@ async def run():
             HSS8 = {'shape': 'hss', 'B': 8 * IN, 'H': 8 * IN, 't': 0.465 * IN}
             ck(hres is not False and cb and rel(cb[1][1] - cb[0][1], 4, 1e-9) and rel(hv, props(HSS8)['A'] * 4, 1e-9),
                "but its height changes, and it stays a tube: A x 4 m of steel (%s m^3)" % hv)
-            dlg = await safe("""(id)=>{window.__a3dSelectFor([id]);window.__a3dRefreshProps();var b=document.querySelector('[data-propf="edittype"]');if(!b)return null;b.click();
-              var ins=document.querySelectorAll('.a3d-dlg [data-typep]');var out={n:ins.length,dis:Array.prototype.every.call(ins,i=>i.disabled),
-              txt:(document.querySelector('.a3d-dlg')||{}).textContent||''};var x=document.querySelector('.a3d-dlg [data-a3dlg="cancel"]');if(x)x.click();return out;}""", r['c'])
-            ck(dlg and dlg['n'] >= 2 and dlg['dis'] and 'Rectangular hollow' in dlg['txt'],
-               "Edit Type shows the section and locks its width and depth (%s)" % (dlg and {k: dlg[k] for k in ('n', 'dis')}))
-            dlg = await safe("""(id)=>{window.__a3dSelectFor([id]);window.__a3dRefreshProps();var b=document.querySelector('[data-propf="edittype"]');b.click();
-              var ins=document.querySelectorAll('.a3d-dlg [data-typep]');var out=Array.prototype.some.call(ins,i=>i.disabled);
-              var x=document.querySelector('.a3d-dlg [data-a3dlg="cancel"]');if(x)x.click();return out;}""", r['d'])
-            ck(dlg is False, "a rectangular column's type stays editable")
 
             # ---------------------------------------------------------------------------------
             print("\n-- 6. Assets: Sections")

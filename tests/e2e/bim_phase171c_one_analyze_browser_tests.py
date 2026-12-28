@@ -42,10 +42,10 @@ CATS = [('location', 'Location and context', ['frame', 'landuse', 'figure'], [])
         ('landform', 'Landform', ['contours', 'slope', 'aspect'], ['survey', 'terrain', 'grading']), ('water', 'Water', ['flow', 'ponds', 'flood'], ['rain']),
         # AMENDED FOR V172b: Ladybug's rows in Climate, after the sun's -- the weather it reads, then its four analyses
         # AMENDED FOR V172c: then its two studies on the model
-        ('climate', 'Climate', ['sun', 'shadow', 'wind'], ['sun', 'sunhours', 'solar', 'lbweather', 'lbutci', 'lbpsych', 'lbwind', 'lbdd', 'lbrad', 'lbsun']), ('ecology', 'Ecology', ['green'], []),
+        ('climate', 'Climate', ['sun', 'shadow', 'wind'], ['sun', 'design', 'sunhours', 'solar', 'lbweather', 'lbutci', 'lbpsych', 'lbwind', 'lbdd', 'lbrad', 'lbsun', 'wind']), ('ecology', 'Ecology', ['green'], []),
         ('risk', 'Environmental risk', ['noise'], []), ('access', 'Access and circulation', ['streets', 'cycling', 'transit', 'walk', 'vehicles', 'traffic'], []),
         ('utilities', 'Utilities', [], []), ('people', 'People and place', ['views', 'needs'], [])]
-MODEL = ['lens', 'areas', 'lod', 'stats', 'structure']
+MODEL = ['lens', 'areas', 'lod', 'stats']   # AMENDED FOR V333: frame analysis is BimCraft's
 LIGHT_AR = '#9e4313'   # V166's arterial on a light map (bim_phase166's LIGHT)
 
 
@@ -186,10 +186,10 @@ async def run():
             ck([(x['id'], x['n']) for x in L] == [(c[0], c[1]) for c in CATS] and [x['no'] for x in L] == [str(i) for i in range(1, 11)],
                "the ten categories in the standard's order, numbered 1 to 10 (%s)" % [x['id'] for x in L])
             ck([x['dg'] for x in L] == [c[2] for c in CATS], "each analysis in the model under the category it answers")
-            ck([x['cards'] for x in L] == [c[3] for c in CATS], "the others too: the survey, terrain and grading in Landform, rain in Water, the sun's in Climate")
+            ck([x['cards'] for x in L] == [c[3] for c in CATS], "the others too: the survey, terrain and grading in Landform, rain in Water, the sun's in Climate (%s)" % [x['cards'] for x in L])
             # AMENDED FOR V172: the site analysis tools are a group of their own, before Model
             ck(await texts('.a3d-awl-grphd') == ['Tools', 'Model'] and await safe("()=>[].map.call(document.querySelectorAll('[data-anzgrp=\"model\"] [data-anzcard]'),function(r){return r.getAttribute('data-anzcard');})") == MODEL,
-               "Model last: colour by, areas, buildings, statistics, frame analysis")
+               "Model last: colour by, areas, buildings, statistics, frame analysis (%s)" % await safe("()=>[].map.call(document.querySelectorAll('[data-anzgrp=\"model\"] [data-anzcard]'),function(r){return r.getAttribute('data-anzcard');})"))
             ck(await safe("()=>!document.querySelector('.a3d-awl [data-anztog],.a3d-awl .a3d-anzbody,.a3d-awl-row .a3d-anzbtn,.a3d-awl-cat .a3d-anzbtn')"), "no row opens in place, and none carries a button")
             ck(await safe("()=>[].every.call(document.querySelectorAll('.a3d-awl [data-awrow] .a3d-awl-nm'),function(b){return b.disabled;})") and
                set(await texts('.a3d-awl [data-awrow] .a3d-awl-st')) == {'Not run'}, "not run yet: each says so, and waits")
@@ -217,13 +217,13 @@ async def run():
                "and the overview's steps follow it as they come, step for step with the list (%s done seen; behind: %s)" % (sorted(seen), lag[:3]))
             ck(await safe("()=>window.__a3dUndoDepth()") == (u0 or 0) + 1, "one undo step")
             a2 = await aw()
-            ck(a2.get('on') is True and a2.get('panel') == 'overview' and a2.get('shown') == [] and len(a2.get('run', [])) == 23, "it ends on the overview, none drawn, all 23 run")
+            ck(a2.get('on') is True and a2.get('panel') == 'overview' and a2.get('shown') == [] and len(a2.get('run', [])) == 27, "it ends on the overview, none drawn, all 27 run (%s)" % a2.get('run'))
             F = await findings()
             per = {}
             for f in F:
                 per[f['cat']] = per.get(f['cat'], 0) + 1
             rows = {r[0]: r[1] for r in await safe("()=>[].map.call(document.querySelectorAll('[data-awpanel=\"overview\"] .a3d-awp-r'),function(r){return [r.querySelector('span').textContent,r.querySelector('b').textContent];})") or []}
-            ck(rows.get('Analyses') == '23 of 23' and rows.get('Findings', '').startswith('%d finding' % len(F)) and 'Property_1' in rows.get('Boundary', ''),
+            ck(rows.get('Analyses') == '27 of 27' and rows.get('Findings', '').startswith('%d finding' % len(F)) and 'Property_1' in rows.get('Boundary', ''),
                "the overview: the site, its boundary, the analyses run, the findings (%s)" % rows)
             ov = await safe("()=>[].map.call(document.querySelectorAll('[data-awpanel=\"overview\"] .a3d-awp-cat'),function(b){return [b.getAttribute('data-awact'),b.querySelector('.a3d-awp-catf').textContent];})") or []
             ck([o[0] for o in ov] == ['cat:' + c[0] for c in CATS], "the ten categories, each a link")
@@ -269,7 +269,7 @@ async def run():
             an = await safe("()=>[].map.call(document.querySelectorAll('[data-awpanel=\"cat:climate\"] .a3d-awp-an'),function(b){return b.getAttribute('data-awact');})")
             # AMENDED FOR V172b: and Ladybug's five, after the sun's
             # AMENDED FOR V172c: then its two studies on the model
-            ck(an == ['focus:sun', 'focus:shadow', 'focus:wind', 'card:sun', 'card:sunhours', 'card:solar', 'card:lbweather', 'card:lbutci', 'card:lbpsych', 'card:lbwind', 'card:lbdd', 'card:lbrad', 'card:lbsun'],
+            ck(an == ['focus:sun', 'focus:shadow', 'focus:wind', 'card:sun', 'card:design', 'card:sunhours', 'card:solar', 'card:lbweather', 'card:lbutci', 'card:lbpsych', 'card:lbwind', 'card:lbdd', 'card:lbrad', 'card:lbsun', 'card:wind'],   # AMENDED 2026-12-28: the design score and the wind tunnel
                "the analyses that answer it (%s)" % an)
             ck(await text('[data-awpanel="cat:climate"] .a3d-clsec .a3d-sasechd') == 'Climate and risk' and await safe("()=>!!document.querySelector('[data-awpanel=\"cat:climate\"] [data-saact=\"climboard\"]')"),
                "its data: the climate and risk, with its board")
@@ -339,24 +339,8 @@ async def run():
 
             # ---------------------------------------------------------------------------------
             print("\n-- 7. One of the model's")
-            await click('.a3d-awl [data-anzact="aw:card:structure"]')
-            await page.wait_for_timeout(150)
-            P = '[data-awpanel="card:structure"]'
-            ck(await text(P + ' .a3d-awp-ttl') == 'Frame analysis' and await text(P + ' .a3d-awp-sub') == 'Model · Off' and
-               await text(P + ' .a3d-awp-about') == 'No frame yet: place columns and beams', "Frame analysis on the right: Model, Off, and what it says")
-            fs = await safe("(p)=>[].map.call(document.querySelectorAll(p+' [data-propstr],'+p+' [data-anzload]'),function(e){return e.getAttribute('data-propstr')||e.getAttribute('data-anzload');})", P)
-            ck(fs == ['dl', 'll'] or set(fs or []) >= {'dl', 'll'}, "its settings: the floor loads (%s)" % fs)
-            bt = await safe("(p)=>[].map.call(document.querySelectorAll(p+' .a3d-awp-acts [data-anzact]'),function(b){return [b.getAttribute('data-anzact'),b.disabled,b.title];})", P) or []
-            ck([b[0] for b in bt] == ['structure:run', 'structure:off'] and bt[0][1] and bt[0][2] == 'Place columns and beams first', "its buttons, and why Run waits (%s)" % bt)
-            await page.fill('#a3d-propsbody [data-anzload="dl"]', '4')
-            await page.press('#a3d-propsbody [data-anzload="dl"]', 'Enter')
-            await page.wait_for_timeout(150)
-            ck((await safe("()=>window.__a3dLevels()") or [{}])[0].get('dl') == 4, "a floor load typed: the level takes it")
-            await page.fill('#a3d-propsbody [data-anzload="dl"]', '-3')
-            await page.press('#a3d-propsbody [data-anzload="dl"]', 'Enter')
-            await page.wait_for_timeout(150)
-            ck(await safe("()=>document.querySelector('#a3d-propsbody [data-anzload=\"dl\"]').value") == '4' and (await safe("()=>window.__a3dLevels()") or [{}])[0].get('dl') == 4,
-               "a negative one refused: the field shows the level's 4 again")
+            # AMENDED FOR V333: frame analysis is BimCraft's; it has no row here
+            ck(await safe("()=>!document.querySelector('.a3d-awl [data-anzact=\"aw:card:structure\"]')"), "no frame analysis in the list: it is Building's")
             await click('.a3d-awl [data-anzact="aw:card:sunhours"]')
             await page.wait_for_timeout(150)
             la = await safe("()=>{var b=document.querySelector('[data-awpanel=\"card:sunhours\"] [data-anzact=\"layer:sunhours\"]');return b?[b.textContent,b.disabled,b.title]:null;}")
@@ -428,7 +412,6 @@ async def run():
             FC = await findings()
             ck(vc and all(any(f['cat'] == c and f['cls'] == 'constraint' for f in FC) for c in vc), "a finding's class: the categories holding one (%s)" % vc)
             ck(await search('arrows') == ['grading'], "a row's button: Slope arrows finds Grading")
-            ck(await search('floor loads') == ['structure'], "a row's settings: the floor loads find Frame analysis")
             ck(await search('divides') == ['dgflow'], "what an analysis shows: the divides find Water flow")
             await search('zzqx')
             ck(await safe("()=>!document.querySelector('.a3d-awl .a3d-anzempty').hasAttribute('hidden')") and await vis_cats() == [], "nothing: it says so")
@@ -444,10 +427,12 @@ async def run():
             # ---------------------------------------------------------------------------------
             print("\n-- 11. The look")
             await click('.a3d-awl [data-anzact="aw:cat:water"]')
-            cd = await safe("()=>getComputedStyle(document.querySelector('.a3d-awl [data-anzact=\"aw:cat:water\"]')).backgroundColor")
+            PICK = "()=>{const e=document.querySelector('.a3d-awl [data-anzact=\"aw:cat:water\"]'),p=document.createElement('i');p.style.background='var(--m-soft)';e.appendChild(p);const r=[getComputedStyle(e).backgroundColor,getComputedStyle(p).backgroundColor];p.remove();return r;}"
+            cd = await safe(PICK)
             await safe("()=>document.body.classList.add('light-theme')")
-            cl = await safe("()=>getComputedStyle(document.querySelector('.a3d-awl [data-anzact=\"aw:cat:water\"]')).backgroundColor")
-            ck(cd == 'rgb(232, 237, 242)' and cl == 'rgb(31, 35, 40)', "a pick in the mode's colours, dark and light (%s, %s)" % (cd, cl))
+            cl = await safe(PICK)
+            # AMENDED FOR V403: a pick is the colour every panel marks one with
+            ck(cd and cl and cd[0] == cd[1] and cl[0] == cl[1] and cd[0] != cl[0], "a pick in the mode's colours, dark and light (%s, %s)" % (cd, cl))
             ck(await safe("()=>window.__a3dAwMvLight()") is True, "the cars on the light ground take the light colours")
             await safe("()=>document.body.classList.remove('light-theme')")
             ck(await safe("()=>window.__a3dAwMvLight()") is False, "on the dark, the dark")

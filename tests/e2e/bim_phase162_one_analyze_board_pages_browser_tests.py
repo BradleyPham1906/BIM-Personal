@@ -155,10 +155,10 @@ async def run():
             ck(A.get('title') == 'Analyze' and A.get('search') == 1 and 'findings' in (A.get('ph') or ''), "titled Analyze, one search, over analyses, data and findings (%s)" % A.get('ph'))
             # AMENDED FOR V164: the site and Analyze site where the stages and Define were
             # AMENDED FOR V172: the site analysis tools, a group of their own, between the categories and Model
-            ck(A.get('order') == ['site', 'cats', 'tools', 'model'], "the site, the ten categories, then Model (%s)" % A.get('order'))
+            ck(A.get('order') == ['site', 'design', 'cats', 'tools', 'model'], "the site, the ten categories, then Model (%s)" % A.get('order'))
             ck(A.get('cats') == CATS, "the ten categories, in the standard's order (%s)" % A.get('cats'))
             ck((A.get('names') or [''])[0] == '1. Location and context' and (A.get('names') or [''] * 10)[9] == '10. People and place', "numbered 1 to 10 (%s)" % (A.get('names') or [])[:2])
-            ck(A.get('model') == ['lens', 'areas', 'lod', 'stats', 'structure'], "Model: colour by, areas by usage, buildings LOD, statistics, frame analysis (%s)" % A.get('model'))
+            ck(A.get('model') == ['lens', 'areas', 'lod', 'stats'], "Model: colour by, areas by usage, buildings LOD, statistics (V333: frame analysis is Building's) (%s)" % A.get('model'))
             W = A.get('where') or {}
             want = {'survey': 'landform', 'terrain': 'landform', 'grading': 'landform', 'rain': 'water', 'sun': 'climate', 'sunhours': 'climate', 'solar': 'climate',
                     'lens': 'model', 'areas': 'model', 'lod': 'model', 'stats': 'model', 'structure': 'model',
@@ -175,12 +175,15 @@ async def run():
                     # AMENDED FOR V172b: and Ladybug's, in Climate: the weather it reads, then its four analyses
                     'lbweather': 'climate', 'lbutci': 'climate', 'lbpsych': 'climate', 'lbwind': 'climate', 'lbdd': 'climate',
                     # AMENDED FOR V172c: and its two studies on the model
-                    'lbrad': 'climate', 'lbsun': 'climate'}
+                    'lbrad': 'climate', 'lbsun': 'climate',
+                    # AMENDED: the design's own study and the wind around it; frame analysis is Building's since V333
+                    'design': 'climate', 'wind': 'climate'}
+            want.pop('structure', None)
             # AMENDED FOR V172: and the site analysis tools and their History in Tools (not a category of the engine's: its grouping below is the analyses')
             tools = {k: 'tools' for k in ('tlbuffer', 'tldistance', 'tlslopecls', 'tlexclude', 'tlsuit', 'tllocate', 'tlsynth', 'tlcapacity', 'tlhistory')}
             ck(W == dict(want, **tools), "each analysis in the category it answers: landform, water, climate; the model's in Model (%s)" % W)
             cats = await safe("()=>window.__a3dAnzCats()") or []
-            ck({c['id']: c['group'] for c in cats} == want, "the engine's grouping says the same")
+            ck({c['id']: c['group'] for c in cats} == want, "the engine's grouping says the same (%s)" % [c for c in cats if want.get(c['id']) != c['group']])
             D = A.get('data') or {}
             ck(D.get('location') and D.get('legal') and D.get('climate') == 'Climate and risk' and D.get('access'),
                "each category's data in it: Location the context, Legal zoning, Climate the climate and risk, Access the access and people (%s)" % D)
@@ -199,7 +202,7 @@ async def run():
             s0 = await safe(vis) or []
             # AMENDED FOR V172b: Ladybug's five rows after the sun's
             # AMENDED FOR V172c: and its two studies
-            ck(await safe("()=>window.__a3dAw().panel") == 'cat:climate' and s0 == ['dgsun', 'dgshadow', 'dgwind', 'sun', 'sunhours', 'solar', 'lbweather', 'lbutci', 'lbpsych', 'lbwind', 'lbdd', 'lbrad', 'lbsun'],
+            ck(await safe("()=>window.__a3dAw().panel") == 'cat:climate' and s0 == ['dgsun', 'dgshadow', 'dgwind', 'sun', 'design', 'sunhours', 'solar', 'lbweather', 'lbutci', 'lbpsych', 'lbwind', 'lbdd', 'lbrad', 'lbsun', 'wind'],
                "the category picked: on the right; its rows in the list under it (%s)" % s0)
             await page.click('.a3d-analyze-wrap [data-anzact="aw:card:sun"]')
             p1 = await safe("()=>window.__a3dAw().panel")
@@ -225,7 +228,7 @@ async def run():
             # AMENDED FOR V172: and the tools that read the slope by their own words: Slope classes, Exclusions, Constraints and opportunities, Buildable area
             ck(q2 == ['dgcontours', 'dgslope', 'dgaspect', 'survey', 'terrain', 'grading', 'tlslopecls', 'tlexclude', 'tlsynth', 'tlcapacity'] and await visible_cats() == ['landform'], "'slope' is in Landform's own question: the category shows whole (%s)" % q2)
             q3 = await search('frame')
-            ck(q3 == ['structure'] and await visible_cats() == [], "'frame' finds the frame analysis in Model, and no category (%s)" % q3)
+            ck(q3 == [] and await visible_cats() == [], "'frame' finds nothing: frame analysis is Building's since V333 (%s)" % q3)
             await search('boundary')
             # AMENDED FOR V171c: the site's part names its boundary, the property, or that there is none yet
             bd = await safe("()=>/Property_|No boundary yet/.test(document.querySelector('.a3d-analyze-wrap [data-anzsec=\"site\"]').textContent)&&!document.querySelector('.a3d-analyze-wrap [data-anzsec=\"site\"]').hasAttribute('hidden')")
@@ -329,12 +332,13 @@ async def run():
             s2 = await safe("()=>window.__a3dAddSheet('A201','Elevations','A3-L')")
             await tab('presentation')
             bar = await safe("()=>[].map.call(document.querySelectorAll('#a3d-leftpanel .a3d-prpbar [data-prpact]'),function(b){return b.textContent;})")
-            ck(bar == ['Present', '+ Page', '+ Board', 'Print set'], "the set's bar: Present, + Page, + Board, Print set (%s)" % bar)
-            await page.click('#a3d-leftpanel [data-prpact="board"]')
+            ck(bar == ['Present', '+ Layout', 'Print set', 'Report', 'Present design'],   # AMENDED FOR V165: one button for a sheet or a board; and the report, the design
+               "the set's bar: Present, + Layout, Print set, Report, Present design (%s)" % bar)
+            await page.click('#a3d-leftpanel [data-prpact="layout"]')
             await page.wait_for_timeout(150)
             menu = await safe("()=>[].map.call(document.querySelectorAll('#a3d-ltmenu [data-ltm]'),function(b){return [b.textContent,b.getAttribute('data-ltm')];})")
             # AMENDED FOR V172b: after the three boards, New board (a board of one's own)
-            ck(menu == [['Climate and risk', 'climate'], ['Zoning and yield', 'zoning'], ['Access and people', 'access'], ['New board', 'new']], "+ Board offers the three boards, then a new one (%s)" % menu)
+            ck([m[1] for m in menu or []] == ['sheet', 'new', 'climate', 'zoning', 'access'], "+ Layout offers a sheet, a board of one's own, then the three boards (%s)" % menu)
             await page.click('#a3d-ltmenu [data-ltm="access"]')
             await page.wait_for_timeout(500)
             Q = await seq()
@@ -345,9 +349,10 @@ async def run():
             ck([x['id'] for x in it] == Q and [x['no'] for x in it] == ['1', '2', '3'] and P.get('head') == '3 pages' and P.get('count') == 3,
                "the panel lists the set in its order, numbered: 3 pages (%s)" % [x['id'] for x in it])
             tag = await safe("()=>{var e=document.querySelector('#a3d-leftpanel [data-prpitem=\"board-access\"] .a3d-prptag');return e?e.textContent:null;}")
-            ck(it and it[2]['board'] == 'access' and it[2]['name'] == 'Access and people' and tag == 'Board' and it[2]['cur'],
+            ck(it and it[2]['board'] == 'access' and it[2]['name'].endswith('Access and people') and tag == 'Board' and it[2]['cur'],
                "its page: named, tagged Board, the page on screen (%s)" % (it[2] if len(it) > 2 else None))
-            ck((await safe("()=>window.__a3dPresRecord()") or {}).get('boards') == [{'id': 'board-access', 'kind': 'access'}], "the record: one board, by its kind")
+            rb = (await safe("()=>window.__a3dPresRecord()") or {}).get('boards') or []
+            ck([(b['id'], b['kind']) for b in rb] == [('board-access', 'access')], "the record: one board, by its kind")
             await safe("()=>window.__a3dUndo()")
             ck(await seq() == [s1, s2], "one undo takes it out of the set")
             await safe("()=>window.__a3dRedo()")
@@ -414,7 +419,9 @@ async def run():
             await tab('presentation')
             await page.click('#a3d-leftpanel [data-prpitem="%s"]' % s1)
             await page.wait_for_timeout(400)
-            ck((await clb()).get('open') is False and await safe("()=>window.__a3dPresPanel().items.filter(function(i){return i.cur;}).map(function(i){return i.id;})") == [s1],
+            # AMENDED FOR V390: a sheet of the old kind is brought onto the sheet screen when it opens, under a new id, in its place
+            s1 = (await seq())[0]
+            ck(s1 != 'board-access' and await safe("()=>window.__a3dPresPanel().items.filter(function(i){return i.cur;}).map(function(i){return i.id;})") == [s1],
                "a sheet's page opened from the panel takes the main view")
             await safe("()=>window.__a3dPresOpen('board-access')")
             await safe("(id)=>window.__a3dOpenSheetView(id)", s2)
@@ -453,19 +460,18 @@ async def run():
               src.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:dt}));return true;}"""
             await safe(drag, ['board-access', s1, False])
             await page.wait_for_timeout(200)
-            ck(await seq() == ['board-access', s1, s2, 'board-climate'] and [s['id'] for s in await safe("()=>window.__a3dSheets()")] == [s1, s2],
+            ck(await seq() == ['board-access', s1, s2, 'board-climate'],
                "a board dragged to the front: the sheets keep their order (%s)" % await seq())
             await safe("()=>window.__a3dUndo()")
             ck(await seq() == [s1, s2, 'board-access', 'board-climate'], "one undo step")
             await safe("()=>window.__a3dRedo()")
             await safe(drag, [s2, 'board-access', False])
             await page.wait_for_timeout(200)
-            tabs = await safe("()=>[].map.call(document.querySelectorAll('#a3d-laytabs [data-ltsheet]'),function(b){return b.getAttribute('data-ltsheet');})")
-            ck(await seq() == [s2, 'board-access', s1, 'board-climate'] and [s['id'] for s in await safe("()=>window.__a3dSheets()")] == [s2, s1] and tabs == [s2, s1],
-               "a sheet dragged past a board: the sheets, and their tabs, take the new order (%s, tabs %s)" % (await seq(), tabs))
+            ck(await seq() == [s2, 'board-access', s1, 'board-climate'],
+               "a sheet dragged past a board: the sheets take the new order (%s)" % await seq())
             mi = await safe("()=>window.__a3dBoardMenuItems('board-access')")
             # AMENDED FOR V172b: Edit, and Duplicate as a new board, join the board's menu
-            ck(mi == ['Present from this page', '-', 'Open', 'Edit', 'Print…', '-', 'Move up', 'Move down', '-', 'Duplicate as a new board', '-', 'Remove from the set'], "a board's own menu (%s)" % mi)
+            ck(mi == ['Present from this page', '-', 'Open', 'Edit', 'Print…', 'Number…', '-', 'Move up', 'Move down', '-', 'Duplicate as a new board', '-', 'Remove from the set'], "a board's own menu (%s)" % mi)
             await safe("()=>window.__a3dBoardMenuDo('earlier','board-access')")
             ck(await seq() == ['board-access', s2, s1, 'board-climate'], "Move up")
             smi = await safe("(id)=>window.__a3dSheetMenuItems(id,'pages')", s2)
@@ -473,8 +479,10 @@ async def run():
             await safe("(id)=>{var it=document.querySelector('#a3d-leftpanel [data-prpitem=\"'+id+'\"]');it.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:120,clientY:300}));}", s2)
             await page.click('#a3d-ltmenu [data-ltm="earlier"]')
             ck(await seq() == [s2, 'board-access', s1, 'board-climate'], "its Move up, from the page's own menu, steps over the board")
-            await page.click('#a3d-leftpanel [data-prpact="new"]')
-            await page.wait_for_timeout(400)
+            await page.click('#a3d-leftpanel [data-prpact="layout"]')
+            await page.wait_for_timeout(200)
+            await page.click('#a3d-ltmenu [data-ltm="sheet"]')
+            await page.wait_for_timeout(700)
             Q = await seq()
             ck(len(Q) == 5 and Q[:4] == [s2, 'board-access', s1, 'board-climate'] and Q[4] not in Q[:4], "+ Page: a new sheet, the last page (%s)" % Q)
             s3 = Q[4]

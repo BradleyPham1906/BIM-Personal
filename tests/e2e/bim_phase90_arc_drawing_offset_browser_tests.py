@@ -120,14 +120,13 @@ async def run():
         # ---------------------------------------------------------------- 2. drawing a curved wall
         print("\n-- 2. drawing a curved wall: A for arc, L for line")
         await page.evaluate("()=>window.__a3dTestSetObjs([])")
-        await palette_run(page, 'WALL')
+        # AMENDED FOR V333: the wall tool is Building's; the arc mode it shared is the polyline's, driven here
+        await palette_run(page, 'PLINE')
         st = await page.evaluate("()=>window.__a3dState()")
-        ck(st['sk'] and st['sk']['tool'] == 'wall',
-           "WALL starts from the command line (%s)" % (st['sk'] and st['sk']['tool']))
-        if not (st['sk'] and st['sk']['tool'] == 'wall'):
-            # Nothing below can mean anything without the tool running, and a cascade of
-            # failures hides which one is the real fault.
-            print("\n   wall tool did not start -- skipping the rest of section 2")
+        ck(st['sk'] and st['sk']['tool'] == 'poly',
+           "PLINE starts from the command line (%s)" % (st['sk'] and st['sk']['tool']))
+        if not (st['sk'] and st['sk']['tool'] == 'poly'):
+            # Nothing below can mean anything without the tool running
             print("\n%d/%d checks passed\nRESULT: FAIL" % (ck.n - len(ck.failed), ck.n))
             await browser.close()
             return 1
@@ -214,16 +213,23 @@ async def run():
            "gone (%s -> %s)" % (b_before, b_after))
         await page.evaluate("()=>window.__a3dSetArcMode(false)")
 
-        print("\n   the finished wall is curved")
+        print("\n   the finished line is curved")
         await page.keyboard.press('Enter')
         await page.wait_for_timeout(400)
         if await page.evaluate("()=>!!document.querySelector('.a3d-dlg')"):
             await dlg_ok(page)
+        ln = await page.evaluate("()=>window.__a3dState().objs.filter(o=>o.t==='sketch').map(o=>({pts:o.pts,bulges:o.bulges||null}))")
+        ck(len(ln) == 1 and ln[0]['bulges'] and len(ln[0]['pts']) == 3,
+           "one line, its three drawn points intact and its bulges kept (%s)" % ln)
+        # a wall of that same line, as a project from before V333 holds one
+        if ln:
+            await page.evaluate("""(L)=>{const id=window.__a3dWall(L.pts,0.3,3,'center',false),o=window.__a3dObjSnapshot(id);
+              o.bim.bulges=L.bulges;window.__a3dTestSetObjs([o]);}""", ln[0])
         walls = await page.evaluate("""()=>window.__a3dState().objs
             .filter(o=>o.bim&&o.bim.type==='wall')
             .map(o=>({id:o.id,cl:o.bim.centerline,bulges:o.bim.bulges||null}))""")
         ck(len(walls) == 1 and walls[0]['bulges'],
-           "one wall, and it carries bulges (%s)" % (walls[0]['bulges'] if walls else None))
+           "the wall carries them (%s)" % (walls[0]['bulges'] if walls else None))
         ck(len(walls) == 1 and len(walls[0]['cl']) == 3,
            "with its three drawn vertices intact, not a tessellated fan (%s)"
            % (len(walls[0]['cl']) if walls else -1))

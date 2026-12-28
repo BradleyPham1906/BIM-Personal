@@ -195,7 +195,7 @@ async def run():
             ver = (await safe("()=>window.__a3dVersion()") or {}).get('v', '')
             ck(re.match(r'^V\d+$', ver) and int(ver[1:]) >= 167, "the app says V167 or later (%s)" % ver)
             RECS = {r['id']: r for r in await safe("()=>window.__a3dStdRecords()") or []}
-            ck(sorted(RECS) == sorted(R.TOPICS), "the topics are the reference's: %d (%s)" % (len(R.TOPICS), sorted(set(RECS) ^ set(R.TOPICS))))
+            ck(set(RECS) == set(R.TOPICS) | R.LATER and not set(R.TOPICS) & R.LATER, "the topics are the reference's: %d, and %d later ones (%s)" % (len(R.TOPICS), len(R.LATER), sorted(set(RECS) ^ (set(R.TOPICS) | R.LATER))))
             bad = []
             for tid, T in R.TOPICS.items():
                 A = RECS.get(tid)
@@ -733,13 +733,14 @@ async def run():
             # AMENDED FOR V168: Land and green, before Climate, and its four topics
             # AMENDED FOR V169: Assets, before Climate, and its eleven topics
             # AMENDED FOR V171: Traffic, before Climate, and its ten topics
-            AREAS = ['Transit and walking', 'Roads and noise', 'Cycling', 'Air', 'Flood and ground', 'Buildings', 'Structure', 'Site context', 'Land and green', 'Assets', 'Traffic', 'Climate']
+            AREAS = ['Transit and walking', 'Roads and noise', 'Cycling', 'Air', 'Flood and ground', 'Buildings', 'Structure', 'Site context', 'Land and green', 'Assets', 'Traffic', 'Climate', 'Drawing sheets']   # AMENDED FOR V174c: and the sheets' paper and title blocks
             want_t = [t for a_ in AREAS for t in R.TOPICS if not R.TOPICS[t]['cat'] and RECS[t]['area'] == a_]
             # AMENDED FOR V172: the site capacity calculation in Flood and ground, the constraints map's working set in Land and green
             # AMENDED FOR V172b: Ladybug's four in Climate -- UTCI's scale, ASHRAE 55's PMV limits, the comfort assumptions, the design conditions
             # AMENDED FOR V172c: Ladybug's study settings in Climate (app.solar)
-            ck(G.get('topics') == want_t and len(want_t) == 50, "the 50 topics the app applies, by area (%s)" % G.get('topics'))
-            ck(G.get('areas', [])[:12] == AREAS and
+            got_t = [t for t in G.get('topics') or [] if t not in R.LATER]
+            ck(got_t == want_t and R.LATER <= set(G.get('topics') or []), "the %d topics the app applies, by area, and the later ones among them (%s)" % (len(want_t), [t for t in got_t + want_t if (t in got_t) != (t in want_t)]))
+            ck(G.get('areas', [])[:12] == AREAS[:12] and 'Drawing sheets' in G.get('areas', []) and
                'In force here, not applied by the app yet' in G.get('areas', []) and 'Standards packs' in G.get('areas', []), "under their areas, the catalogue and the packs (%s)" % G.get('areas'))
             ck("Not set: each standard is applied as the app's default, and says so" in G.get('text', '') and 'Set the place to list the codes in force there' in G.get('text', ''), "no place: said, and no catalogue")
             for cmd in ('STANDARDS', 'STANDARDSREGISTRY', 'CODES', 'STDS'):

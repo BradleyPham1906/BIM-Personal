@@ -142,19 +142,11 @@ async def run():
         ck(l2.get('occupants') == 8 and l3.get('occupants') == 8, 'an unreadable or blank factor falls back to the IBC default (%s, %s)' % (l2.get('occupants'), l3.get('occupants')))
         await setf(A, 'occupancy', 'Warp core')
         l4 = await load(A)
-        cols, rows = await sched()
         ck(l4.get('occupants') is None and l4.get('text') == 'no load factor', 'an occupancy the table lacks has no load (%s)' % l4.get('text'))
-        ck(rows.get('A', {}).get('occupants') == '' and rows.get('A', {}).get('loadFactor') == '', "and the schedule leaves it blank, not 0 (%r)" % rows.get('A', {}).get('occupants'))
         await setf(A, 'occupancy', 'Business areas')
 
-        print('\n-- 3. schedule and Properties agree; the panel field is driven')
-        cols, rows = await sched()
-        k = cols.index('occupancy') if 'occupancy' in cols else -1
-        ck(k >= 0 and cols[k + 1:k + 5] == ['loadFactor', 'loadBasis', 'loadSrc', 'occupants'], 'room schedule columns follow Occupancy (%s)' % cols[k + 1:k + 5])
-        ra, rd = rows.get('A', {}), rows.get('D', {})
-        ck(ra.get('occupants') == 8 and abs((ra.get('loadFactor') or 0) - 150 * FT2) < 1e-9 and ra.get('loadBasis') == 'gross' and ra.get('loadSrc') == 'IBC 1004.5',
-           'schedule row A: 8 occupants at 13.935 gross, IBC 1004.5')
-        ck(rd.get('occupants') == (round(fD[1]) if fD else -1) and rd.get('loadSrc') == 'Set', 'schedule row D: the same count, owner-set factor')
+        print('\n-- 3. Properties agrees; the panel field is driven')
+        # AMENDED FOR V333: the room schedule is Building's; Properties still shows the load
         await safe("(i)=>{window.__a3dSelectFor([i]);window.__a3dRefreshProps();}", A)
         await page.wait_for_timeout(200)
         row = await safe("()=>{var e=document.querySelector('[data-roomload]');return e?e.textContent:null;}")
