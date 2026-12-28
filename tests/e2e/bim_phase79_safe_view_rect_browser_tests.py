@@ -106,6 +106,11 @@ async def run():
             return 1
 
         print("\n-- 1. the safe rectangle is MEASURED from the live DOM")
+        # AMENDED FOR V416: with the ribbon (V318) the dock is not drawn and costs nothing; without it, as on a phone, it does
+        none = await page.evaluate("()=>window.__a3dSafeViewRect()")
+        ck(none['insets']['bottom'] == 0 and '#a3d-dock .a3d-dockbody' not in none['chrome'], "under the ribbon the dock is not drawn, and takes no room")
+        await page.evaluate("()=>document.body.classList.remove('a3d-ribbon')")
+        await page.wait_for_timeout(300)
         safe = await page.evaluate("()=>window.__a3dSafeViewRect()")
         print("     " + str(safe))
         ck(safe['insets']['bottom'] > 40,

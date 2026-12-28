@@ -1,5 +1,6 @@
 import { el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
+import { A3D_CLB } from '../site-analysis/climate-board.js';
 import { SCHEDULE_DEFS, refreshSchedule } from '../structure/analysis-properties.js';
 import { bimSheetOnScreen, bimShowModel } from '../sheets/present.js';
 import { bimLayoutNew } from '../sheets/layout-tabs.js';
@@ -80,7 +81,7 @@ function bimSplitRow(view){
 
 /* ---- live: page tabs ---- */
 function bimPageTabCur(){
-  return bimPageTabOf(bimViewCur(),bimSheetOnScreen(),!!(el.schedwrap&&el.schedwrap.classList.contains('open')));
+  return bimPageTabOf(bimViewCur(),bimSheetOnScreen()||!!A3D_CLB.open,!!(el.schedwrap&&el.schedwrap.classList.contains('open')));
 }
 function bimPageTabsDraw(){
   var lt=document.getElementById('a3d-laytabs'),box=document.getElementById('a3d-pagetabs'),h,sc;
@@ -105,13 +106,13 @@ function bimPageTabOwn(run){
 function bimPageTabGo(id){
   if(id==='takeoff'){bimViewGo('quantities');return true;}
   if(id==='markup'){bimViewGo('sheets');return true;}
-  if(id==='model'){bimPageTabOwn(function(){if(el.schedwrap)el.schedwrap.classList.remove('open');if(bimSheetOnScreen())bimShowModel();});return true;}
+  if(id==='model'){bimPageTabOwn(function(){if(el.schedwrap)el.schedwrap.classList.remove('open');if(bimSheetOnScreen()||A3D_CLB.open)bimShowModel();});return true;}
   if(id==='sheets'){bimPageTabOwn(function(){
     if(!bimLoGo())bimLayoutNew();   /* __acad3dV390 */
   });return true;}
   if(id==='schedules'){bimPageTabOwn(function(){
     var k=Object.keys(SCHEDULE_DEFS)[0];
-    if(bimSheetOnScreen())bimShowModel();
+    if(bimSheetOnScreen()||A3D_CLB.open)bimShowModel();
     if(el.schedcat&&k)el.schedcat.value=k;
     if(el.schedwrap)el.schedwrap.classList.add('open');
     if(el.schedtitle&&SCHEDULE_DEFS[k])el.schedtitle.textContent=SCHEDULE_DEFS[k].label;

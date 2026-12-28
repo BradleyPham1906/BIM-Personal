@@ -258,6 +258,7 @@ import { refreshBrowser } from './presentation-panel.js';
      that no longer exists falls back to the plan of the active level. */
   function bimSheetOnScreen(){return !!(el.sheetview&&el.sheetview.classList.contains('open'));}
   function bimShowModel(){
+    if(A3D_CLB.open)bimClbClose();   /* __acad3dV416: a sheet on the sheet screen, or a board, gives way too */
     if(A3D_VIEW.kind!=='sheet'&&!bimSheetOnScreen())return true;
     var m=A3D_LAST_MODEL_VIEW||{kind:'plan',id:A3D.activeLevel,cam:null};
     var ok=bimActivateView(m.kind,m.id,{anim:false});

@@ -66,3 +66,4 @@ body.a3d-split .a3d-review{transform:translateX(100%);border-left:2px solid #2f6
 .a3d-vt-prompt{flex:1 1 auto;min-width:0;align-self:center;margin-left:12px;color:var(--n-dim);font-size:var(--t-small);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.light-theme .a3d-vt-prompt{color:var(--n-dim)}
 @media (max-width:900px){.a3d-vt-prompt{display:none}}
+.a3d-rib-bare .a3d-rib-stack .a3d-rib-tool span{display:none}   /* V416: Icons only, for the pinned tools */

@@ -4,6 +4,7 @@ import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_CLB } from '../site-analysis/climate-board.js';
 import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { bimActivateView, bimViewSync } from '../views/saved-views.js';
 import {
   SHEET_NEW_SIZE, bimAddSheet, bimConfirmDeleteSheet, bimNextSheetNumber, bimSheetById, bimSheetLabel,
@@ -19,6 +20,7 @@ import {
 } from './boards.js';
 import { bimLdrOn } from './layout-view.js';
 import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
+import { bimPageTabsDraw } from '../ui/view-split.js';
 
   /* ================= __acad3dV116: Model and layout tabs =================
      AutoCAD's tabs at the left of the status bar: Model, then one tab per sheet, then + for a new
@@ -40,6 +42,7 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
   function bimLayoutTabsDraw(){
     var box=document.getElementById('a3d-laytabs'),h;
     document.body.classList.toggle('a3d-paper',bimSheetOnScreen()||!!A3D_CLB.open);   /* __acad3dV389: the way back to the model shows on a page */
+    refreshHud();bimPageTabsDraw();   /* __acad3dV416: the names over and under the drawing follow a sheet or board opened or closed */
     if(!box||A3D_LT_EDITING)return false;
     h=bimLayoutTabsHtml();
     if(h!==A3D_LT_HTML||box.innerHTML===''){box.innerHTML=h;A3D_LT_HTML=h;}

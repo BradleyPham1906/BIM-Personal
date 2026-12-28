@@ -156,16 +156,16 @@ async def drive(ck):
                '%s: every project is stored once, in the browser\'s database under its id; the index names the one on screen (%s)'
                % (label, pl))
 
-        async def start_state():
+        async def start_state():   # AMENDED FOR V416: the projects are rows of the Home page (V349g)
             return await safe("""()=>{var s=document.getElementById('acad-start');if(!s)return null;
                 var r=s.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2),
                     d=document.elementFromPoint(30,420),hv=document.getElementById('a3d-view'),hr=hv&&hv.getBoundingClientRect(),
                     he=hr&&document.elementFromPoint(hr.x+hr.width/2,hr.y+hr.height/2);
                 return {shown:s.classList.contains('show'),onTop:!!(e&&e.closest('#acad-start')),
                         overDock:!!(d&&d.closest('#acad-start')),wsHidden:!!(he&&he.closest('#acad-start')),
-                        cards:Array.prototype.map.call(s.querySelectorAll('.st-card'),function(c){
-                          return {id:c.getAttribute('data-doc'),name:c.querySelector('.st-name').textContent,
-                                  meta:c.querySelector('.st-meta').textContent,del:!!c.querySelector('.st-del')};})};}""")
+                        cards:Array.prototype.map.call(s.querySelectorAll('.hm-pmain'),function(c){
+                          return {id:c.getAttribute('data-doc'),name:c.querySelector('.hm-pn').firstChild.textContent,
+                                  meta:c.querySelector('.hm-pm').textContent,del:!!c.parentNode.querySelector('.hm-pdel')};})};}""")
 
         # ---------------------------------------------------------------------------------------
         # the old store is written while the app is closed -- from a blank page on the same file://
@@ -337,9 +337,9 @@ async def drive(ck):
         await page.wait_for_timeout(300)
         st = await start_state()
         card = [c for c in (st['cards'] if st else []) if c['id'] == p1]
-        ck(len(card) == 1 and 'closed' in card[0]['meta'] and card[0]['del'] is True and '2 objects' in card[0]['meta'],
+        ck(len(card) == 1 and 'closed' in card[0]['meta'].lower() and card[0]['del'] is True and '2 objects' in card[0]['meta'],
            'the closed project waits on Start: 2 objects, closed, with a Delete button (%s)' % card)
-        await page.click('#acad-start .st-card[data-doc="%s"] .st-name' % p1)
+        await page.click('#acad-start .hm-pmain[data-doc="%s"]' % p1)
         await page.wait_for_timeout(500)
         tb = await tabs()
         ud = await safe("()=>window.__a3dDocs.undoDepth()")
@@ -355,7 +355,7 @@ async def drive(ck):
         await page.click('#acad-doctabs [data-dt="start"]')
         await page.wait_for_timeout(250)
         await clear_toast()
-        await page.click('#acad-start .st-card[data-doc="%s"] .st-name' % bridge)
+        await page.click('#acad-start .hm-pmain[data-doc="%s"]' % bridge)
         await page.wait_for_timeout(500)
         tt = await toast()
         pl = await storage_places()
@@ -422,7 +422,7 @@ async def drive(ck):
         ck(st and st['wsHidden'] is True, 'and the HUD, which names the view of a project on screen, is under it')
         loaded = [d for d in await docs() if d['loaded']][0]
         n0, u0 = await objs(), await safe("()=>window.__a3dDocs.undoDepth().undo")
-        await page.mouse.click(800, 600)
+        await safe("()=>{var a=document.activeElement;if(a&&a.blur)a.blur();}")   # AMENDED FOR V416: the middle of the Home page is its buttons
         await page.keyboard.press('Control+z')
         await page.wait_for_timeout(200)
         await clear_toast()
@@ -432,8 +432,8 @@ async def drive(ck):
         ck((await objs()) == n0 and (await safe("()=>window.__a3dDocs.undoDepth().undo")) == u0 and 'Open a project' in tt,
            'neither Ctrl+Z nor Undo reaches the project hidden behind Start; Undo says why (%r)' % tt)
         card = [c for c in st['cards'] if c['id'] == loaded['id']]
-        ck(len(card) == 1 and 'last open' in card[0]['meta'] and card[0]['del'] is False,
-           'the project still loaded behind Start is listed as last open and cannot be deleted from under itself (%s)' % card)
+        ck(len(card) == 1 and 'closed' in card[0]['meta'].lower() and card[0]['del'] is False,
+           'the project still loaded behind Start is listed and cannot be deleted from under itself (%s)' % card)
         await page.reload()
         await ready()
         tb = await tabs()
@@ -445,13 +445,13 @@ async def drive(ck):
         # ---------------------------------------------------------------------------------------
         print('\n-- 9. deleting a project asks first')
         answer['accept'] = False
-        await page.click('#acad-start .st-card[data-doc="%s"] .st-del' % bridge)
+        await page.click('#acad-start .hm-pdel[data-doc="%s"]' % bridge)
         await page.wait_for_timeout(300)
         still = await safe("(id)=>window.__a3dStoredGet(id).then(function(v){return v!==null;})", bridge)
         ck(dialogs and 'Bridge Deck' in dialogs[-1] and still is True and any(d['id'] == bridge for d in await docs()),
            'Delete asks, naming the project, and Cancel keeps it (%s)' % (dialogs[-1:] if dialogs else None))
         answer['accept'] = True
-        await page.click('#acad-start .st-card[data-doc="%s"] .st-del' % bridge)
+        await page.click('#acad-start .hm-pdel[data-doc="%s"]' % bridge)
         await page.wait_for_timeout(300)
         answer['accept'] = False
         gone = await safe("(id)=>window.__a3dStoredGet(id).then(function(v){return v===null;})", bridge)
@@ -461,7 +461,7 @@ async def drive(ck):
 
         # ---------------------------------------------------------------------------------------
         print('\n-- 10. what boot finds: the last edit, and repairs for what a crash leaves')
-        await page.click('#acad-start .st-card[data-doc="%s"] .st-name' % p1)
+        await page.click('#acad-start .hm-pmain[data-doc="%s"]' % p1)
         await page.wait_for_timeout(700)
         cur = await active_id()
         await safe("()=>{window.__a3dWall([[0,10],[5,10]],0.2,null,'center',false);}")

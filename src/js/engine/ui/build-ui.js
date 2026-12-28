@@ -118,6 +118,14 @@ import { size } from './canvas-size.js';
   /* __acad3dV67: the 'snappill' KEY is kept although the pill is gone, so a user who had
      already hidden the snap toggles keeps them hidden -- the saved preference is about the
      controls, not about the element that used to host them. Only the target and label move. */
+  /* __acad3dV416: All tools > User Interface: under the top bar, at the right, inside the window (it hung from a row that is no longer drawn) */
+  function bimUiPanelsMenu(){
+    var m=document.getElementById('a3d-uimenu'),rb=document.getElementById('a3d-ribbon'),top=rb?rb.getBoundingClientRect().bottom:52;
+    if(!m||!m.classList.toggle('open'))return false;
+    m.style.position='fixed';m.style.right='12px';m.style.marginTop='0';m.style.top='0px';
+    m.style.top=Math.round(Math.max(8,Math.min(Math.max(top,52)+8,window.innerHeight-m.offsetHeight-8))-m.getBoundingClientRect().top)+'px';
+    return true;
+  }
   var UI_PANEL_MAP={sidebar:'.a3d-tree',snappill:'#a3d-snapgrp',navpill:'#a3d-navgrp',hud:'.a3d-hud'};
   var UI_PANEL_PREF_KEY='acad3dUIPrefs';
   function bimLoadUIPanelPrefs(){
@@ -1122,4 +1130,7 @@ import { size } from './canvas-size.js';
     var g=document.getElementById('a3d-glcanvas');
     if(g&&el.cv){if(g.width!==el.cv.width)g.width=el.cv.width;if(g.height!==el.cv.height)g.height=el.cv.height;}
   }
-export { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs, bimSetUIPanelVisible, bimSyncGlCanvasSize, buildUI };
+export {
+  bimLoadUIPanelPrefs, bimSaveUIPanelPrefs, bimSetUIPanelVisible, bimSyncGlCanvasSize, bimUiPanelsMenu,
+  buildUI
+};

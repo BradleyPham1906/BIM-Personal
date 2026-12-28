@@ -141,7 +141,8 @@ async def run():
             print("\n-- 1. the catalogue")
             cat = await safe("()=>window.__a3dCommandCatalog()") or []
             nm = [c['name'] for c in cat]
-            ck(len(cat) > 130 and len(nm) == len(set(nm)), "%d entries, every name once" % len(cat))
+            own = [c['name'] for c in cat if c.get('kind') != 'craft']   # AMENDED FOR V416: the sister apps' tools (V346) keep their own names
+            ck(len(cat) > 130 and len(own) == len(set(own)), "%d entries, every name once" % len(cat))
             reg = await safe("""()=>window.__wsRegistry.filter(c=>window.__a3dCmdSupported(c.cad)).map(c=>c.name)""") or []
             ck(reg and all(n in nm for n in reg), "every typed command that runs is in it (%d)" % len(reg))
             shown = await safe("()=>window.__a3dDockSearch('').shown") or []
@@ -273,12 +274,12 @@ async def run():
             await close_all()
             await safe("""()=>{var id=window.__a3dAddSheet('A901','Search probe','ANSI-B-L');window.__a3dOpenSheetView(id);}""")
             await page.wait_for_timeout(300)
-            await open_pal('wall')
-            wr = [r for r in await pal_rows() if r['name'] == 'WALL']
+            await open_pal('line')   # AMENDED FOR V416: walls are Building's (V373), so LINE
+            wr = [r for r in await pal_rows() if r['name'] == 'LINE']
             await page.keyboard.press('Enter')
             await page.wait_for_timeout(300)
             ck(wr and wr[0]['off'] == 'works on the model, not a sheet' and 'not available here' in await toast(),
-               "on a sheet the WALL row says why it cannot run, and Enter says so (%s)" % await toast())
+               "on a sheet the LINE row says why it cannot run, and Enter says so (%s)" % await toast())
             await safe("()=>window.__a3dSetPlanView()")
             await page.wait_for_timeout(300)
 
@@ -288,14 +289,14 @@ async def run():
             await page.mouse.click(1000, 450)
             await page.wait_for_timeout(150)
             await page.keyboard.press('Escape')
-            await page.keyboard.type('wa')
+            await page.keyboard.type('pl')   # AMENDED FOR V416: walls are Building's (V373), so PLINE
             await page.wait_for_timeout(200)
             val = await safe("()=>document.querySelector('#a3d-cmdpal input').value")
-            ck(await pal_open() and val == 'wa', "letters typed on the drawing open the search, holding them (%r)" % val)
+            ck(await pal_open() and val == 'pl', "letters typed on the drawing open the search, holding them (%r)" % val)
             await page.keyboard.press('Enter')
             await page.wait_for_timeout(300)
             tool = await safe("()=>window.__a3dActiveSketchTool()")
-            ck(not await pal_open() and tool == 'wall', "wa, Enter: the wall tool is armed (%s)" % tool)
+            ck(not await pal_open() and tool == 'poly', "pl, Enter: the polyline tool is armed (%s)" % tool)
             await page.keyboard.press('l')
             await page.wait_for_timeout(150)
             ck(not await pal_open(), "while a tool takes points, a letter is the tool's, not the search's")

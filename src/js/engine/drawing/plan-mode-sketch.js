@@ -26,6 +26,7 @@ import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
 import { bimBldValid } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimSplatClean } from '../render/splat-layer.js';
+import { bimStuZoneBack } from '../map/site-setup.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimTilClean } from '../map/tiles3d-layer.js';
 import { bimPtSay } from '../gizmo/pointer-answers.js';
@@ -401,6 +402,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     if(st.hasOwnProperty('hub'))A3D.hub=bimHubClean(st.hub);   /* __acad3dV216: the last sync goes back with an undo, so a push after it compares first */
     bimEnsureTypes();
     bimEnsureBuildings();
+    bimStuZoneBack();   /* __acad3dV416 */
     A3D.sel=null;A3D.sel2=null;A3D.meshes={};
     if(A3D.sheetActiveVp&&!bimSheetVp(bimSheetById(A3D.activeSheetId),A3D.sheetActiveVp))A3D.sheetActiveVp=null;   /* __acad3dV116 */
     bimSyncActiveGlobal();
