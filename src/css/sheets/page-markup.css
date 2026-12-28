@@ -1,0 +1,21 @@
+/* V421: marking up a sheet: the row of tools, and the Comments tab (js/engine/sheets/page-markup-run.js, page-markup-panel.js) */
+.a3d-mk-row{padding-top:0}
+.a3d-clb-dsn.edit .a3d-clb-dshp.ln .a3d-clb-dhit.all{pointer-events:all}
+.a3d-ldr-tools [data-ldr="mkrow"][aria-expanded="true"]{background:var(--band)}
+#a3d-propsbody [data-mkf="s"],#a3d-propsbody [data-mkre]{box-sizing:border-box;width:100%;min-width:0;max-width:100%;resize:vertical}
+.a3d-mkl{margin:4px 0}
+.a3d-mki{border-top:1px solid var(--n-line)}
+.a3d-mki.on{background:var(--n-2)}
+#a3d-right #a3d-propsbody .a3d-mkgo{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:4px 6px;border:0;background:none;color:var(--n-ink);font:inherit;font-size:var(--t-small);text-align:left;cursor:pointer}
+.a3d-mkgo .tx{flex:1 1 auto;min-width:0}
+.a3d-mkgo b,.a3d-mkgo small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3d-mkgo b{font-weight:var(--w-head)}
+.a3d-mkgo small,.a3d-mkgo .st,.a3d-mkans small{font-size:var(--t-note);color:var(--n-dim)}
+.a3d-mkgo .st{flex:0 0 auto}
+.a3d-mkgo .st.open{color:var(--n-ink);font-weight:var(--w-head)}
+.a3d-mkth{padding:0 6px 8px}
+.a3d-mkans{padding:4px 0 4px 8px;border-left:2px solid var(--n-line);margin:4px 0;font-size:var(--t-small);overflow-wrap:anywhere}
+.a3d-mkre{display:flex;gap:6px;align-items:flex-end;margin:6px 0}
+.a3d-mkre textarea{flex:1 1 auto;min-width:0}
+@media(pointer:coarse){#a3d-right #a3d-propsbody .a3d-mkgo{min-height:44px}}
+@media print{.a3d-mk-row{display:none!important}}

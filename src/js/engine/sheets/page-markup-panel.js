@@ -1,0 +1,170 @@
+import { a3dToast } from '../core/app-util.js';
+import { bimSyncStatusHint, pushUndo } from '../drawing/plan-mode-sketch.js';
+import { bimTriggerDownload } from '../annotation/annotation-pick.js';
+import { bimFileStem } from '../io/project-file.js';
+import { bimLayerEff } from '../layers/layer-rules.js';
+import { bimLayerSet } from '../layers/select-change.js';
+import { bimEsc } from '../layers/layer-manager.js';
+import { bimPropGroup, bimPropRow } from '../properties/palette.js';
+import { A3D_CLB, bimClbOpen } from '../site-analysis/climate-board.js';
+import { refreshProps } from '../site-analysis/panel.js';
+import { bimUtf8 } from '../io/export-set.js';
+import { savePaper } from '../core/objects-save.js';
+import { frMe, frSetMe } from '../field/fr-panel.js';
+import { bimLyLabel } from './layouts.js';
+import { bimLoGo } from './layout-open.js';
+import { bimPresData, bimPresSeq } from './boards.js';
+import { bimBoardLabel, bimBrdRec } from './board-figures.js';
+import { bimBobFind } from './board-objects.js';
+import {
+  A3D_BDE, bimBdeCommit, bimBdeDo, bimBdeSel, bimBdeSelect, bimBdeSet, bimBdeWork
+} from './board-design-edit.js';
+import { bimTsCan } from './type-panel.js';
+import { A3D_LDR, bimLdrK, bimLdrLook, bimLdrOn, bimLdrStage } from './layout-view.js';
+import { bimLdrTool } from './layout-draw-run.js';
+import { bimMkCsv, bimMkKind, bimMkLine, bimMkStat, bimMkStats } from './page-markup.js';
+import { A3D_MK, bimMkDay, bimMkLayer, bimMkNow, bimMkPrints, bimMkValue } from './page-markup-run.js';
+import { bimPresPanelRefresh } from './presentation-panel.js';
+
+/* page-markup-panel.js -- __acad3dV421: the Comments tab beside a sheet, and the same thread at the top of a markup's Properties
+   (docs/work-orders/v421/SPEC.md): every markup of the set, sheet by sheet, with who made it, its status and what was answered. */
+/* every markup: [{B, n}], in the set's order */
+function bimMkAll(){
+  var out=[];
+  bimPresSeq().forEach(function(e){if(e.t==='board')(e.b.objs||[]).forEach(function(n){if(n.t==='mk')out.push({B:e.b,n:n});});});
+  return out;
+}
+function bimMkTabOn(){return A3D_MK.tab&&bimTsCan();}
+function bimMkTitle(n){
+  var K=bimMkKind(n.k),v=bimMkValue(n),s=(n.s||'').replace(/\s+/g,' ').trim();
+  return K[1]+(v?' '+v:'')+(s?': '+s:'');
+}
+function bimMkBtn(a,label,title,danger){return '<button type="button" class="a3d-pedit'+(danger?' a3d-tsdel':'')+'" data-mka="'+a+'"'+(title?' title="'+bimEsc(title)+'"':'')+'>'+bimEsc(label)+'</button>';}
+function bimMkBy(q){return [q.by||'No name',bimMkDay(q.at)].filter(function(x){return x;}).join(', ');}
+/* one markup's words, status and answers. id: its own, for the fields */
+function bimMkThread(n){
+  var h='';
+  h+=bimPropRow(n.k==='cnt'?'What is counted':n.k==='stamp'?'It says':'Comment','<textarea data-mkf="s" rows="2" maxlength="2000" aria-label="'+(n.k==='cnt'?'What is counted':'Its words')+'">'+bimEsc(n.s||'')+'</textarea>');
+  h+=bimPropRow('Status','<select data-mkf="st" aria-label="Status">'+bimMkStats().map(function(q){return '<option value="'+q[0]+'"'+((n.st||'open')===q[0]?' selected':'')+'>'+q[1]+'</option>';}).join('')+'</select>');
+  (n.rp||[]).forEach(function(q){
+    h+='<div class="a3d-mkans"><small>'+bimEsc(bimMkBy(q))+(q.st?' \u00b7 '+bimMkStat(q.st):'')+'</small>'+(q.s?'<div>'+bimEsc(q.s).replace(/\n/g,'<br>')+'</div>':'')+'</div>';
+  });
+  h+='<div class="a3d-mkre"><textarea data-mkre="1" rows="1" maxlength="1000" placeholder="Answer" aria-label="An answer"></textarea>'+bimMkBtn('answer','Send','Ctrl+Enter sends it too')+'</div>';
+  h+='<div class="a3d-bdeacts">'+(n.k==='cnt'?bimMkBtn('more','Count more','Click the others; they are added to this count'):'')+bimMkBtn('del','Delete','Ctrl+Z brings it back',true)+'</div>';
+  return h;
+}
+/* the markups selected on the sheet */
+function bimMkSel(){
+  var W=bimBdeWork();
+  return W?bimBdeSel(W).map(function(id){return bimBobFind(W.objs,id).n;}).filter(function(n){return n.t==='mk';}):[];
+}
+/* at the top of Properties */
+function bimMkPropsHtml(n,S){
+  if(S.length>1)return bimPropGroup('Comments',bimPropRow('Status','<select data-mkf="st" aria-label="Status of all of them"><option value="">\u2014</option>'+bimMkStats().map(function(q){return '<option value="'+q[0]+'">'+q[1]+'</option>';}).join('')+'</select>'));
+  return bimPropGroup('Comment','<div class="a3d-pnote">'+bimEsc(bimMkBy(n))+(bimMkValue(n)?' \u00b7 '+bimEsc(bimMkValue(n))+(n.k==='cnt'?' counted':n.fr||n.den>1?' at 1:'+n.den:' on the paper'):'')+'</div>'+bimMkThread(n));
+}
+/* the marks of what a markup is drawn with, under Other */
+function bimMkLook(n,num,col){
+  return col('Colour','col',n.col,false)+(n.k==='hi'?'':num('Line (mm)','sw',n.sw,0.05,0,10))+(/^(call|cnt|len|area)$/.test(n.k)?num('Text (pt)','ts',n.ts,1,3,200):'');
+}
+/* ---- the tab ---- */
+function bimMkListed(){
+  var B=bimBrdRec();
+  return bimMkAll().filter(function(q){return (!A3D_MK.only||(B&&q.B.id===B.id))&&(!A3D_MK.st||(q.n.st||'open')===A3D_MK.st);});
+}
+function bimMkTabHtml(){
+  var all=bimMkAll(),L=bimMkListed(),sel=A3D_BDE.sel,B=bimBrdRec(),last='',h,ly=bimMkLayer(),open=all.filter(function(q){return !q.n.st;}).length;
+  h=bimPropRow('Your name','<input type="text" data-mkf="me" maxlength="80" value="'+bimEsc(frMe())+'" placeholder="Signs what you add">');
+  if(!all.length)return h+'<div class="a3d-pnote">No markups yet. On a sheet, press <b>Markup</b> in the row of tools, then a cloud, a callout, a note, a stamp, a count or a measure.</div>';
+  h+=bimPropRow('Show','<select data-mkf="fst" aria-label="Which ones"><option value="">All ('+all.length+')</option>'+bimMkStats().map(function(q){
+    var c=all.filter(function(x){return (x.n.st||'open')===q[0];}).length;return '<option value="'+q[0]+'"'+(A3D_MK.st===q[0]?' selected':'')+'>'+q[1]+' ('+c+')</option>';}).join('')+'</select>');
+  h+='<label class="a3d-vlc"><input type="checkbox" data-mkf="only"'+(A3D_MK.only?' checked':'')+'> <span class="nm">This sheet only</span></label>'+
+    (ly?'<label class="a3d-vlc"><input type="checkbox" data-mkf="on"'+(bimLayerEff(ly).on&&!bimLayerEff(ly).frozen?' checked':'')+'> <span class="nm">Show them on the sheets</span></label>':'')+
+    '<label class="a3d-vlc"><input type="checkbox" data-mkf="print"'+(bimMkPrints()?' checked':'')+'> <span class="nm">In Present, print and exports</span></label>';
+  h+='<div class="a3d-pnote" role="status">'+(open?open+' of '+all.length+' still open':'All '+all.length+' answered')+'</div><div class="a3d-mkl">';
+  L.forEach(function(q){
+    var n=q.n,on=B&&q.B.id===B.id&&sel.length===1&&sel[0]===n.id;
+    if(last!==q.B.id){last=q.B.id;h+='<div class="a3d-vlh">'+bimEsc(bimLyLabel(q.B.num||'',bimBoardLabel(q.B)))+'</div>';}
+    h+='<div class="a3d-mki'+(on?' on':'')+'"><button type="button" class="a3d-mkgo" data-mkgo="'+bimEsc(q.B.id+'/'+n.id)+'" aria-expanded="'+!!on+'"><span class="a3d-lydot" style="background:'+n.col+'"></span><span class="tx"><b>'+bimEsc(bimMkTitle(n))+
+      '</b><small>'+bimEsc(bimMkBy(n))+(n.rp&&n.rp.some(function(x){return x.s;})?' \u00b7 '+n.rp.filter(function(x){return x.s;}).length+' answered':'')+'</small></span><span class="st '+(n.st||'open')+'">'+bimMkStat(n.st)+'</span></button>'+
+      (on?'<div class="a3d-mkth">'+bimMkThread(n)+'</div>':'')+'</div>';
+  });
+  if(!L.length)h+='<div class="a3d-pnote">None of them.</div>';
+  return h+'</div><div class="a3d-bdeacts">'+bimMkBtn('csv','Export the list','As a table for a spreadsheet (CSV)')+'</div>';
+}
+/* ---- what they do ---- */
+/* to one of them: its sheet open, it selected and in sight */
+function bimMkGo(key){
+  var at=key.lastIndexOf('/'),bid=key.slice(0,at),id=key.slice(at+1),B=bimBrdRec(),W,f,S,q,x,y;
+  if(!B||B.id!==bid){if(!bimLoGo(bid))return false;A3D_CLB.edit=true;bimClbOpen();}
+  else if(A3D_BDE.sel.length===1&&A3D_BDE.sel[0]===id){bimBdeSelect([]);return true;}
+  W=bimBdeWork();f=W&&bimBobFind(W.objs,id);
+  if(!f)return false;
+  bimBdeSelect([id]);
+  S=bimLdrOn()&&bimLdrStage();
+  if(S){
+    q=A3D_LDR.z*bimLdrK();x=A3D_LDR.x+(f.n.x+f.n.w/2)*q;y=A3D_LDR.y+(f.n.y+f.n.h/2)*q;
+    if(x<20||y<20||x>S.clientWidth-20||y>S.clientHeight-20)bimLdrLook({x:f.n.x-40,y:f.n.y-30,w:f.n.w+80,h:f.n.h+60});
+  }
+  return true;
+}
+/* an answer, or a status, onto the markups selected; both are signed and dated */
+function bimMkSay2(o){
+  var L=bimMkSel(),W=bimBdeWork(),me=bimMkLine(frMe(),80),n=0;
+  if(!L.length)return false;
+  L.forEach(function(x){
+    var f=bimBobFind(W.objs,x.id).n,r={at:bimMkNow()};
+    if(o.st&&o.st===(f.st||'open'))return;
+    if(me)r.by=me;
+    if(o.s)r.s=o.s;
+    if(o.st){r.st=o.st;if(o.st==='open')delete f.st;else f.st=o.st;}
+    f.rp=(f.rp||[]).concat([r]);n++;
+  });
+  return n?bimBdeCommit(W,null,bimBdeSel(W)):false;
+}
+function bimMkAnswer(t){var s=t?t.value.trim():'';if(!s){a3dToast('Type the answer first');return;}t.value='';bimMkSay2({s:s});}
+function bimMkExport(){
+  var R=[['Sheet','Markup','Comment','Value','By','Date','Status','Answers']],nm=bimFileStem()+'-markups.csv';
+  bimMkListed().forEach(function(q){
+    var n=q.n;
+    R.push([bimLyLabel(q.B.num||'',bimBoardLabel(q.B)),bimMkKind(n.k)[1],n.s||'',bimMkValue(n),n.by||'',(n.at||'').slice(0,10),bimMkStat(n.st),
+      (n.rp||[]).map(function(x){return (x.by||'No name')+': '+[x.st?bimMkStat(x.st):'',x.s||''].filter(function(v){return v;}).join(', ');}).join('\n')]);
+  });
+  bimTriggerDownload(bimUtf8('\ufeff'+bimMkCsv(R)),nm,'text/csv');
+  a3dToast('Exported '+(R.length-1)+' markup'+(R.length===2?'':'s')+' as '+nm);
+}
+function bimMkDo(a,t){
+  var n=bimMkSel()[0];
+  if(a==='csv')bimMkExport();
+  else if(!n)return;
+  else if(a==='answer')bimMkAnswer(t.parentNode.querySelector('textarea'));
+  else if(a==='del')bimBdeDo('del');
+  else if(a==='more'){bimLdrTool('mkcnt');A3D_MK.add=n.id;bimSyncStatusHint();}
+}
+function bimMkField(t){
+  var f=t.getAttribute('data-mkf'),v=t.value,ly;
+  if(f==='s'){bimBdeSet(null,{s:v.trim()?v:null});return;}
+  if(f==='st'){if(v)bimMkSay2({st:v});return;}
+  if(f==='me')frSetMe(v);
+  else if(f==='fst')A3D_MK.st=v;
+  else if(f==='only')A3D_MK.only=t.checked;
+  else if(f==='on'){ly=bimMkLayer();if(ly){bimLayerSet(ly.id,'visible',t.checked);if(t.checked&&ly.frozen)bimLayerSet(ly.id,'frozen',false);}return;}
+  else if(f==='print'){pushUndo();if(t.checked)delete bimPresData().mkoff;else bimPresData().mkoff=true;savePaper();bimPresPanelRefresh();}
+  refreshProps();
+}
+/* once, on the panel */
+function bimMkListen(body){
+  if(!body||body.getAttribute('data-mkwired'))return;
+  body.setAttribute('data-mkwired','1');
+  body.addEventListener('click',function(ev){
+    var t=ev.target&&ev.target.closest?ev.target.closest('[data-mka],[data-mkgo]'):null;
+    if(!t)return;
+    ev.stopPropagation();
+    if(t.hasAttribute('data-mkgo'))bimMkGo(t.getAttribute('data-mkgo'));else bimMkDo(t.getAttribute('data-mka'),t);
+  });
+  body.addEventListener('change',function(ev){var t=ev.target;if(t&&t.hasAttribute&&t.hasAttribute('data-mkf')){ev.stopPropagation();bimMkField(t);}},true);
+  body.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)&&ev.target.hasAttribute&&ev.target.hasAttribute('data-mkre')){ev.preventDefault();ev.stopPropagation();bimMkAnswer(ev.target);}
+  });
+}
+export { bimMkListen, bimMkLook, bimMkPropsHtml, bimMkTabHtml, bimMkTabOn, bimMkTitle };

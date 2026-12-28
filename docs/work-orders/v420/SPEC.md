@@ -31,4 +31,4 @@ is drawn, `bimWithViewLayers` puts its ids in `A3D_PLOT.vh`, and `bimLayerEff`, 
 
 ## The phases after it
 
-V421 title blocks from a file, and the revision table. V422 parent pages, page numbers, margins, guides, bleed, linked frames, text around pictures. V423 markup on the pages. V424 PDF.
+V421 markup on the pages (the owner put it first). V422 title blocks from a file, and the revision table. V423 parent pages, page numbers, margins, guides, bleed, linked frames, text around pictures. V424 PDF.

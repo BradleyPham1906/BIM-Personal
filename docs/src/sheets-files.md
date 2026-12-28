@@ -66,6 +66,22 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - "Off in the model" means the layer is off in the whole project: turn it on in **Layers** first.
 - On a phone, press **Properties** in the corner of the sheet.
 
+## Mark up a sheet
+
+1. On a sheet, press **Markup** in the row of tools. A second row opens: **Cloud**, **Cloud by points**, **Callout**, **Highlight**, **Pen**, **Note**, **Stamp**, **Count**, **Length** and **Area**.
+2. Draw it. The new markup is selected, so type its comment in **Properties** at once.
+3. Press **Comments**, the last button of the row, for every markup of the set, sheet by sheet.
+
+- **Length** and **Area** inside a view read the model at that view's scale, and stay on what they measured when the view is panned or
+  rescaled. On bare paper they read the paper. A view that looks at an angle cannot be measured.
+- **Count**: click each thing, then Enter. **Count more** adds to the same count later.
+- Enter or a double-click ends a cloud by points, a length, an area or a count; U takes a point back.
+- In **Comments**, press one to go to it, answer it, or set its status: Open, Accepted, Rejected or Completed. Give **Your name**
+  once; it signs what you add from then on.
+- Clear **In Present, print and exports** to print the set clean. **Show them on the sheets** hides them while you draw.
+- **Export the list** saves the comments as a table (CSV).
+- They are on a layer named Markup. Comparing two versions, reading a scan and BCF are still in the Markup tab.
+
 ## Title blocks
 
 - **Change what it says:** click the title block, and what you can change turns blue. Click a blue value, type, press Enter. Tab goes to

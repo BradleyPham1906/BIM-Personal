@@ -100,6 +100,7 @@ import { bimTsPageHtml, bimTsTabHtml, bimTsTabOn, bimTsWire } from '../sheets/ty
 import { bimBdePropsHtml, bimBdePropsWire } from '../sheets/board-design-props.js';
 import { bimLdrOn } from '../sheets/layout-view.js';
 import { bimTbListen } from '../sheets/title-block-edit.js';
+import { bimMkListen, bimMkTabHtml, bimMkTabOn } from '../sheets/page-markup-panel.js';
 import { a3drIcon } from '../ui/discipline-tabs.js';
 import { bimRpDraw, bimRpSort } from '../ui/right-tabs-run.js';
 import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
@@ -382,6 +383,8 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     if(!el.propsbody)return;
     bimTbListen(el.propsbody);   /* __acad3dV419 */
     bimTsWire(el.propsbody);   /* __acad3dV418: a sheet's text styles, and the page itself */
+    bimMkListen(el.propsbody);   /* __acad3dV421 */
+    if(bimMkTabOn()){bimRenderInto(el.propsbody,bimMkTabHtml());return;}
     if(bimTsTabOn()){bimRenderInto(el.propsbody,bimTsTabHtml());return;}
     if(bimAwOwns()&&!bimLdrOn()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
     if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimPqShort(bimBdePropsHtml(),''));bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */

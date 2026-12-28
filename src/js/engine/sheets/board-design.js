@@ -24,6 +24,8 @@ import { bimLdrDimSvg, bimLdrPlineSvg } from './layout-draw.js';
 import { bimLdrDimText } from './layout-draw-run.js';
 import { bimTbById, bimTbHtml } from './title-block-run.js';
 import { bimTbeUnder } from './title-block-edit.js';
+import { bimMkKind } from './page-markup.js';
+import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
 
   /* ================= __acad3dV174a: a board's objects, drawn =================
      docs/research/research-presentation-boards.md, 5.1 (D1: HTML and SVG, as the boards are) and 11a (R1 to R4).
@@ -100,10 +102,10 @@ import { bimTbeUnder } from './title-block-edit.js';
     if(t==='sched'||t==='kpi'||t==='rchart')return bimLbdHtml(n,ox,oy,ctx);   /* __acad3dV175b */
     if(t==='border')return '<div'+bimBdsAttr(n,'a3d-clb-dbdr',ctx)+' style="'+bimBdsPos(bimBobBox(n),ox,oy)+'border:'+bimBdsPx(n.sw)+'px solid #0b0b0b;'+bimBdsComp(n,ctx)+'"></div>';
     b=bimBobBox(n);
-    if(t==='pline'||t==='dim'){   /* __acad3dV390: in millimetres, as the print draws them */
+    if(t==='pline'||t==='dim'||t==='mk'){   /* __acad3dV390: in millimetres, as the print draws them */
       Wp=Math.max(0.1,b.w);Hp=Math.max(0.1,b.h);
-      return '<svg'+bimBdsAttr(n,'a3d-clb-dshp ln',ctx)+' xmlns="http://www.w3.org/2000/svg" style="left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;width:'+bimBdsPx(Wp)+'px;height:'+bimBdsPx(Hp)+'px;'+bimBdsComp(n,ctx)+
-        '" viewBox="0 0 '+Wp+' '+Hp+'">'+(t==='pline'?bimLdrPlineSvg(n,b.x,b.y,ctx.edit):bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),b.x,b.y,ctx.edit))+'</svg>';
+      return '<svg'+bimBdsAttr(n,'a3d-clb-dshp ln',ctx)+' xmlns="http://www.w3.org/2000/svg" style="left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;width:'+bimBdsPx(Wp)+'px;height:'+bimBdsPx(Hp)+'px;'+(t==='mk'&&n.k==='hi'?'mix-blend-mode:multiply;':'')+bimBdsComp(n,ctx)+
+        '" viewBox="0 0 '+Wp+' '+Hp+'"'+(t==='mk'?' role="img"><title>'+bimClbE(n.s||bimMkKind(n.k)[1])+'</title>':'>')+(t==='mk'?bimMkSvg(n,b.x,b.y,ctx.edit):t==='pline'?bimLdrPlineSvg(n,b.x,b.y,ctx.edit):bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),b.x,b.y,ctx.edit))+'</svg>';
     }
     if(t==='line'){   /* a level line's box is 0 high, and an SVG of no size is not painted: it grows by its stroke and heads */
       S=bimBdsShape(n,ctx.edit);
@@ -198,6 +200,7 @@ import { bimTbeUnder } from './title-block-edit.js';
     var P=bimBobPaint(L),out=[];
     ctx.lk={};
     P.forEach(function(p){
+      if(p.n.t==='mk'&&A3D_PLOT.on&&!bimMkPrints())return;   /* __acad3dV421 */
       var ly=bimLayerById(p.ly),s=ly?bimLayerEff(ly):{on:true,frozen:false,locked:false,plot:true};
       if(!s.on||s.frozen||(A3D_PLOT.on&&!s.plot))return;
       if(s.locked&&!A3D_PLOT.on)ctx.lk[p.n.id]=1;
