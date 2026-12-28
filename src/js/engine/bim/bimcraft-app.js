@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimLbBase } from '../ladybug/runtime.js';
+import { bimBffFit, bimBffWatch } from './bim-frame-fit.js';
 import { bimMirStart, bimMirStop } from './bim-mirror.js';
 import { bimBldBytes, bimBldCommit, bimBldValid } from './bim-model.js';
 import { bimMapOrigin } from '../map/map-tiles.js';
@@ -112,7 +113,7 @@ function bimCraftAppLoad(id,blank){
      the view control and status bars, panes that drag and dock): the BIM mode starts in it; one chosen in its Settings stays */
   try{if(!window.localStorage.getItem(BIM_CRAFT_APP.ws))window.localStorage.setItem(BIM_CRAFT_APP.ws,'autorev');}catch(eW){}
   bimCraftAppTheme();
-  D.frame.onload=function(){if(++loads>1){D.blank=false;D.shut=true;}D.ready=true;D.st='ready';hubEmit('bim.ready',{});bimDesignMirror(D.frame,0);bimCraftAppWatch();bimCraftAppTheme();
+  D.frame.onload=function(){if(++loads>1){D.blank=false;D.shut=true;}D.ready=true;D.st='ready';hubEmit('bim.ready',{});bimBffWatch();bimDesignMirror(D.frame,0);bimCraftAppWatch();bimCraftAppTheme();
     /* __acad3dV318: inside the app, BimCraft's own title row, ribbon, view controls and status bar give way to the app's
        (brand.css html.a3d-embedded); the app's ribbon and view control bar show and press its own */
     try{D.frame.contentDocument.documentElement.classList.add('a3d-embedded');}catch(eE){}
@@ -298,6 +299,7 @@ function bimCraftAppFit(){
   if(!(r.width>0&&r.height>0))return false;
   D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
   D.el.style.right='auto';D.el.style.bottom='auto';
+  bimBffFit();   /* __acad3dV412 */
   bimCraftAppPalPlace();try{bimNavPlace();}catch(eN){}
   if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_BCA.open)bimCraftAppFit();});D.ro.observe(v);}
   return true;
@@ -322,7 +324,7 @@ function bimCraftAppPanels(){
     props=document.getElementById('a3d-bimprops');
     if(!props){props=document.createElement('div');props.id='a3d-bimprops';props.className='a3d-mir';dock.appendChild(props);}
     if(!D.mirP||D.mirP.src!==P){bimMirStop(D.mirP);D.mirP=bimMirStart(P,props,D.frame.contentWindow);}
-  }else{bimMirStop(D.mirP);D.mirP=null;}
+  }else{bimMirStop(D.mirP);D.mirP=null;props=document.getElementById('a3d-bimprops');if(props)props.innerHTML='';}   /* __acad3dV412: no old copy is left; ours show */
   if(R){
     right=document.getElementById('a3d-bimright');
     if(!right){

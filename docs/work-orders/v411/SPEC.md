@@ -24,4 +24,4 @@ Weighed against it: the drawing left as wide as before, under the panel. Less to
 
 ## 4. Not in this phase
 
-- A half narrower than about 700 px gets Building's own small-screen layout, without its ribbon. In the owner's picture the Properties tab is empty beside it, with a window selected. Not found here with an empty building.
+- A half narrower than 761 px got Building's own small-screen layout, without its ribbon, and an empty Properties tab beside it. Put right in V412.
