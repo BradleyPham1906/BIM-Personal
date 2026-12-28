@@ -728,7 +728,8 @@ async def run():
                     ck(lay.get('cap') == '0px', "%s: the level's caption gives it its room (the selector says the level)" % name)
                     await only([])
                     await page.wait_for_timeout(200)
-                    ck(await safe("()=>getComputedStyle(document.querySelector('.a3d-stlvl')).fontSize") != '0px', "%s, nothing to play: the caption back" % name)
+                    # AMENDED FOR V182: from 721 to 1280 px wide the selector alone says the level, playing or not
+                    ck((await safe("()=>getComputedStyle(document.querySelector('.a3d-stlvl')).fontSize") != '0px') == (vw <= 720), "%s, nothing to play: the caption back on a phone" % name)
                     await only(R.ANALYZE_ORDER)
                     await page.wait_for_timeout(200)
                 else:

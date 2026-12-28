@@ -66,7 +66,7 @@ ck(!(await page.$('.a3d-sbr-menu')), 'a click elsewhere closes the menu');
 ck((await S()).folded === true, 'the Views key folds to its titles in the Site workspace');
 await page.click('#a3d-sitebar [data-sbr="menu:analysis"]');
 const an = await page.evaluate(() => [...document.querySelectorAll('.a3d-sbr-menu [data-sbr^="an:"]')].map((b) => b.textContent));
-ck(JSON.stringify(an) === JSON.stringify(['Contours', 'Slope', 'Aspect', 'Cut and fill', 'Surface and canopy']), 'Site analysis offers ' + an.join(', '));
+ck(JSON.stringify(an) === JSON.stringify(['Contours', 'Slope', 'Aspect', 'Curvature', 'Ruggedness', 'Viewshed', 'Cut and fill', 'Surface and canopy']), 'Site analysis offers ' + an.join(', '));
 await page.click('.a3d-sbr-menu [data-sbr="keys"]');
 ck((await S()).folded === false, 'Keys in full unfolds the key');
 await page.click('.a3d-sbr-menu [data-sbr="an:slope"]');

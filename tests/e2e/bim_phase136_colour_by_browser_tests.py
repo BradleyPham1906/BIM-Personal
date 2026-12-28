@@ -181,9 +181,9 @@ async def run():
             ck(await col(C) == NONE, "one with no usage is grey")
             lg = await legend()
             b0 = (lg or {}).get('blocks', [{}])[0]
-            ck(b0.get('title') == 'Coloured by usage' and [(x['name'], x['n'], x['col']) for x in b0.get('rows', [])] ==
+            ck(b0.get('title') == 'Coloured by use' and [(x['name'], x['n'], x['col']) for x in b0.get('rows', [])] ==
                [('Residential', 2, '#e8a33d'), ('Retail', 1, '#d6584e'), ('no value', 1, NONE)], "the legend: each usage, its count, and no value (%s)" % b0.get('rows'))
-            ck('2 entr' not in await toast() and 'Coloured by usage: 3 entries' in await toast(), "and says so")
+            ck('2 entr' not in await toast() and 'Coloured by use: 3 entries' in await toast(), "and says so")
             # level, in level order
             await safe("()=>{window.__a3dAddLevel();window.__a3dAddLevel();}")
             await nosel()

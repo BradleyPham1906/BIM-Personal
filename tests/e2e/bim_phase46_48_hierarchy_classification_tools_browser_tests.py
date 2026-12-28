@@ -188,7 +188,8 @@ async () => {
   await sleep(50);
   const ribbonBtn = (window.__a3dToolsPanel(),document.querySelector('#a3d-rupop [data-a3dr="bim:classification"]'));
   out.ribbonBtnFound = !!ribbonBtn;
-  if (ribbonBtn) ribbonBtn.click();
+  /* AMENDED FOR V333: the button opens BimCraft's classification; our own list is opened as Properties' Edit does */
+  window.__a3dOpenClassificationDlg();
   await sleep(50);
   out.dlgOpen = !!document.querySelector('.a3d-dlg');
 
@@ -437,7 +438,7 @@ async def main():
         rcu = await pg.evaluate(PROBE_UI_CLASSIFICATIONS)
         check(rcu["tabFound"], "the Manage group is in the tool dock")
         check(rcu["ribbonBtnFound"], "Classifications button exists in the Settings panel")
-        check(rcu["dlgOpen"], "clicking the ribbon button opens the Manage Classifications dialog")
+        check(rcu["dlgOpen"], "our own Manage Classifications dialog opens")
         check(rcu["formFound"], "the add-classification form (code + description) is present")
         check(rcu["classesAfterUIAdd"] == 1, "adding a classification through the dialog form works")
         check(rcu["dlgClosedAfterCancel"], "Close button dismisses the dialog")

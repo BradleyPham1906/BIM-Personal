@@ -126,7 +126,8 @@ async def drive(ck):
         ck(await stored('tpl:tpl-old-1') == '{"objs":[]}' and 'fam-old-1' in (await stored('lib:family') or ''),
            'the template and the library are too')
         ks = await keys()
-        ck(ks == ['acad3dProjectsV2', 'acad3dTheme'], 'every older key is removed; the index and the preferences stay (%s)' % ks)
+        # AMENDED AFTER V413: later preferences stand beside them (the docks' split, the role, the unit)
+        ck([k for k in ks if k not in ('a3dDockSplit', 'a3d-role-v1', 'cc-units')] == ['acad3dProjectsV2', 'acad3dTheme'], 'every older key is removed; the index and the preferences stay (%s)' % ks)
         ck('w-legacy-1' in await objs(), 'the model on screen is the stored one')
         tt = [x for x in await toasts() if 'now kept in the browser' in x]
         ck(len(tt) == 1 and '2 projects' in tt[0] and '1 template' in tt[0] and 'Assets library' in tt[0], 'one toast says what moved (%s)' % tt)
