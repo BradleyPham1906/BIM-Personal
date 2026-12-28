@@ -40,7 +40,7 @@ import {
   bimClineCrossings, bimClineSegIntersect, bimClipInfinite, bimDrawingExtent2D, bimIsCline
 } from './construction-lines.js';
 import { bimExitSection } from '../views/section-tool.js';
-import { saveSoon } from '../core/objects-save.js';
+import { savePaper, saveSoon } from '../core/objects-save.js';
 import { refreshHud } from '../bim/region-regenerate.js';
 import { bimFldClean } from '../site/field-panel.js';
 import { frClean } from '../field/fr-model.js';
@@ -413,6 +413,15 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     undoSuspend=false;
     return true;
   }
+  /* __acad3dV418: two states that differ in the sheets and boards alone: an undo between them changes no view of the model */
+  var bimUndoPaper=false;
+  function bimSamePaper(a,b){
+    try{a=JSON.parse(a);b=JSON.parse(b);}catch(eP){return false;}
+    if(!a||!b||!a.hasOwnProperty('pres')||!b.hasOwnProperty('pres'))return false;
+    delete a.pres;delete b.pres;
+    return JSON.stringify(a)===JSON.stringify(b);
+  }
+  function bimUndoneSave(){if(bimUndoPaper)savePaper();else saveSoon();bimUndoPaper=false;}
   function bimUndoStep(source,destination){
     var state=source.pop();
     if(state&&state.designSelection){
@@ -421,17 +430,18 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       refreshTree();refreshProps();paint();return true;
     }
     destination.push(bimSnapshotState());
+    bimUndoPaper=bimSamePaper(state,destination[destination.length-1]);
     return bimRestoreState(state);
   }
   function doUndo(){
     if(A3D_BCA.open&&bimCraftAppAct('undo'))return;   /* __acad3dV323: in the BIM mode the BIM model's undo */
     if(!UNDO_STACK.length){a3dToast('Nothing to undo');return;}
-    if(bimUndoStep(UNDO_STACK,REDO_STACK)){saveSoon();a3dToast('Undo');}
+    if(bimUndoStep(UNDO_STACK,REDO_STACK)){bimUndoneSave();a3dToast('Undo');}
   }
   function doRedo(){
     if(A3D_BCA.open&&bimCraftAppAct('redo'))return;
     if(!REDO_STACK.length){a3dToast('Nothing to redo');return;}
-    if(bimUndoStep(REDO_STACK,UNDO_STACK)){saveSoon();a3dToast('Redo');}
+    if(bimUndoStep(REDO_STACK,UNDO_STACK)){bimUndoneSave();a3dToast('Redo');}
   }
   var PILL_PAN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 11.5V7a1.4 1.4 0 0 1 2.8 0v3.2M9.8 10V5.4a1.4 1.4 0 0 1 2.8 0V10M12.6 10.2V6.4a1.4 1.4 0 0 1 2.8 0v5c0 3.6-2.1 5.8-5.2 5.8-2.3 0-3.7-1-4.8-3l-1.8-3.2c-.5-.9.6-1.8 1.4-1.1l2 1.8"/></svg>';
   var PILL_ORBIT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.4"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-25 12 12)"/></svg>';

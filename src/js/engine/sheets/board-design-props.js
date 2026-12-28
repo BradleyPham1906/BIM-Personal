@@ -17,6 +17,7 @@ import {
   bimBdeWork
 } from './board-design-edit.js';
 import { bimBdeArrange, bimBdeLaySet } from './board-design-tools.js';
+import { bimTsPropsHtml } from './type-panel.js';
 import { bimLdrDimText } from './layout-draw-run.js';
 import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } from './live-edit.js';
 import { bimVd3d, bimVdSig } from './views-panel.js';
@@ -81,6 +82,7 @@ import { bimVd3d, bimVdSig } from './views-panel.js';
     g+=bimPropRow('Blend','<select data-bdf="bm">'+bimBdeOpt('','ByLayer ('+(lb?lb[1]:'Normal')+')',bms)+bimBobBlends().map(function(x){return bimBdeOpt(x[0],x[1],bms);}).join('')+'</select>');
     if(!bimBdsPres())g+='<div class="a3d-pnote">Transparency and blend modes show in the Presentation appearance (Pres in the status bar) and in Present.</div>';
     h+=bimPropGroup('Graphics',g);
+    if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='text';}))h+=bimTsPropsHtml(n,S,n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="4000">'+bimEsc(n.s)+'</textarea>'));   /* __acad3dV418 */
     if(S.length===1){
       g='';
       if(n.t==='fig'){
@@ -110,12 +112,6 @@ import { bimVd3d, bimVdSig } from './views-panel.js';
         bimPropRow('Direction','<select data-bdf="dk">'+bimBdeOpt('al','Along',n.dk)+bimBdeOpt('h','Across',n.dk)+bimBdeOpt('v','Up',n.dk)+'</select>')+bimBdeNum('Line stands off (mm)','off',n.off,1)+
         bimBdeNum('Text height (mm)','th',n.th,0.5,1,50)+bimPropRow('Words instead','<input type="text" data-bdf="s" maxlength="80" value="'+bimEsc(n.s||'')+'" placeholder="Its length">')+bimBdeCol('Colour','col',n.col,false);
       if(n.t==='line')g+=bimBdeChk('Arrow at its start','a0',n.a0)+bimBdeChk('Arrow at its end','a1',n.a1);
-      if(n.t==='text'){
-        g+=(n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="4000">'+bimEsc(n.s)+'</textarea>'))+bimBdeNum('Size (pt)','fs',n.fs,1,4,400)+bimBdeCol('Colour','col',n.col,false)+
-          bimPropRow('Align','<select data-bdf="al">'+bimBdeOpt('left','Left',n.al)+bimBdeOpt('center','Centre',n.al)+bimBdeOpt('right','Right',n.al)+'</select>')+
-          bimPropRow('Box','<select data-bdf="fit">'+bimBdeOpt('auto-w','Auto width',n.fit)+bimBdeOpt('auto-h','Auto height',n.fit)+bimBdeOpt('fixed','Fixed size',n.fit)+'</select>')+
-          bimBdeChk('Bold','fw',n.fw===700);
-      }
       if(n.t==='image')g+=bimPropRow('Fit','<select data-bdf="fit">'+bimBdeOpt('fill','Fill',n.fit)+bimBdeOpt('fit','Fit',n.fit)+bimBdeOpt('tile','Tile',n.fit)+'</select>')+
         bimPropRow('Image',bimBdeBtn('swapimg','Another image…'));
       if(g)h+=bimPropGroup('Other',g);
@@ -221,7 +217,6 @@ import { bimVd3d, bimVdSig } from './views-panel.js';
       else if(f==='al'||f==='fit'||f==='fill'||f==='stroke'||f==='col'||f==='s'||f==='st'||f==='src'||f==='fr'||f==='ttl'||f==='nk'||f==='un'||f==='num'||f==='dk')o[f]=t.value;
       else if(f==='dt'){if(!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return;o.dt=t.value;}
       else if(f==='a0'||f==='a1'||f==='lk'||f==='cl'||f==='nt')o[f]=t.checked?true:null;
-      else if(f==='fw')o.fw=t.checked?700:400;
       else{v=parseFloat(t.value);if(!isFinite(v))return;o[f]=v;}
       bimBdeSet(null,o);
     },true);   /* __acad3dV175a: while the event goes down, before the panel's own change handlers: one of them (V118)

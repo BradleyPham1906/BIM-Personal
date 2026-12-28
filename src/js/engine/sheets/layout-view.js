@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { bimSyncStatusHint } from '../drawing/plan-mode-sketch.js';
 import { bimFileStem } from '../io/project-file.js';
 import { A3D_CLB, bimClbE, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
+import { refreshProps } from '../site-analysis/panel.js';
 import { bimSheetOnScreen } from './present.js';
 import { bimNextScale, bimOpenTitleBlockDlg } from './viewports.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
@@ -11,10 +12,11 @@ import { bimBrdEditing, bimBrdRec } from './board-figures.js';
 import { bimBrdCatalogue } from './board-edit.js';
 import { bimBobFind } from './board-objects.js';
 import { bimPgBoardPage } from './page-sizes.js';
+import { A3D_TS } from './type-draw.js';
 import { bimBdsHtml } from './board-design.js';
 import { A3D_BMAP } from './board-map.js';
 import {
-  bimBdeCommit, bimBdeDrawDo, bimBdeDrawKinds, bimBdePickable, bimBdeSelect, bimBdeWork
+  A3D_BDE, bimBdeCommit, bimBdeDrawDo, bimBdeDrawKinds, bimBdePickable, bimBdeSelect, bimBdeWork
 } from './board-design-edit.js';
 import { bimBdePageDlg } from './board-design-tools.js';
 import { BIM_LDR_TOOLS, bimLdrFit, bimLdrIn, bimLdrScale, bimLdrZoom } from './layout-draw.js';
@@ -36,7 +38,7 @@ function bimLdrPage(){return bimPgBoardPage(bimBrdRec());}
 
 /* ---- the page and its row of tools ---- */
 var BIM_LDR_ICONS={select:'M5 3l13 8-6 1.5L9 19z',line:'M4 20L20 4M3 19h3v3H3zM18 3h3v3h-3z',pline:'M3 19l5-12 6 9 7-12',rect:'M4 6h16v12H4z',circle:'M12 4a8 8 0 1 0 .01 0M12 11.5v1',
-  arrow:'M5 19L18 6M18 13V6h-7',text:'M5 6V4h14v2M12 4v16M9 20h6',dim:'M4 5v14M20 5v14M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3',map:'M3 5h18v14H3zM7 15l3-5 3 4 2-2 2 3z'};
+  arrow:'M5 19L18 6M18 13V6h-7',text:'M5 6V4h14v2M12 4v16M9 20h6',tframe:'M4 4h16v16H4zM8 9V8h8v1M12 8v8M10.5 16h3',dim:'M4 5v14M20 5v14M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3',map:'M3 5h18v14H3zM7 15l3-5 3 4 2-2 2 3z'};
 function bimLdrIcon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BIM_LDR_ICONS[k]+'"/></svg>';}
 function bimLdrBar(B){
   var h='<div class="a3d-clb-bar a3d-ldr-bar"><input type="text" class="a3d-clb-name" data-brdname="1" maxlength="80" value="'+bimClbE(B.name||'')+'" aria-label="The sheet\'s name" title="The sheet\'s name">'+
@@ -57,7 +59,7 @@ function bimLdrHtml(B){
 function bimLdrAfter(b){
   var S,d,o;
   if(!bimLdrOn()){
-    if(A3D_LDR.id){A3D_LDR.id=null;bimLdrReset();A3D_BMAP.f=1;}
+    if(A3D_LDR.id){A3D_LDR.id=null;bimLdrReset();A3D_BMAP.f=1;A3D_TS.page='';A3D_TS.at=null;refreshProps();}
     bimLdrFoot();return;
   }
   if(A3D_LDR.id!==A3D_CLB.cid){bimLdrReset();A3D_LDR.id=A3D_CLB.cid;A3D_LDR.fit=true;A3D_BMAP.f=1;}
@@ -68,6 +70,8 @@ function bimLdrAfter(b){
   d.appendChild(o);
   d.setAttribute('aria-label','The sheet: pick a tool to draw, or click something to change it');
   bimLdrPlace();bimLdrFoot();bimLdrOverlay();
+  o=[A3D_LDR.id,bimLdrPage().label,bimBrdRec().num,bimBrdRec().name].join('|');   /* __acad3dV418: the panel says which page this is */
+  if(o!==A3D_TS.page){A3D_TS.page=o;if(!A3D_BDE.sel.length)refreshProps();}
 }
 function bimLdrReset(){
   var P=A3D_LDR;

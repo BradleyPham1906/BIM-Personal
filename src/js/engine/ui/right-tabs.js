@@ -5,10 +5,10 @@
 var BIM_RP_FIRST=['Use','Building','Asset','Dimensions','Setbacks','Constraints','Materials and Finishes','Finishes','Clearance','Graphics'];
 var BIM_RP_LAST=['Graphics \u2014 Technical','Graphics \u2014 Presentation','Identity Data','LOD','SketchUp','Dependencies','History'];
 
-/* s: {sel, shut, asked, building, results}: what is selected; what the panel was shut for; the tab pressed last; whether there is a
+/* s: {sel, shut, asked, building, results, sheet}: sheet (V418), a sheet or a board is drawn on, and its text styles are a tab; what is selected; what the panel was shut for; the tab pressed last; whether there is a
    building, and an analysis. A tab asked for stays while other things are selected. {open, tabs:[{id, name, on}]} */
 function bimRpTabs(s){
-  var T=[['props','Properties',true],['areas','Areas',!!s.building],['results','Results',!!s.results],['assistant','Assistant',true]],tabs,on='',open;
+  var T=[['props','Properties',true],['styles','Styles',!!s.sheet],['areas','Areas',!!s.building&&(!s.sheet||s.asked==='areas')],['results','Results',!!s.results&&!s.sheet],['assistant','Assistant',true]],tabs,on='',open;
   tabs=T.filter(function(t){return t[2];});
   tabs.forEach(function(t){if(t[0]===s.asked)on=t[0];});
   if(!on)on='props';

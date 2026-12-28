@@ -17,11 +17,13 @@ import { bimLyNextNumber, bimLyNumberValid } from './layouts.js';
 import { bimLoLayoutSvg, bimLoPrint } from './layout-open.js';
 import { bimBoardKey, bimBoardKeyLabel, bimBoardLabel, bimBrdKeep, bimClbWhich } from './board-figures.js';
 import { bimBrdDupBoard, bimBrdEdit, bimBrdNewUi } from './board-edit.js';
+import { bimTsStylesValid } from './type-set.js';
 import { bimPgBoardPage } from './page-sizes.js';
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { bimLvPrintNote } from './live-text.js';
 import { bimLiveStaleItems } from './live-sources.js';
 import { bimRptValid } from './report-build.js';
+import { bimLprSmall } from './layout-print.js';
 import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV162: the boards are pages of the set =================
@@ -43,6 +45,7 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
         else if(b&&typeof b==='object'&&b.kind==='custom'&&typeof b.id==='string'&&/^board-c\d{1,6}$/.test(b.id)&&!seen[b.id]){seen[b.id]=1;out.boards.push(bimBrdKeep({id:b.id,kind:'custom'},b));}   /* a board of one's own */
       });
       if(Array.isArray(p.order))out.order=p.order.filter(function(x){return typeof x==='string';});
+      if(p.styles){var Ts=bimTsStylesValid(p.styles);if(Ts)out.styles=Ts;}   /* __acad3dV418: the set's text styles */
       if(p.report){var Rp=bimRptValid(p.report);if(Rp)out.report=Rp;}   /* __acad3dV178: the report, kept */
     }
     return out;
@@ -267,14 +270,30 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
   }
   /* a board's thumbnail: the board as it prints, written into its frame when the model has moved
      and the board's markup with it */
+  /* a page's picture changed: the new one put in once its pictures are ready to be shown */
+  function bimPresThumbSwap(doc,html){
+    var t=doc.createElement('div'),L=[];
+    t.innerHTML=html;doc.__prpHtml=html;
+    [].forEach.call(t.querySelectorAll('img,image'),function(e){
+      var u=e.getAttribute('src')||e.getAttribute('href'),i=new Image();
+      if(!u||!i.decode)return;
+      i.src=u;L.push(i.decode().catch(function(){}));   /* one that cannot be shown leaves its place empty, as it would have */
+    });
+    Promise.all(L).then(function(){
+      if(doc.__prpHtml!==html||!doc.body)return;   /* a newer one is on its way */
+      doc.body.textContent='';
+      while(t.firstChild)doc.body.appendChild(t.firstChild);
+    });
+  }
   function bimPresBoardThumb(b,doc,key){
     try{
       var T=A3D_PRP.bthumbs[b.id],r;
       if(!T||T.key!==key){
-        r=b.drawing?bimLoLayoutSvg(b,'technical'):null;   /* __acad3dV390: a sheet is its whole page, whatever its shape */
+        r=b.drawing?bimLprSmall(function(){return bimLoLayoutSvg(b,'technical');}):null;   /* __acad3dV390: a sheet is its whole page, whatever its shape */
         T=A3D_PRP.bthumbs[b.id]={key:key,html:r&&r.svg?'<style>body{background:#c9ccd1}body>svg{display:block;width:1280px;height:905px}</style>'+r.svg:bimBoardPrintHtml(bimBoardKey(b))};
       }
-      if(doc.__prpHtml!==T.html){
+      if(doc.__prpHtml&&doc.__prpHtml!==T.html&&doc.body)bimPresThumbSwap(doc,T.html);   /* __acad3dV418: never blank between two */
+      else if(doc.__prpHtml!==T.html){
         doc.open();
         doc.write('<!doctype html><html><head><meta charset="utf-8"><style>'+bimClbCss()+
           'html,body{margin:0;overflow:hidden;background:#fff}.a3d-clb.prt .a3d-clb-page{padding:28px 32px}.a3d-clb.prt .a3d-clb-arr{zoom:.86364}</style></head><body>'+T.html+'</body></html>');

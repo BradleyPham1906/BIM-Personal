@@ -2,6 +2,7 @@ import { A3D } from '../core/state.js';
 import { bimLayerById, bimLayerZero } from '../layers/layer-rules.js';
 import { bimLayerTree } from '../layers/layers-panel.js';
 import { BIM_BRD_P0 } from './board-figures.js';
+import { bimTsKeep } from './type-set.js';
 import { bimBalLayout } from './board-arrange.js';
 import { bimLvBindValid, bimLvOvValid } from './live-text.js';
 import { bimLdrPtsValid } from './layout-draw.js';
@@ -104,10 +105,7 @@ import { bimLdrPtsValid } from './layout-draw.js';
     if((n.t==='pline'||n.t==='dim')&&!bimBobDrawn(n,r))return null;   /* __acad3dV390 */
     if(n.t==='text'){
       r.s=typeof n.s==='string'?n.s.slice(0,4000):'Text';
-      r.fs=bimBobNum(n.fs,4,400,14);
-      r.fw=n.fw===700?700:400;
-      r.al=(n.al==='center'||n.al==='right')?n.al:'left';
-      r.col=bimBobCol(n.col,'#0b0b0b');if(r.col==='none')r.col='#0b0b0b';
+      bimTsKeep(n,r);   /* __acad3dV418: its size, weight, align and colour, and the settings of a set text */
       r.fit=(n.fit==='auto-w'||n.fit==='fixed')?n.fit:'auto-h';
       /* __acad3dV175a: a live text's binding, its overrides and the source's words when each was made; never its value (D8) */
       if(n.bind){

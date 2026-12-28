@@ -1,10 +1,12 @@
+import { bimTsIs } from './type-set.js';
+
 /* layout-draw.js -- drawing on a sheet, the pure part: what a tool makes of its points, what a typed number means, what a point catches, and
    how a dimension reads (docs/work-orders/v390/SPEC.md). Millimetres on the paper, x to the right and y down, as a page's objects are kept.
    A viewport shows the model at 1 to den: across the paper, one millimetre is den/1000 metres of the view. */
 
 /* the tools: [key, name, the letters typed for it (AutoCAD's), how many points it takes; 0: as many as one likes] */
 var BIM_LDR_TOOLS=[['select','Select',[],0],['line','Line',['L','LINE'],0],['pline','Polyline',['PL','PLINE'],0],['rect','Rectangle',['REC','RECTANG','RECTANGLE'],2],
-  ['circle','Circle',['C','CIRCLE'],2],['arrow','Arrow',['LE','LEADER','ARROW'],2],['text','Text',['T','MT','TEXT','MTEXT'],1],
+  ['circle','Circle',['C','CIRCLE'],2],['arrow','Arrow',['LE','LEADER','ARROW'],2],['text','Text',['T','TEXT'],1],['tframe','Text frame',['TF','MT','MTEXT','FRAME'],2],
   ['dim','Dimension',['D','DI','DIM','DLI','DAL','DIMLINEAR','DIMALIGNED'],3],['map','Viewport',['MV','MVIEW','VPORTS'],2]];
 function bimLdrToolOf(k){var i;for(i=0;i<BIM_LDR_TOOLS.length;i++)if(BIM_LDR_TOOLS[i][0]===k)return BIM_LDR_TOOLS[i];return null;}
 function bimLdrAlias(s){var i,u=String(s||'').toUpperCase();for(i=0;i<BIM_LDR_TOOLS.length;i++)if(BIM_LDR_TOOLS[i][2].indexOf(u)>=0)return BIM_LDR_TOOLS[i][0];return null;}
@@ -32,14 +34,14 @@ function bimLdrTyped(kind,s,from,to,imp){
   if(P.length===2){
     a=bimLdrLen(P[0],imp);b=bimLdrLen(P[1],imp);
     if(a===null||b===null)return null;
-    if(kind==='rect'||kind==='map')return [bimLdrR(from[0]+(to&&to[0]<from[0]?-1:1)*Math.abs(a)),bimLdrR(from[1]+(to&&to[1]<from[1]?-1:1)*Math.abs(b))];
+    if(kind==='rect'||kind==='map'||kind==='tframe')return [bimLdrR(from[0]+(to&&to[0]<from[0]?-1:1)*Math.abs(a)),bimLdrR(from[1]+(to&&to[1]<from[1]?-1:1)*Math.abs(b))];
     return [bimLdrR(from[0]+a),bimLdrR(from[1]-b)];
   }
   a=bimLdrLen(t,imp);
   if(a===null)return null;
   dx=to?to[0]-from[0]:1;dy=to?to[1]-from[1]:0;L=Math.sqrt(dx*dx+dy*dy);
   if(L<1e-9){dx=1;dy=0;L=1;}
-  if(kind==='rect'||kind==='map')return [bimLdrR(from[0]+(dx<0?-1:1)*Math.abs(a)),bimLdrR(from[1]+(dy<0?-1:1)*Math.abs(a))];
+  if(kind==='rect'||kind==='map'||kind==='tframe')return [bimLdrR(from[0]+(dx<0?-1:1)*Math.abs(a)),bimLdrR(from[1]+(dy<0?-1:1)*Math.abs(a))];
   return [bimLdrR(from[0]+dx/L*a),bimLdrR(from[1]+dy/L*a)];
 }
 /* straight across or straight down from a point, whichever is nearer */
@@ -226,7 +228,7 @@ function bimLdrZoom(z,f,fit){return Math.max(Math.min(0.25,fit),Math.min(12,z*f)
 /* ---- grips: the points of an object that can be dragged, and the object with one of them moved. A corner keeps the one across from it ---- */
 function bimLdrGrips(n){
   var D;
-  if(n.t==='fig'||n.t==='text')return [];
+  if(n.t==='fig'||(n.t==='text'&&(n.fit==='auto-w'||!(n.fit==='fixed'||bimTsIs(n)))))return [];   /* __acad3dV418: a text frame has corners */
   if(n.t==='line')return [[n.x,n.y],[n.x+n.w,n.y+n.h]];
   if(n.t==='pline')return bimLdrPlinePts(n);
   if(n.t==='dim'){D=bimLdrDimLine(n);return [D.a,D.b,[(D.c[0]+D.d[0])/2,(D.c[1]+D.d[1])/2]];}
@@ -269,6 +271,7 @@ function bimLdrSay(tool,n,imp){
   if(tool==='line'||tool==='pline')return n<1?(tool==='line'?'Line':'Polyline')+': click the first point':
     (tool==='line'?'Line':'Polyline')+': next point, or type '+(imp?'2 or 2<30':'50 or 50<30')+(n>1?'. Enter ends it':'')+(n>2?', C closes it':'')+(n>1?', U takes a point back':'');
   if(tool==='rect')return n<1?'Rectangle: click a corner':'Rectangle: click the opposite corner, or type '+(imp?'3,2':'60,40');
+  if(tool==='tframe')return n<1?'Text frame: click a corner':'Text frame: click the opposite corner, or type '+(imp?'3,2':'60,40');
   if(tool==='circle')return n<1?'Circle: click its centre':'Circle: click a point on it, or type its radius';
   if(tool==='arrow')return n<1?'Arrow: click what it points at':'Arrow: click where it starts from';
   if(tool==='text')return 'Text: click where it goes';
@@ -279,6 +282,6 @@ function bimLdrSay(tool,n,imp){
 export {
   BIM_LDR_TOOLS, bimLdrAlias, bimLdrBoxPick, bimLdrCatch, bimLdrDimSvg, bimLdrDimSync, bimLdrDimVal,
   bimLdrFit, bimLdrFlat, bimLdrFrameOf, bimLdrGripTo, bimLdrGrips, bimLdrIn, bimLdrMake, bimLdrOrtho,
-  bimLdrPan, bimLdrPlinePts, bimLdrPlineSvg, bimLdrPoints, bimLdrPtsValid, bimLdrSay, bimLdrScale,
+  bimLdrPan, bimLdrPlinePts, bimLdrPlineSvg, bimLdrPoints, bimLdrPtsValid, bimLdrR, bimLdrSay, bimLdrScale,
   bimLdrToPaper, bimLdrToolOf, bimLdrTyped, bimLdrZoom
 };

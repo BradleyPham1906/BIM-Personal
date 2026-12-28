@@ -8,6 +8,9 @@ import {
 import { paint } from '../map/terrain-3d.js';
 import { bimRtIsOpen, bimRtWhole } from '../bim/room-table-run.js';
 import { A3D_AR, bimArTab } from '../bim/area-panel-run.js';
+import { A3D_TS } from '../sheets/type-draw.js';
+import { bimTsCan, bimTsTabOn } from '../sheets/type-panel.js';
+import { A3D_LDR, bimLdrOn } from '../sheets/layout-view.js';
 import { bimSplitFit } from './view-split.js';
 import { A3D_AS } from '../ai/assist-run.js';
 import { bimAsOpen, bimAsShut } from '../ai/assist-ui.js';
@@ -28,18 +31,19 @@ function bimRpSec(){return document.getElementById('a3d-propssec');}
 function bimRpPane(){return bimCsOne()?bimRpSec():document.getElementById('a3d-dockprops');}
 /* the tab that is on now, by what is open: each has its own switch, so a command that opens one needs to know nothing of this file */
 function bimRpAsked(){
-  return A3D_AS.open&&bimCsOne()?'assistant':A3D_AR.on?'areas':A3D_AW.on&&bimAwOwns()&&!A3D_AW.props?'results':'';
+  return A3D_AS.open&&bimCsOne()?'assistant':A3D_AR.on?'areas':bimTsTabOn()?'styles':bimLdrOn()?'':A3D_AW.on&&bimAwOwns()&&!A3D_AW.props?'results':'';
 }
 /* what the panel was shut for: another selection, another analysis or another view opens it again */
 function bimRpKey(sel){
   var k=A3D_AW.on&&A3D_AW.pick;
+  if(bimLdrOn())return 'sheet|'+A3D_LDR.id;   /* __acad3dV418: beside a sheet it is open, or shut, for the whole sheet */
   return [sel,A3D_AW.on?1:0,k?k.k+':'+k.id:'',A3D_AW.on?bimAwFocusNow()||'':'',A3D_CS.app?1:0].join('|');
 }
 function bimRpNow(){
-  var P=A3D_CS,sel=bimRtWhole()?'':bimCsSel(),off=!!P.off&&P.off===bimRpKey(bimCsSel()),asked=bimRpAsked();
-  if(off&&asked==='results')asked='';   /* shut, Analyze's answer waits behind its button */
+  var P=A3D_CS,sel=bimLdrOn()?'sheet':bimRtWhole()?'':bimCsSel(),off=!!P.off&&P.off===bimRpKey(bimCsSel()),asked=bimRpAsked();
+  if(off&&(asked==='results'||asked==='styles'))asked='';   /* shut, Analyze's answer waits behind its button */
   if(!asked&&!off&&(P.asked||bimCsGet().props||A3D_AW.on||P.app))asked='props';
-  return bimRpTabs({sel:sel,shut:off?sel:'',asked:asked,
+  return bimRpTabs({sheet:bimTsCan(),sel:sel,shut:off?sel:'',asked:asked,
     building:A3D_AR.on||bimRtIsOpen()||A3D.objs.some(function(o){return !o.context&&(o.t==='solid'||o.t==='room'||!!o.bim);}),
     results:!P.app&&(A3D_AW.on||!!bimDgState().last)});
 }
@@ -48,12 +52,12 @@ function bimRpOn(T){return T.tabs.filter(function(t){return t.on;})[0].id;}
 function bimRpDraw(T){
   var s=bimRpSec(),clean=bimCsClean(),one=A3D_CS.ready&&bimCsOne(),on,e,pane;
   if(!s||!A3D_CS.ready)return;
-  T=T||bimRpNow();on=clean?bimRpOn(T):A3D_AR.on?'areas':'props';
+  T=T||bimRpNow();on=clean?bimRpOn(T):A3D_AR.on?'areas':bimTsTabOn()?'styles':'props';
   if(one&&document.body.classList.contains('a3d-cs-props'))A3D_RP.last=on;
   document.body.classList.toggle('a3d-rp-one',one);
   [].forEach.call(s.querySelectorAll('[data-rptab]'),function(b){
     var k=b.getAttribute('data-rptab');
-    b.hidden=clean?!T.tabs.some(function(t){return t.id===k;}):k!=='props'&&k!=='areas';
+    b.hidden=clean?!T.tabs.some(function(t){return t.id===k;}):k!=='props'&&k!=='areas'&&!(k==='styles'&&bimTsCan());
     b.setAttribute('aria-selected',String(k===on));b.tabIndex=k===on?0:-1;
   });
   e=document.getElementById('a3d-assist');
@@ -93,6 +97,7 @@ function bimRpGo(t){
   var r=document.getElementById('a3d-right'),one=bimCsOne(),clean=bimCsClean();
   if(t==='assistant'){if(!one&&r)r.classList.remove('open');return bimAsOpen();}
   if(one&&A3D_AS.open)bimAsShut();
+  A3D_TS.tab=t==='styles';
   bimArTab(t==='areas');
   if(t==='results'){if(!A3D_AW.on)bimAwEnter();A3D_AW.props=false;A3D_AW.over=bimAwSelKey();}
   else if(clean&&t==='props'&&A3D_AW.on){A3D_AW.over=null;A3D_AW.props=true;}

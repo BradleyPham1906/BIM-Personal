@@ -18181,3 +18181,13 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - Shadows in 3D are flat shapes on the ground projected through the camera. A corner behind the eye is cut at the near plane first (`bimShadowNear`), and the solids' own outlines are cut out, as the shadows are drawn over them. Elevations have a pitch of 0.02, so `bimShadowView` asks for more than 0.1.
 - `bimAskYes` and `bimAskText` answer later, by a function: nothing may wait on their return as it did on `confirm()`. A browser check answers them with `tests/e2e/helpers/asks.py`.
 - A style put into BimCraft's page from its frame's `onload` did not stay. What is ours there goes in `tools/bimcraft/brand.css`, its copy in `runtime/`, `FILES.json` and `MANIFEST.json`.
+
+## Phase 418 (V418) - Present as a page-layout tool, part 1: workspace and type (2026-12-28)
+
+- `docs/work-orders/v418/`, with the design of all four parts. Text frames, columns, fonts and spacing, paragraph and character styles, a Styles tab, the right panel open beside a sheet.
+- `type-set.js` breaks and places the lines of a text (`bimTsLay`), with the measuring handed in; the screen, print and the exports draw the same lines (`bimTsSvg`). Print had set a wrapped text as one long line.
+- A text with a style keeps only what is its own: `fs`, `fw`, `al` and `col` can be missing. Read them through `bimTsOf(n, paragraph, bimTsStyles())`, never from the object.
+- `pp` and `rr` hold places in the words: words changed go through `bimTsEdit`, or the styles slide.
+- `.a3d-clb svg text` in `boards.css` beats an attribute, so a line's look is written in its `style`.
+- Sheets were slow, on main too: a view on a sheet and a page's picture in the list were kept by `A3D_REV`, which moves on every save, so a word written on a sheet drew every view again (16 pictures, 0.9 s of a stopped page, 48 boxes in the model). A change to the paper alone is saved with `savePaper()`, and views are kept by `bimModelRev()`. Anything that changes the model must go on calling `saveSoon()`, or its views stay old.
+- The flicker: a page's picture was rewritten in an emptied frame, and the sheet's views were put in anew at each redraw. `bimPresThumbSwap` puts the new one in once it can be shown; `bimClbDraw` keeps a picture that is the same. `tests/e2e/bim_phase418_sheet_speed_check.mjs` counts both.

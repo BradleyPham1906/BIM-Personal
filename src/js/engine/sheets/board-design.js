@@ -9,6 +9,7 @@ import { bimPresIndex, bimPresSeq } from './boards.js';
 import {
   BIM_BRD_G, BIM_BRD_P0, bimBoardLabel, bimBrdBands, bimBrdFigHtml, bimBrdOverlaps, bimBrdPx, bimFigSrc
 } from './board-figures.js';
+import { bimTsIs } from './type-set.js';
 import {
   bimBobBlend, bimBobBm, bimBobBox, bimBobFigBox, bimBobFigMover, bimBobLayApply, bimBobPaint, bimBobPxMm,
   bimBobRuns, bimBobTr
@@ -17,6 +18,7 @@ import { bimPgBoardPage } from './page-sizes.js';
 import { A3D_BIMG, bimBimgMissing, bimBimgUrl } from './board-images.js';
 import { bimLiveMarks, bimLiveShow } from './live-sources.js';
 import { bimLbdHtml } from './live-board-draw.js';
+import { bimTsHtml } from './type-draw.js';
 import { bimBmapHtml } from './board-map.js';
 import { bimLdrDimSvg, bimLdrPlineSvg } from './layout-draw.js';
 import { bimLdrDimText } from './layout-draw-run.js';
@@ -112,12 +114,19 @@ import { bimLdrDimText } from './layout-draw-run.js';
       return '<svg'+bimBdsAttr(n,'a3d-clb-dshp',ctx)+' xmlns="http://www.w3.org/2000/svg" style="'+bimBdsPos(b,ox,oy)+bimBdsComp(n,ctx)+'" viewBox="0 0 '+Math.max(S[1],0.001)+' '+Math.max(S[2],0.001)+'" preserveAspectRatio="none">'+S[0]+'</svg>';
     }
     if(t==='text'){
+      if(bimTsIs(n)){   /* __acad3dV418: a set text; a live one that has nothing to say yet says so as before */
+        Lv=n.bind?bimLiveShow(n,ctx.B||null,!!ctx.edit&&!A3D_PLOT.on):null;
+        if(!Lv||!Lv.hint){
+          S=bimTsHtml(n,Lv?Lv.s:n.s,!!ctx.edit&&!A3D_PLOT.on);
+          return '<div'+bimBdsAttr(n,'a3d-clb-dtxt ts'+(Lv?' lv':''),ctx)+' style="'+bimBdsPos({x:b.x,y:b.y,w:S[1],h:S[2]},ox,oy)+bimBdsComp(n,ctx)+'">'+S[0]+(Lv&&ctx.edit&&!A3D_PLOT.on?bimLiveMarks(Lv):'')+'</div>';
+        }
+      }
       h='left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;';
       if(n.fit!=='auto-w')h+='width:'+bimBdsPx(b.w)+'px;';
       if(n.fit==='fixed')h+='height:'+bimBdsPx(b.h)+'px;overflow:hidden;';
-      h+='font-size:'+bimBrdPx(n.fs*0.352778*bimBobPxMm())+'px;font-weight:'+n.fw+';text-align:'+n.al+';color:'+n.col+';';
+      h+='font-size:'+bimBrdPx((n.fs||14)*0.352778*bimBobPxMm())+'px;font-weight:'+(n.fw||400)+';text-align:'+(n.al||'left')+';color:'+(n.col||'#0b0b0b')+';';
       Lv=n.bind?bimLiveShow(n,ctx.B||null,!!ctx.edit&&!A3D_PLOT.on):null;   /* __acad3dV175a: a live text's words, from the project now */
-      return '<div'+bimBdsAttr(n,'a3d-clb-dtxt'+(n.fit==='auto-w'?' aw':'')+(Lv?' lv':''),ctx)+' style="'+h+(Lv&&Lv.hint?'font-size:'+bimBrdPx(Math.min(n.fs,9)*0.352778*bimBobPxMm())+'px;font-weight:400;font-style:italic;':'')+bimBdsComp(n,ctx)+'">'+bimClbE(Lv?Lv.s:n.s)+(Lv&&ctx.edit&&!A3D_PLOT.on?bimLiveMarks(Lv):'')+'</div>';
+      return '<div'+bimBdsAttr(n,'a3d-clb-dtxt'+(n.fit==='auto-w'?' aw':'')+(Lv?' lv':''),ctx)+' style="'+h+(Lv&&Lv.hint?'font-size:'+bimBrdPx(Math.min(n.fs||14,9)*0.352778*bimBobPxMm())+'px;font-weight:400;font-style:italic;':'')+bimBdsComp(n,ctx)+'">'+bimClbE(Lv?Lv.s:n.s)+(Lv&&ctx.edit&&!A3D_PLOT.on?bimLiveMarks(Lv):'')+'</div>';
     }
     if(t==='image'){
       u=n.src?bimBimgUrl(n.src):null;

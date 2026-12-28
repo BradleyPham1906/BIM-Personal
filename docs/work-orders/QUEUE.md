@@ -28,6 +28,17 @@ Research: `docs/research/research-interface-order.md`; the owner answered D1 to 
 | v408 | All tools: seven tabs in place of sixteen | none | complete | |
 | v409 | The proof: measured again, five first-click tasks | none | C-03, once five people have tried it (`../research/experiments/v409-first-click/`) | the owner's test |
 
+## Decided, in order: Present as a page-layout tool, V418 to V421 (2026-12-28)
+
+The owner's yes, 2026-12-28; the design of all four is in `v418/SPEC.md`. Claude builds them.
+
+| Phase | What | State |
+|---|---|---|
+| v418 | One screen, text frames, fonts, columns, paragraph and character styles | complete |
+| v419 | Parent pages, page numbers, margins, guides, bleed, linked frames, text around pictures | next |
+| v420 | Markup on the pages, its comment list, measurements at each view's scale | |
+| v421 | PDF: placed as pages, search, OCR, compare, the set exported as one; then the Markup tab goes | |
+
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 
 The first nine task lists contain 53 implementation orders plus 19 integration and record tasks. V230 and V232 add 20 implementation orders and four integration and record tasks.

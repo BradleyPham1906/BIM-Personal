@@ -46,7 +46,7 @@ import {
   bimPgBoardPage, bimPgEnsureSheetSize, bimPgGalleryHtml, bimPgGalleryWire, bimPgSheetKey
 } from './page-sizes.js';
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
-import { bimLprMissing, bimLprPicture } from './layout-print.js';
+import { A3D_LPR, bimLprMissing, bimLprPicture } from './layout-print.js';
 import { bimVd3d } from './views-panel.js';
 import { refreshBrowser } from './presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
@@ -738,8 +738,8 @@ import { closeDlg } from '../ui/touch-input.js';
   // Raster fallback embed for viewport kinds the vector path does not cover (elevation/view/
   // schedule) or a 'plan' viewport whose vector build threw -- keeps current appearance exactly,
   // just re-hosted as an <image> inside the vector sheet page instead of the whole sheet being one.
-  function bimRasterImageEmbed(src,vp,xMM,yMM,wMM,hMM){
-    var pxPerMM=SHEET_EXPORT_PXMM;
+  function bimRasterImageEmbed(src,vp,xMM,yMM,wMM,hMM,px){
+    var pxPerMM=px||SHEET_EXPORT_PXMM;
     var destW=Math.max(1,wMM*pxPerMM),destH=Math.max(1,hMM*pxPerMM);
     try{
       var img=bimRenderSourceToCanvas(src,destW,destH,pxPerMM,vp.scaleMode,vp.scaleDenom,vp.pan);
@@ -811,7 +811,7 @@ import { closeDlg } from '../ui/touch-input.js';
         var src=bimResolveViewportSource(vp);
         if(src.error){
           errMsg=src.error;
-        }else if(vp.kind==='plan'){
+        }else if(vp.kind==='plan'&&!(sheet.own&&A3D_LPR.small)){
           try{
             inner=bimBuildPlanViewportSVG(vp,src,xMM,yMM,wMM,hMM,mode).svg;
             if(sheet.own&&bimLprMissing(src,inner))inner=bimLprPicture(src,vp);   /* __acad3dV390: a mass or a stair has no line drawing yet: the picture the sheet shows */

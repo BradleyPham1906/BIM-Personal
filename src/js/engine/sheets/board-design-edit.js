@@ -6,7 +6,7 @@ import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { A3D_UNITS } from '../properties/palette.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
-import { saveSoon } from '../core/objects-save.js';
+import { savePaper } from '../core/objects-save.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
 import { bimLoDrawKinds } from './layout-open.js';
 import {
@@ -22,6 +22,7 @@ import { bimBalGaps, bimBalSnap } from './board-arrange.js';
 import { bimPgFit, bimPgLabel, bimPgValid } from './page-sizes.js';
 import { bimBimgAdd } from './board-images.js';
 import { bimLbdChartMenu, bimLbdKpiMenu, bimLbdSchedMenu } from './live-board-draw.js';
+import { bimTsSync } from './type-draw.js';
 import { bimBdsFigBoxer, bimBdsPos, bimBdsPres, bimBdsPx } from './board-design.js';
 import { bimBmapFit, bimBmapSources } from './board-map.js';
 import { bimBdePage } from './board-design-tools.js';
@@ -57,6 +58,7 @@ import { bimVdSync } from './views-panel-run.js';
   function bimBdeCommit(W,msg,sel){
     var F,T,Ly;
     bimBobLayApply(W,bimBdeFigBox(W),bimBdeMoveFig(W),false);   /* __acad3dV174b: the stacks laid out again */
+    bimTsSync(W.objs);   /* __acad3dV418 */
     bimLdrDimSync(W.objs);   /* __acad3dV390: a dimension stays on what it measures */
     F=bimBrdFigsValid(W.figs);
     if(!F){console.warn('[BIM] A board\'s new figures were not a list; nothing changed');return false;}
@@ -77,7 +79,7 @@ import { bimVdSync } from './views-panel-run.js';
     if(W.pageOff&&!W.B.page)W.B.pageOff=true;
     if(W.B.kind!=='custom'){if(W.off&&W.off.length)W.B.off=W.off;else delete W.B.off;}
     if(sel)A3D_BDE.sel=sel.slice();
-    saveSoon();
+    savePaper();
     bimBrdRedraw();
     refreshLayers();refreshProps();
     if(msg)a3dToast(msg);

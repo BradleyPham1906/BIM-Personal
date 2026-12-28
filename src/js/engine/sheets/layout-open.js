@@ -19,6 +19,7 @@ import { bimBoardById, bimPresData, bimPresOpenBoard, bimPresSeq } from './board
 import { bimBrdKeep } from './board-figures.js';
 import { bimBobKind } from './board-objects.js';
 import { bimPgBoardPage, bimPgDims, bimPgFamilies, bimPgSize } from './page-sizes.js';
+import { bimTsPrint } from './type-draw.js';
 import { bimBmapFit } from './board-map.js';
 import { bimLdrDimSvg, bimLdrPlineSvg } from './layout-draw.js';
 import { bimLprBorder, bimLprShown, bimLprTitle } from './layout-print.js';
@@ -161,12 +162,7 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
       else if(n.t==='line')s+='<line x1="'+bimLmN(n.x)+'" y1="'+bimLmN(n.y)+'" x2="'+bimLmN(n.x+n.w)+'" y2="'+bimLmN(n.y+n.h)+'"'+st+'/>'+bimLoHeads(n);
       else if(n.t==='pline')s+=bimLdrPlineSvg(n,0,0,false);   /* __acad3dV390 */
       else if(n.t==='dim')s+=bimLdrDimSvg(n,bimEscXml(bimLdrDimText(n)),0,0,false);
-      else if(n.t==='text'){
-        var fs=(n.fs||14)*0.352778,x=n.al==='center'?n.x+n.w/2:(n.al==='right'?n.x+n.w:n.x),a=n.al==='center'?'middle':(n.al==='right'?'end':'start');
-        String(n.s||'').split('\n').forEach(function(line,i){
-          s+='<text x="'+bimLmN(x)+'" y="'+bimLmN(n.y+fs*(1.1+i*1.25))+'" font-size="'+bimLmN(fs)+'" font-weight="'+(n.fw===700?700:400)+'" text-anchor="'+a+'" fill="'+(n.col||'#0b0b0b')+'">'+bimEscXml(line)+'</text>';
-        });
-      }
+      else if(n.t==='text')s+=bimTsPrint(n,B);   /* __acad3dV418: the lines the screen has; a wrapped text was one long line */
     });
     return s;
   }
