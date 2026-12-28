@@ -6,6 +6,6 @@
 
 ## Checked, 2026-12-28
 
-- 1,828 unit tests pass, with V413 merged in, and `npm run check`. The browser check passes on a computer and a phone, in the dark and the light look.
+- 1,829 unit tests pass, with V413 merged in, and `npm run check`. The browser check passes on a computer and a phone, in the dark and the light look.
 - The V391, V392 and V407 checks open the group they type in now (`tests/e2e/helpers/props.mjs`). V391 and V392 pass whole; of V407, the values part was run.
 - No full regression.

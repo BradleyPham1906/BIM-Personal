@@ -12,6 +12,10 @@ test('the version the app says is the newest phase of the engineering log', () =
   assert.deepEqual([E.BIM_APP_VERSION.v, E.BIM_APP_VERSION.date], ['V' + top[0], top[1]]);
 });
 
+test('the guide\'s command list is this version\'s: python3 tools/dump_catalog.py, then tools/build_docs.py', () => {
+  assert.equal(JSON.parse(read('docs/data/catalog.json')).version.v, E.BIM_APP_VERSION.v);
+});
+
 test('a shaped roof has its rise back, and a lidar plane its own fit', () => {
   const P = [[0, 0], [10, 0], [10, 6], [0, 6]], n = { gabled: 2, hipped: 4, pyramidal: 4, skillion: 1 };
   for (const shape of Object.keys(n)) {
@@ -39,7 +43,7 @@ test('Join is the drawing\'s own for lines, and Building\'s for its walls', () =
   const line = (id) => ({ id, t: 'sketch', closed: false, pts: [[0, 0], [1, 0]] }), box = (id) => ({ id, t: 'box' });
   E.A3D.objs = [line('a'), line('b'), box('m')];
   const sel = (...ids) => { E.A3D.selSet = ids; E.A3D.sel = ids[0] || null; return E.bimJoinOurs(); };
-  assert.equal(sel('a', 'b'), true, 'two lines'); assert.equal(sel('a'), true, 'one line: told what it needs'); assert.equal(sel(), true, 'nothing: told what it needs');
+  assert.equal(sel('a', 'b'), true, 'two lines'); assert.equal(sel('a'), true, 'one line: told what it needs'); assert.equal(sel(), false, 'nothing: Building\'s wall join, as before');
   assert.equal(sel('m'), false, 'a building goes to Building');
 });
 
