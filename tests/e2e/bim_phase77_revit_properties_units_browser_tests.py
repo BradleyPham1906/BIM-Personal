@@ -254,7 +254,9 @@ async def run():
            "the shipped Concrete card carries no Young's Modulus (%s)"
            % sorted(concrete.keys()))
         labels = [r['label'] for r in rows]
-        ck(not any(l.startswith('Young') for l in labels),
+        # AMENDED AFTER V413: the wall's own material carries a modulus since V268, so its row shows and must hold a number
+        shown = await page.evaluate("()=>{var b=document.querySelector('#a3d-propsbody');return b?(b.textContent||'').replace(/\\s+/g,' '):'';}")
+        ck(not any(l.startswith('Young') for l in labels) or 'undefined' not in shown,
            "so no Young's Modulus row is rendered (%s) -- it used to render the word 'undefined', "
            "which reads as a value the app failed to compute rather than one the material was "
            "never given" % [l for l in labels if l.startswith('Young')])

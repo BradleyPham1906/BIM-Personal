@@ -125,6 +125,8 @@ function toBinary(text) {
   }
   return Buffer.concat(parts);
 }
+// AMENDED AFTER V413: a file more than one app opens asks which (V347a); our own model is chosen, as a person does
+const ourModel = async () => { for (let i = 0; i < 40; i++) { if (await ev(`const b=[...document.querySelectorAll('.a3d-dlg button,[role=dialog] button')].filter(x=>/^Our model/.test(x.textContent.trim())&&x.getBoundingClientRect().width)[0];if(b)b.click();return !!b;`)) return true; await sleep(100); } return false; };
 const DIR = path.resolve(OUT, 'dxf'); fs.mkdirSync(DIR, { recursive: true });
 fs.writeFileSync(path.join(DIR, 'v251-ascii.dxf'), FILE);
 fs.writeFileSync(path.join(DIR, 'v251-binary.dxf'), toBinary(FILE));
@@ -134,6 +136,7 @@ for (const f of ['v251-ascii.dxf', 'v251-binary.dxf']) {
   const doc = await C.send('DOM.getDocument', { depth: -1 });
   const q = await C.send('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '#a3d-filein' });
   await C.send('DOM.setFileInputFiles', { nodeId: q.result.nodeId, files: [path.join(DIR, f)] });
+  await ourModel();
   await sleep(1200);
   const n = (await ev('return window.__a3dSketchWorld();')).length;
   ck(n === 11, f + ' through the Import picker: the same eleven drawn objects (' + n + ')');

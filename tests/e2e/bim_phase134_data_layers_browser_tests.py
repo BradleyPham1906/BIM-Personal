@@ -336,6 +336,8 @@ async def run():
             await set_field('[data-propdata="vis:%s"]' % zid, True)
             # not on paper
             pngb = b''
+            # AMENDED AFTER V413: a page with nothing drawn on it is refused by name, so something is drawn
+            await safe("()=>window.__a3dWall([[0,0],[6,0]],0.3,3,'center',false)")
             try:
                 async with page.expect_download() as dl:
                     await safe("()=>window.__a3dRunAct('m:exportpng')")

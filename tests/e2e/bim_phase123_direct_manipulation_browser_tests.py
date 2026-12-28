@@ -607,6 +607,8 @@ async def run():
         await page.wait_for_timeout(200)
         await safe("""()=>{var s=document.querySelector('[data-propf="objtype"]');if(!s)return false;
           s.value='ct-600';s.dispatchEvent(new Event('change',{bubbles:true}));return true;}""")
+        # AMENDED AFTER V413: types are chosen in Building since V331; the panel's list is gone, so the type is given directly
+        await safe("(id)=>window.__a3dAssignType(id,'ct-600')", col)
         await safe("(id)=>{window.__a3dMoveObjects([id],5,0,0);window.__a3dSelectFor([id]);}", col)
         await blur()
         await page.keyboard.press('Control+d')

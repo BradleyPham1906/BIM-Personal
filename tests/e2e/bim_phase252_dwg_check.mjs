@@ -52,7 +52,9 @@ C.ws.addEventListener('message', (m) => { const d = JSON.parse(m.data); if (d.me
 
 import crypto from 'node:crypto';
 import path from 'node:path';
-const FIX = path.resolve('tests/fixtures/dwg/kitchen-equipment.dwg');
+// AMENDED AFTER V413: a file more than one app opens asks which (V347a); our own model is chosen, as a person does
+const ourModel = async () => { for (let i = 0; i < 40; i++) { if (await ev(`const b=[...document.querySelectorAll('.a3d-dlg button,[role=dialog] button')].filter(x=>/^Our model/.test(x.textContent.trim())&&x.getBoundingClientRect().width)[0];if(b)b.click();return !!b;`)) return true; await sleep(100); } return false; };
+const FIX = new URL('../fixtures/dwg/kitchen-equipment.dwg', import.meta.url).pathname;
 const want = '091840a55018d97cb92c5534f8b46b91cd53f2441f1a43ded42daa0c47f904f1';
 ck(crypto.createHash('sha256').update(fs.readFileSync(FIX)).digest('hex') === want, 'the fixture is the pinned file');
 const DL = path.resolve(OUT, 'downloads'); fs.mkdirSync(DL, { recursive: true });
@@ -68,6 +70,7 @@ ck(await ev(`return document.getElementById('a3d-filein').accept.indexOf('.dwg')
 const doc = await C.send('DOM.getDocument', { depth: -1 });
 const q = await C.send('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '#a3d-filein' });
 await C.send('DOM.setFileInputFiles', { nodeId: q.result.nodeId, files: [FIX] });
+await ourModel();
 let toast = '';
 for (let i = 0; i < 40; i++) { await sleep(250); toast = await ev(`const t=document.getElementById('a3d-toast');return t?t.textContent:'';`); if (/DWG .*import/.test(toast)) break; }
 ck(/DWG R2018 import/.test(toast), 'the DWG opens, named by its version (' + toast.slice(0, 160) + ')');
