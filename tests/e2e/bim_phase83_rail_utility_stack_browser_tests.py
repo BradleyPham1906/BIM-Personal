@@ -144,7 +144,8 @@ async def run():
 
         print("\n-- 2. every menu opens fully ON SCREEN")
         # AMENDED FOR V129: Appearance gains 'Tool names on the dock' and 'Icons only' (4 -> 6)
-        for mid, want in (('zoom', 3), ('appear', 6), ('snaps', 0), ('units', 3)):
+        # AMENDED AFTER V413: Appearance gained the three OpenBridge looks and the two screens (6 -> 11), Units feet (3 -> 5)
+        for mid, want in (('zoom', 3), ('appear', 11), ('snaps', 0), ('units', 5)):
             p = await page.evaluate("(m)=>window.__a3dRailOpen(m)", mid)
             ck(p is not None and p['onScreen'] is True,
                "%s: opens inside the window (l%d t%d r%d b%d) -- V70's dock carets once opened at "
