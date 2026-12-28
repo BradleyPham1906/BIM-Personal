@@ -162,7 +162,7 @@ function bimPxAsk(ev){
 
 /* ---- the list, in Presentation ---- */
 function bimPxListHtml(){
-  var L=bimPxParents(),P=bimPresData(),h='<details class="a3d-tbl a3d-pxl"'+(A3D_PX.open?' open':'')+'><summary>Parent pages</summary><div class="a3d-vdnote">What is on one shows on every sheet that has it.</div>';
+  var L=bimPxParents(),P=bimPresData(),h='<details class="a3d-pxl"'+(A3D_PX.open?' open':'')+'><summary>Parent pages</summary><div class="a3d-vdnote">What is on one shows on every sheet that has it.</div>';
   if(A3D_PX.open)L.forEach(function(M){
     var u=bimPxUsed(M.id).length;
     h+='<button type="button" class="a3d-pxrow" data-pxm="'+M.id+'" aria-haspopup="menu" aria-current="'+(A3D_CLB.open&&A3D_CLB.cid===M.id)+'"><b>'+bimEsc(M.pf)+'</b><span>'+bimEsc(M.name)+'</span><small>'+(u?u+(u===1?' sheet':' sheets'):'not used')+(P.mpd===M.id?', new sheets':'')+'</small></button>';

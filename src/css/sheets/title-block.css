@@ -18,8 +18,8 @@ body.light-theme .a3d-tb-fill input{background:var(--n-1);color:var(--n-ink)}
 .a3d-tb-from{display:block;color:inherit;margin:0 8px 8px;min-height:32px}
 @media(pointer:coarse){.a3d-tb-from{min-height:40px}}
 .a3d-tb-sc{color:var(--n-dim);font-size:var(--t-small)}
-.a3d-tbl{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
-.a3d-tbl>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
+.a3d-tbl,.a3d-pxl{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
+.a3d-tbl>summary,.a3d-pxl>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
 .a3d-tbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;padding:2px 8px 8px}
 .a3d-tbtile{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:44px;padding:5px;border:1px solid var(--n-line);border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;font-size:var(--t-note);text-align:left;cursor:grab;touch-action:pan-y}
 .a3d-tbtile:hover{border-color:var(--s1,currentColor)}

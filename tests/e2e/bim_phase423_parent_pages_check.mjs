@@ -29,7 +29,7 @@ part('guides', async (p, ok, shot) => {
   await p.locator('#a3d-propsbody [data-pxf="show"]').uncheck(); await w(200); ok(await p.locator('.a3d-ldr-ov .pxgd').count() === 0, 'hidden');
 });
 part('parents', async (p, ok, shot) => {
-  const s1 = await start(p), s2 = await sheet(p); await p.locator('.a3d-pxl summary').click(); await w(300); await p.locator('.a3d-pxnew').click(); await w(800); let L = await ldr(p); ok(L.id === 'board-m1', 'a parent page opens', L.id); ok(/Parent A/.test(await p.locator('.a3d-ldr-bar').innerText()), 'its name in the bar');
+  const s1 = await start(p), s2 = await sheet(p); await p.locator('.a3d-pxl summary').click(); await w(300); ok(await p.locator('.a3d-tbl[open]').count() === 0, 'opening the list leaves Title blocks shut'); await p.locator('.a3d-pxnew').click(); await w(800); let L = await ldr(p); ok(L.id === 'board-m1', 'a parent page opens', L.id); ok(/Parent A/.test(await p.locator('.a3d-ldr-bar').innerText()), 'its name in the bar');
   await act(p, 'num'); await none(p); await tool(p, 'rect'); await click(p, 20, 20); await click(p, 100, 32); await none(p); const u = await undo(p); await act(p, 'giveall'); ok(await undo(p) === u + 1, 'on every sheet in one step'); await shot('parent');
   await p.locator('.a3d-ldr-bar [data-ldr="pxdone"]').click(); await w(800); L = await ldr(p); ok(L.id === s2, 'Done goes back to the sheet', L.id); ok((await rec(p, s1)).mp === 'board-m1', 'both sheets have it');
   ok(await p.locator('.a3d-ldr-stage [data-bdp]').count() === 2, 'its things show'); ok(/>2</.test((await svg(p, s2)).replace(/\s+/g, '')) && await p.evaluate((i) => window.__a3dParents.number(i), s1) === '1', 'each sheet its own number'); await shot('sheet');

@@ -50,7 +50,7 @@ const parts = {
     await field(p, 'ff', 'Georgia'); n = await last(p); ok(n.ff === 'Georgia' && /Georgia/.test(await svgOf(p)), 'a font');
     await field(p, 'ff', 'x";}'); n = await last(p); ok(n.ff === 'Georgia', 'not one with a quote in it', n.ff);
     /* too much for its frame */
-    await field(p, 'fs', 30); ok((await p.locator('.a3d-ts-over').boundingBox())?.width > 12, 'words that do not fit are marked, large enough to see'); ok(!/a3d-ts-over/.test(await svgOf(p)), 'and the mark is not printed'); await shot('over');
+    await field(p, 'fs', 30); ok((await p.locator('.a3d-ts-over:visible, .a3d-ldr-ov .port.over').first().boundingBox())?.width > 12, 'words that do not fit are marked, large enough to see'); ok(!/a3d-ts-over/.test(await svgOf(p)), 'and the mark is not printed'); await shot('over');
     /* a corner dragged */
     const g0 = await last(p); let q = await at(p, g0.x + g0.w, g0.y + g0.h), r = await at(p, g0.x + g0.w + 40, g0.y + g0.h + 60); await p.mouse.move(...q); await p.mouse.down(); await p.mouse.move(...r, { steps: 4 }); await p.mouse.up(); await w(400);
     n = await last(p); ok(n.w > g0.w + 30 && n.h > g0.h + 50, 'a corner sizes the frame', [n.w, n.h]);

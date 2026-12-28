@@ -1570,8 +1570,8 @@ body.light-theme .a3d-tb-fill input{background:var(--n-1);color:var(--n-ink)}
 .a3d-tb-from{display:block;color:inherit;margin:0 8px 8px;min-height:32px}
 @media(pointer:coarse){.a3d-tb-from{min-height:40px}}
 .a3d-tb-sc{color:var(--n-dim);font-size:var(--t-small)}
-.a3d-tbl{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
-.a3d-tbl>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
+.a3d-tbl,.a3d-pxl{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
+.a3d-tbl>summary,.a3d-pxl>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
 .a3d-tbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;padding:2px 8px 8px}
 .a3d-tbtile{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:44px;padding:5px;border:1px solid var(--n-line);border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;font-size:var(--t-note);text-align:left;cursor:grab;touch-action:pan-y}
 .a3d-tbtile:hover{border-color:var(--s1,currentColor)}
@@ -103507,7 +103507,7 @@ function bimPxAsk(ev){
 
 /* ---- the list, in Presentation ---- */
 function bimPxListHtml(){
-  var L=bimPxParents(),P=bimPresData(),h='<details class="a3d-tbl a3d-pxl"'+(A3D_PX.open?' open':'')+'><summary>Parent pages</summary><div class="a3d-vdnote">What is on one shows on every sheet that has it.</div>';
+  var L=bimPxParents(),P=bimPresData(),h='<details class="a3d-pxl"'+(A3D_PX.open?' open':'')+'><summary>Parent pages</summary><div class="a3d-vdnote">What is on one shows on every sheet that has it.</div>';
   if(A3D_PX.open)L.forEach(function(M){
     var u=bimPxUsed(M.id).length;
     h+='<button type="button" class="a3d-pxrow" data-pxm="'+M.id+'" aria-haspopup="menu" aria-current="'+(A3D_CLB.open&&A3D_CLB.cid===M.id)+'"><b>'+bimEsc(M.pf)+'</b><span>'+bimEsc(M.name)+'</span><small>'+(u?u+(u===1?' sheet':' sheets'):'not used')+(P.mpd===M.id?', new sheets':'')+'</small></button>';
@@ -103992,7 +103992,7 @@ function bimFwPress(q){
   if(q.out)bimFwTakeUp(q.id);else a3dToast('The text starts here');
 }
 function bimFwMarks(n,W,u){
-  var B=bimBoardById(W.B.id),f=B&&bimBobFind(B.objs||[],n.id),R,C,Q,h='',s=5.5*u,i;
+  var B=bimBoardById(W.B.id),f=B&&bimBobFind(B.objs||[],n.id),R,C,Q,h='',s=7*u,i;
   if(!f||!bimFwCanLink(W,n)||n.fit==='auto-w')return '';
   C=bimFwChain(B,f.n);R=C?bimFwOf(f.n,B):null;i=R?R.at:0;Q=bimFwPorts(n,u);
   if(C)C.forEach(function(q,k){

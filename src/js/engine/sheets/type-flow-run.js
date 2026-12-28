@@ -242,7 +242,7 @@ function bimFwPress(q){
   if(q.out)bimFwTakeUp(q.id);else a3dToast('The text starts here');
 }
 function bimFwMarks(n,W,u){
-  var B=bimBoardById(W.B.id),f=B&&bimBobFind(B.objs||[],n.id),R,C,Q,h='',s=5.5*u,i;
+  var B=bimBoardById(W.B.id),f=B&&bimBobFind(B.objs||[],n.id),R,C,Q,h='',s=7*u,i;
   if(!f||!bimFwCanLink(W,n)||n.fit==='auto-w')return '';
   C=bimFwChain(B,f.n);R=C?bimFwOf(f.n,B):null;i=R?R.at:0;Q=bimFwPorts(n,u);
   if(C)C.forEach(function(q,k){
