@@ -50,7 +50,7 @@ function bimLprPicture(src,vp){
   if(!L.small)return bimLprDraw(src,vp);
   rev=bimModelRev()+'|'+bimBmapTiles()+'|'+(bimPresentGraphics()?1:0);
   if(L.rev!==rev){L.rev=rev;L.img={};}
-  key=[vp.kind,vp.refId,vp.w,vp.h,vp.scaleMode,vp.scaleDenom].concat(vp.pan||[]).join('|');
+  key=[(vp.vh||[]).join(','),vp.kind,vp.refId,vp.w,vp.h,vp.scaleMode,vp.scaleDenom].concat(vp.pan||[]).join('|');
   if(!L.img[key])L.img[key]=bimLprDraw(src,{x:0,y:0,w:vp.w,h:vp.h,scaleMode:vp.scaleMode,scaleDenom:vp.scaleDenom,pan:vp.pan},3);
   return '<g transform="translate('+bimLmN(vp.x)+' '+bimLmN(vp.y)+')">'+L.img[key]+'</g>';
 }

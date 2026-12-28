@@ -18200,3 +18200,10 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A field in Properties lost what was typed: other `change` listeners on the panel draw it again first, with the old value. Listen in the capture phase and stop the event, as `bimTsWire` does.
 - Not read: Revit's `.rfa`. A title block from a DWG, DXF, PDF or picture is V420.
 - A click on the selected title block fills a value in (`bimLdrTbClick`, `bimTbFieldAt`); Properties has only the type and Edit title block, as Revit has. The blue marks are `bimTbMarks`, in the overlay, so they never print.
+
+## Phase 420 (V420) - Layers in one view on a sheet (2026-12-28)
+
+- `docs/work-orders/v420/`. A view on a sheet keeps the ids it hides (`vh`) or the id of a named set (`vs`, in `A3D.pres.ls`). The layers stay the project's own.
+- `bimWithViewLayers(ids, f)` hides them while `f` runs, in `A3D_PLOT.vh`; `bimLayerEff` reads it, so all that asks `bimLayerShown` follows. Data layers, result layers and the map (`basemap`) have no such one place: each drawer asks `bimViewHides(id)`. A new kind of layer that reaches a sheet has to ask it too.
+- The picture of a view is kept by a key: what a view hides is in it, on the screen (`bimBmapUrl`) and in the page list (`bimLprPicture`).
+- A phone had no way to Properties from a sheet: the Properties button in the sheet's corner is new.

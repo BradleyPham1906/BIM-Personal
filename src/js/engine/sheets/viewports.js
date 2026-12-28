@@ -19,7 +19,7 @@ import {
   BIM_PAT_SVG_SEQ, bimEscXml, bimExportOffset, bimPatternRegistry, setBIM_PAT_SVG_SEQ
 } from '../io/export-mappings.js';
 import { bimLookPlotAttrs, bimLookPlotGraphics, bimWithPlotPass } from '../layers/plot-by-layers.js';
-import { bimLayerShown } from '../layers/layer-rules.js';
+import { bimLayerShown, bimWithViewLayers } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimUnLenOr } from '../properties/units-project.js';
 import { bimLsMid } from '../site-tools/lot-split.js';
@@ -801,6 +801,7 @@ import { closeDlg } from '../ui/touch-input.js';
       var clipId='a3dvpclip'+i;
       defs.push('<clipPath id="'+clipId+'"><rect x="'+xMM.toFixed(3)+'" y="'+yMM.toFixed(3)+'" width="'+wMM.toFixed(3)+'" height="'+hMM.toFixed(3)+'"/></clipPath>');
       var errMsg=null,inner='';
+      bimWithViewLayers(vp.vh,function(){   /* __acad3dV420: the view's own layers */
       if(vp.kind==='schedule'){
         inner=bimBuildScheduleImageEmbed(vp,xMM,yMM,wMM,hMM);
       }else{
@@ -819,6 +820,7 @@ import { closeDlg } from '../ui/touch-input.js';
           inner=sheet.own?bimLprPicture(src,vp):bimRasterImageEmbed(src,vp,xMM,yMM,wMM,hMM);   /* __acad3dV390 */
         }
       }
+      });
       if(errMsg){
         console.warn('[BIM] Sheet viewport '+vp.id+' could not be resolved: '+errMsg);
         inner='<rect x="'+xMM.toFixed(3)+'" y="'+yMM.toFixed(3)+'" width="'+wMM.toFixed(3)+'" height="'+hMM.toFixed(3)+'" fill="#f4f4f4"/>'+

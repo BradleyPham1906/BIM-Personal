@@ -34,6 +34,7 @@ import { bimVd3d, bimVdSig } from './views-panel.js';
 import { bimTbTokens, bimTbWords } from './title-block.js';
 import { bimTbAll } from './title-block-run.js';
 import { bimTbeEnd, bimTbeOn } from './title-block-edit.js';
+import { bimVlIn } from './view-layers-run.js';
 
 /* layout-draw-run.js -- drawing on a sheet (docs/work-orders/v390/SPEC.md): the tool in hand, its points by pointer, finger or typing, what they
    catch, and the preview. What the points make is layout-draw.js; the paper on the screen is layout-view.js. Millimetres on the paper. */
@@ -81,7 +82,7 @@ function bimLdrCatchable(){
   if(C)return C;
   W=bimBdeWork();C=A3D_LDR.cache={W:W,L:[],page:bimLdrPage()};
   C.L=bimLdrPoints(W.objs.filter(function(n){return bimBdePickable(W,n.id)||n.t==='map'||n.t==='border'||n.t==='tblock';}));
-  W.objs.forEach(function(n){if(n.t==='map')try{C.L=C.L.concat(bimLdrModelPts(n));}catch(e){console.warn('[BIM] A viewport\'s points could not be read',e);}});
+  W.objs.forEach(function(n){if(n.t==='map')try{C.L=C.L.concat(bimVlIn(n,function(){return bimLdrModelPts(n);}));}catch(e){console.warn('[BIM] A viewport\'s points could not be read',e);}});
   return C;
 }
 /* the pointer's point: caught, squared, or on the grid */

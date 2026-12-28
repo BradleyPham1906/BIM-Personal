@@ -55,7 +55,8 @@ function bimLdrBar(B){
 }
 function bimLdrHtml(B){
   var ctx={edit:true,narrow:false,caps:{},no:0,B:B};
-  return '<div class="a3d-ldr">'+bimLdrBar(B)+'<div class="a3d-ldr-stage"><div class="a3d-ldr-pan">'+bimBdsHtml(B,B.figs||[],ctx)+'</div><div class="a3d-ldr-tip" hidden></div></div></div>';
+  return '<div class="a3d-ldr">'+bimLdrBar(B)+'<div class="a3d-ldr-stage"><div class="a3d-ldr-pan">'+bimBdsHtml(B,B.figs||[],ctx)+'</div><div class="a3d-ldr-tip" hidden></div></div>'+
+    '<button type="button" class="a3d-clb-btn a3d-ldr-pr" data-ldr="props">Properties</button></div>';   /* __acad3dV420: on a phone, the way to what is selected */
 }
 /* after the page is drawn, each time: where it stood, or fitted when it is another sheet */
 function bimLdrAfter(b){
@@ -221,6 +222,7 @@ function bimLdrClick(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest('[data-ldr]'):null,k,d;
   if(!b)return false;
   k=b.getAttribute('data-ldr');
+  if(k==='props'){d=document.getElementById('a3d-right');if(d)d.classList.toggle('open');return true;}   /* __acad3dV420 */
   if(k.indexOf('t:')===0)bimLdrTool(k.slice(2));
   else if(k==='fit')bimLdrFitNow();
   else if(k==='in'||k==='out')bimLdrZoomAt(k==='in'?1.25:0.8);

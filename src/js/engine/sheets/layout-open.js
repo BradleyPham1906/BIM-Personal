@@ -26,6 +26,7 @@ import { bimLdrDimSvg, bimLdrPlineSvg } from './layout-draw.js';
 import { bimLprBorder, bimLprShown, bimLprTitle } from './layout-print.js';
 import { bimLdrDimText } from './layout-draw-run.js';
 import { bimTbById, bimTbFirst, bimTbSvg } from './title-block-run.js';
+import { bimVlOf } from './view-layers-run.js';
 import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV175c WO-18: one editor, one print, in the app =================
@@ -137,7 +138,7 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     if(!pg)return null;
     bimLprShown(B).forEach(function(n){
       var v;
-      if(n.t==='map'){v=bimLmFrameToVp({id:n.id,src:n.src,label:n.nm||'',x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fit:false});v.pan=[n.px||0,n.py||0];v.scaleMode='ratio';v.bare=!!n.nt;vps.push(v);}
+      if(n.t==='map'){v=bimLmFrameToVp({id:n.id,src:n.src,label:n.nm||'',x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fit:false});v.pan=[n.px||0,n.py||0];v.scaleMode='ratio';v.bare=!!n.nt;v.vh=bimVlOf(n);vps.push(v);}
       else if(n.t==='sched')vps.push({id:n.id,kind:'schedule',refId:n.src,label:n.ttl||'',x:n.x,y:n.y,w:n.w,h:n.h,scaleMode:'fit',scaleDenom:100});
       else if(n.t==='tblock')tb=n;
     });

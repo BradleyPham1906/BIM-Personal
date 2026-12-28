@@ -23,6 +23,7 @@ import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } fro
 import { bimVd3d, bimVdSig } from './views-panel.js';
 import { bimTbWords } from './title-block.js';
 import { bimTbAll, bimTbPropsHtml } from './title-block-run.js';
+import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
 
   /* ================= __acad3dV174a: a board's objects in the Layers tab and the Properties panel =================
      No panel of their own (the owner, 2026-11-08): a board's objects are listed in the Layers tab under the layer
@@ -84,6 +85,7 @@ import { bimTbAll, bimTbPropsHtml } from './title-block-run.js';
     g+=bimPropRow('Transparency','<input type="number" data-bdf="tr" min="0" max="90" step="5" value="'+trs+'" placeholder="ByLayer ('+lt+')" title="Empty: ByLayer">');
     g+=bimPropRow('Blend','<select data-bdf="bm">'+bimBdeOpt('','ByLayer ('+(lb?lb[1]:'Normal')+')',bms)+bimBobBlends().map(function(x){return bimBdeOpt(x[0],x[1],bms);}).join('')+'</select>');
     if(!bimBdsPres())g+='<div class="a3d-pnote">Transparency and blend modes show in the Presentation appearance (Pres in the status bar) and in Present.</div>';
+    if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='map';}))h+=bimVlPropsHtml();   /* __acad3dV420 */
     if(!W.B.tbed)h+=bimPropGroup('Graphics',g);   /* __acad3dV419: a title block is on one layer */
     if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='text';}))h+=bimTsPropsHtml(n,S,n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="4000">'+bimEsc(W.B.tbed?bimTbWords(n.s,bimTbAll()):n.s)+'</textarea>'));   /* __acad3dV418 */
     if(S.length===1){
@@ -179,6 +181,7 @@ import { bimTbAll, bimTbPropsHtml } from './title-block-run.js';
   function bimBdePropsWire(body){
     if(!body||body.getAttribute('data-bdewired'))return;
     body.setAttribute('data-bdewired','1');
+    bimVlListen(body);   /* __acad3dV420 */
     body.addEventListener('click',function(ev){
       var a=ev.target&&ev.target.closest?ev.target.closest('[data-bdact]'):null,v,r;
       if(!a||!bimBdeOwnsProps())return;

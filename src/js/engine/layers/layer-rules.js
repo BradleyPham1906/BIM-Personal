@@ -41,7 +41,15 @@ import { cvScale } from '../ui/canvas-size.js';
      out and a locked layer is not faded, as AutoCAD plots them; `pres` when it is a presentation,
      the one kind that draws a layer's transparency; `pxmm`, the paper's pixels per millimetre while
      a sheet is painted, which linetypes and lineweights are drawn at. */
-  var A3D_PLOT={on:false,pres:false,pxmm:0};
+  var A3D_PLOT={on:false,pres:false,pxmm:0,vh:null};
+  /* __acad3dV420: the ids the view being drawn hides (sheets/view-layers.js), layers, data and result layers and the map; null outside one */
+  function bimViewHides(id){return !!(A3D_PLOT.vh&&A3D_PLOT.vh['$'+id]);}
+  function bimWithViewLayers(L,f){
+    var was=A3D_PLOT.vh,m=null;
+    if(L&&L.length){m={};L.forEach(function(k){m['$'+k]=1;});}
+    A3D_PLOT.vh=m;
+    try{return f();}finally{A3D_PLOT.vh=was;}
+  }
   function bimLayerById(id){
     var i;
     for(i=0;i<A3D.layers.length;i++)if(A3D.layers[i].id===id)return A3D.layers[i];
@@ -60,7 +68,7 @@ import { cvScale } from '../ui/canvas-size.js';
   function bimLayerEff(ly){
     var s={on:true,frozen:false,locked:false,plot:true},ch=bimLayerChain(ly),i;
     for(i=0;i<ch.length;i++){
-      if(ch[i].visible===false)s.on=false;
+      if(ch[i].visible===false||bimViewHides(ch[i].id))s.on=false;   /* __acad3dV420 */
       if(ch[i].frozen)s.frozen=true;
       if(ch[i].locked)s.locked=true;
       if(ch[i].plot===false)s.plot=false;
@@ -154,5 +162,5 @@ import { cvScale } from '../ui/canvas-size.js';
 export {
   A3D_HID, A3D_PLOT, A3D_SELT, bimHexA, bimHidden, bimLayerAlpha, bimLayerBlend, bimLayerById, bimLayerChain,
   bimLayerEff, bimLayerLook, bimLayerOf, bimLayerPickable, bimLayerSelectable, bimLayerShown, bimLayerZero,
-  bimObjLayerState, bimSelOk
+  bimObjLayerState, bimSelOk, bimViewHides, bimWithViewLayers
 };

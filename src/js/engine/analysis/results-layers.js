@@ -4,6 +4,7 @@ import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimTerrainTin } from '../terrain/terrain-tin.js';
 import { bimTerrainBands } from '../terrain/breaklines.js';
 import { bimBandsOf } from '../terrain/grading.js';
+import { bimViewHides } from '../layers/layer-rules.js';
 import { A3D_LY } from '../layers/layers-panel.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimDispNum } from '../properties/palette.js';
@@ -228,7 +229,7 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
     if(!bimCameraIsPlan())return;
     var L=bimResLayers(),i;
     for(i=L.length-1;i>=0;i--){
-      if(L[i].visible===false)continue;
+      if(L[i].visible===false||bimViewHides(L[i].id))continue;   /* __acad3dV420 */
       try{if(bimResDraw(ctx,V,W,H,L[i]))A3D.lastResultDrawn.push(L[i].id);}
       catch(eR){console.warn('[BIM] A result layer could not be drawn',eR);}
     }

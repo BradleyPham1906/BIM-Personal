@@ -53,6 +53,19 @@ of tools above it. It works as a layout in AutoCAD does.
 - Snap catches the ends and middles of what is on the paper; Ortho keeps lines straight (F3, F8).
 - Print, Print set and Present show the sheet as it is on screen.
 
+## Layers in one view
+
+The layers are the project's own, shared by the model and every sheet. Turned off in **Layers**, a layer is gone everywhere; with its
+**Plot** off, it shows while you work and is left out of print. To hide one in a single view:
+
+- Click the view on the sheet. **Layers in this view**, in Properties, has an eye for each layer. Press one to hide it there, on screen and
+  in print. The model and the other views stay as they are. The map underneath and open data have an eye too.
+- With several views selected, a press changes all of them. **Copy to** gives the same layers to views on any sheet.
+- **Save as** keeps them under a name, `Client plan` say. Choose it under **Use** in any other view. Save again under the same name, and
+  every view that uses it changes.
+- "Off in the model" means the layer is off in the whole project: turn it on in **Layers** first.
+- On a phone, press **Properties** in the corner of the sheet.
+
 ## Title blocks
 
 - **Change what it says:** click the title block, and what you can change turns blue. Click a blue value, type, press Enter. Tab goes to

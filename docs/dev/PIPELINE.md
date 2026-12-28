@@ -200,6 +200,8 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-28: V419 complete (`docs/work-orders/v419/`): title blocks filled in and edited on the sheet, with fields of one's own, a list to drag from and the library. Next: V420 title blocks from a file and the revision table, V421 parent pages and linked frames, V422 markup on the pages, V423 PDF.
 
+2026-12-28: V420 complete (`docs/work-orders/v420/`): the layers one view on a sheet shows, kept under a name and copied to other views, without changing the model. Next: V421 title blocks from a file and the revision table, V422 parent pages and linked frames, V423 markup on the pages, V424 PDF.
+
 2026-12-27: V408 complete, All tools on the clean screen (`docs/work-orders/v408/`): seven tabs, Build, Draw, Modify, Annotate, Site, View and Project, made from `A3DR_TABS` by the map in `ui/all-tools.js`; the open sister app's tab last. A tool that is not built yet is not drawn, and Find says so (`bimCmdSoon()`). The full screen keeps its sixteen tabs and its workspaces.
 
 2026-12-27: V407 complete, the right side of the clean screen (`docs/work-orders/v407/`): one panel beside the drawing, with Properties, Areas, Results and the Assistant as its tabs (`ui/right-tabs.js`, `ui/right-tabs-run.js`, `css/shell/right-panel.css`), a sister app's own Properties in the same tab. Its width is `--right-w`; `bimRpStill()` keeps what is drawn where it is on the screen. The full screen keeps its dock.

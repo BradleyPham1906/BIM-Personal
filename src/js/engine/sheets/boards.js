@@ -25,6 +25,7 @@ import { bimLiveStaleItems } from './live-sources.js';
 import { bimRptValid } from './report-build.js';
 import { bimLprSmall } from './layout-print.js';
 import { bimTbKeepAll } from './title-block.js';
+import { bimVlSetsValid } from './view-layers.js';
 import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV162: the boards are pages of the set =================
@@ -48,6 +49,7 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
       if(Array.isArray(p.order))out.order=p.order.filter(function(x){return typeof x==='string';});
       if(p.styles){var Ts=bimTsStylesValid(p.styles);if(Ts)out.styles=Ts;}   /* __acad3dV418: the set's text styles */
       if(p.tb){var Tb=bimTbKeepAll(p.tb);if(Tb)out.tb=Tb;}   /* __acad3dV419: its title blocks and their fields */
+      if(p.ls){var Ls=bimVlSetsValid(p.ls);if(Ls)out.ls=Ls;}   /* __acad3dV420: layers for a view, by name */
       if(p.report){var Rp=bimRptValid(p.report);if(Rp)out.report=Rp;}   /* __acad3dV178: the report, kept */
     }
     return out;
