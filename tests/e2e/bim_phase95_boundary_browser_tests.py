@@ -260,34 +260,28 @@ async def run():
             await page.evaluate("(p)=>window.__a3dCurvedWall(p,null,0.3,3,'center',false)",
                                 [a, b])
         await page.wait_for_timeout(350)
-        await palette_run(page, 'ROOM')
-        st = await page.evaluate("()=>window.__a3dState()")
-        if st['sk'] and st['sk']['tool'] == 'room':
-            await page.evaluate("()=>window.__a3dPlacePoint(3,3)")
-            await page.wait_for_timeout(450)
-            rooms = [o for o in (await page.evaluate("()=>window.__a3dState().objs"))
-                     if o.get('t') == 'room']
-            ck(len(rooms) == 1, "clicking inside makes a room (%d)" % len(rooms))
-            ck(rooms and rooms[0].get('area', 0) > 30,
-               "of a sensible area (%s)" % (rooms[0].get('area') if rooms else None))
-        else:
-            ck(False, "ROOM did not start from the palette (%s)" % (st['sk'],))
+        # AMENDED AFTER V413: Room is Building's (V331); the tracer is asked itself, as Boundary and the areas ask it
+        rf = await page.evaluate("()=>window.__a3dFindEnclosingWallFace([3,3],0)")
+        ck(rf and near(rf['area'], 36, 1e-6), "inside four walls the tracer finds the 36 m2 (%s)" % (rf and rf['area']))
 
         # ------------------------------------------------- 7b. the BIM toolset, from the
         # command line for the first time. Found by this suite: typing ROOM started BOUNDARY,
         # because there was no ROOM command -- nor any of the other ten.
         print("\n-- 7b. the BIM toolset is reachable from the command line")
-        BIM_CMDS = [('ROOM', 'room'), ('FLOOR', 'floor'), ('CEILING', 'ceiling'),
-                    ('ROOF', 'roof'), ('STAIR', 'stair'), ('COLUMN', 'column'),
-                    ('BEAM', 'beam'), ('DOOR', 'door'), ('WINDOW', 'window'),
-                    ('GRIDLINE', 'grid'), ('SECTION', 'section')]
-        for cmd, tool in BIM_CMDS:
+        # AMENDED AFTER V413: all but Section are Building's since V331 (the owner, 2026-12-05): each opens it
+        for cmd in ('ROOM', 'FLOOR', 'CEILING', 'ROOF', 'STAIR', 'COLUMN', 'BEAM', 'DOOR', 'WINDOW', 'GRIDLINE'):
             await page.keyboard.press('Escape')
             await page.wait_for_timeout(110)
             await palette_run(page, cmd)
-            st = await page.evaluate("()=>window.__a3dState()")
-            got = st['sk']['tool'] if st['sk'] else None
-            ck(got == tool, "%s starts the %s tool (%s)" % (cmd, tool, got))
+            opened = await page.evaluate("()=>!!window.__a3dBimCraft.state().open")
+            sk = await page.evaluate("()=>window.__a3dState().sk")
+            ck(opened and not sk, "%s opens Building, and starts nothing in the drawing (%s, %s)" % (cmd, opened, sk))
+            if opened:
+                await page.locator('text="Project model"').first.click()
+                await page.wait_for_timeout(250)
+        await palette_run(page, 'SECTION')
+        st = await page.evaluate("()=>window.__a3dState()")
+        ck(st['sk'] and st['sk']['tool'] == 'section', "SECTION starts the section tool (%s)" % (st['sk'],))
         await page.keyboard.press('Escape')
         await page.wait_for_timeout(150)
         # GRID must still mean grid snap, not the structural gridline tool
