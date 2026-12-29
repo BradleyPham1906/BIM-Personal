@@ -1,0 +1,21 @@
+{
+  "id": "nesting",
+  "name": "Nesting",
+  "version": "0.9.0",
+  "apps": [
+    "cadcraft"
+  ],
+  "api": "1.0",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": [
+    "commands",
+    "settings",
+    "files"
+  ],
+  "description": "Nest the closed outlines of your drawing on plates, a roll or your offcut stock, save the sheets as DXF for the cutter, and see cut length, pierces, scrap, cost and cut time. The same nesting engine as PartCraft's.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "help": "./help/help.js",
+  "default": "off"
+}
