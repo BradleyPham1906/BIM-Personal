@@ -54268,7 +54268,7 @@ function modelCraftAppCommand(){bimShellSetTab(A3D_MDC.open?(A3D_MDC.prev||'brow
    Civil, CAD, Parts, Takeoff, Markup and Model modes hold their sister apps. The owner, 2026-12-06 (docs/research/
    research-eight-apps.md D1): the fourth of the four, for steel detailing (connections, plates, bolts and welds, shop
    drawings, NC1 files). Its browser edition 0.12.1 is committed, English only and under the app's name
-   (runtime/detailcraft-app/0.16.0, tools/detailcraft/copy_edition.py).
+   (runtime/detailcraft-app/0.17.0, tools/detailcraft/copy_edition.py).
    - Linked, not copied: our steel columns and beams go to DetailCraft as its members, through its own edit path (one step
      of its Undo): its catalogue size when our type is one (W, HSS, Pipe), else a profile of its own made from our
      section. Each of our members keeps the member it made there, so a changed model updates the same members in place
@@ -54276,9 +54276,9 @@ function modelCraftAppCommand(){bimShellSetTab(A3D_MDC.open?(A3D_MDC.prev||'brow
    - Sent by themselves each time the tab is shown and the members changed; Send members sends them at once.
    - DetailCraft's own toolbar is the ribbon's Detail tab: its connections, drawings, NC1, bill of materials and IFC.
    Over http(s) only: ES modules and import maps. research: docs/research/research-detailcraft.md. */
-var DETAIL_CRAFT_APP={version:'0.16.0',dir:'detailcraft-app/0.16.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  profiles:'assets/apps/detailcraft/0.16/profiles.js',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/detailcraft-app/0.16.0/index.html'};
+var DETAIL_CRAFT_APP={version:'0.17.0',dir:'detailcraft-app/0.17.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  profiles:'assets/apps/detailcraft/0.17/profiles.js',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/detailcraft-app/0.17.0/index.html'};
 var A3D_DTC={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',map:{},prev:'browser',ro:null,auto:true,prof:null};
 
 /* ---- pure helpers (tests/unit/detailcraft-app.test.mjs) ---- */
@@ -54668,7 +54668,7 @@ function bimCraftDocsFromFile(map){
 function bimCraftDocWin(E){var D=E&&E.st(),w=null;try{w=D&&D.ready&&D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w||null;}
 /* each edition's core folder, where its host.js is: named by the edition (0.12.1 by its version, 0.13.0 by major.minor),
    so not worked out from the page's address; tools/upstream_update.py keeps these paths current */
-var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.17/',cadcraft:'apps/cadcraft/0.17/',partcraft:'apps/partcraft/0.16/',takeoffcraft:'apps/takeoffcraft/0.16/',markupcraft:'apps/markupcraft/0.16/',modelcraft:'apps/modelcraft/0.16/',detailcraft:'apps/detailcraft/0.16/'};
+var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.17/',cadcraft:'apps/cadcraft/0.17/',partcraft:'apps/partcraft/0.16/',takeoffcraft:'apps/takeoffcraft/0.16/',markupcraft:'apps/markupcraft/0.16/',modelcraft:'apps/modelcraft/0.16/',detailcraft:'apps/detailcraft/0.17/'};
 function bimCraftDocHost(w,app){
   var core=A3D_CRAFT_CORE[app],url,imp;
   if(!core)return Promise.reject(new Error('the app\'s core folder is not known'));
@@ -114595,7 +114595,14 @@ var HUB_CRAFT_TOOLS=[
   ["detail", "Edit", "act:delete", "Delete", "Delete"],
   ["detail", "Edit", "act:my-objects", "My objects", "Your own private Library objects: keep a file, place one as a reference picture"],
   ["detail", "Edit", "act:select-all", "Select all", "Select all"],
+  ["detail", "Edit", "act:select-similar", "Select similar", "Select every member of the same type and profile as the selected ones, and every connection of the same kind"],
+  ["detail", "Edit", "act:select-material", "Select same material", "Select every member of the same material as the selected ones"],
+  ["detail", "Edit", "act:select-phase", "Select same phase", "Select every member in the same phase as the selected ones, shown or not"],
+  ["detail", "Edit", "act:select-mark", "Select same assembly", "Select every member with the same assembly mark as the selected ones"],
+  ["detail", "Edit", "act:select-filter", "Select by properties…", "Select members by type, profile, material, phase, mark, length, lock or connections"],
   ["detail", "Edit", "act:select-none", "Select none", "Select none"],
+  ["detail", "Edit", "act:lock", "Lock", "Lock the selected members and the parts welded to them: nothing can move, change or delete them, or their connections, until they are unlocked"],
+  ["detail", "Edit", "act:unlock", "Unlock", "Unlock the selected members, or the assembly they are welded into"],
   ["detail", "Place", "act:tool:select", "Select", "Select (V)"],
   ["detail", "Place", "act:tool:beam", "Beam", "Place a beam: click two grid intersections (B)"],
   ["detail", "Place", "act:tool:column", "Column", "Place a column: click a grid intersection (C)"],
@@ -114610,9 +114617,12 @@ var HUB_CRAFT_TOOLS=[
   ["detail", "Place", "act:tool:weld", "Single weld", "Place one spot weld on a plate face: click a point near the plate or type its coordinates"],
   ["detail", "Connect", "act:endplates", "End plates", "Bolted end plates where the selected beam meets column flanges"],
   ["detail", "Connect", "act:baseplate", "Base plate", "A base plate with anchor rods under the selected column"],
-  ["detail", "Connect", "act:sheartabs", "Shear tabs", "Bolted shear tabs where the selected beam meets columns: flange or web, square, skewed or sloped"],
+  ["detail", "Connect", "act:sheartabs", "Shear tabs", "Bolted shear tabs where the selected beam meets columns or another beam's web: square, skewed or sloped"],
+  ["detail", "Connect", "act:clipangles", "Clip angles", "Angles on the web of the selected beam where it meets columns or another beam's web, square and level: bolted or welded to the beam in the shop, bolted or welded to the support on site"],
+  ["detail", "Connect", "act:purlins", "Purlin cleats", "A plate on the beam's top, bolted to the side of the purlin, wherever a selected tube or channel rests on a beam or a selected beam carries one"],
+  ["detail", "Connect", "act:moments", "Flange plates", "A moment connection where the selected beam meets columns square in plan, level or sloped: a plate on each flange and one on the web, welded to the column in the shop, bolted to the beam on site"],
   ["detail", "Connect", "act:splice", "Splice", "Bolted splice with flange and web cover plates where the selected beam or column meets another piece of its profile end to end"],
-  ["detail", "Connect", "act:gusset", "Gusset", "Gusset plates where the selected braces land on a column or beam: angles and flat bars bolted, tubes slotted and welded"],
+  ["detail", "Connect", "act:gusset", "Gusset", "Gusset plates where the selected braces land on a column or beam: angles and flat bars bolted, tubes slotted and welded; tubes selected with one plate are bolted to it"],
   ["detail", "Connect", "act:mitre", "Miter", "Miter joint where two selected I-shaped members meet end to end at an angle: both ends cut on the plane that halves the angle, with end plates, bolts and stiffeners if you want them"],
   ["detail", "Connect", "act:similar", "Similar", "Apply the selected connection to every similar joint"],
   ["detail", "Output", "act:ifc", "IFC", "Export IFC4"],

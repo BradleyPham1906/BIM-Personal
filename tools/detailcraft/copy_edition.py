@@ -12,11 +12,11 @@ takes a name of its own). DetailCraft shares BimCraft's shell, so BimCraft's bra
 tools/upstream_update.py rewrites the five pins when DetailCraft publishes a release."""
 import importlib.util, pathlib
 
-VERSION = '0.16.0'
-TAG = 'detailcraft-v0.16.0'
-ZIP_NAME = 'detailcraft-browser-edition-v0.16.0.zip'
-ZIP_SHA256 = 'c145bac627f72c26edf63062bc27f6896640098cbd879a4191c91cd71968e122'
-TOP = 'detailcraft-browser-edition-v0.16.0/'
+VERSION = '0.17.0'
+TAG = 'detailcraft-v0.17.0'
+ZIP_NAME = 'detailcraft-browser-edition-v0.17.0.zip'
+ZIP_SHA256 = '7cc9567d54f799629371b3d2213427de7543f618ac3244085e5120a924899fbe'
+TOP = 'detailcraft-browser-edition-v0.17.0/'
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('bimcraft_copy', HERE.parent / 'bimcraft' / 'copy_edition.py')
