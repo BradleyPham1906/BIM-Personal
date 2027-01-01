@@ -1,0 +1,17 @@
+{
+    "modelcraft": {
+        "class": "beginner",
+        "hide": [
+            "file.import-sketch"
+        ],
+        "setups": {
+            "short": {
+                "hide": [
+                    "file.import-sketch",
+                    "export.stl",
+                    "export.obj"
+                ]
+            }
+        }
+    }
+}

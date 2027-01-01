@@ -1,0 +1,20 @@
+{
+  "@locale": "ca",
+  "@name": "Català",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Guia de moviment (C++)",
+  "pass": "Imatge",
+  "pass_shaded": "Ombrejat",
+  "pass_wire": "Filferro",
+  "pass_depth": "Profunditat",
+  "pass_ids": "Colors dels objectes",
+  "quality": "Qualitat de vora i ombra",
+  "quality_low": "Baixa",
+  "quality_medium": "Mitjana",
+  "quality_high": "Alta",
+  "quality_extreme": "Extrema",
+  "no_frames": "El motor de guies de moviment només dibuixa imatges fixes, no animacions.",
+  "no_camera": "El motor de guies de moviment només dibuixa vistes en perspectiva i paral·leles.",
+  "no_scene": "No hi ha res per dibuixar: l'escena no té cares.",
+  "too_big": "El model o la imatge són massa grans per al motor de guies de moviment. Redueix la qualitat o la mida."
+}

@@ -1,0 +1,18 @@
+{
+  "@locale": "sq",
+  "@name": "Shqip",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Motori next.BREP (laborator)",
+  "status.on": "next.BREP është aktiv: me Exact Solids të ndezur, Boolean-et e solidëve, rrumbullakimet, skajet e prerë dhe guaskat bëhen prej tij.",
+  "status.done": "{what} nga next.BREP: saktë, {faces} faqe, vëllimi {volume} mm³.",
+  "status.back": "next.BREP nuk e bëri këtë ({why}). Exact Solids e bëri në vend të tij.",
+  "what.union": "Bashkim",
+  "what.subtract": "Zbritje",
+  "what.intersect": "Prerje e përbashkët",
+  "what.fillet": "Rrumbullakim",
+  "what.chamfer": "Skaj i prerë",
+  "what.shell": "Guaskë",
+  "why.crash": "motori u ndal dhe do të ringarkohet",
+  "why.load": "motori nuk mund të merrej",
+  "why.display": "rezultati i tij, p.sh. një lidhje këndi, nuk mund të vizatohet këtu"
+}

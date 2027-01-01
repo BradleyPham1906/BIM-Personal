@@ -1,0 +1,20 @@
+{
+  "@locale": "ms",
+  "@name": "Bahasa Melayu",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Panduan gerakan (C++)",
+  "pass": "Imej",
+  "pass_shaded": "Berlorek",
+  "pass_wire": "Rangka dawai",
+  "pass_depth": "Kedalaman",
+  "pass_ids": "Warna objek",
+  "quality": "Kualiti tepi dan bayang",
+  "quality_low": "Rendah",
+  "quality_medium": "Sederhana",
+  "quality_high": "Tinggi",
+  "quality_extreme": "Melampau",
+  "no_frames": "Enjin panduan gerakan hanya melukis imej tunggal, bukan animasi.",
+  "no_camera": "Enjin panduan gerakan hanya melukis pandangan perspektif dan selari.",
+  "no_scene": "Tiada apa untuk dilukis: adegan tidak mempunyai muka.",
+  "too_big": "Model atau imej terlalu besar untuk enjin panduan gerakan. Turunkan kualiti atau saiznya."
+}

@@ -1,0 +1,20 @@
+{
+  "@locale": "hu",
+  "@name": "Magyar",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Motion guide (C++)",
+  "pass": "Kép",
+  "pass_shaded": "Árnyékolt",
+  "pass_wire": "Drótváz",
+  "pass_depth": "Mélység",
+  "pass_ids": "Objektumszínek",
+  "quality": "Él- és árnyékminőség",
+  "quality_low": "Alacsony",
+  "quality_medium": "Közepes",
+  "quality_high": "Magas",
+  "quality_extreme": "Extrém",
+  "no_frames": "A mozgásvezető motor csak egyedi képeket rajzol, animációt nem.",
+  "no_camera": "A mozgásvezető motor csak perspektivikus és párhuzamos nézeteket rajzol.",
+  "no_scene": "Nincs mit rajzolni: a jelenetben nincsenek lapok.",
+  "too_big": "A modell vagy a kép túl nagy a mozgásvezető motor számára. Csökkentse a minőséget vagy a méretet."
+}

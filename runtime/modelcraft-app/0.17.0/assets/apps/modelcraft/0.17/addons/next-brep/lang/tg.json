@@ -1,0 +1,18 @@
+{
+  "@locale": "tg",
+  "@name": "Тоҷикӣ",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Муҳаррики next.BREP (лаборатория)",
+  "status.on": "next.BREP фаъол аст: вақте ки Exact Solids фаъол аст, булевы амалиёт, филлетҳо, фаскаҳо ва қобиқҳои ҷисмҳои сахт аз ҷониби он иҷро мешаванд.",
+  "status.done": "{what} аз ҷониби next.BREP: дақиқ, {faces} рӯй, ҳаҷм {volume} mm³.",
+  "status.back": "next.BREP инро иҷро накард ({why}). Ба ҷои он Exact Solids иҷро кард.",
+  "what.union": "Иттиҳод",
+  "what.subtract": "Тарҳкунӣ",
+  "what.intersect": "Тақотуъ",
+  "what.fillet": "Филлет",
+  "what.chamfer": "Фаска",
+  "what.shell": "Қобиқ",
+  "why.crash": "муҳаррик аз кор монд ва бори дигар бор карда мешавад",
+  "why.load": "муҳаррикро бор кардан ғайриимкон шуд",
+  "why.display": "натиҷаи он, масалан омезиши кунҷ, дар ин ҷо нишон дода наметавонад"
+}

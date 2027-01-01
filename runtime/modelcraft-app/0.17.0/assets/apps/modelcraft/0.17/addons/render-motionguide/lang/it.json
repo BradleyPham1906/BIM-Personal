@@ -1,0 +1,20 @@
+{
+  "@locale": "it",
+  "@name": "Italiano",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Guida di movimento (C++)",
+  "pass": "Immagine",
+  "pass_shaded": "Ombreggiato",
+  "pass_wire": "Wireframe",
+  "pass_depth": "Profondità",
+  "pass_ids": "Colori oggetti",
+  "quality": "Qualità di bordi e ombre",
+  "quality_low": "Bassa",
+  "quality_medium": "Media",
+  "quality_high": "Alta",
+  "quality_extreme": "Estrema",
+  "no_frames": "Il motore della guida di movimento disegna solo immagini singole, non animazioni.",
+  "no_camera": "Il motore della guida di movimento disegna solo viste prospettiche e parallele.",
+  "no_scene": "Non c'è nulla da disegnare: la scena non ha facce.",
+  "too_big": "Il modello o l'immagine è troppo grande per il motore della guida di movimento. Abbassare la qualità o le dimensioni."
+}

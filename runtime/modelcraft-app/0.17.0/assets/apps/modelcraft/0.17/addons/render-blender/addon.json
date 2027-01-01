@@ -1,0 +1,18 @@
+{
+  "id": "render-blender",
+  "name": "Blender (Cycles)",
+  "version": "0.1.0",
+  "apps": [
+    "modelcraft",
+    "partcraft",
+    "civilcraft"
+  ],
+  "api": "1.4",
+  "license": "GPL-3.0-or-later",
+  "entry": "./main.js",
+  "permissions": ["engine.run", "network"],
+  "description": "Render your model with Cycles in your own copy of Blender, through a small connector that runs on your computer. You install Blender yourself; it is separate GPL software that World BIM Platform never ships.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "default": "off"
+}

@@ -1,0 +1,20 @@
+{
+  "@locale": "bn",
+  "@name": "বাংলা",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "মোশন গাইড (C++)",
+  "pass": "ছবি",
+  "pass_shaded": "ছায়াযুক্ত",
+  "pass_wire": "ওয়্যারফ্রেম",
+  "pass_depth": "গভীরতা",
+  "pass_ids": "বস্তুর রং",
+  "quality": "প্রান্ত ও ছায়ার মান",
+  "quality_low": "নিম্ন",
+  "quality_medium": "মাঝারি",
+  "quality_high": "উচ্চ",
+  "quality_extreme": "চরম",
+  "no_frames": "মোশন গাইড ইঞ্জিন শুধু একক ছবি আঁকে, অ্যানিমেশন নয়।",
+  "no_camera": "মোশন গাইড ইঞ্জিন শুধু পারস্পেকটিভ ও প্যারালেল ভিউ আঁকে।",
+  "no_scene": "আঁকার কিছু নেই: দৃশ্যে কোনো তল নেই।",
+  "too_big": "মডেল বা ছবিটি মোশন গাইড ইঞ্জিনের জন্য অনেক বড়। মান বা আকার কমান।"
+}

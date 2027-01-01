@@ -1,0 +1,20 @@
+{
+  "@locale": "da",
+  "@name": "Dansk",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Motion guide (C++)",
+  "pass": "Billede",
+  "pass_shaded": "Skygget",
+  "pass_wire": "Trådmodel",
+  "pass_depth": "Dybde",
+  "pass_ids": "Objektfarver",
+  "quality": "Kant- og skyggekvalitet",
+  "quality_low": "Lav",
+  "quality_medium": "Medium",
+  "quality_high": "Høj",
+  "quality_extreme": "Ekstrem",
+  "no_frames": "Motion guide-motoren tegner kun enkelte billeder, ikke animationer.",
+  "no_camera": "Motion guide-motoren tegner kun perspektiviske og parallelle visninger.",
+  "no_scene": "Der er intet at tegne: scenen har ingen flader.",
+  "too_big": "Modellen eller billedet er for stor til motion guide-motoren. Sænk kvaliteten eller størrelsen."
+}

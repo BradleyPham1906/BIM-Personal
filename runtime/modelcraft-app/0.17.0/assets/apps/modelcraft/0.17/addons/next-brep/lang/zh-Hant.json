@@ -1,0 +1,18 @@
+{
+  "@locale": "zh-Hant",
+  "@name": "繁體中文",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "next.BREP 引擎（實驗性）",
+  "status.on": "next.BREP 已開啟：開啟 Exact Solids 時，實體布林運算、圓角、倒角與抽殼由它處理。",
+  "status.done": "{what} 由 next.BREP 完成：精確，{faces} 個面，體積 {volume} mm³。",
+  "status.back": "next.BREP 未能執行此操作（{why}）。已改由 Exact Solids 執行。",
+  "what.union": "聯集",
+  "what.subtract": "差集",
+  "what.intersect": "交集",
+  "what.fillet": "圓角",
+  "what.chamfer": "倒角",
+  "what.shell": "抽殼",
+  "why.crash": "引擎已停止，將重新載入",
+  "why.load": "無法取得引擎",
+  "why.display": "其結果（例如角落混合）無法在此繪製"
+}

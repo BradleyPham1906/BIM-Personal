@@ -1,0 +1,18 @@
+{
+  "@locale": "vi",
+  "@name": "Tiếng Việt",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Động cơ next.BREP (thử nghiệm)",
+  "status.on": "next.BREP đang bật: khi Khối đặc chính xác được bật, các phép toán logic khối đặc, bo góc, vát mép và vỏ sẽ do next.BREP thực hiện.",
+  "status.done": "{what} bằng next.BREP: chính xác, {faces} mặt, thể tích {volume} mm³.",
+  "status.back": "next.BREP không thể thực hiện việc này ({why}). Khối đặc chính xác đã làm thay.",
+  "what.union": "Hợp",
+  "what.subtract": "Trừ",
+  "what.intersect": "Giao",
+  "what.fillet": "Bo góc",
+  "what.chamfer": "Vát mép",
+  "what.shell": "Vỏ",
+  "why.crash": "động cơ đã dừng và sẽ được tải lại",
+  "why.load": "không thể tải động cơ",
+  "why.display": "kết quả của nó, ví dụ một mối bo góc, không thể hiển thị ở đây"
+}

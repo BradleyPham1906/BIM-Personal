@@ -1,0 +1,18 @@
+{
+  "@locale": "th",
+  "@name": "ไทย",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "เอนจิน next.BREP (ทดลอง)",
+  "status.on": "next.BREP เปิดอยู่ เมื่อเปิด Exact Solids แล้ว การบูลีนของโซลิด ฟิลเลต ชัมเฟอร์ และเชลล์จะถูกสร้างโดย next.BREP",
+  "status.done": "{what} ด้วย next.BREP: แม่นยำ {faces} หน้า ปริมาตร {volume} mm³",
+  "status.back": "next.BREP ทำงานนี้ไม่ได้ ({why}) Exact Solids จึงทำแทน",
+  "what.union": "ยูเนียน",
+  "what.subtract": "ลบออก",
+  "what.intersect": "อินเตอร์เซกต์",
+  "what.fillet": "ฟิลเลต",
+  "what.chamfer": "ชัมเฟอร์",
+  "what.shell": "เชลล์",
+  "why.crash": "เอนจินหยุดทำงานและจะโหลดใหม่",
+  "why.load": "ไม่สามารถดึงเอนจินมาได้",
+  "why.display": "ผลลัพธ์ของมัน เช่น การเชื่อมมุม ไม่สามารถวาดที่นี่ได้"
+}

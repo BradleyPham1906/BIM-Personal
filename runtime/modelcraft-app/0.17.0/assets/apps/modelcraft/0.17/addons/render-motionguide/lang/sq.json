@@ -1,0 +1,20 @@
+{
+  "@locale": "sq",
+  "@name": "Shqip",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Udhëzues lëvizjeje (C++)",
+  "pass": "Imazh",
+  "pass_shaded": "Me hije",
+  "pass_wire": "Tel-kornizë",
+  "pass_depth": "Thellësi",
+  "pass_ids": "Ngjyrat e objekteve",
+  "quality": "Cilësia e skajeve dhe hijeve",
+  "quality_low": "E ulët",
+  "quality_medium": "E mesme",
+  "quality_high": "E lartë",
+  "quality_extreme": "Ekstreme",
+  "no_frames": "Motori i udhëzuesit të lëvizjes vizaton vetëm imazhe të vetme, jo animacione.",
+  "no_camera": "Motori i udhëzuesit të lëvizjes vizaton vetëm pamje perspektive dhe paralele.",
+  "no_scene": "Nuk ka çfarë të vizatohet: skena nuk ka sipërfaqe.",
+  "too_big": "Modeli ose imazhi është shumë i madh për motorin e udhëzuesit të lëvizjes. Ul cilësinë ose madhësinë."
+}

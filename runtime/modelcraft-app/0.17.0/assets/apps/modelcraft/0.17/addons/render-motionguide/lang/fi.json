@@ -1,0 +1,20 @@
+{
+  "@locale": "fi",
+  "@name": "Suomi",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Liikeohjain (C++)",
+  "pass": "Kuva",
+  "pass_shaded": "Varjostettu",
+  "pass_wire": "Rautalanka",
+  "pass_depth": "Syvyys",
+  "pass_ids": "Objektien värit",
+  "quality": "Reunojen ja varjojen laatu",
+  "quality_low": "Matala",
+  "quality_medium": "Keskitaso",
+  "quality_high": "Korkea",
+  "quality_extreme": "Äärimmäinen",
+  "no_frames": "Liikeohjaimen moottori piirtää vain yksittäisiä kuvia, ei animaatioita.",
+  "no_camera": "Liikeohjaimen moottori piirtää vain perspektiivi- ja rinnakkaisnäkymiä.",
+  "no_scene": "Piirrettävää ei ole: kohtauksessa ei ole pintoja.",
+  "too_big": "Malli tai kuva on liian suuri liikeohjaimen moottorille. Alenna laatua tai kokoa."
+}

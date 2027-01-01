@@ -1,0 +1,18 @@
+{
+  "@locale": "uk",
+  "@name": "Українська",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Рушій next.BREP (лабораторний)",
+  "status.on": "next.BREP увімкнено: коли Точні тіла увімкнені, булеві операції з тілами, скруглення, фаски та оболонки виконує він.",
+  "status.done": "{what} через next.BREP: точно, граней: {faces}, об'єм {volume} mm³.",
+  "status.back": "next.BREP не зміг це зробити ({why}). Натомість це зробили Точні тіла.",
+  "what.union": "Об'єднання",
+  "what.subtract": "Віднімання",
+  "what.intersect": "Перетин",
+  "what.fillet": "Скруглення",
+  "what.chamfer": "Фаска",
+  "what.shell": "Оболонка",
+  "why.crash": "рушій зупинився і буде завантажений знову",
+  "why.load": "рушій не вдалося завантажити",
+  "why.display": "його результат, наприклад скруглення кута, не можна показати тут"
+}

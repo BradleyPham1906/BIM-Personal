@@ -1,0 +1,20 @@
+{
+  "@locale": "am",
+  "@name": "አማርኛ",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "የእንቅስቃሴ መመሪያ (C++)",
+  "pass": "ስዕል",
+  "pass_shaded": "ጥላ ያለበት",
+  "pass_wire": "የሽቦ ፍሬም",
+  "pass_depth": "ጥልቀት",
+  "pass_ids": "የነገር ቀለሞች",
+  "quality": "የጠርዝና የጥላ ጥራት",
+  "quality_low": "ዝቅተኛ",
+  "quality_medium": "መካከለኛ",
+  "quality_high": "ከፍተኛ",
+  "quality_extreme": "እጅግ ከፍተኛ",
+  "no_frames": "የእንቅስቃሴ መመሪያ ሞተሩ አኒሜሽን ሳይሆን ነጠላ ስዕሎችን ብቻ ይስላል።",
+  "no_camera": "የእንቅስቃሴ መመሪያ ሞተሩ የፐርስፔክቲቭ እና የትይዩ እይታዎችን ብቻ ይስላል።",
+  "no_scene": "የሚሳል ነገር የለም: ትዕይንቱ ምንም ፊት የለውም።",
+  "too_big": "ሞዴሉ ወይም ስዕሉ ለእንቅስቃሴ መመሪያ ሞተሩ በጣም ትልቅ ነው። ጥራቱን ወይም መጠኑን ዝቅ ያድርጉ።"
+}

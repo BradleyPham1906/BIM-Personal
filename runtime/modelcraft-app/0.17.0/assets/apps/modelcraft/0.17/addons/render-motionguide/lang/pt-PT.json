@@ -1,0 +1,20 @@
+{
+  "@locale": "pt-PT",
+  "@name": "Português (Portugal)",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Guia de movimento (C++)",
+  "pass": "Imagem",
+  "pass_shaded": "Sombreado",
+  "pass_wire": "Arame",
+  "pass_depth": "Profundidade",
+  "pass_ids": "Cores dos objetos",
+  "quality": "Qualidade das arestas e sombras",
+  "quality_low": "Baixa",
+  "quality_medium": "Média",
+  "quality_high": "Alta",
+  "quality_extreme": "Extrema",
+  "no_frames": "O motor do guia de movimento desenha apenas imagens individuais, não animações.",
+  "no_camera": "O motor do guia de movimento desenha apenas vistas em perspetiva e paralelas.",
+  "no_scene": "Nada para desenhar: a cena não tem faces.",
+  "too_big": "O modelo ou a imagem é demasiado grande para o motor do guia de movimento. Reduza a qualidade ou o tamanho."
+}

@@ -1,0 +1,29 @@
+next.BREP (the BREP_kernel crate and its BREP_* crates), built to WebAssembly by CadCraft. Engine of the next.BREP add-on (ships from 0.17).
+
+Upstream:  https://github.com/mmiscool/next.BREP.io_RUST_BREP_KERNEL
+Crate:     BREP_kernel 0.41.0
+Commit:    d74491eb5b7a332e070b3bdcdfec14b70f92e768
+License:   Autodrop3d LLC's license (LICENSE beside this file): the MIT text PLUS added clauses. It is not the plain MIT license.
+           Clause 1: any modification of the software must be submitted to Autodrop3d LLC by pull request with an irrevocable
+           assignment of copyright, or a commercial license bought; otherwise the permissions are void.
+Unmodified: no upstream file was edited, patched, forked or copied into our code. The source tree was checked clean before and
+           after the build (the one file cargo writes into it, Cargo.lock, is taken out again and kept in tools/kernel-nextbrep/).
+           brep_kernel.mjs is the wasm-bindgen output brep_kernel.js under another file name, byte for byte.
+Third party: THIRD_PARTY_NOTICES.txt is upstream's THIRD-PARTY-NOTICES.md (it covers their whole application, more than is in this
+           module). RUST_CRATE_LICENSES.txt holds the license files of the 29 third-party Rust crates compiled into the module.
+           The Rust standard library (MIT OR Apache-2.0) is linked too.
+Binding:   lib/kernel-nextbrep/*.js in the CadCraft site repository (ours), which only calls the module's public JSON ABI.
+Built:     2026-12-25, rustc 1.99.0, wasm-pack 0.15.2 (--target web), wasm-opt 133 -O, features: frozen-switches.
+           Release profile set by environment: opt-level 2, fat LTO, 1 codegen unit, panic=abort, strip; stack 8 MiB.
+Script:    tools/kernel-nextbrep/build.sh
+
+Sizes:     brep_kernel_bg.wasm 24794633 bytes (9352956 gzip -9), brep_kernel.mjs 219987 bytes
+SHA-256:   c7b1bb4e8885bba0cb757f532f0a628d005387621d8104a0797ae73e804183c1  brep_kernel_bg.wasm
+           cbcc9f95f7efffa6d7499ff58c2f3eb4fc16ee3e092d06e3c77c4da9ad050b63  brep_kernel.mjs
+
+brep_ext.mjs / brep_ext_bg.wasm (2026-12-25, rebuilt 2026-12-26 with two more arms of our binding, fillet_g2_quartic and helix_curve): the same unmodified commit, linked as a path dependency under OUR binding
+           crate tools/kernel-nextbrep/ext/ (Apache-2.0), which exports one function, ext(op, json), over next.BREP's public
+           Rust API. The module also carries every export of the plain build, so it is the one the add-on loads. No upstream
+           file is edited or copied; the crate is built from tools/kernel-nextbrep/build.sh --ext.
+           7b64fa7bf6f27aa43e2a6383ab2edf1ee484e4e4b8f0039cdcb18149f11a8101  30662256 bytes  brep_ext_bg.wasm
+           fc18448cc7c9cc23d87198e021659c10c2c64b3db91b2ec1eebb43282b5d3a06  221444 bytes  brep_ext.mjs
