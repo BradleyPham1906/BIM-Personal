@@ -21,6 +21,7 @@
  *   markTargets({ ctx, storey, example, exampleGuid, tags, scope, selected, replace }) → { items: [{ element, ref, of, existing }], left }
  *   markSpecs({ items, example, parts, view, level, ctx, ratio }) → { place: [spec], move: [spec + guid] }
  *   markClashes(list, fixed, ctx, storey, ratio, turn) → Set of keys whose tag box meets another tag's box or a wall
+ *                    (FX.1381: a mark of a run or a service piece also: a run's own size / system label)
  *   markNudge(list, fixed, ctx, storey, ratio, turn)   → { list, moved, stuck }  the nearest free place: mirrored side, then steps along
  */
 import { wallGeom } from './model-arcs.js';
@@ -125,7 +126,7 @@ function serviceText(rec, frame) {
   return src === 'type' ? ty || mk : mk || ty;
 }
 export function markText(rec, frame, units = 'ftin') {
-  if (frame && frame.of === 'step') return frame.gone ? '?' : stepText(frame.el, rec, units);
+  if (frame && frame.of === 'step') return frame.gone ? '?' : stepText(frame.el, rec, frame.el?.ownUnits || units);
   if (frame && frame.el && srcFor(frame.of, rec.src) === 'keynote') return String(frame.el.keynote || '');   // MW.1093: none = no words (the mark then draws a dash)
   if (frame && frame.svc) return serviceText(rec, frame) || String(rec.text || '');
   const e = frame && frame.el, mk = e ? String(e.mark || '').trim() : '', ty = e ? String(e.typeName || e.name || '').trim() : '';
@@ -159,7 +160,8 @@ function stepFrame(rec, ctx) {
   }
   const mean = (p) => [p.reduce((q, v) => q + v[0], 0) / p.length, p.reduce((q, v) => q + v[1], 0) / p.length];
   const C = st.poly ? mean(st.poly) : [(st.a[0] + st.b[0]) / 2, (st.a[1] + st.b[1]) / 2];
-  return { C, u: st.into, n: [-st.into[1], st.into[0]], el: { k: st.k, n: S.n, going: S.going, rise: S.rise, tread: st.tread }, wall: null, of: 'step', width: S.width, names: {} };
+  const units = ctx.ownUnits?.byGuid.get(R.el);   // 0.13 MU.3: the stair's own units
+  return { C, u: st.into, n: [-st.into[1], st.into[0]], el: { k: st.k, n: S.n, going: S.going, rise: S.rise, tread: st.tread, ...(units ? { ownUnits: units } : {}) }, wall: null, of: 'step', width: S.width, names: {} };
 }
 export const defaultShape = (of) => (of === 'step' ? 'none' : of === 'door' ? 'circle' : of === 'window' ? 'hex' : SERVICE_OF.includes(of) ? (isRun(of) ? 'none' : of === 'terminal' ? 'circle' : 'box') : 'box');
 
@@ -214,7 +216,7 @@ export function markGeometry(rec, ctx, o = {}) {
 
 /** MW.748: the mark drawn as a tag head: the same leader and grips as a shaped mark, its box the head's own. */
 function headMark(rec, frame, head, { Q, T, ratio, cap, units, text }) {
-  const e = frame.el, info = secondText({ width: e.width, height: e.height, sill: e.sill, mark: e.mark, typeName: e.typeName, props: e.guid ? tagProps(e.guid) : null }, tagStyle()[frame.of], units);
+  const e = frame.el, info = secondText({ width: e.width, height: e.height, sill: e.sill, mark: e.mark, typeName: e.typeName, ownUnits: e.ownUnits, props: e.guid ? tagProps(e.guid) : null }, tagStyle()[frame.of], units);
   const geom = turnGeometry(fillTagFields(head, { ...tagWords(e, info, units), Label: text }), -T), [bx0, by0, bx1, by1] = geometryBounds(geom);
   const pg = (p, dx, dy) => { const d = unturnPt([dx, dy], T); return [p[0] + d[0], p[1] + d[1]]; };
   const mid = [(bx0 + bx1) / 2 * ratio, (by0 + by1) / 2 * ratio], hw = (bx1 - bx0) / 2 * ratio, hh = (by1 - by0) / 2 * ratio;
@@ -337,14 +339,31 @@ function wallQuads(ctx, storey) {
   }
   return out;
 }
+/** FX.1381: where the plan writes each run's own label (mep-ui.js: upright on the page, centred beside the middle of the longest piece, to the left
+ *  of the way it was drawn). The box is deep on purpose: the label's gap from the run is in screen pixels, so it moves with the zoom. */
+function runLabelQuads(ctx, storey, ratio, turn) {
+  const out = [], font = annoMm('room') * ratio * 1.4;
+  for (const r of ctx.services?.runs || []) {
+    if (r.storey !== storey) continue;
+    const pc = longestPiece(r.pts);
+    if (!pc || pc.L <= 300) continue;
+    const slope = r.words?.slope, lines = slope ? 2 : 1;
+    const hw = Math.max(approxWidth([r.words?.size, r.words?.sys].filter(Boolean).join(' '), font), 4 * font) / 2, hh = lines * font * 1.25 / 2;
+    const n = [-(pc.b[1] - pc.a[1]) / pc.L, (pc.b[0] - pc.a[0]) / pc.L], off = Math.max(r.half || 0, 40) + hh * 2;
+    const c = [(pc.a[0] + pc.b[0]) / 2 + n[0] * off, (pc.a[1] + pc.b[1]) / 2 + n[1] * off];
+    out.push([[-hw, -hh * 2], [hw, -hh * 2], [hw, hh * 2], [-hw, hh * 2]].map((q) => { const d = unturnPt(q, turn || 0); return [c[0] + d[0], c[1] + d[1]]; }));
+  }
+  return out;
+}
 const boxOf = (spec, ctx, storey, ratio, turn) => { const g = markGeometry({ ...spec, storey }, ctx, { ratio, turn }); return g ? g.box : null; };
 /** list = [{ key, spec }], fixed = [spec] (marks that stay): the keys whose box meets another box or a wall. */
 export function markClashes(list, fixed, ctx, storey, ratio = 50, turn = 0) {
   const boxes = list.map((x) => ({ key: x.key, box: boxOf(x.spec, ctx, storey, ratio, turn) })).filter((x) => x.box);
   const fixedBoxes = (fixed || []).map((s) => boxOf(s, ctx, storey, ratio, turn)).filter(Boolean), walls = wallQuads(ctx, storey), bad = new Set();
+  const labels = runLabelQuads(ctx, storey, ratio, turn), service = new Set(list.filter((x) => SERVICE_OF.includes(x.spec.of)).map((x) => x.key));
   for (let i = 0; i < boxes.length; i++) {
     const b = boxes[i].box;
-    if (walls.some((q) => overlaps(b, q)) || fixedBoxes.some((f) => overlaps(b, f))) bad.add(boxes[i].key);
+    if (walls.some((q) => overlaps(b, q)) || fixedBoxes.some((f) => overlaps(b, f)) || (service.has(boxes[i].key) && labels.some((q) => overlaps(b, q)))) bad.add(boxes[i].key);
     for (let j = i + 1; j < boxes.length; j++) if (overlaps(b, boxes[j].box)) { bad.add(boxes[i].key); bad.add(boxes[j].key); }
   }
   return bad;

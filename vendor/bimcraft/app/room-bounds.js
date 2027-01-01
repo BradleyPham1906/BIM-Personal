@@ -17,7 +17,8 @@
  *                    CadCraft_Area: Scheme, AreaType, SeedX, SeedY, Enclosed. Not a room: model-slabs.js reads only CadCraft_Room spaces.
  *   Tag              IfcAnnotation contained in its level, ObjectType ROOMTAG | AREATAG, Name = its text on one line, placed where it
  *                    shows. CadCraft_Tag: Kind, Target (the room's or area's GlobalId), OffsetX, OffsetY (from the target's label point),
- *                    PaperHeight (the text height on paper), Lines (0.14 #2595, optional, room tags: area | size | both | none: what follows the number and
+ *                    PaperHeight (the text height on paper), Leader LeaderX LeaderY (MW.1283, optional: a tag outside its room draws a
+ *                    leader to this point, measured from the label point), Auto (the place was worked out, not a person's), Lines (0.14 #2595, optional, room tags: area | size | both | none: what follows the number and
  *                    name, no key = area as before; size is the box round the room along its main axes), Text (the lines). The offset is what is kept: the place is worked out again
  *                    whenever the target moves, so a tag follows its room. A tag whose target is gone is deleted with it.
  *
@@ -32,9 +33,11 @@ import { ids, val } from './ifc-util.js';
 import { round } from './model-write.js';
 import { readWalls, wallOutlines, storedShape } from './model-walls.js';
 import { planLoops, loopAt, labelPoint } from './model-rooms.js';
+import { leaderStart, boxAt } from './room-tag-place.js';   // MW.1283
 import { faceFromOutline, tagLines, tagSize, cleanTagLines, sizeText } from './spaces-geom.js';
 import { t as tr } from './i18n.js';
 import { roomFormulaText, tagStyle } from './tag-style.js';
+import { objectUnits } from './object-units.js';   // 0.13 MU.3: a room's own units
 import { roomPropsFor } from './tag-style-store.js';   // MW.564: a room tag line worked out by a formula
 import { fmtArea, getDisplayUnits, lenMark } from './model-units.js';   // FX.352: the tag's text follows the project's display unit, like the plan
 import { schemeOf, clean } from './area-schemes.js';   // MW.1024: schemes of the project's own
@@ -42,6 +45,7 @@ import { schemeOf, clean } from './area-schemes.js';   // MW.1024: schemes of th
 export const BOUND_PSET = 'CadCraft_BoundaryLine', AREA_PSET = 'CadCraft_Area', TAG_PSET = 'CadCraft_Tag', ROOM_PSET = 'CadCraft_Room';
 export const TAG_PAPER = 2.5;   // mm on paper
 const FACES = ['centre', 'left', 'right'];
+const yes = (v) => v === true || /^\.?T/i.test(String(v ?? ''));
 const refuse = (key) => { throw Object.assign(new Error(key), { key }); };
 const safe = (w, cls) => { try { return ids(w.api, w.mid, cls); } catch (e) { return []; } };
 const num = (v, w) => Number(v) * w.unitMm;
@@ -214,7 +218,9 @@ export function readTags(w) {
     out.push({ id, guid: val(l.GlobalId), storey: so.get(id) ?? null, kind: ps.Kind === 'area' ? 'area' : 'room', target: ps.Target || '', offset: [num(ps.OffsetX || 0, w), num(ps.OffsetY || 0, w)],
       paper: Number(ps.PaperHeight) > 0 ? num(ps.PaperHeight, w) : TAG_PAPER, lines: cleanTagLines(ps.Lines), text: String(ps.Text || ''), at: [num(ps.X || 0, w), num(ps.Y || 0, w)], lp: l.ObjectPlacement?.value ?? null,
       // #1993: a tag on a room from another program carries the room's label point and measured area itself
-      anchor: ps.AnchorX !== undefined && ps.AnchorX !== null ? [num(ps.AnchorX, w), num(ps.AnchorY || 0, w)] : null, roomArea: Number(ps.RoomAreaMm2) > 0 ? Number(ps.RoomAreaMm2) : 0 });
+      anchor: ps.AnchorX !== undefined && ps.AnchorX !== null ? [num(ps.AnchorX, w), num(ps.AnchorY || 0, w)] : null, roomArea: Number(ps.RoomAreaMm2) > 0 ? Number(ps.RoomAreaMm2) : 0,
+      // MW.1283: where the leader of a tag outside its room ends (from the room's label point), and whether the place was worked out (false = a person's)
+      leader: yes(ps.Leader) ? [num(ps.LeaderX || 0, w), num(ps.LeaderY || 0, w)] : null, auto: yes(ps.Auto) });
   }
   return out;
 }
@@ -225,8 +231,9 @@ function writeTag(w, tag, target) {
   if (!base) return false;
   const at = [base[0] + tag.offset[0], base[1] + tag.offset[1]], area = target.area > 0 ? target.area : tag.roomArea || 0;
   const second = cleanTagLines(tag.kind === 'room' && tagStyle().room.second ? tagStyle().room.second : tag.lines), wantSize = (second === 'size' || second === 'both') && typeof target.poly === 'function';   // 0.14 (#2595): the room's size, from its stored outline
-  const formula = second.startsWith('f:') ? roomFormulaText({ name: target.name, number: target.number, area, perimeter: target.perimeter, height: target.height, props: roomPropsFor(w, [{ id: target.id, guid: 'x' }], second).get('x') }, second, getDisplayUnits()) : '';
-  const lines = tagLines(target, { area: area > 0 ? m2(area) : '', size: wantSize ? sizeText(target.poly(), (mm) => lenMark(mm, getDisplayUnits())) : '', second, formula }), text = lines.join('\n');
+  const own = objectUnits(w).byId.get(target.id), units = own || getDisplayUnits();   // 0.13 MU.3: the room's own units
+  const formula = second.startsWith('f:') ? roomFormulaText({ name: target.name, number: target.number, area, perimeter: target.perimeter, height: target.height, ownUnits: own, props: roomPropsFor(w, [{ id: target.id, guid: 'x' }], second).get('x') }, second, getDisplayUnits()) : '';
+  const lines = tagLines(target, { area: area > 0 ? m2(area) : '', size: wantSize ? sizeText(target.poly(), (mm) => lenMark(mm, units)) : '', second, formula }), text = lines.join('\n');
   if (tag.text === text && Math.hypot(at[0] - tag.at[0], at[1] - tag.at[1]) < 0.01 && !tag.fresh) return false;
   if (tag.lp) w.movePlacement(tag.lp, at[0], at[1], 0, 0);
   const l = w.touch(tag.id); l.Name = w.L(lines.join(' ')); w.write(l);
@@ -235,7 +242,12 @@ function writeTag(w, tag, target) {
   const pos = w.make('IFCAXIS2PLACEMENT2D', w.H(w.point2(0, 0)), null);
   const ext = w.make('IFCPLANAREXTENT', round(w.u(sz.w)), round(w.u(sz.h)));
   const lit = w.make('IFCTEXTLITERALWITHEXTENT', w.T('IFCPRESENTABLETEXT', text || '-'), w.H(pos), w.E('RIGHT'), w.H(ext), w.T('IFCBOXALIGNMENT', 'center'));
-  w.setShape(tag.id, [w.rep('foot', 'Annotation', 'Annotation2D', [lit])]);
+  const reps = [w.rep('foot', 'Annotation', 'Annotation2D', [lit])];
+  if (tag.leader) {   // MW.1283: the leader, as element marks write theirs: a polyline in a curve set, from the box's edge into the room
+    const end = [base[0] + tag.leader[0] - at[0], base[1] + tag.leader[1] - at[1]], start = leaderStart(boxAt([0, 0], sz), end);
+    if (start) reps.push(w.rep('foot', 'FootPrint', 'GeometricCurveSet', [w.make('IFCGEOMETRICCURVESET', [w.H(w.polyline2([start, end]))])]));
+  }
+  w.setShape(tag.id, reps);
   w.upsertPset(tag.id, TAG_PSET, [LM(w, 'X', at[0]), LM(w, 'Y', at[1]), ['Text', 'IFCTEXT', text || '-']]);
   return true;
 }
@@ -253,9 +265,11 @@ export function addTag(w, spec, targets = null) {
   const off = spec.offset || [0, 0], paper = spec.paper > 0 ? spec.paper : TAG_PAPER;
   const roomArea = T.imported && Number(spec.area) > 0 ? Math.round(Number(spec.area)) : 0;
   const second = T.kind === 'room' ? cleanTagLines(spec.lines) : 'area';
+  const leader = Array.isArray(spec.leader) && spec.leader.every(Number.isFinite) ? [spec.leader[0], spec.leader[1]] : null;
   w.upsertPset(id, TAG_PSET, [['Kind', 'IFCLABEL', T.kind], ['Target', 'IFCIDENTIFIER', spec.target], LM(w, 'OffsetX', off[0]), LM(w, 'OffsetY', off[1]), LM(w, 'PaperHeight', paper), ...(second !== 'area' ? [['Lines', 'IFCLABEL', second]] : []),
+    ...(spec.auto ? [['Auto', 'IFCBOOLEAN', true]] : []), ...(leader ? [['Leader', 'IFCBOOLEAN', true], LM(w, 'LeaderX', leader[0]), LM(w, 'LeaderY', leader[1])] : []),
     ...(T.imported ? [LM(w, 'AnchorX', at0[0]), LM(w, 'AnchorY', at0[1]), ['RoomAreaMm2', 'IFCREAL', roomArea]] : [])]);
-  writeTag(w, { id, storey: T.storey, lp, offset: off, paper, lines: second, text: '', at: [NaN, NaN], fresh: true, anchor: T.imported ? at0 : null, roomArea }, T);
+  writeTag(w, { id, storey: T.storey, lp, offset: off, leader, paper, lines: second, text: '', at: [NaN, NaN], fresh: true, anchor: T.imported ? at0 : null, roomArea }, T);
   return { id, guid: g };
 }
 export function changeTag(w, guid, ch = {}) {
@@ -263,12 +277,18 @@ export function changeTag(w, guid, ch = {}) {
   if (!x) refuse('model.err.gone');
   const rows = [];
   if (ch.offset) rows.push(LM(w, 'OffsetX', ch.offset[0]), LM(w, 'OffsetY', ch.offset[1]));
+  // MW.1283: a moved tag is a person's place unless the op says it worked it out; a tag centered on its room loses its leader
+  const auto = ch.auto !== undefined ? !!ch.auto : ch.offset ? false : x.auto;
+  if (auto !== x.auto) rows.push(['Auto', 'IFCBOOLEAN', auto]);
+  const leader = ch.leader !== undefined ? ch.leader : ch.offset && !ch.offset[0] && !ch.offset[1] ? null : x.leader;
+  if (leader) { if (ch.leader !== undefined) rows.push(['Leader', 'IFCBOOLEAN', true], LM(w, 'LeaderX', leader[0]), LM(w, 'LeaderY', leader[1])); }
+  else if (x.leader) rows.push(['Leader', 'IFCBOOLEAN', false]);
   if (ch.paper > 0) rows.push(LM(w, 'PaperHeight', ch.paper));
   const lines = ch.lines !== undefined && x.kind === 'room' ? cleanTagLines(ch.lines) : x.lines;   // 0.14 (#2595)
   if (ch.lines !== undefined && x.kind === 'room' && lines !== x.lines) rows.push(['Lines', 'IFCLABEL', lines]);
   if (rows.length) w.upsertPset(x.id, TAG_PSET, rows);
   const T = targetsOf(w).get(x.target);
-  if (T) writeTag(w, { ...x, offset: ch.offset || x.offset, paper: ch.paper > 0 ? ch.paper : x.paper, lines, fresh: true }, T);
+  if (T) writeTag(w, { ...x, leader, auto, offset: ch.offset || x.offset, paper: ch.paper > 0 ? ch.paper : x.paper, lines, fresh: true }, T);
   return x;
 }
 

@@ -12,7 +12,8 @@
  * Copy-on-write, because exporters share entities (a Revit export reuses one property value in
  * up to ~90 property sets, and one property set across up to ~20 elements):
  *   - an instance property set related to several elements is copied for the edited element
- *     (new IfcPropertySet + new IfcRelDefinesByProperties; the element leaves the old relation)
+ *     (new IfcPropertySet + new IfcRelDefinesByProperties; the element leaves the old relation),
+ *     also when a relation gives it in a named set (IFC4, IFCPROPERTYSETDEFINITIONSET)
  *   - a property referenced by more than one property set is copied before it changes
  * so an edit only ever changes the element the user picked (or, for a type property, its type).
  *
@@ -42,17 +43,29 @@
  */
 
 import { withReportedClasses, restoreDrawnClasses } from './report-as-core.js';   // 0.9 D8.12-C
-import { IfcPlacer, undoJournal } from './ifc-place.js';
+import { IfcPlacer, undoJournal, setIds } from './ifc-place.js';
 import { IfcElements } from './ifc-elements.js';
 import { ModelWriter, atomic } from './model-write.js';
+import { followSolidSources } from './cutters-model.js';   // MW.1424
+import { followHosts } from './wall-host.js';   // MW.1653
+import { followJoins } from './joins-model.js';   // MW.1531
 import { pinGuard } from './pin-core.js';
-import { ids } from './ifc-util.js';
+import { ids, isTextType, val } from './ifc-util.js';
 import { numberAfter } from './element-numbers.js';   // MW.492
+import { editOption, replayEditing } from './design-option-read.js';   // MW.1407: a step is stamped with the design option it was made in
 import { t } from "./i18n.js";
 
 export const EDITABLE_ATTRS = ['Name', 'Description', 'ObjectType', 'Tag'];
 const ATTR_TYPE = { Name: 'IFCLABEL', Description: 'IFCTEXT', ObjectType: 'IFCLABEL', Tag: 'IFCIDENTIFIER' };
 const NUMERIC = /REAL|INTEGER|MEASURE|NUMERIC|COUNT|RATIO|TIMESTAMP/;
+
+/** Two journals of one change as one (the second ran after the first). */
+function joinedJournal(a, b) {
+  if (!b) return a;
+  const before = new Map(a.before);
+  for (const [id, line] of b.before) if (!before.has(id) && !a.created.includes(id)) before.set(id, line);
+  return { created: [...a.created, ...b.created], before, retyped: [...(a.retyped || []), ...(b.retyped || [])] };
+}
 
 /** MW.531: two steps merge only when the same maker made both. */
 const sameBy = (a, b) => (a ? (a.kind + ':' + (a.id || a.name)) : '') === (b ? (b.kind + ':' + (b.id || b.name)) : '');
@@ -65,6 +78,7 @@ export class IfcEditor {
     this.moved = new Map();   // element id → the id it got when a redo placed it again
     this.serial = 0;          // MW.531: each step gets its own number, kept through undo and redo
     this.savedSteps = [];     // MW.531: the step numbers as they were at the last save (saving keeps the list)
+    this.startUnsaved = false;   // a new file was given something as it started (modelChange `fileStart`) and is not saved yet: no step, but the bytes it was opened from lack it
     this.propRefs = null;     // propertyId → number of property sets that list it
     this.relsByPset = null;   // psetId → [IfcRelDefinesByProperties ids]
     this._reported = false;
@@ -73,8 +87,8 @@ export class IfcEditor {
 
   get api() { return this.model.api; }
   get mid() { return this.model.modelID; }
-  /** Not the state of the last save: the newest step differs from the one saved. Undoing below it makes this true, redoing back makes it false. */
-  get dirty() { return (this.changes[this.changes.length - 1]?.serial || 0) !== this.savedTop; }
+  /** Not the state of the last save: the newest step differs from the one saved, or what a new file started with is in no file yet. Undoing below it makes this true, redoing back makes it false. */
+  get dirty() { return this.startUnsaved || (this.changes[this.changes.length - 1]?.serial || 0) !== this.savedTop; }
   get savedTop() { return this.savedSteps[this.savedSteps.length - 1] || 0; }
   /** Steps between the saved state and this one (made since, plus undone below it). */
   get unsavedSteps() {
@@ -84,17 +98,22 @@ export class IfcEditor {
     return this.changes.length - same + this.savedSteps.length - same;
   }
   /** The model as it is now is in a saved file. The change list stays, so every step can still be undone. */
-  markSaved() { this.savedSteps = this.changes.map((c) => c.serial); }
+  markSaved() { this.savedSteps = this.changes.map((c) => c.serial); this.startUnsaved = false; }
   get canRedo() { return this.undone.length > 0; }
 
   /** A new change: recorded, and what could be redone is gone. */
-  record(c) { c.serial = ++this.serial; this.changes.push(c); this.undone = []; return c; }
+  record(c) {
+    c.serial = ++this.serial;
+    const o = editOption();   // MW.1407: `option` = made while editing this option (none: the main model). The change list only, never the file.
+    if (o) c.option = { set: o.set, option: o.option };
+    this.changes.push(c); this.undone = []; return c;
+  }
 
   /** PY.1: fold every change recorded since `mark` (the length of `changes` then) into ONE undo step, so a script's edits undo and redo together. → the step. */
   group(mark, label) {
     const kids = this.changes.splice(mark);
     if (kids.length < 2) { this.changes.push(...kids); return kids[0] || null; }
-    const g = { kind: 'group', label, verb: '', id: null, serial: kids[kids.length - 1].serial, journal: [], children: kids };   // journal: [] = "rebuild the view" for the app's undo
+    const g = { kind: 'group', label, verb: '', id: null, serial: kids[kids.length - 1].serial, journal: [], children: kids, ...(kids[0].option ? { option: kids[0].option } : {}) };   // journal: [] = "rebuild the view" for the app's undo
     this.changes.push(g);
     return g;
   }
@@ -120,10 +139,12 @@ export class IfcEditor {
   setProperty(elementId, ref, value, { record = true } = {}) {
     const api = this.api, mid = this.mid;
     const prop = api.GetLine(mid, ref.propId, false);
-    if (!prop || !prop.NominalValue) throw new Error(t('ifcedit.err.single_value'));
-    const old = prop.NominalValue.value;
-    const typed = this.typedValue(prop.NominalValue, value);
-    if (typed.value === old) return false;
+    if (!prop || (!prop.NominalValue && !ref.emptyType && !ref.choices)) throw new Error(t('ifcedit.err.single_value'));
+    const blank = value === null || value === undefined || value === '';
+    const old = ref.choices ? String(prop.EnumerationValues?.[0]?.value ?? '') || null : prop.NominalValue?.value ?? null;
+    // '' empties a picked value, and a value that was empty to begin with
+    const typed = blank && (ref.choices || ref.emptyType) ? null : this.typedValue(prop.NominalValue || { name: ref.valueType }, value);
+    if ((typed?.value ?? null) === old) return false;
     this.index();
 
     let psetId = ref.psetId;
@@ -132,18 +153,19 @@ export class IfcEditor {
 
     if ((this.propRefs.get(ref.propId) || 0) > 1) {
       // Shared value: give this property set its own copy.
-      const copy = api.CreateIfcEntity(mid, prop.type, prop.Name, prop.Description, typed, prop.Unit);
+      const copy = ref.choices ? api.CreateIfcEntity(mid, prop.type, prop.Name, prop.Description, typed ? [typed] : null, prop.EnumerationReference)
+        : api.CreateIfcEntity(mid, prop.type, prop.Name, prop.Description, typed, prop.Unit);
       api.WriteLine(mid, copy);
       pset.HasProperties = pset.HasProperties.map((h) => (h.value === ref.propId ? new this.W.Handle(copy.expressID) : h));
       api.WriteLine(mid, pset);
       this.propRefs.set(ref.propId, this.propRefs.get(ref.propId) - 1);
       this.propRefs.set(copy.expressID, 1);
     } else {
-      prop.NominalValue = typed;
+      if (ref.choices) prop.EnumerationValues = typed ? [typed] : null; else prop.NominalValue = typed;
       api.WriteLine(mid, prop);
     }
     if (record) {
-      this.record({ kind: 'prop', id: elementId, ref: { ...ref, psetId }, setName: ref.setName, propName: ref.propName, old, value: typed.value, fromType: !!ref.fromType });
+      this.record({ kind: 'prop', id: elementId, ref: { ...ref, psetId }, setName: ref.setName, propName: ref.propName, old, value: typed?.value ?? null, fromType: !!ref.fromType });
     }
     return true;
   }
@@ -176,12 +198,44 @@ export class IfcEditor {
   swapItem(id, item, opts = {}, { record = true, what = 'swap' } = {}) {
     this.assertOpen();
     const r = this.placer().swap(id, item, opts);
+    r.journal = joinedJournal(r.journal, followSolidSources(this.W, this.api, this.mid));   // MW.1424: the swapped item may cut
     this.reindex();
     if (record) this.record({ kind: what, id, label: item.name, journal: r.journal, old: opts.oldName || null, value: item.name + (item.version ? ' v' + item.version : ''), again: { item, opts, what } });
     return r;
   }
 
   elements() { return new IfcElements(this.W, this.api, this.mid); }
+  /** A paste that hands out the GlobalIds in `guids` again, in order, and keeps there the ones it makes: a Redo makes the same
+   *  elements, so a later change that names one by GlobalId finds it (as model-ops.js op does). */
+  pasteWith(guids, snap, opts) {
+    const ie = this.elements(), fresh = ie.guid.bind(ie);
+    let n = 0;
+    ie.guid = () => (guids[n++] ??= fresh());
+    return ie.paste(snap, opts);
+  }
+  /** The lines in the model that a paste of `snap` points its copies at: property sets (not the placement's, which is written
+   *  anew), type, material, container, shape, and the placement of a parent that is not copied with them. */
+  linesOf(snap) {
+    const copied = new Set(snap.elements.map((e) => e.plId));
+    return snap.elements.flatMap((e) => [...e.psets.filter((ps) => ps !== e.placementPset?.id), e.type, e.material, e.top ? e.container : null,
+      e.line.Representation?.value, copied.has(e.relTo) ? null : e.relTo]).filter((id) => id && this.api.GetLine(this.mid, id, false));
+  }
+  /** `snap` for a Redo of its paste. A Redo makes lines anew, so the snapshot of a pasted or changed element can name lines that
+   *  are gone (`lines`: those the first paste had): they are then read from the element with the same GlobalId. Without that
+   *  element the paste is not redone, rather than point the copies at lines that are not there. */
+  snapNow(snap, lines) {
+    if (lines.every((id) => this.api.GetLine(this.mid, id, false))) return snap;
+    const w = new ModelWriter(this.W, this.api, this.mid);
+    const now = this.elements().snapshot(snap.elements.map((e) => w.productByGuid(val(e.line.GlobalId))).filter(Boolean));
+    const found = new Map(now.elements.map((e) => [val(e.line.GlobalId), e]));
+    return { ...snap, elements: snap.elements.map((e) => {
+      const x = found.get(val(e.line.GlobalId));
+      if (!x) throw Object.assign(new Error(t('ifcedit.err.repaste')), { userFacing: true });
+      const { plId, relTo, psets, named, type, material, container, placementPset } = x;
+      const line = Object.assign(Object.create(Object.getPrototypeOf(e.line)), e.line, { Representation: x.line.Representation });
+      return { ...e, line, plId, relTo, psets, named, type, material, container, placementPset };   // where it goes stays as copied
+    }) };
+  }
 
   /** Delete elements (with their parts and openings): one change. Refused ones (spatial structure) are listed. */
   removeElements(list, { record = true, label = '' } = {}) {
@@ -190,6 +244,9 @@ export class IfcEditor {
     { const w = new ModelWriter(this.W, this.api, this.mid); for (const id of list) pinGuard(w, this.now(id)); }
     const r = this.elements().remove(list.map((id) => this.now(id)));
     if (!r.removed.length) return r;
+    r.journal = joinedJournal(r.journal, followSolidSources(this.W, this.api, this.mid));   // MW.1424: a deleted cutting source
+    r.journal = joinedJournal(r.journal, followJoins(this.W, this.api, this.mid));   // MW.1531: joins of what went
+    r.journal = joinedJournal(r.journal, followHosts(this.W, this.api, this.mid));   // MW.1653: walls hosted on a wall that went
     this.reindex();
     if (record) this.record({ kind: 'remove', id: r.removed[0], ids: r.removed, label: label || '#' + r.removed[0], journal: r.journal, old: null, value: null, again: { ids: list } });
     return r;
@@ -206,10 +263,11 @@ export class IfcEditor {
   }
   pasteElements(snap, opts, { record = true, label = '' } = {}) {
     this.assertOpen();
-    const r = this.elements().paste(snap, opts);
+    const guids = [], lines = this.linesOf(snap);
+    const r = this.pasteWith(guids, snap, opts);
     numberAfter(this.W, this.api, this.mid, r.journal);   // MW.492: a copy gets its own number
     this.reindex();
-    if (record) this.record({ kind: 'paste', id: r.ids[0], ids: r.ids, label: label || 'Pasted', journal: r.journal, old: null, value: null, again: { snap, opts } });
+    if (record) this.record({ kind: 'paste', id: r.ids[0], ids: r.ids, all: r.all, label: label || 'Pasted', journal: r.journal, old: null, value: null, again: { snap, opts, guids, lines } });
     return r;
   }
 
@@ -217,11 +275,14 @@ export class IfcEditor {
    * A building-tool change (0.5 track BM, model-*.js): `run(editor)` writes through a ModelWriter and returns { journal,
    * id?, ids?, made? (Map GlobalId → id of what it created) }. One undo step; redo runs it again (it names elements by
    * GlobalId, so it finds them under their new ids). `verb` is the change list's word for it ("Drew", "Changed" …).
+   * `fileStart`: something the app gives a new file as it starts (its view schemes, its drawing details). It is written and saved
+   * with the file, and is no undo step while there is none yet; after a step it is one like any other, so Undo and Redo keep their order.
    */
-  modelChange(run, { label = '', verb = '', coalesce = null, by = null, keepLock = false } = {}) {   // MW.531: `by` = { kind: 'addon' | 'assistant', id?, name } set by the host; none = the person. keepLock (MW.346): saving a 3D view is allowed while the view is exploded
+  modelChange(run, { label = '', verb = '', coalesce = null, by = null, keepLock = false, fileStart = false } = {}) {   // MW.531: `by` = { kind: 'addon' | 'assistant', id?, name } set by the host; none = the person. keepLock (MW.346): saving a 3D view is allowed while the view is exploded
     if (!keepLock) this.assertOpen();
     let r;
     try { r = atomic(this.api, () => run(this)); } finally { this.reindex(); }
+    if (fileStart && !this.changes.length && !this.undone.length) { this.startUnsaved = true; return r; }
     // GH.3-D: a rapid series of edits of one field is ONE undo step. `coalesce` = { key, merge (journals), ms }: when the
     // newest change is a model change with the same key, made less than `ms` ago, the new journal is folded into it and
     // redo runs the newest `run` alone (each such change sets absolute values of the same field, so the last one wins).
@@ -284,7 +345,7 @@ export class IfcEditor {
     }
     const id = this.now(c.id);
     let n;
-    try {
+    try { replayEditing(c.option, () => {   // MW.1407: what the replay makes goes where the step was made, not where editing is now
       if (c.kind === 'attr') { this.setAttribute(id, c.attr, c.value, { record: false }); n = { ...c, id }; }
       else if (c.kind === 'prop') { this.setPropertyRaw({ ...c, id }, c.value); n = { ...c, id }; }
       else if (c.kind === 'place') {
@@ -294,19 +355,19 @@ export class IfcEditor {
         n = { ...c, id: r.id, journal: r.journal };
       } else if (c.kind === 'remove') {
         const r = this.elements().remove(c.again.ids.map((x) => this.now(x)));
-        n = { ...c, journal: r.journal };
+        n = { ...c, journal: joinedJournal(r.journal, followSolidSources(this.W, this.api, this.mid)) };
       } else if (c.kind === 'paste') {
-        const r = this.elements().paste(c.again.snap, c.again.opts);
+        const r = this.pasteWith(c.again.guids, this.snapNow(c.again.snap, c.again.lines), c.again.opts);
         numberAfter(this.W, this.api, this.mid, r.journal);   // MW.492
-        c.ids.forEach((old, i) => { if (r.ids[i]) this.moved.set(old, r.ids[i]); });
-        n = { ...c, id: r.ids[0], ids: r.ids, journal: r.journal };
+        c.all.forEach((old, i) => this.moved.set(old, r.all[i]));   // parts and openings too: later changes may name them
+        n = { ...c, id: r.ids[0], ids: r.ids, all: r.all, journal: r.journal };
       } else if (c.kind === 'model') {
         const r = atomic(this.api, () => c.again.run(this));
         // the change makes its elements with the same GlobalIds again: later changes that named the old ids find the new ones
         for (const [g, oldId] of c.made || []) { const nid = r.made?.get(g); if (nid && nid !== oldId) this.moved.set(oldId, nid); }
         n = { ...c, id: r.id ?? c.id, ids: r.ids ?? c.ids, made: r.made, journal: r.journal, result: r };
-      } else { const r = this.placer().swap(id, c.again.item, c.again.opts); n = { ...c, id, journal: r.journal }; }
-    } catch (e) { this.undone.push(c); throw e; }
+      } else { const r = this.placer().swap(id, c.again.item, c.again.opts); n = { ...c, id, journal: joinedJournal(r.journal, followSolidSources(this.W, this.api, this.mid)) }; }
+    }); } catch (e) { this.undone.push(c); throw e; }
     this.reindex();
     this.changes.push(n);
     this.undone = keep;
@@ -326,14 +387,36 @@ export class IfcEditor {
 
   setPropertyRaw(c, value) {
     // After the first edit the property set is the element's own; find the property by name in it.
-    const pset = this.api.GetLine(this.mid, c.ref.psetId, false);
-    for (const h of pset.HasProperties || []) {
+    const psetId = c.ref.fromType ? this.typePsetNow(c.id, c.ref.psetId, c.setName) : this.psetNow(c.id, c.ref.psetId, c.setName);
+    const pset = this.api.GetLine(this.mid, psetId, false);
+    for (const h of pset?.HasProperties || []) {
       const p = this.api.GetLine(this.mid, h.value, false);
-      if (p && p.Name && p.Name.value === c.propName && p.NominalValue) {
-        this.setProperty(c.id, { ...c.ref, propId: h.value }, value === null ? '' : value, { record: false });
+      if (p && p.Name && p.Name.value === c.propName && (p.NominalValue || c.ref.emptyType || c.ref.choices)) {
+        this.setProperty(c.id, { ...c.ref, psetId, propId: h.value }, value === null ? '' : value, { record: false });
         return;
       }
     }
+  }
+
+  /** The set an undone or redone property edit writes: the recorded one while the element still has it, else its set of
+   *  that name. A Redo that pasted or placed the element again gave it new sets. */
+  psetNow(elementId, psetId, name) {
+    this.index();
+    const holds = (rid) => (this.api.GetLine(this.mid, rid, false)?.RelatedObjects || []).some((h) => h.value === elementId);
+    if ((this.relsByPset.get(psetId) || []).some(holds)) return psetId;
+    for (const [ps, rels] of this.relsByPset) if (typeof ps === 'number' && rels.some(holds) && val(this.api.GetLine(this.mid, ps, false)?.Name) === name) return ps;
+    return psetId;
+  }
+
+  /** The same for a set of the element's type: a Redo of the placement that made the type made it again. */
+  typePsetNow(elementId, psetId, name) {
+    if (this.api.GetLine(this.mid, psetId, false)) return psetId;
+    for (const rid of ids(this.api, this.mid, 'IFCRELDEFINESBYTYPE')) {
+      const r = this.api.GetLine(this.mid, rid, false);
+      if (!(r.RelatedObjects || []).some((h) => h.value === elementId)) continue;
+      for (const h of this.api.GetLine(this.mid, r.RelatingType.value, false)?.HasPropertySets || []) if (val(this.api.GetLine(this.mid, h.value, false)?.Name) === name) return h.value;
+    }
+    return psetId;
   }
 
   typedValue(current, raw) {
@@ -343,15 +426,15 @@ export class IfcEditor {
       const s = String(raw).trim().toLowerCase();
       value = ['yes', 'true', 't', '1'].includes(s) ? true : ['no', 'false', 'f', '0'].includes(s) ? false : null;
       if (value === null) throw new Error(t('ifcedit.err.yesno'));
-    } else if (NUMERIC.test(name)) {
+    } else if (!isTextType(name) && NUMERIC.test(name)) {
       value = Number(String(raw).trim());
       if (!Number.isFinite(value) || String(raw).trim() === '') throw new Error(t('ifcedit.err.number'));
       if (/INTEGER|COUNT/.test(name) && !Number.isInteger(value)) throw new Error(t('ifcedit.err.whole'));
     } else {
       value = String(raw);
     }
-    const t = this.W[name];
-    return t !== undefined ? this.api.CreateIfcType(this.mid, t, value) : { ...current, value };
+    const code = this.W[name];   // not `t`: that hid the t() the refusals above call, so they threw a ReferenceError
+    return code !== undefined ? this.api.CreateIfcType(this.mid, code, value) : { ...current, value };
   }
 
   /** Reference counts and pset → relation map, built once per model. */
@@ -362,52 +445,107 @@ export class IfcEditor {
     for (const ps of ids(api, mid, 'IFCPROPERTYSET')) {
       for (const h of api.GetLine(mid, ps, false).HasProperties || []) this.propRefs.set(h.value, (this.propRefs.get(h.value) || 0) + 1);
     }
+    this.typePsets = null;   // the sets that types list, read when ownPset asks
     this.relsByPset = new Map();
     for (const rid of ids(api, mid, 'IFCRELDEFINESBYPROPERTIES')) {
       const r = api.GetLine(mid, rid, false);
-      const p = r.RelatingPropertyDefinition && r.RelatingPropertyDefinition.value;
-      if (!p) continue;
-      if (!this.relsByPset.has(p)) this.relsByPset.set(p, []);
-      this.relsByPset.get(p).push(r.expressID);
+      // one set, or (IFC4) a named set of them: a set counts as shared however its elements are given it
+      for (const p of setIds(r.RelatingPropertyDefinition)) this.addPsetRel(p, r.expressID);
     }
+  }
+
+  addPsetRel(psetId, relId) {
+    if (!this.relsByPset.has(psetId)) this.relsByPset.set(psetId, []);
+    this.relsByPset.get(psetId).push(relId);
   }
 
   /**
    * The element's own copy of a property set: if the set is related to other elements too,
    * copy it (same properties), relate the copy to this element alone, and take the element out
-   * of the shared relation. Returns the id of the set to edit.
+   * of the shared relation. Where that relation names a set of sets, the element keeps the
+   * others with the copy in this one's place. Returns the id of the set to edit.
    */
   ownPset(elementId, psetId) {
     const api = this.api, mid = this.mid, W = this.W;
-    const relIds = this.relsByPset.get(psetId) || [];
-    let others = 0, mine = null;
-    for (const rid of relIds) {
+    let others = 0;
+    const mine = [];
+    for (const rid of new Set(this.relsByPset.get(psetId))) {
       const r = api.GetLine(mid, rid, false);
       const objs = (r.RelatedObjects || []).map((h) => h.value);
-      if (objs.includes(elementId)) mine = r;
+      if (objs.includes(elementId)) mine.push(r);
       others += objs.filter((o) => o !== elementId).length;
     }
-    if (!mine || others === 0) return psetId;
+    const named = (r) => Array.isArray(r.RelatingPropertyDefinition.value);
+    // A member of a named set that a type lists too: written where it is, every element of the type would change.
+    const onType = () => (this.typePsets ??= new Set(ids(api, mid, 'IFCTYPEOBJECT', true).flatMap((ty) => (api.GetLine(mid, ty, false).HasPropertySets || []).map((h) => h.value)))).has(psetId);
+    if (!mine.length || (others === 0 && !(mine.some(named) && onType()))) return psetId;
 
     const pset = api.GetLine(mid, psetId, false);
     const copy = api.CreateIfcEntity(mid, pset.type, api.CreateIFCGloballyUniqueId(mid), pset.OwnerHistory, pset.Name, pset.Description, [...pset.HasProperties]);
     api.WriteLine(mid, copy);
     for (const h of copy.HasProperties) this.propRefs.set(h.value, (this.propRefs.get(h.value) || 0) + 1);
-    const rest = mine.RelatedObjects.filter((h) => h.value !== elementId);
-    if (!rest.length) {
-      // The element is alone in its relation (the set is shared through another one): repoint it.
-      mine.RelatingPropertyDefinition = new W.Handle(copy.expressID);
-      api.WriteLine(mid, mine);
-      this.relsByPset.set(psetId, relIds.filter((r) => r !== mine.expressID));
-      this.relsByPset.set(copy.expressID, [mine.expressID]);
-      return copy.expressID;
+    for (const old of mine) {
+      const sets = setIds(old.RelatingPropertyDefinition);
+      const def = named(old)
+        ? api.CreateIfcType(mid, W.IFCPROPERTYSETDEFINITIONSET, sets.map((s) => new W.Handle(s === psetId ? copy.expressID : s)))
+        : new W.Handle(copy.expressID);
+      const rest = old.RelatedObjects.filter((h) => h.value !== elementId);
+      if (!rest.length) {
+        // The element is alone in its relation (the set is shared through another one): repoint it.
+        old.RelatingPropertyDefinition = def;
+        api.WriteLine(mid, old);
+        this.relsByPset.set(psetId, this.relsByPset.get(psetId).filter((r) => r !== old.expressID));
+        this.addPsetRel(copy.expressID, old.expressID);
+        continue;
+      }
+      const rel = api.CreateIfcEntity(mid, W.IFCRELDEFINESBYPROPERTIES, api.CreateIFCGloballyUniqueId(mid), old.OwnerHistory, null, null,
+        [new W.Handle(elementId)], def);
+      api.WriteLine(mid, rel);
+      old.RelatedObjects = rest;   // a relation always keeps at least one element
+      api.WriteLine(mid, old);
+      this.staysOut(elementId, old);
+      this.addPsetRel(copy.expressID, rel.expressID);
+      // the named set's other sets now reach this element through the new relation: still shared with the rest
+      for (const s of sets) if (s !== psetId) this.addPsetRel(s, rel.expressID);
     }
-    const rel = api.CreateIfcEntity(mid, W.IFCRELDEFINESBYPROPERTIES, api.CreateIFCGloballyUniqueId(mid), mine.OwnerHistory, null, null,
-      [new W.Handle(elementId)], new W.Handle(copy.expressID));
-    api.WriteLine(mid, rel);
-    mine.RelatedObjects = rest;   // a relation always keeps at least one element
-    api.WriteLine(mid, mine);
-    this.relsByPset.set(copy.expressID, [rel.expressID]);
     return copy.expressID;
   }
+
+  /**
+   * Undo of a property edit keeps the element's own copy of the set. So the Undo of an earlier step (a Delete, a Paste), which
+   * writes the relations back as they were before it, must not put the element back in the relation it left: it would have
+   * the set twice.
+   */
+  staysOut(elementId, rel, steps = this.changes) {
+    const sets = (r) => String(setIds(r.RelatingPropertyDefinition));
+    for (const c of steps) {
+      if (c.children) this.staysOut(elementId, rel, c.children);
+      const was = c.journal?.before?.get(rel.expressID);
+      if (!was || sets(was) !== sets(rel)) continue;
+      const rest = (was.RelatedObjects || []).filter((h) => h.value !== elementId);
+      if (rest.length) was.RelatedObjects = rest;
+      else { c.journal.before.delete(rel.expressID); c.journal.created.push(rel.expressID); }   // the element alone had it: nothing to write back
+    }
+  }
+}
+
+// MW.1481: every change of the model, undo and redo is one line of Help > Activity log, under the change's own label and with its time.
+for (const name of ['setAttribute', 'setProperty', 'placeItem', 'placeLike', 'swapItem', 'removeElements', 'pasteElements', 'modelChange', 'undo', 'redo']) {
+  const run = IfcEditor.prototype[name];
+  IfcEditor.prototype[name] = function logged(...args) {
+    const L = globalThis.ccAboutLog;
+    if (!L?.step || this.logging) return run.apply(this, args);
+    const t0 = performance.now(), last = this.changes[this.changes.length - 1], n = this.changes.length;
+    let out;
+    this.logging = true;
+    try { out = run.apply(this, args); } finally { this.logging = false; }
+    const c = name === 'undo' || name === 'redo' ? out : this.changes.length !== n || this.changes[this.changes.length - 1] !== last ? this.changes[this.changes.length - 1] : null;
+    if (c) {
+      let what = c.label || c.propName || c.attr || c.kind;
+      if (c.verb) what = what + ' ' + c.verb;   // as the change list words it: "Roof deleted"
+      else if (c.kind === 'remove' || c.kind === 'paste') what = L.word('shell.actlog.step.' + c.kind, { what });   // the label alone names only the element
+      L.step(name === 'undo' || name === 'redo' ? L.word('shell.actlog.step.' + name, { what }) : what, '', { since: t0 }).end();
+    }
+    return out;
+  };
 }
