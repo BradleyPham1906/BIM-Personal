@@ -25,8 +25,10 @@
  *   groupOf(groups, expressId) · syncGroups(w) → { moved, followed, dropped, storeys }
  */
 import { ids, val, isDeleted } from './ifc-util.js';
+import { objectUnits, carryObjectUnits, writeObjectUnits } from './object-units.js';   // 0.13 MU.3: units per object
 import { round } from './model-write.js';
 import { readWalls, addWall, deleteWalls } from './model-walls.js';
+import { carryHosts } from './wall-host.js';   // MW.1653
 import { carryStacks } from './wall-stack-model.js';
 import { readOpenings, addOpening } from './model-openings.js';
 import { readColumns, copyColumn } from './model-columns.js';
@@ -84,7 +86,7 @@ export function describe(w, memberIds, ctx = {}) {
   for (const f of floors) {
     if (!set.has(f.id)) continue;
     known++;
-    members.push({ kind: 'floor', guid: f.guid, id: f.id, storey: f.storey, points: f.points, floorKind: f.kind, use: f.use, thickness: f.thickness, offset: f.offset });
+    members.push({ kind: 'floor', guid: f.guid, id: f.id, storey: f.storey, points: f.points, floorKind: f.kind, use: f.use, thickness: f.thickness, offset: f.offset, shape: f.shape });
     pts.push(...f.points);
   }
   const box = pts.length ? [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))] : null;
@@ -146,8 +148,9 @@ export function addToGroup(w, guid, memberGuids) {
 }
 
 /** Make the members again, moved by (dx, dy): → { ids: [express id…], storeys }. gid(sourceGuid) hands out the copies' GlobalIds. */
-function copyMembers(w, d, dx, dy, gid) {
+function copyMembers(w, d, dx, dy, handOut) {
   const made = [], storeys = new Set(), before = readWalls(w), copied = new Map();
+  const pairs = [], gid = (g) => { const to = handOut(g); pairs.push([g, to]); return to; };   // MU.3: source → copy, for the units
   for (const m of d.members) {
     storeys.add(m.storey);
     if (m.kind === 'wall') {
@@ -159,11 +162,41 @@ function copyMembers(w, d, dx, dy, gid) {
       made.push(copyColumn(w, d.columnsFull.find((c) => c.guid === m.guid), dx, dy, gid(m.guid)));
     } else if (m.kind === 'floor') {
       const g = gid(m.guid);
-      made.push(writeDrawnFloor(w, { storey: val(w.api.GetLine(w.mid, m.storey, false).GlobalId), points: m.points.map((q) => [q[0] + dx, q[1] + dy]), kind: m.floorKind, use: m.use, thickness: m.thickness, offset: m.offset, guid: g }).id);
+      made.push(writeDrawnFloor(w, { storey: val(w.api.GetLine(w.mid, m.storey, false).GlobalId), points: m.points.map((q) => [q[0] + dx, q[1] + dy]), kind: m.floorKind, use: m.use, thickness: m.thickness, offset: m.offset, guid: g, shape: m.shape }).id);
     }
   }
   carryStacks(w, before, copied);   // MW.823
-  return { ids: made, storeys };
+  carryObjectUnits(w, pairs);   // 0.13 MU.3: a copy keeps the element's own units
+  carryHosts(w, before, copied);   // MW.1653
+  return { ids: made, storeys, pairs };
+}
+/** Where each member of a group stands, and each door and window of its walls, moved by (dx, dy): → [{ kind, guid, at }]. */
+function placesOf(d, dx = 0, dy = 0) {
+  const out = [], put = (kind, guid, x, y) => out.push({ kind, guid, at: [x + dx, y + dy] });
+  for (const m of d.members) {
+    if (m.kind === 'column') put(m.kind, m.guid, m.at[0], m.at[1]);
+    else if (m.kind === 'floor') put(m.kind, m.guid, ...[0, 1].map((i) => m.points.reduce((s, q) => s + q[i], 0) / m.points.length));
+    else {
+      put(m.kind, m.guid, (m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2);
+      const L = Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]) || 1;
+      for (const o of m.openings) { const s = (o.offset + o.width / 2) / L; put('opening', o.guid, m.a[0] + (m.b[0] - m.a[0]) * s, m.a[1] + (m.b[1] - m.a[1]) * s); }
+    }
+  }
+  return out;
+}
+/**
+ * 0.13 MU.3: an instance made again keeps its own units (`had` = the units before its members went). Each new member takes those
+ * of the old one of its kind that stood nearest to where it stands, one to one; a member with no old one keeps the source's.
+ */
+function keepUnits(w, had, od, sd, pairs, dx, dy) {
+  if (!had.size) return;
+  const made = new Map(pairs), news = placesOf(sd, dx, dy), near = [], taken = new Set();
+  for (const o of placesOf(od)) for (const n of news) if (n.kind === o.kind) near.push({ d: Math.hypot(n.at[0] - o.at[0], n.at[1] - o.at[1]), old: o.guid, src: n.guid });
+  for (const p of near.sort((a, b) => a.d - b.d)) {
+    if (taken.has(p.old) || taken.has(p.src)) continue;
+    taken.add(p.old).add(p.src);
+    writeObjectUnits(w, [made.get(p.src)], had.get(p.old) || '');
+  }
 }
 function describeFull(w, memberIds) {
   const ctx = {}, d = describe(w, memberIds, ctx);
@@ -245,9 +278,11 @@ export function syncGroups(w) {
       if (g === src) continue;
       const od = state.get(g).d;
       if (copyProblem(od)) { writeState(w, g, od, g.origin); continue; }
+      const had = objectUnits(w).byGuid;   // MU.3
       for (const s of dropMembers(w, od, g.members)) R.storeys.add(s);
       const dx = g.origin[0] - src.origin[0], dy = g.origin[1] - src.origin[1];
       const made = copyMembers(w, sd, dx, dy, () => val(w.guid()));
+      keepUnits(w, had, od, sd, made.pairs, dx, dy);
       for (const s of made.storeys) R.storeys.add(s);
       const rel = g.rel && !isDeleted(w.api, w.mid, g.rel) ? g.rel : null;
       if (rel) { const r = w.touch(rel); r.RelatedObjects = made.ids.map((x) => w.H(x)); w.write(r); }

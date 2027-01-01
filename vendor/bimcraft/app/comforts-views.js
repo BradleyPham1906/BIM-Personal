@@ -29,6 +29,7 @@
  * between them; an interior elevation — the room's width under it, its height beside it, and tags on the doors, windows and
  * library items (cabinets, fixtures) in front of the wall it looks at.
  */
+import { activeEnds, endShape, dashFor } from './dim-ends.js';   // MW.1687
 import { headItems } from './anno-heads.js';   // MW.698
 import { floodLines } from './model-site-limits.js';   // MW.577
 import { projectView } from './res-views.js';
@@ -38,6 +39,7 @@ import { t as tr } from './i18n.js';
 import { markItems } from './elev-mark-items.js';   // MW.712
 import { annoPt, annoK } from './anno-scale-bim.js';   // 0.10 BK.10: notes on elevations and sections sized by the same rule as the plan's
 import { tagStyle, secondText, tagProps, tagHead } from './tag-style.js';
+import { lenMark } from './display-units.js';   // 0.13 MU.3: an element's own units
 import { fillTagFields, tagWords } from './anno-symbols.js';   // MW.748   // MW.47: the project's door and window tag shapes and second line
 import { dot2 as dot } from './geom-vec.js';   // shared helpers (0.11 PERF.74; tools/perf/util-copies.mjs)
 
@@ -70,7 +72,7 @@ export function interiorView(elements, room, side, { height = 2438.4, past = 50,
 export function openingTag(o, x, y, ctx) {
   const all = ctx.style || tagStyle(), st = o.kind === 'door' ? all.door : all.window;
   const note = { t: 'tag', x, y, s: o.mark, shape: st.shape, of: o.kind };   // of: MW.222, the symbol legend
-  const s2 = secondText({ width: o.width, height: o.height, sill: o.sill ?? o.z0, mark: o.mark, typeName: o.typeName, props: o.props || (o.guid ? tagProps(o.guid) : null) }, st, ctx.unit || 'mm');
+  const s2 = secondText({ width: o.width, height: o.height, sill: o.sill ?? o.z0, mark: o.mark, typeName: o.typeName, ownUnits: o.ownUnits, props: o.props || (o.guid ? tagProps(o.guid) : null) }, st, ctx.unit || 'mm');
   if (s2) note.s2 = s2;
   const head = ctx.heads ? ctx.heads[o.kind] : st.head ? tagHead(o.kind) : null;   // MW.748: your own tag head
   if (head) note.head = fillTagFields(head, tagWords(o, s2, ctx.unit || 'mm'));
@@ -87,8 +89,10 @@ export function viewNotes(view, ctx = {}) {
   const base = ctx.base || 0;
   if (ctx.kind === 'interior') {
     const f = view.frame;
-    if (f && f.x1 - f.x0 > 1) out.push({ t: 'dim', a: [f.x0, f.y0], b: [f.x1, f.y0], off: -8, text: fmt(f.x1 - f.x0) });
-    if (f && f.y1 - f.y0 > 1) out.push({ t: 'dim', a: [f.x0, f.y0], b: [f.x0, f.y1], off: 8, text: fmt(f.y1 - f.y0) });
+    // 0.13 MU.3: a room with units of its own (ctx.roomUnits) says its elevation's width and height in them
+    const room = ctx.roomUnits && ctx.roomUnits !== ctx.unit ? (mm) => lenMark(mm, ctx.roomUnits) : fmt;
+    if (f && f.x1 - f.x0 > 1) out.push({ t: 'dim', a: [f.x0, f.y0], b: [f.x1, f.y0], off: -8, text: room(f.x1 - f.x0) });
+    if (f && f.y1 - f.y0 > 1) out.push({ t: 'dim', a: [f.x0, f.y0], b: [f.x0, f.y1], off: 8, text: room(f.y1 - f.y0) });
     const inRange = (p, past = 1) => { const d = dot(p, dir); return d >= (ctx.d0 ?? view.d0) - 1 && d <= (ctx.d1 ?? view.d1) + past; };
     for (const o of ctx.openings || []) {
       // a door or window in the wall it looks at (its centre line lies inside that wall: up to a wall's thickness past its face)
@@ -141,7 +145,7 @@ export function openingFacts(openings, walls, geom) {
     if (!w) continue;
     const g = geom(w), s = o.offset + o.width / 2, at = g.at(s, 0), n = g.normal(s);
     const ext = w.extSide === 'right' ? -1 : 1;   // the wall's outside: its left (+n) or its right
-    out.push({ guid: o.guid, width: o.width, height: o.height, typeName: o.typeName || '', mark: o.mark, kind: o.kind, at, z0: o.sill, z1: o.sill + o.height, face: [n[0] * ext, n[1] * ext], storey: w.storey, wall: w.guid, base: w.baseOffset || 0 });
+    out.push({ guid: o.guid, width: o.width, height: o.height, typeName: o.typeName || '', mark: o.mark, kind: o.kind, at, z0: o.sill, z1: o.sill + o.height, face: [n[0] * ext, n[1] * ext], storey: w.storey, wall: w.guid, base: w.baseOffset || 0, ...(o.ownUnits ? { ownUnits: o.ownUnits } : {}) });
   }
   return out;
 }
@@ -251,7 +255,7 @@ export function noteItems(notes, P, k) {
     if (n.t === 'match') {   // MW.701: where two dependent elevations or sections meet, just inside the part drawn
       const k2 = n.axis, step = (p, mm) => { const q = p.slice(); q[k2] += mm; return q; };
       const a = step(P(n.a), n.side * 0.4), b = step(P(n.b), n.side * 0.4);
-      out.push({ t: 'line', pts: [a, b], w: 0.5, g: 0, dash: [8, 2, 1, 2] });
+      out.push({ t: 'line', pts: [a, b], w: 0.5, g: 0, dash: dashFor('center', [8, 2, 1, 2]), lk: 'center' });
       const mid = step([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], (n.side || 1) * 3);
       out.push({ t: 'text', s: n.text, x: mid[0], y: mid[1], size: annoPt('text'), rot: k2 === 0 ? Math.PI / 2 : 0 });
     } else if (n.t === 'dim') {
@@ -259,9 +263,13 @@ export function noteItems(notes, P, k) {
       if (L < 0.5) continue;
       const u = [(B0[0] - A0[0]) / L, (B0[1] - A0[1]) / L], nn = [-u[1], u[0]], off = n.off || 0;
       const A = [A0[0] + nn[0] * off, A0[1] + nn[1] * off], B = [B0[0] + nn[0] * off, B0[1] + nn[1] * off];
-      out.push({ t: 'line', pts: [A0, A], w: 0.1, g: 0.3 }, { t: 'line', pts: [B0, B], w: 0.1, g: 0.3 }, { t: 'line', pts: [A, B], w: 0.13, g: 0 });
-      const tk = [(u[0] - nn[0]) * 0.9, (u[1] - nn[1]) * 0.9];
-      for (const q of [A, B]) out.push({ t: 'line', pts: [[q[0] - tk[0], q[1] - tk[1]], [q[0] + tk[0], q[1] + tk[1]]], w: 0.18, g: 0 });
+      out.push({ t: 'line', pts: [A0, A], w: 0.1, g: 0.3 }, { t: 'line', pts: [B0, B], w: 0.1, g: 0.3 }, { t: 'line', pts: [A, B], w: 0.13, g: 0, lk: 'dim' });
+      const ends = activeEnds();   // MW.1687: ticks stay the 0.9 mm stroke of these notes until a project changes them
+      for (const [i, q] of [A, B].entries()) {
+        const sh = endShape(ends.kind, ends.kind === 'tick' ? ends.size * 0.9 : ends.size, q, u, nn, i ? -1 : 1, 1);
+        for (const l of sh.lines) out.push({ t: 'line', pts: l, w: 0.18, g: 0 });
+        if (sh.fills.length) out.push({ t: 'fill', polys: sh.fills, g: 0 });
+      }
       let rot = Math.atan2(u[1], u[0]);
       if (rot > Math.PI / 2 + 1e-9 || rot <= -Math.PI / 2) rot += Math.PI;
       const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
@@ -269,11 +277,11 @@ export function noteItems(notes, P, k) {
       out.push({ t: 'text', s: n.text, x: mid[0] - Math.sin(rot) * dg, y: mid[1] + Math.cos(rot) * dg, size: annoPt('dimension'), rot });
     } else if (n.t === 'flood') {   // MW.577: a long dashed line in blue, its words above the right end (the level heads stand past it)
       const a = P([n.x0, n.y]), b = P([n.x1, n.y]);
-      out.push({ t: 'line', pts: [a, b], w: 0.25, g: 0, color: FLOOD_INK, dash: [3, 1.5] });
+      out.push({ t: 'line', pts: [a, b], w: 0.25, g: 0, color: FLOOD_INK, dash: dashFor('flood', [3, 1.5]), lk: 'flood' });
       out.push({ t: 'text', s: n.text, x: b[0] - 1, y: b[1] + 0.8, size: annoPt('text'), align: 'right', color: FLOOD_INK });
     } else if (n.t === 'level') {
       const a = P([n.x0, n.y]), b = P([n.x1, n.y]);
-      out.push({ t: 'line', pts: [a, b], w: 0.13, g: 0.25, dash: [4, 0.8, 0.6, 0.8] });
+      out.push({ t: 'line', pts: [a, b], w: 0.13, g: 0.25, dash: dashFor('level', [4, 0.8, 0.6, 0.8]), lk: 'level' });
       if (n.head) {   // MW.698: the level type's heads; 'builtin' at the right end is the triangle and words below
         const fields = { Label: n.name, Elevation: n.text };
         if (typeof n.head.start === 'object') out.push(...headItems(n.head.start, a, [-1, 0], fields));

@@ -43,7 +43,7 @@ import { readLevels } from './model-levels.js';
 import { t as tr } from './i18n.js';
 import { FLOOR, openingAdvice, advise } from './draw-advice.js';   // 0.10 BK.73
 import { DOOR_TYPES, WINDOW_TYPES, openingType, openingTypeName, handKind } from './opening-types.js';
-import { STYLES, familyFor, familyIndex, sizeTypeFor, evaluateFamily, bodyItems, sizeValues, evalCtx, readInstance, writeInstance, instanceValues } from './family-model.js';
+import { STYLES, familyFor, familyIndex, sizeTypeFor, evaluateFamily, bodyItems, solidItem, sizeValues, evalCtx, readInstance, writeInstance, instanceValues, rangeProblem } from './family-model.js';
 import { hostFrame, hostOffset, openingCut, wallGeom } from './model-arcs.js';
 import { taperOf, facesAt, thicknessAt } from './wall-taper.js';   // FX.1069: a wall thicker at one end: the opening takes the thickness where it stands
 import { SUNSHADE_PSET, cleanShade, shadeSolids, shadePlan } from './sunshade.js';   // 0.13 MW.113: a sunshade on a window
@@ -51,7 +51,14 @@ import { PROJECT_PSET, refusal as projectRefusal, fitProject, projectSolids, pro
 import { foreignNiche } from './niche-recess.js';   // MW.46: another program's box recess read as a niche
 import { typeFrame } from './ifc-place.js';   // 0.6 round 2 (bim-comforts_PART_2): openings in curved walls
 import { readStyles } from './opening-styles.js';   // 0.14 MW.563: named styles
+import { readHead, outlineBox, outlineSimple, SHAPE_PSET } from './opening-heads.js';   // MW.1647: the hole a family's void cuts
+import { headBody } from './head-body.js';
+import { voidWords } from './family-void-words.js';
+import { hull2 } from './family-points.js';   // MW.1735: a loft void seen face on
+import { loftWords } from './family-loft-words.js';
 import { cleanDetail, kindSolids, barSolids, kindSymbol, pivotAt } from './opening-kinds.js';   // 0.14 MW.221: more kinds, glazing bars
+import { cornerAt } from './design-checks.js';   // where a wall joined at an end begins: the Design checks' rule
+import { rivalWalls } from './design-option-read.js';
 
 const IN = 25.4;
 export const DOOR_PSET = 'CadCraft_Door';
@@ -96,6 +103,7 @@ export function readOpenings(w, storey = null, walls = readWalls(w)) {
         offset: hostOffset(wall, M, Number(ps.Width) * w.unitMm), width: Number(ps.Width) * w.unitMm, height: Number(ps.Height) * w.unitMm, sill: M[14] + wall.baseOffset,
         hand: ps.Hand === 'b' ? 'b' : 'a', face: ps.Face === 'right' ? 'right' : 'left', name: val(line.Name) || '', mark: val(line.Tag) || '',
         family: String(ps.Family || size?.family || ps.TypeKey || ''), typeId, sizeName: size?.name || '', values: size?.values || {},
+        ...(() => { const h = readHead(w, openingId); return h ? { head: h } : {}; })(),   // MW.1647: the outline its family's void cuts
         instance: (() => { if (library) return {}; const f0 = familyFor(w, String(ps.Family || size?.family || '')); return f0 ? readInstance(w, id, f0) : {}; })(),   // 0.7 BIM-FAM-MORE (7): what this element sets itself
         library,   // 2026-11-02: a Library door / window (its type and frame), else null
         shade: cls === 'IFCWINDOW' && !library ? readShade(w, id) : null,   // 0.13 MW.113: the sunshade of a window, else null
@@ -262,6 +270,36 @@ export function fitOffset(wall, width, offset, { gap = 0 } = {}) {
   return Math.max(gap, Math.min(max, offset));
 }
 
+/**
+ * The stretch of `wall` clear of the walls joined at its ends, [s0, s1] mm from its start: the ends the Design checks hold a door or
+ * window to (design-checks.js cornerAt). Given a sill and a height, only walls standing at those heights count. A wall of a design
+ * option counts only where it is sure to stand with `wall`: the primary option's, or `wall`'s own option's (never a rival's).
+ */
+export function clearRun(walls, wall, { sill, height } = {}) {
+  const own = (o) => o.opt?.[0] === wall.opt?.[0] && o.opt?.[1] === wall.opt?.[1];
+  let there = walls.filter((o) => !rivalWalls(o, wall) && (!o.altOption || own(o)));
+  if (Number.isFinite(sill) && height > 0) there = there.filter((o) => o.baseOffset < sill + height - 1 && o.baseOffset + o.height > sill + 1);
+  return [cornerAt(wall, there, 'a'), wall.len - cornerAt(wall, there, 'b')];
+}
+/**
+ * Where a door, window or wall opening `op` { offset, width, sill, height } that a person places, sizes or moves stands clear of those
+ * walls: its offset, or null when it cannot. `slide`: stop it at the joining wall's face, as a door or window stops at its wall's end
+ * (fitOffset); else (a wall opening, which is refused past its wall's end too) the offset is kept or refused. `was` { offset, width }:
+ * the same one as it is on this wall now; one that already reaches into a joining wall (an existing file) may stay so, not reach further.
+ */
+export function clearOffset(walls, wall, op, { was = null, slide = false } = {}) {
+  const [s0, s1] = clearRun(walls, wall, op);
+  const lo = was ? Math.min(s0, was.offset) : s0, hi = was ? Math.max(s1, was.offset + was.width) : s1;
+  const at = slide ? Math.max(lo, Math.min(hi - op.width, op.offset)) : op.offset;
+  return at < lo - 0.5 || at + op.width > hi + 0.5 ? null : at;
+}
+/** clearOffset for an operation: refused with its reason instead of null. */
+export function keepClear(walls, wall, op, how) {
+  const at = clearOffset(walls, wall, op, how);
+  if (at === null) throw Object.assign(new Error('model.err.clearrun'), { key: 'model.err.clearrun' });
+  return at;
+}
+
 // ---------------------------------------------------------------------------------------------------------------- writing
 /** The type an element is defined by (IfcRelDefinesByType), or null. */
 export function typeOf(w, id) {
@@ -295,7 +333,7 @@ function retype(w, id, typeId) {
   w._famIndex = null;
 }
 
-export function addOpening(w, { wall, typeKey, family = '', values = {}, instance = {}, sizeName = null, offset, width, height, sill, hand = 'a', face = 'left', guid, openingGuid, library = null, detail, style = null } = {}) {
+export function addOpening(w, { wall, typeKey, family = '', values = {}, instance = {}, sizeName = null, offset, width, height, sill, hand = 'a', face = 'left', guid, openingGuid, library = null, detail, style = null, clear = false } = {}) {
   // 2026-11-02: a Library door / window (library = { typeId }: its type, made by IfcPlacer.typeFor) — fixed size, its own mesh
   const lib = library ? libraryOf(w, library.typeId) : null;
   if (library && !lib) throw Object.assign(new Error('model.err.libopening'), { key: 'model.err.libopening' });
@@ -309,12 +347,13 @@ export function addOpening(w, { wall, typeKey, family = '', values = {}, instanc
   if (fam0 && fam0.host === 'wall' && openingType(fam0.base)) typeKey = fam0.base;
   const type = openingType(typeKey);
   if (!type || type.roof) throw Object.assign(new Error('model.err.opentype'), { key: 'model.err.opentype' });   // a roof window goes on a roof (roof-window.js)
-  const host = readWalls(w).find((x) => x.guid === wall);
+  const walls = readWalls(w), host = walls.find((x) => x.guid === wall);
   if (!host) throw Object.assign(new Error('model.err.nowall'), { key: 'model.err.nowall' });
   const W = width > 0 ? width : type.width, H = height > 0 ? height : type.height, S = type.kind === 'door' ? doorSill(w, host, sill) : (Number.isFinite(sill) ? sill : type.sill);
-  const off = fitOffset(host, W, Number.isFinite(offset) ? offset : (host.len - W) / 2);
+  let off = fitOffset(host, W, Number.isFinite(offset) ? offset : (host.len - W) / 2);
   if (off === null) throw Object.assign(new Error('model.err.nofit'), { key: 'model.err.nofit' });
   if (S - (type.kind === 'door' ? 0 : raised(host)) + H > host.height + 1) throw Object.assign(new Error('model.err.tootall'), { key: 'model.err.tootall' });
+  if (clear) off = keepClear(walls, host, { offset: off, width: W, sill: S, height: H }, { slide: true });
   const door = type.kind === 'door';
   // the opening, in the wall
   const og = w.gid(openingGuid);
@@ -327,6 +366,8 @@ export function addOpening(w, { wall, typeKey, family = '', values = {}, instanc
   const g = w.gid(guid);
   const lp = w.placeAt(olp, 0, 0, 0, 0);
   const fam = lib ? null : openingFamily(w, family || typeKey, type);
+  const outside = lib ? null : rangeProblem(fam, { ...values, ...instance, Width: W, Height: H });   // MW.1722
+  if (outside) throw Object.assign(new Error(outside.key), outside);
   const name = w.L(lib ? lib.name : fam.name);
   const tail = door ? (w.v4 ? [round(w.u(H)), round(w.u(W)), 'DOOR', type.op[hand === 'b' ? 1 : 0], null] : [round(w.u(H)), round(w.u(W))])
     : (w.v4 ? [round(w.u(H)), round(w.u(W)), 'WINDOW', type.part, null] : [round(w.u(H)), round(w.u(W))]);
@@ -468,8 +509,6 @@ export function openingFit(host, op) {
 function writeOpening(w, { id, opening }, op, host) {
   const type = openingType(op.typeKey) || (op.kind === 'door' ? DOOR_TYPES[0] : WINDOW_TYPES[0]);
   const fit = openingFit(host, op), t = fit.t;   // FX.1069: in a tapered wall the thickness at the opening's middle (the wall's own, else)
-  const cut = openingCut(host, op, PROUD);   // a curved wall: jambs along the radius
-  w.setShape(opening, [w.rep('body', 'Body', 'SweptSolid', [cut ? w.extrude(w.profile(cut), 0, op.height) : w.box(0, fit.y0 - PROUD, 0, op.width, fit.y1 + PROUD, op.height)])]);
   // 0.14 MW.153: a projecting window follows its width: when a change leaves too little room it is cut to what fits, and said so.
   // FX.1108: in a curved wall its front stays flat and its posts, seat and head reach back to the curved face.
   if (op.kind === 'window' && !op.library && op.project) {
@@ -480,10 +519,20 @@ function writeOpening(w, { id, opening }, op, host) {
   // the family's solids for this size and this wall (a starter kind's recipe is doorParts / windowParts, box for box);
   // a Library door / window: its own mesh, mapped from its type (2026-11-02)
   const fam = op.library ? null : openingFamily(w, op.family || op.typeKey, type);
+  const ev = fam ? evaluateFamily(fam, { ...(op.values || {}), ...(op.instance || {}), Width: op.width, Height: op.height }, { wallThickness: t, face: op.face === 'right' ? -1 : 1, ...evalCtx(w) }) : null;
+  if (ev && !ev.ok) throw Object.assign(new Error(ev.error.key), { key: ev.error.key, fill: ev.error.fill });
+  // MW.1647: a family that carries a void cuts that outline instead of its width × height
+  const hole = ev?.voids?.size ? voidHole(ev, op, host, t) : null;
+  if (hole?.mesh) w.setShape(opening, [w.rep('body', 'Body', 'Brep', [solidItem(w, { op: 'mesh', mesh: hole.mesh })])]);   // MW.1735: a loft void cuts its own shape
+  else if (hole) w.setShape(opening, [w.rep('body', 'Body', 'SweptSolid', [headBody(w, hole, op.width, op.height, Math.max(Math.abs(fit.y0), Math.abs(fit.y1)) + PROUD)])]);
+  else {
+    const cut = openingCut(host, op, PROUD);   // a curved wall: jambs along the radius
+    w.setShape(opening, [w.rep('body', 'Body', 'SweptSolid', [cut ? w.extrude(w.profile(cut), 0, op.height) : w.box(0, fit.y0 - PROUD, 0, op.width, fit.y1 + PROUD, op.height)])]);
+  }
+  dropOwnPset(w, opening, SHAPE_PSET);
+  if (hole) w.upsertPset(opening, SHAPE_PSET, [['Head', 'IFCLABEL', 'outline'], ['Through', 'IFCPOSITIVELENGTHMEASURE', round(w.u(t))], ['Outline', 'IFCTEXT', JSON.stringify(hole.pts)]]);
   if (op.library) w.setShape(id, [w.rep('body', 'Body', 'MappedRepresentation', libraryBody(w, op, host))]);
   else {
-    const ev = evaluateFamily(fam, { ...(op.values || {}), ...(op.instance || {}), Width: op.width, Height: op.height }, { wallThickness: t, face: op.face === 'right' ? -1 : 1, ...evalCtx(w) });
-    if (!ev.ok) throw Object.assign(new Error(ev.error.key), { key: ev.error.key, fill: ev.error.fill });
     const projecting = op.kind === 'window' && !!op.project;   // 0.14 MW.153: the projecting solids stand in for the flat parts
     // 0.14 MW.221: the kinds boxes cannot say (louvres, a drum, garage sections) have their own body, unless the family was edited here
     const special = !projecting && fam.key === type.key && !(fam.revision > 1) ? kindSolids(type, op, t, op.detail) : null;
@@ -509,6 +558,45 @@ function writeOpening(w, { id, opening }, op, host) {
   l.OverallWidth = round(w.u(op.width)); l.OverallHeight = round(w.u(op.height));
   if (door && w.v4) l.OperationType = type.op[op.hand === 'b' ? 1 : 0];
   w.write(l);
+}
+/** MW.1647: the outline a door's or window's void cuts, in the opening's own x (along the wall) and z (up), arcs as bulges.
+ *  Refuses, in words, what the wall's drawings and numbers cannot follow. */
+export function voidHole(ev, op, host, t) {
+  voidWords();
+  loftWords();
+  const no = (key, fill = {}) => { throw Object.assign(new Error(key), { key, fill }); };
+  if (host?.bulge) no('fam.err.void.curved');
+  if (ev.voids.size > 1) no('fam.err.void.count', { n: ev.voids.size });
+  const s = [...ev.voids.values()][0];
+  const through = (y0, y1) => { if (!(y0 <= -t / 2 + 0.5 && y1 >= t / 2 - 0.5)) no('fam.err.void.through', { t: Math.round(t) }); };
+  let pts = null, mesh = null;
+  if (s.op === 'mesh' && s.from === 'loft') {   // MW.1735: one end at or past each face; the drawings take its widest outline
+    const P = s.mesh.points, face = t / 2 - 0.5;
+    const out = (dir) => s.ends.findIndex((ring) => ring.every((i) => P[i][1] * dir >= face));
+    const front = out(-1), back = out(1);
+    if (front < 0 || back < 0 || front === back) no('fam.err.loft.through', { t: Math.round(t) });
+    // an end that stops flush with a face is carried a little past it, so the cut always goes through
+    const points = P.map((p) => p.slice());
+    for (const [e, dir] of [[front, -1], [back, 1]]) for (const i of s.ends[e]) if (points[i][1] * dir < t / 2 + 0.5) points[i][1] = dir * (t / 2 + PROUD);
+    mesh = { ...s.mesh, points };
+    pts = hull2(P.map((p) => [p[0], p[2]]));
+  } else if (s.op === 'box') {
+    const [x0, y0, z0, x1, y1, z1] = s.box; through(y0, y1);
+    pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+  } else if (s.op === 'extrude' && s.plane === 'xz') {
+    through(s.at, s.at + s.depth);
+    pts = s.profile.map((p) => (p[2] ? [p[0], p[1], p[2]] : [p[0], p[1]]));
+  } else if (s.op === 'sweep' && s.path.every((p) => Math.abs(p[0] - s.path[0][0]) < 0.01 && Math.abs(p[2] - s.path[0][2]) < 0.01)) {
+    through(Math.min(...s.path.map((p) => p[1])), Math.max(...s.path.map((p) => p[1])));
+    const [x, , z] = s.path[0], r = s.radius;
+    pts = [[x - r, z, 1], [x + r, z, 1]];
+  } else no('fam.err.void.shape');
+  if (!outlineSimple(pts)) no('fam.err.void.outline');
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  pts = pts.map((p) => (p[2] ? [r6(p[0]), r6(p[1]), p[2]] : [r6(p[0]), r6(p[1])]));
+  const [x0, z0, x1, z1] = outlineBox(pts), low = op.sill - (op.kind === 'door' ? 0 : raised(host));
+  if (host && (op.offset + x0 < -1 || op.offset + x1 > host.len + 1 || low + z0 < -1 || low + z1 > host.height + 1)) no('fam.err.void.fit');
+  return { kind: 'outline', pts, ...(mesh ? { mesh } : {}) };
 }
 /** A door's boxes in the opening's axes (x along, y across the wall, z up): frame, then leaves (closed) or panels. */
 export function doorParts(type, op, t) {
@@ -580,7 +668,8 @@ export function windowWell(op, thickness) {
   return { x0: (op.width - width) / 2, x1: (op.width + width) / 2, near: thickness / 2, far: thickness / 2 + 36 * IN, bottom: -6 * IN, top: op.height, gauge: IN };
 }
 
-export function updateOpening(w, guid, ch = {}) {
+/** `clear`: a person asked for this change (its size, place or wall), so it is held clear of the joining walls (clearOffset). */
+export function updateOpening(w, guid, ch = {}, { clear = false } = {}) {
   const walls = readWalls(w);
   const all = readOpenings(w, null, walls);
   const cur = all.find((x) => x.guid === guid);
@@ -633,9 +722,12 @@ export function updateOpening(w, guid, ch = {}) {
     host = to; touched.add(to.guid);
   }
   if (op.kind === 'door') op.sill = doorSill(w, host, op.sill);
-  const off = fitOffset(host, op.width, Number.isFinite(ch.offset) ? ch.offset : op.offset);
+  let off = fitOffset(host, op.width, Number.isFinite(ch.offset) ? ch.offset : op.offset);
   if (off === null) throw Object.assign(new Error('model.err.nofit'), { key: 'model.err.nofit' });
   if (op.sill - (op.kind === 'door' ? 0 : raised(host)) + op.height > host.height + 1) throw Object.assign(new Error('model.err.tootall'), { key: 'model.err.tootall' });
+  const moved = host.id !== cur.wall;
+  if (clear && (moved || Math.abs(off - cur.offset) > 0.5 || Math.abs(op.width - cur.width) > 0.5))   // its place along the wall or its width
+    off = keepClear(walls, host, { offset: off, width: op.width, sill: op.sill, height: op.height }, { was: moved ? null : cur, slide: true });
   op.offset = off;
   if (ch.project && op.project) {   // 0.14 MW.153: figures asked for are refused, never changed behind the user's back
     const no = projectRefusal(op.project, op, projWall(host, op));
@@ -649,6 +741,10 @@ export function updateOpening(w, guid, ch = {}) {
   // its size: the family's type for these values (found, else made); the element moves to it when it is another one
   const fam = openingFamily(w, op.family || op.typeKey, openingType(op.typeKey));
   op.family = fam.key;
+  // MW.1722: a value given now and outside its range is refused (one that was there before is left alone)
+  const given = { ...(ch.values || {}), ...(ch.instance || {}), ...(Number.isFinite(ch.width) ? { Width: op.width } : {}), ...(Number.isFinite(ch.height) ? { Height: op.height } : {}) };
+  const outside = rangeProblem(fam, given);
+  if (outside) throw Object.assign(new Error(outside.key), outside);
   op.values = sizeValues(fam, { ...op.values, Width: op.width, Height: op.height, ...(openingType(op.typeKey)?.tiltturn ? { RightHand: op.hand === 'b' ? 1 : 0 } : {}) });
   const tid = sizeTypeFor(w, fam, op.values, { name: ch.sizeName || null });
   if (tid !== cur.typeId) retype(w, cur.id, tid);
@@ -865,6 +961,7 @@ export function readNiches(w, storey = null, walls = readWalls(w)) {
     const wallId = R.voidHost.get(id), wall = byId.get(wallId);
     if (!wall || (storey !== null && wall.storey !== storey)) continue;
     const line = w.api.GetLine(w.mid, id, false);
+    if (val(line.ObjectType) === 'CadCraft.Join') continue;   // MW.1531: a join's cut is not a niche
     if (!ps) {   // another program's recess: a niche when it is one box square to the face (niche-recess.js), else left as it is
       let box = null;
       if (!R.fills.has(id)) { try { box = foreignNiche(w, line, wall); } catch (e) { console.error(e); } }

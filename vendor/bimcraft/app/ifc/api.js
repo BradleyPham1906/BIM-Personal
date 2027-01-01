@@ -244,7 +244,10 @@ export class IfcAPI {
     let prim = v.value;
     if (prim && typeof prim === 'object' && !Array.isArray(prim) && 'value' in prim) prim = prim.value;
     const asRaw = (x, base) => {
+      if (x instanceof Handle || (x && x.type === REF && !('name' in x))) return { ref: x.value };
+      if (x && typeof x === 'object' && 'ref' in x) return { ref: x.ref };   // a line in a named set, IFCPROPERTYSETDEFINITIONSET((#4,#9)): written back as read, not as the text of the object
       if (Array.isArray(x)) return x.map((y) => asRaw(y, base));
+      if (x && typeof x === 'object' && 'bin' in x) return x;   // IfcBinary: written back as read, not as the text of the object
       if (base === 'b' || base === 'l' || v.type === ENUM) {
         if (x === true || x === 'T' || x === '.T.') return { enum: 'T' };
         if (x === false || x === 'F' || x === '.F.') return { enum: 'F' };
@@ -405,12 +408,13 @@ class Properties {
 
   async getPropertySets(mid, id = 0, recursive = false) {
     const f = this.api.file(mid);
-    const out = [];
+    const out = [], seen = new Set();   // a set that two relations give is listed once
     const rels = f.inverse('IFCRELDEFINESBYPROPERTIES', 'RelatedObjects');
     for (const r of rels.get(id) || []) {
-      const def = f.attr(r, 'RelatingPropertyDefinition');
+      let def = f.attr(r, 'RelatingPropertyDefinition');
+      if (def && def.typed) def = def.value;   // (IFC4) a named set of them, IFCPROPERTYSETDEFINITIONSET((#4,#9)), as the file or a write has it
       const ids = Array.isArray(def) ? def.map((x) => x && x.ref).filter(Boolean) : def && def.ref ? [def.ref] : [];
-      for (const p of ids) out.push(this.api.GetLine(mid, p, recursive));
+      for (const p of ids) if (!seen.has(p)) { seen.add(p); out.push(this.api.GetLine(mid, p, recursive)); }
     }
     return out.filter(Boolean);
   }
@@ -538,6 +542,7 @@ function typedApi(name, value, schema) {
   const base = code.replace(/^\[+/, '');
   const unwrap = (x) => {
     if (Array.isArray(x)) return x.map(unwrap);
+    if (x instanceof Handle || (x && x.type === REF && !('name' in x))) return { ref: x.value };   // as step.js reads it; its bare number would no longer say it is a line
     if (x && typeof x === 'object') { if ('enum' in x) return base === 'b' || base === 'l' ? (x.enum === 'T' ? true : x.enum === 'F' ? false : undefined) : x.enum; if ('value' in x) return unwrap(x.value); }
     if (base === 'b' || base === 'l') return x === true || x === 'T' ? true : x === false || x === 'F' ? false : x;
     if ((base === 'r' || base === 'n' || base === 'i') && typeof x === 'string' && x.trim() !== '' && Number.isFinite(Number(x))) return Number(x);
