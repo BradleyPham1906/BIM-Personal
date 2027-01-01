@@ -1,0 +1,18 @@
+{
+  "@locale": "te",
+  "@name": "తెలుగు",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "next.BREP ఇంజిన్ (ప్రయోగశాల)",
+  "status.on": "next.BREP ఆన్‌లో ఉంది: Exact Solids ఆన్ చేసినప్పుడు, ఘన బూలియన్‌లు, ఫిలెట్‌లు, చాంఫర్‌లు మరియు షెల్‌లను అది చేస్తుంది.",
+  "status.done": "{what}: next.BREP ద్వారా ఖచ్చితమైనది, {faces} ముఖాలు, ఘనపరిమాణం {volume} mm³.",
+  "status.back": "next.BREP ఈ పనిని చేయలేదు ({why}). బదులుగా Exact Solids దీన్ని చేసింది.",
+  "what.union": "యూనియన్",
+  "what.subtract": "తీసివేత",
+  "what.intersect": "ఖండన",
+  "what.fillet": "ఫిలెట్",
+  "what.chamfer": "చాంఫర్",
+  "what.shell": "షెల్",
+  "why.crash": "ఇంజిన్ ఆగిపోయింది, మళ్ళీ లోడ్ చేయబడుతుంది",
+  "why.load": "ఇంజిన్‌ను తీసుకురాలేకపోయాం",
+  "why.display": "దాని ఫలితాన్ని, ఉదాహరణకు మూల మిశ్రమాన్ని, ఇక్కడ గీయలేము"
+}

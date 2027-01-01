@@ -1,0 +1,20 @@
+{
+  "@locale": "is",
+  "@name": "Íslenska",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Hreyfileiðbeining (C++)",
+  "pass": "Mynd",
+  "pass_shaded": "Skyggt",
+  "pass_wire": "Vírrammi",
+  "pass_depth": "Dýpt",
+  "pass_ids": "Litir hluta",
+  "quality": "Gæði brúna og skugga",
+  "quality_low": "Lágt",
+  "quality_medium": "Miðlungs",
+  "quality_high": "Hátt",
+  "quality_extreme": "Mjög hátt",
+  "no_frames": "Hreyfileiðbeiningavélin teiknar aðeins stakar myndir, ekki hreyfimyndir.",
+  "no_camera": "Hreyfileiðbeiningavélin teiknar aðeins perspektífsýn og samsíða sýn.",
+  "no_scene": "Ekkert er til að teikna: senan hefur enga fleti.",
+  "too_big": "Líkanið eða myndin er of stór fyrir hreyfileiðbeiningavélina. Lækkaðu gæðin eða stærðina."
+}

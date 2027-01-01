@@ -1,0 +1,18 @@
+{
+  "@locale": "sv",
+  "@name": "Svenska",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "next.BREP-motorn (labb)",
+  "status.on": "next.BREP är på: med Exact Solids på görs solid-booleska operationer, rundningar, fasningar och skal av den.",
+  "status.done": "{what} med next.BREP: exakt, {faces} ytor, volym {volume} mm³.",
+  "status.back": "next.BREP gjorde inte detta ({why}). Exact Solids gjorde det i stället.",
+  "what.union": "Union",
+  "what.subtract": "Subtrahera",
+  "what.intersect": "Skärning",
+  "what.fillet": "Rundning",
+  "what.chamfer": "Fasning",
+  "what.shell": "Skal",
+  "why.crash": "motorn stoppade och laddas om",
+  "why.load": "motorn kunde inte hämtas",
+  "why.display": "resultatet, en hörnrundning till exempel, kan inte ritas här"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "render-motionguide",
+  "name": "Motion guide render engine",
+  "version": "0.1.0",
+  "apps": [
+    "modelcraft",
+    "partcraft",
+    "civilcraft"
+  ],
+  "api": "1.4",
+  "license": "MIT",
+  "entry": "./main.js",
+  "permissions": ["engine.run"],
+  "description": "A small C++ renderer, compiled to WebAssembly, that draws the Render dialog's picture as a flat-shaded, wireframe, depth or object color guide. Runs on your processor, in the browser and in Studio.",
+  "author": "World BIM Platform",
+  "homepage": "https://github.com/cth9191/cpp-motion-guide",
+  "lang": "./lang/",
+  "default": "off"
+}

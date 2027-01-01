@@ -1,0 +1,20 @@
+{
+  "@locale": "id",
+  "@name": "Bahasa Indonesia",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Panduan gerak (C++)",
+  "pass": "Gambar",
+  "pass_shaded": "Berbayang",
+  "pass_wire": "Rangka kawat",
+  "pass_depth": "Kedalaman",
+  "pass_ids": "Warna objek",
+  "quality": "Kualitas tepi dan bayangan",
+  "quality_low": "Rendah",
+  "quality_medium": "Sedang",
+  "quality_high": "Tinggi",
+  "quality_extreme": "Ekstrem",
+  "no_frames": "Mesin panduan gerak hanya menggambar gambar tunggal, bukan animasi.",
+  "no_camera": "Mesin panduan gerak hanya menggambar tampilan perspektif dan paralel.",
+  "no_scene": "Tidak ada yang digambar: adegan tidak memiliki muka.",
+  "too_big": "Model atau gambar terlalu besar untuk mesin panduan gerak. Turunkan kualitas atau ukurannya."
+}

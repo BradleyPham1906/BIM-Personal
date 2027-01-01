@@ -53967,7 +53967,7 @@ function markupCraftAppCommand(){bimShellSetTab(A3D_MCA.open?(A3D_MCA.prev||'bro
    Civil, CAD, Parts, Takeoff and Markup modes hold their sister apps. The owner, 2026-12-06 (docs/research/
    research-eight-apps.md D1, D3): the third of the four, a tab beside the app's own modeller, both kept; the hub's winners
    choose where the two do one thing. Its browser edition 0.12.1 is committed, English only and under the app's name
-   (runtime/modelcraft-app/0.16.0, tools/modelcraft/copy_edition.py).
+   (runtime/modelcraft-app/0.17.0, tools/modelcraft/copy_edition.py).
    - Send model: the selected solids as a binary STL (millimetres, Z up: the axes ModelCraft's own STL reader and writer
      use, io/stl.js), imported by ModelCraft's own Import, as a group in its model.
    - Bring back: ModelCraft's model as its own STL writer writes it (io/stl.js exportStl), in place of the solids that were
@@ -53975,9 +53975,9 @@ function markupCraftAppCommand(){bimShellSetTab(A3D_MCA.open?(A3D_MCA.prev||'bro
      there changed.
    - ModelCraft's own toolbar is the ribbon's Model tab: its push/pull, follow me, components, solid tools and exports.
    Over http(s) only: ES modules and import maps. research: docs/research/research-modelcraft.md. */
-var MODEL_CRAFT_APP={version:'0.16.0',dir:'modelcraft-app/0.16.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  stl:'assets/apps/modelcraft/0.16/io/stl.js',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/modelcraft-app/0.16.0/index.html'};
+var MODEL_CRAFT_APP={version:'0.17.0',dir:'modelcraft-app/0.17.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  stl:'assets/apps/modelcraft/0.17/io/stl.js',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/modelcraft-app/0.17.0/index.html'};
 var A3D_MDC={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',sentIds:[],prev:'browser',ro:null,auto:true,selSig:'',modelSig:'',io:null};
 
 /* ---- pure helpers (tests/unit/modelcraft-app.test.mjs) ---- */
@@ -54668,7 +54668,7 @@ function bimCraftDocsFromFile(map){
 function bimCraftDocWin(E){var D=E&&E.st(),w=null;try{w=D&&D.ready&&D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w||null;}
 /* each edition's core folder, where its host.js is: named by the edition (0.12.1 by its version, 0.13.0 by major.minor),
    so not worked out from the page's address; tools/upstream_update.py keeps these paths current */
-var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.17/',cadcraft:'apps/cadcraft/0.17/',partcraft:'apps/partcraft/0.16/',takeoffcraft:'apps/takeoffcraft/0.16/',markupcraft:'apps/markupcraft/0.16/',modelcraft:'apps/modelcraft/0.16/',detailcraft:'apps/detailcraft/0.16/'};
+var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.17/',cadcraft:'apps/cadcraft/0.17/',partcraft:'apps/partcraft/0.16/',takeoffcraft:'apps/takeoffcraft/0.16/',markupcraft:'apps/markupcraft/0.16/',modelcraft:'apps/modelcraft/0.17/',detailcraft:'apps/detailcraft/0.16/'};
 function bimCraftDocHost(w,app){
   var core=A3D_CRAFT_CORE[app],url,imp;
   if(!core)return Promise.reject(new Error('the app\'s core folder is not known'));
@@ -114398,6 +114398,7 @@ var HUB_CRAFT_TOOLS=[
   ["model", "File", "act:import", "Import", "Import Collada (DAE), OBJ, glTF/GLB, or a DWG/DXF site plan"],
   ["model", "File", "act:import-sketch", "Sketch photo", "Import a photo of a hand sketch on paper as edges on the ground, a tag for each pen color"],
   ["model", "File", "export:glb", "glTF binary (.glb)", "glTF binary (.glb)"],
+  ["model", "File", "export:gltf", "glTF text, one self-contained file (.gltf)", "glTF text, one self-contained file (.gltf)"],
   ["model", "File", "export:dae", "Collada (.dae)", "Collada (.dae)"],
   ["model", "File", "export:obj", "OBJ (.obj)", "OBJ (.obj)"],
   ["model", "File", "export:stl", "STL for printing (.stl, millimeters)", "STL for printing (.stl, millimeters)"],
@@ -114503,6 +114504,8 @@ var HUB_CRAFT_TOOLS=[
   ["model", "Camera", "tool:zoom", "Zoom", "Zoom (Z); the wheel zooms at the cursor"],
   ["model", "Camera", "act:extents", "Extents", "Zoom extents (Shift+Z)"],
   ["model", "Camera", "tool:section", "Section", "Section plane: cut the model open to see inside (click a face to place it on that face)"],
+  ["model", "Camera", "act:level-view", "Level view", "Level view"],
+  ["model", "Camera", "act:trace-frames", "Trace a moving picture…", "Trace a moving picture…"],
   ["model", "Draw", "tool:line", "Line", "Line (L)"],
   ["model", "Draw", "tool:rect", "Rectangle", "Rectangle (R)"],
   ["model", "Draw", "tool:circle", "Circle", "Circle (C)"],
@@ -114517,6 +114520,7 @@ var HUB_CRAFT_TOOLS=[
   ["model", "Draw", "act:vase", "Vase and pot…", "Vase and pot: a printable vase from a body shape, a cross-section, twist and a pattern, with drain holes, a foot, a saucer and a lid"],
   ["model", "Draw", "act:picture-frame", "Picture frame…", "Picture frame: a printable frame for a picture of a typed size, with nine moulding profiles and a rabbet for glass and backing"],
   ["model", "Draw", "act:grid-bin", "Grid bin and baseplate…", "Grid bin and baseplate: storage bins and baseplates for the 42 mm grid, with compartments, magnet and screw holes, and plates split to fit the printer"],
+  ["model", "Draw", "act:tool-tray", "Tool tray…", "Make a tray or grid block with a pocket for each tool, from a photo on paper or an SVG drawing"],
   ["model", "Draw", "act:inflate", "Inflate", "Inflate: a closed curve becomes a soft, closed shape (select a closed flat curve object)"],
   ["model", "Draw", "tool:arc3p", "3-Point", "Arc by 3-Point: start, a point on the arc, end"],
   ["model", "Draw", "tool:arcsce", "Start, Center, End", "Arc by Start, Center, End: start, center, end"],
@@ -114564,6 +114568,7 @@ var HUB_CRAFT_TOOLS=[
   ["model", "Organize", "act:explode", "Explode", "Explode the selected group or component"],
   ["model", "Organize", "act:solid-union", "Union", "Union"],
   ["model", "Organize", "act:solid-subtract", "Subtract", "Subtract"],
+  ["model", "Organize", "act:round-corner", "Round corner", "Round corner"],
   ["model", "Organize", "act:punch", "Punch…", "Punch…"],
   ["model", "Organize", "act:channel", "Channel…", "Channel…"],
   ["model", "Organize", "act:solid-intersect", "Intersect", "Intersect"],

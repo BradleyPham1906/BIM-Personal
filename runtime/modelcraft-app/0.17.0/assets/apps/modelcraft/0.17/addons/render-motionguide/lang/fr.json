@@ -1,0 +1,20 @@
+{
+  "@locale": "fr",
+  "@name": "Français",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Guide de mouvement (C++)",
+  "pass": "Image",
+  "pass_shaded": "Ombré",
+  "pass_wire": "Fil de fer",
+  "pass_depth": "Profondeur",
+  "pass_ids": "Couleurs des objets",
+  "quality": "Qualité des arêtes et des ombres",
+  "quality_low": "Faible",
+  "quality_medium": "Moyenne",
+  "quality_high": "Élevée",
+  "quality_extreme": "Extrême",
+  "no_frames": "Le moteur du guide de mouvement ne dessine que des images fixes, pas des animations.",
+  "no_camera": "Le moteur du guide de mouvement ne dessine que des vues en perspective et en parallèle.",
+  "no_scene": "Rien à dessiner : la scène ne contient aucune face.",
+  "too_big": "Le modèle ou l'image est trop grand pour le moteur du guide de mouvement. Réduisez la qualité ou la taille."
+}

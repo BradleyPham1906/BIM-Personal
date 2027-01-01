@@ -1,0 +1,20 @@
+{
+  "@locale": "zh-Hans",
+  "@name": "简体中文",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "运动引导 (C++)",
+  "pass": "图像",
+  "pass_shaded": "着色",
+  "pass_wire": "线框",
+  "pass_depth": "深度",
+  "pass_ids": "对象颜色",
+  "quality": "边缘和阴影质量",
+  "quality_low": "低",
+  "quality_medium": "中",
+  "quality_high": "高",
+  "quality_extreme": "极致",
+  "no_frames": "运动引导引擎只能绘制单张图像，不能绘制动画。",
+  "no_camera": "运动引导引擎只支持透视视图和平行视图。",
+  "no_scene": "没有可绘制的内容：场景中没有面。",
+  "too_big": "模型或图像对运动引导引擎来说过大。请降低质量或尺寸。"
+}

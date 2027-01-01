@@ -1,0 +1,20 @@
+{
+  "@locale": "vi",
+  "@name": "Tiếng Việt",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Hướng dẫn chuyển động (C++)",
+  "pass": "Hình ảnh",
+  "pass_shaded": "Tô bóng",
+  "pass_wire": "Khung dây",
+  "pass_depth": "Độ sâu",
+  "pass_ids": "Màu đối tượng",
+  "quality": "Chất lượng cạnh và bóng",
+  "quality_low": "Thấp",
+  "quality_medium": "Trung bình",
+  "quality_high": "Cao",
+  "quality_extreme": "Cực cao",
+  "no_frames": "Công cụ hướng dẫn chuyển động chỉ kết xuất ảnh đơn, không kết xuất hoạt ảnh.",
+  "no_camera": "Công cụ hướng dẫn chuyển động chỉ kết xuất khung nhìn phối cảnh và khung nhìn song song.",
+  "no_scene": "Không có gì để kết xuất: cảnh không có mặt nào.",
+  "too_big": "Mô hình hoặc ảnh quá lớn đối với công cụ hướng dẫn chuyển động. Giảm chất lượng hoặc kích thước."
+}

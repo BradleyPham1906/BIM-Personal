@@ -1,0 +1,20 @@
+{
+  "@locale": "af",
+  "@name": "Afrikaans",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Bewegingsgids (C++)",
+  "pass": "Prent",
+  "pass_shaded": "Geskadu",
+  "pass_wire": "Draadraamwerk",
+  "pass_depth": "Diepte",
+  "pass_ids": "Voorwerpkleure",
+  "quality": "Kwaliteit van rande en skaduwees",
+  "quality_low": "Laag",
+  "quality_medium": "Medium",
+  "quality_high": "Hoog",
+  "quality_extreme": "Uiterste",
+  "no_frames": "Die bewegingsgidsenjin teken slegs enkele prente, nie animasies nie.",
+  "no_camera": "Die bewegingsgidsenjin teken slegs perspektief- en parallelle aansigte.",
+  "no_scene": "Daar is niks om te teken nie: die toneel het geen vlakke nie.",
+  "too_big": "Die model of die prent is te groot vir die bewegingsgidsenjin. Verlaag die kwaliteit of die grootte."
+}

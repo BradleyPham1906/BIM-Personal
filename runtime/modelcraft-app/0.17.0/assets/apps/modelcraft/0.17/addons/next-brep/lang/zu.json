@@ -1,0 +1,18 @@
+{
+  "@locale": "zu",
+  "@name": "isiZulu",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Injini ye-next.BREP (ilabhoratri)",
+  "status.on": "next.BREP iyasebenza: uma i-Exact Solids ivulekile, ama-Boolean aqinile, ama-fillet, ama-chamfer kanye nama-shell kwenziwa yiyo.",
+  "status.done": "{what} ngu-next.BREP: ngokuqondile, {faces} amabuso, ivolumu {volume} mm³.",
+  "status.back": "next.BREP ayikwenzanga lokhu ({why}). I-Exact Solids yona yakwenza esikhundleni salo.",
+  "what.union": "Ukuhlanganisa",
+  "what.subtract": "Ukususa",
+  "what.intersect": "Ukuhlangana",
+  "what.fillet": "Ifillet",
+  "what.chamfer": "Ichamfa",
+  "what.shell": "Igobolondo",
+  "why.crash": "injini imile futhi izolayishwa kabusha",
+  "why.load": "injini ayikwazanga ukulethwa",
+  "why.display": "umphumela wayo, njengokuhlanganiswa kwekhona, awukwazi ukudwetshwa lapha"
+}
