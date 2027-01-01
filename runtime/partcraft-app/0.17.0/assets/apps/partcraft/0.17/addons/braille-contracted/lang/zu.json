@@ -1,0 +1,8 @@
+{
+  "@locale": "zu",
+  "@name": "isiZulu",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Umshini wokuguqula ubhuleyli obufushane noma amatheyibhili awukwazanga ukulayishwa. Hlola uxhumo, bese uzama futhi.",
+  "err.chars": "Akukho sinamathisi sebhuleyli esifushane sezinhlamvu: {chars}. Akukho okushintshiwe.",
+  "err.translate": "Lo mbhalo awukwazanga ukuguqulelwa ebhuleyilini elifushane. Akukho okushintshiwe."
+}

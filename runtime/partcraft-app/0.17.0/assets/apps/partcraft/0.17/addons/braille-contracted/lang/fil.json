@@ -1,0 +1,8 @@
+{
+  "@locale": "fil",
+  "@name": "Filipino",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Hindi ma-load ang contracted braille translator. Suriin ang koneksyon, saka subukan ulit.",
+  "err.chars": "Walang contracted braille cell para sa: {chars}. Walang nabago.",
+  "err.translate": "Hindi ma-convert sa contracted braille ang text na ito. Walang nabago."
+}

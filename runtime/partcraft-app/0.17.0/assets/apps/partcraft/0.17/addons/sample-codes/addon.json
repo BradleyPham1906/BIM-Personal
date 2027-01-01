@@ -1,0 +1,16 @@
+{
+  "id": "sample-codes",
+  "name": "Sample code templates",
+  "version": "0.16.0",
+  "apps": [
+    "partcraft"
+  ],
+  "api": "1.9",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": [],
+  "description": "A lab sample: two code templates that an add-on brings to Part from a code, a standoff and a spacer ring, each made by its own generator script.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "default": "off"
+}

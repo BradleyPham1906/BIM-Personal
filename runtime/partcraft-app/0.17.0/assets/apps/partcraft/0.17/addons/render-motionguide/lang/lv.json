@@ -1,0 +1,20 @@
+{
+  "@locale": "lv",
+  "@name": "Latviešu",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Kustības vadotne (C++)",
+  "pass": "Attēls",
+  "pass_shaded": "Ēnots",
+  "pass_wire": "Karkass",
+  "pass_depth": "Dziļums",
+  "pass_ids": "Objektu krāsas",
+  "quality": "Malu un ēnu kvalitāte",
+  "quality_low": "Zema",
+  "quality_medium": "Vidēja",
+  "quality_high": "Augsta",
+  "quality_extreme": "Ekstrēma",
+  "no_frames": "Kustības vadotnes dzinējs zīmē tikai atsevišķus attēlus, nevis animācijas.",
+  "no_camera": "Kustības vadotnes dzinējs zīmē tikai perspektīvus un paralēlus skatus.",
+  "no_scene": "Nav ko zīmēt: ainā nav virsmu.",
+  "too_big": "Modelis vai attēls ir pārāk liels kustības vadotnes dzinējam. Samaziniet kvalitāti vai izmēru."
+}

@@ -1,0 +1,8 @@
+{
+  "@locale": "et",
+  "@name": "Eesti",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Lühendatud punktkirja tõlkijat ei saanud laadida. Kontrolli ühendust ja proovi uuesti.",
+  "err.chars": "Järgmistele märkidele ei ole lühendatud punktkirja vastet: {chars}. Midagi ei muudetud.",
+  "err.translate": "Seda teksti ei saanud teisendada lühendatud punktkirjaks. Midagi ei muudetud."
+}

@@ -1,0 +1,8 @@
+{
+  "@locale": "de",
+  "@name": "Deutsch",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Der Übersetzer für Kurzschrift konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+  "err.chars": "Kein Kurzschriftzeichen für: {chars}. Nichts wurde geändert.",
+  "err.translate": "Dieser Text konnte nicht in Kurzschrift umgewandelt werden. Nichts wurde geändert."
+}

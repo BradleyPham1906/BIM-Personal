@@ -1,0 +1,20 @@
+{
+  "@locale": "ro",
+  "@name": "Română",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Ghid de mișcare (C++)",
+  "pass": "Imagine",
+  "pass_shaded": "Umbrit",
+  "pass_wire": "Cadru de sârmă",
+  "pass_depth": "Adâncime",
+  "pass_ids": "Culori obiecte",
+  "quality": "Calitatea muchiilor și umbrelor",
+  "quality_low": "Scăzută",
+  "quality_medium": "Medie",
+  "quality_high": "Ridicată",
+  "quality_extreme": "Extremă",
+  "no_frames": "Motorul ghidului de mișcare desenează doar imagini individuale, nu animații.",
+  "no_camera": "Motorul ghidului de mișcare desenează doar vederi în perspectivă și paralele.",
+  "no_scene": "Nimic de desenat: scena nu are fețe.",
+  "too_big": "Modelul sau imaginea este prea mare pentru motorul ghidului de mișcare. Reduceți calitatea sau dimensiunea."
+}

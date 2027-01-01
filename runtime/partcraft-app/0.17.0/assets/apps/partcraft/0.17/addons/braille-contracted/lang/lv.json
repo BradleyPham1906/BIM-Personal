@@ -1,0 +1,8 @@
+{
+  "@locale": "lv",
+  "@name": "Latviešu",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Saīsinātā Braila raksta tulkotāju nevarēja ielādēt. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+  "err.chars": "Šādām rakstzīmēm nav saīsinātā Braila raksta rūtiņas: {chars}. Nekas nav mainīts.",
+  "err.translate": "Šo tekstu nevarēja pārvērst saīsinātajā Braila rakstā. Nekas nav mainīts."
+}

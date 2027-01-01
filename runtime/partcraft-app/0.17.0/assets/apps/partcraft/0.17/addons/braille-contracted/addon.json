@@ -1,0 +1,16 @@
+{
+  "id": "braille-contracted",
+  "name": "Contracted braille",
+  "version": "0.16.0",
+  "apps": [
+    "partcraft"
+  ],
+  "api": "1.0",
+  "license": "LGPL-2.1-or-later",
+  "entry": "./main.js",
+  "permissions": [],
+  "description": "Grade 2 (contracted) Unified English Braille for the Braille tool: common words and letter groups take fewer cells. The part keeps the cells, so it also builds without the add-on. Have a braille reader check a sign before it goes on a wall.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "default": "off"
+}

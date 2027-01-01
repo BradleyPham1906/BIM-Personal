@@ -1,0 +1,20 @@
+{
+  "@locale": "et",
+  "@name": "Eesti",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Liikumisjuhend (C++)",
+  "pass": "Pilt",
+  "pass_shaded": "Varjutatud",
+  "pass_wire": "Traatmudel",
+  "pass_depth": "Sügavus",
+  "pass_ids": "Objektide värvid",
+  "quality": "Servade ja varjude kvaliteet",
+  "quality_low": "Madal",
+  "quality_medium": "Keskmine",
+  "quality_high": "Kõrge",
+  "quality_extreme": "Äärmuslik",
+  "no_frames": "Liikumisjuhendi mootor joonistab ainult üksikuid pilte, mitte animatsioone.",
+  "no_camera": "Liikumisjuhendi mootor joonistab ainult perspektiivseid ja paralleelvaateid.",
+  "no_scene": "Joonistada pole midagi: stseenis pole ühtegi tahku.",
+  "too_big": "Mudel või pilt on liikumisjuhendi mootori jaoks liiga suur. Madalda kvaliteeti või vähenda suurust."
+}

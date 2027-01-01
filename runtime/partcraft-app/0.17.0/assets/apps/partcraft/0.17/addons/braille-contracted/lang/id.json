@@ -1,0 +1,8 @@
+{
+  "@locale": "id",
+  "@name": "Bahasa Indonesia",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Penerjemah braille tersingkat tidak dapat dimuat. Periksa koneksi, lalu coba lagi.",
+  "err.chars": "Tidak ada sel braille tersingkat untuk: {chars}. Tidak ada yang diubah.",
+  "err.translate": "Teks ini tidak dapat diubah menjadi braille tersingkat. Tidak ada yang diubah."
+}

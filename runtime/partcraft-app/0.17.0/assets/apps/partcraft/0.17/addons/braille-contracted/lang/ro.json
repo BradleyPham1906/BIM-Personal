@@ -1,0 +1,8 @@
+{
+  "@locale": "ro",
+  "@name": "Română",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Traducătorul braille prescurtat nu a putut fi încărcat. Verificați conexiunea, apoi încercați din nou.",
+  "err.chars": "Nu există caracter braille prescurtat pentru: {chars}. Nu s-a modificat nimic.",
+  "err.translate": "Acest text nu a putut fi transformat în braille prescurtat. Nu s-a modificat nimic."
+}

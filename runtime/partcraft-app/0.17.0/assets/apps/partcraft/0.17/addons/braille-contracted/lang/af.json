@@ -1,0 +1,8 @@
+{
+  "@locale": "af",
+  "@name": "Afrikaans",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Die gekontrakteerde braille-vertaler kon nie gelaai word nie. Kontroleer die verbinding en probeer dan weer.",
+  "err.chars": "Geen gekontrakteerde braille-sel vir: {chars} nie. Niks is verander nie.",
+  "err.translate": "Hierdie teks kon nie in gekontrakteerde braille omgeskakel word nie. Niks is verander nie."
+}

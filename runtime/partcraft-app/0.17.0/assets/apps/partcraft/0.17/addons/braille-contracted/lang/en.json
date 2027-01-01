@@ -1,0 +1,11 @@
+{
+  "@note": "Contracted braille add-on for World BIM Platform: the sentences shown when a text cannot be turned into Grade 2 braille.",
+  "@context": {
+    "err.load": "Error when the add-on's braille translator or its tables could not be loaded.",
+    "err.chars": "Refusal naming characters that have no contracted braille. {chars} the characters.",
+    "err.translate": "Error when the braille translator fails on a line of text."
+  },
+  "err.load": "The contracted braille translator could not be loaded. Check the connection, then try again.",
+  "err.chars": "No contracted braille cell for: {chars}. Nothing is changed.",
+  "err.translate": "This text could not be turned into contracted braille. Nothing is changed."
+}

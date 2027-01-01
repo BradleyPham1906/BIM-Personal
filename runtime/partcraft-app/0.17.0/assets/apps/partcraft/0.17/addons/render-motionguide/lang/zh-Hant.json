@@ -1,0 +1,20 @@
+{
+  "@locale": "zh-Hant",
+  "@name": "繁體中文",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "動態導引 (C++)",
+  "pass": "影像",
+  "pass_shaded": "著色",
+  "pass_wire": "線框",
+  "pass_depth": "深度",
+  "pass_ids": "物件顏色",
+  "quality": "邊緣與陰影品質",
+  "quality_low": "低",
+  "quality_medium": "中",
+  "quality_high": "高",
+  "quality_extreme": "極致",
+  "no_frames": "動態導引引擎只能繪製單張影像，無法繪製動畫。",
+  "no_camera": "動態導引引擎只支援透視與平行投影視圖。",
+  "no_scene": "沒有可繪製的內容：場景中沒有面。",
+  "too_big": "模型或影像過大，動態導引引擎無法處理。可降低品質或尺寸後再試。"
+}

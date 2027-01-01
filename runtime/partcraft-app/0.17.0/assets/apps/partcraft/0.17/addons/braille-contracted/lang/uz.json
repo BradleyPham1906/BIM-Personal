@@ -1,0 +1,8 @@
+{
+  "@locale": "uz",
+  "@name": "Oʻzbekcha",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Kontraktsiyalangan brayl tarjimoni yuklanmadi. Ulanishni tekshirib, qayta urinib koʻring.",
+  "err.chars": "Quyidagi belgilar uchun kontraktsiyalangan brayl katagi yoʻq: {chars}. Hech narsa oʻzgartirilmadi.",
+  "err.translate": "Bu matnni kontraktsiyalangan braylga aylantirib boʻlmadi. Hech narsa oʻzgartirilmadi."
+}

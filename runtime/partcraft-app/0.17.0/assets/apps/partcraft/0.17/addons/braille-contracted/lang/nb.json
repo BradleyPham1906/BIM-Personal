@@ -1,0 +1,8 @@
+{
+  "@locale": "nb",
+  "@name": "Norsk bokmål",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Den kontrakterte punktskriftoversetteren kunne ikke lastes. Sjekk tilkoblingen, og prøv igjen.",
+  "err.chars": "Ingen kontrakterte punktskriftceller for: {chars}. Ingenting er endret.",
+  "err.translate": "Denne teksten kunne ikke oversettes til kontrakterte punktskrift. Ingenting er endret."
+}

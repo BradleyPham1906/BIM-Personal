@@ -1,0 +1,18 @@
+{
+  "@locale": "ta",
+  "@name": "தமிழ்",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "next.BREP இயந்திரம் (ஆய்வகம்)",
+  "status.on": "next.BREP இயக்கத்தில் உள்ளது: Exact Solids இயக்கத்தில் இருக்கும்போது, திடப்பொருள் பூலியன், வட்டவிளிம்பு, சாய்விளிம்பு மற்றும் ஓடு செயல்பாடுகளை இது செய்யும்.",
+  "status.done": "next.BREP மூலம் {what}: துல்லியமாக, {faces} முகங்கள், கனஅளவு {volume} mm³.",
+  "status.back": "next.BREP இதைச் செய்ய முடியவில்லை (காரணம்: {why}). அதற்குப் பதிலாக Exact Solids செய்தது.",
+  "what.union": "ஒன்றிணைப்பு",
+  "what.subtract": "கழித்தல்",
+  "what.intersect": "வெட்டுப்பகுதி",
+  "what.fillet": "வட்டவிளிம்பு",
+  "what.chamfer": "சாய்விளிம்பு",
+  "what.shell": "ஓடு",
+  "why.crash": "இயந்திரம் நின்றுவிட்டது; மீண்டும் ஏற்றப்படும்",
+  "why.load": "இயந்திரத்தைப் பெற முடியவில்லை",
+  "why.display": "அதன் முடிவை, எடுத்துக்காட்டாக வட்டவிளிம்பை, இங்கு வரைய முடியாது"
+}

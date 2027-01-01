@@ -1,0 +1,8 @@
+{
+  "@locale": "ms",
+  "@name": "Bahasa Melayu",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Penterjemah braille berkontrak tidak dapat dimuatkan. Semak sambungan, kemudian cuba lagi.",
+  "err.chars": "Tiada sel braille berkontrak untuk: {chars}. Tiada apa-apa diubah.",
+  "err.translate": "Teks ini tidak dapat ditukar kepada braille berkontrak. Tiada apa-apa diubah."
+}

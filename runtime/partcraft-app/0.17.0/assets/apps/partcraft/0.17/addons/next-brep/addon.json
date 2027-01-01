@@ -1,0 +1,14 @@
+{
+  "id": "next-brep",
+  "name": "next.BREP engine",
+  "version": "0.1.0",
+  "apps": ["partcraft", "modelcraft"],
+  "api": "1.0",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": [],
+  "description": "With Exact Solids on, the Surfaces panel's solid Booleans, fillets, chamfers and shells are made by next.BREP (Autodrop3d LLC, its own license), built unmodified. What it cannot do exactly is done by Exact Solids as before. Adds Sweep a solid: the app's own exact engine first; when it does not build the sweep, next.BREP does and the result is checked in both engines before it is kept.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "default": "off"
+}

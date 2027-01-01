@@ -1,0 +1,8 @@
+{
+  "@locale": "da",
+  "@name": "Dansk",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Den kontraherede punktskriftoversætter kunne ikke indlæses. Kontrollér forbindelsen, og prøv igen.",
+  "err.chars": "Ingen kontraheret punktskriftcelle for: {chars}. Intet er ændret.",
+  "err.translate": "Denne tekst kunne ikke omsættes til kontraheret punktskrift. Intet er ændret."
+}

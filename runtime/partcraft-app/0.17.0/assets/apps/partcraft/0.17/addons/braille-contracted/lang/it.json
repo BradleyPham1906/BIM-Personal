@@ -1,0 +1,8 @@
+{
+  "@locale": "it",
+  "@name": "Italiano",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Impossibile caricare il traduttore braille contratto o le sue tabelle. Controllare la connessione, quindi riprovare.",
+  "err.chars": "Nessuna cella braille contratta per: {chars}. Nessuna modifica effettuata.",
+  "err.translate": "Impossibile convertire questo testo in braille contratto. Nessuna modifica effettuata."
+}

@@ -1,0 +1,8 @@
+{
+  "@locale": "sv",
+  "@name": "Svenska",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Den kontrakterade punktskriftsöversättaren kunde inte läsas in. Kontrollera anslutningen och försök igen.",
+  "err.chars": "Ingen kontrakterad punktskriftscell för: {chars}. Inget har ändrats.",
+  "err.translate": "Texten kunde inte omvandlas till kontrakterad punktskrift. Inget har ändrats."
+}

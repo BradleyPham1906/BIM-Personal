@@ -1,0 +1,49 @@
+{
+ "cases": [
+  {
+   "id": "rf-wizard",
+   "name": "Setup and one-click run",
+   "result": "Wizard settings reach a plan in one run with real engines, progress never goes back, the same job gives the same numbers twice and cancel stops it (test/ui.mjs)"
+  },
+  {
+   "id": "rf-locks",
+   "name": "Schedule edits and locks",
+   "result": "An edited gap locks the hit in one undo step, a locked reheat counts, and Unlock all clears both and plans again (test/ui.mjs)"
+  },
+  {
+   "id": "rf-fem",
+   "name": "Finite element on one hit",
+   "result": "Checked against homogeneous upset, slab values and power balance in the engine tests; the panel runs it on one hit and says when it stops at the mesh limit (test/c.mjs, test/ui.mjs)"
+  },
+  {
+   "id": "rf-motion",
+   "name": "Reduced motion",
+   "result": "With reduced motion the animation gives a slider and steps and starts no timer (test/ui.mjs)"
+  },
+  {
+   "id": "rf-program",
+   "name": "Program export",
+   "result": "The file carries the review line and the dry-run line, a broken dialect and a step over the press capacity are refused in words; not run on a machine (test/ui.mjs, test/d.mjs)"
+  },
+  {
+   "id": "rf-reports",
+   "name": "Traveler and report",
+   "result": "Both save as HTML without scripts; the report carries the standing line and what each model was checked against (test/ui.mjs)"
+  },
+  {
+   "id": "rf-share",
+   "name": "Shared views and exports",
+   "result": "A shared view round trips, opens read only, and a damaged or foreign file is refused; results reopen from the drawing (test/ui.mjs)"
+  },
+  {
+   "id": "rf-script",
+   "name": "Commands and headless runner",
+   "result": "The seven verbs answer, unknown verbs and settings are refused, and the node runner writes a program file (test/ui.mjs)"
+  },
+  {
+   "id": "rf-closed",
+   "name": "Engine checks",
+   "result": "Volume constancy, slab pressure, homogeneous upset and heat conduction closed forms in the engine tests; not compared with any other program or measurement (test/a.mjs, test/b.mjs, test/c.mjs)"
+  }
+ ]
+}

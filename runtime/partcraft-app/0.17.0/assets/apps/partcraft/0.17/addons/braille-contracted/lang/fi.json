@@ -1,0 +1,8 @@
+{
+  "@locale": "fi",
+  "@name": "Suomi",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Lyhennetyn pistekirjoituksen kääntäjää ei voitu ladata. Tarkista yhteys ja yritä uudelleen.",
+  "err.chars": "Lyhennetylle pistekirjoitukselle ei ole merkkiä seuraaville: {chars}. Mitään ei muutettu.",
+  "err.translate": "Tätä tekstiä ei voitu muuntaa lyhennetyksi pistekirjoitukseksi. Mitään ei muutettu."
+}

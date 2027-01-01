@@ -1,0 +1,8 @@
+{
+  "@locale": "bs",
+  "@name": "Bosanski",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Prevodilac skraćene brajice nije mogao biti učitan. Provjeri vezu, zatim pokušaj ponovo.",
+  "err.chars": "Nema skraćene brajice za: {chars}. Ništa nije promijenjeno.",
+  "err.translate": "Ovaj tekst nije bilo moguće pretvoriti u skraćenu brajicu. Ništa nije promijenjeno."
+}

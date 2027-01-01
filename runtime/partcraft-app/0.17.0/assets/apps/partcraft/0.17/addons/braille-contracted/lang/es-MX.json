@@ -1,0 +1,8 @@
+{
+  "@locale": "es-MX",
+  "@name": "Español (México)",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "No se pudo cargar el traductor de braille contraído o sus tablas. Revise la conexión y vuelva a intentarlo.",
+  "err.chars": "No hay celda de braille contraído para: {chars}. No se ha cambiado nada.",
+  "err.translate": "No se pudo convertir este texto a braille contraído. No se ha cambiado nada."
+}

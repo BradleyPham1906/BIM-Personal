@@ -1,0 +1,8 @@
+{
+  "@locale": "so",
+  "@name": "Soomaali",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Turjumaanka braille-ka kooban lama soo rari karin. Hubi xiriirka, kadibna isku day mar kale.",
+  "err.chars": "Ma jiro braille kooban oo loogu talagalay: {chars}. Wax laga bedelin.",
+  "err.translate": "Qoraalkan lama beddeli karo braille kooban. Wax laga bedelin."
+}

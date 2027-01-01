@@ -1,0 +1,17 @@
+{
+  "name": "Motion guide (C++)",
+  "pass": "Picture",
+  "pass_shaded": "Shaded",
+  "pass_wire": "Wireframe",
+  "pass_depth": "Depth",
+  "pass_ids": "Object colors",
+  "quality": "Edge and shadow quality",
+  "quality_low": "Low",
+  "quality_medium": "Medium",
+  "quality_high": "High",
+  "quality_extreme": "Extreme",
+  "no_frames": "The motion guide engine draws single pictures only, not animations.",
+  "no_camera": "The motion guide engine draws perspective and parallel views only.",
+  "no_scene": "There is nothing to draw: the scene has no faces.",
+  "too_big": "The model or the picture is too large for the motion guide engine. Lower the quality or the size."
+}

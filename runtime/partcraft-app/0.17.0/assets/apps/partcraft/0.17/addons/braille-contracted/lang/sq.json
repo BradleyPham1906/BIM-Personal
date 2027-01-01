@@ -1,0 +1,8 @@
+{
+  "@locale": "sq",
+  "@name": "Shqip",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Përkthyesi i brajlit të kontraktuar nuk mund të ngarkohej. Kontrollo lidhjen, pastaj provo përsëri.",
+  "err.chars": "Nuk ka qelizë brajli të kontraktuar për: {chars}. Asgjë nuk u ndryshua.",
+  "err.translate": "Ky tekst nuk mund të kthehej në brajl të kontraktuar. Asgjë nuk u ndryshua."
+}

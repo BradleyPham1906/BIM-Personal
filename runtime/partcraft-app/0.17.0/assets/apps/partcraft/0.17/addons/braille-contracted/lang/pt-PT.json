@@ -1,0 +1,8 @@
+{
+  "@locale": "pt-PT",
+  "@name": "Português (Portugal)",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Não foi possível carregar o tradutor de braille contraído. Verifique a ligação e tente novamente.",
+  "err.chars": "Não existe célula de braille contraído para: {chars}. Nada foi alterado.",
+  "err.translate": "Não foi possível converter este texto em braille contraído. Nada foi alterado."
+}

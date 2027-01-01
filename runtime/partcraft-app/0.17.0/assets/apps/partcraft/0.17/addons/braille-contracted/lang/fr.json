@@ -1,0 +1,8 @@
+{
+  "@locale": "fr",
+  "@name": "Français",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Le traducteur de braille intégral n'a pas pu être chargé. Vérifiez la connexion, puis réessayez.",
+  "err.chars": "Aucune cellule braille intégrale pour : {chars}. Rien n'est modifié.",
+  "err.translate": "Ce texte n'a pas pu être converti en braille intégral. Rien n'est modifié."
+}

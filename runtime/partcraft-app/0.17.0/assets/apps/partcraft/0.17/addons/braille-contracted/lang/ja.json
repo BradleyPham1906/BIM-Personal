@@ -1,0 +1,8 @@
+{
+  "@locale": "ja",
+  "@name": "日本語",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "縮約点字変換機能または変換表を読み込めませんでした。接続を確認してから、もう一度お試しください。",
+  "err.chars": "{chars}に対応する縮約点字がありません。何も変更されていません。",
+  "err.translate": "このテキストは縮約点字に変換できません。何も変更されていません。"
+}

@@ -1,0 +1,8 @@
+{
+  "@locale": "nl",
+  "@name": "Nederlands",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "De vertaler voor verkorte braille of de bijbehorende tabellen kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.",
+  "err.chars": "Geen verkorte braillecel voor: {chars}. Er is niets gewijzigd.",
+  "err.translate": "Deze tekst kon niet worden omgezet naar verkorte braille. Er is niets gewijzigd."
+}

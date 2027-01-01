@@ -1,0 +1,8 @@
+{
+  "@locale": "tr",
+  "@name": "Türkçe",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Kısaltmalı Braille çevirici veya tabloları yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+  "err.chars": "{chars} için kısaltmalı Braille karakteri yok. Hiçbir şey değiştirilmedi.",
+  "err.translate": "Bu metin kısaltmalı Braille'e çevrilemedi. Hiçbir şey değiştirilmedi."
+}

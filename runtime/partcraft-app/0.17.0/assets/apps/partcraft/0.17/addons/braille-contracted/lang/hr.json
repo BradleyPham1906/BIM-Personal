@@ -1,0 +1,8 @@
+{
+  "@locale": "hr",
+  "@name": "Hrvatski",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Skraćeni brajev prijevodnik nije moguće učitati. Provjerite vezu, zatim pokušajte ponovno.",
+  "err.chars": "Nema skraćenog brajevog znaka za: {chars}. Ništa nije promijenjeno.",
+  "err.translate": "Ovaj tekst nije moguće pretvoriti u skraćeni brajev zapis. Ništa nije promijenjeno."
+}

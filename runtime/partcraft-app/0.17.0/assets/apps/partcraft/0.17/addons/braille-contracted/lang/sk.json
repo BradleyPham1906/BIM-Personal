@@ -1,0 +1,8 @@
+{
+  "@locale": "sk",
+  "@name": "Slovenčina",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Prekladač skráteného Braillovho písma alebo jeho tabuliek sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
+  "err.chars": "Pre tieto znaky neexistuje skrátené Braillovo písmo: {chars}. Nič nebolo zmenené.",
+  "err.translate": "Tento text sa nepodarilo previesť do skráteného Braillovho písma. Nič nebolo zmenené."
+}

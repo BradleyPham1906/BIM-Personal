@@ -361,14 +361,6 @@
    "licence": "Apache-2.0 (Draco, github.com/google/draco)"
   },
   {
-   "path": "partcraft-app/0.16.0/FILES.json",
-   "bytes": 632142,
-   "sha256": "ccf36e5eee06769c7213ab8fac5b6ff2e89d80f74bf42af55e1ebaeea962c763",
-   "tree": "partcraft-app/0.16.0",
-   "from": "https://github.com/getcadcraft/partcraft/releases/download/partcraft-v0.16.0/partcraft-browser-edition-v0.16.0.zip (SHA-256 0d82dd181528c88a8705c2ba9b0e12c290b3de4745fd30163f84ecabb434e3bb), English only, under the app's name and look (V310), copied by tools/partcraft/copy_edition.py; its FILES.json pins each of its 4,716 files",
-   "licence": "Apache-2.0 (PartCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1, 0BSD and PSF-2.0 (CPython WASI), and h5wasm's NIST statement with HDF5's BSD-style licence (LicenseRef-NIST AND BSD-3-Clause), approved by the owner 2026-12-05 by name once measured (research-v336-gaps.md decision 8; research-partcraft.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "takeoffcraft-app/0.16.0/FILES.json",
    "bytes": 148929,
    "sha256": "14f6b79e9e8c383716b5db830db3c7fce511e64427e7e6f1f2e3ee1d628e805a",
@@ -444,6 +436,14 @@
    "tree": "cadcraft-app/0.17.0",
    "from": "https://github.com/getcadcraft/cadcraft/releases/download/cadcraft-v0.17.0/cadcraft-browser-edition-v0.17.0.zip (SHA-256 a182a0c8b082cf5c4cb4a19f75a8ddf96ed17369c8ee9140e2ec5b9ac9b14686), English only, under the app's name and look (V310), copied by tools/cadcraft/copy_edition.py; its FILES.json pins each of its 8,215 files",
    "licence": "Apache-2.0 (CadCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0 and OFL-1.1 (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
+  },
+  {
+   "path": "partcraft-app/0.17.0/FILES.json",
+   "bytes": 808074,
+   "sha256": "15a468f12bdadb43f59014d9ed913a943cb6f53a53fa9664d18e5722ab46a6e6",
+   "tree": "partcraft-app/0.17.0",
+   "from": "https://github.com/getcadcraft/partcraft/releases/download/partcraft-v0.17.0/partcraft-browser-edition-v0.17.0.zip (SHA-256 ba0ab6f498eb6c200ac47490049beb88e71468e759a67e65f3b9784839c0ad87), English only, under the app's name and look (V310), copied by tools/partcraft/copy_edition.py; its FILES.json pins each of its 6,026 files",
+   "licence": "Apache-2.0 (PartCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1, 0BSD and PSF-2.0 (CPython WASI), and h5wasm's NIST statement with HDF5's BSD-style licence (LicenseRef-NIST AND BSD-3-Clause), approved by the owner 2026-12-05 by name once measured (research-v336-gaps.md decision 8; research-partcraft.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",

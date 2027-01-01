@@ -1,0 +1,6 @@
+The files of this add-on are World BIM Platform's own (Apache-2.0, LICENSE beside this file).
+
+The solid engine they call, next.BREP, is NOT part of this add-on and is NOT Apache-2.0. It is fetched from
+/assets/vendor/nextbrep/0.41.0/ and is used unmodified, under Autodrop3d LLC's license (the MIT text with added clauses:
+a modification must be assigned to Autodrop3d LLC by pull request, or a commercial license bought, or the permissions are
+void). LICENSE, THIRD_PARTY_NOTICES.txt, RUST_CRATE_LICENSES.txt and SOURCE.txt are beside the module there.

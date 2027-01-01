@@ -1,0 +1,18 @@
+{
+  "@locale": "uz",
+  "@name": "Oʻzbekcha",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "next.BREP dvigateli (laboratoriya)",
+  "status.on": "next.BREP yoqilgan: Aniq jismlar yoqilganda jismlar bilan Boolean amallari, yumaloqlash, faskalash va qobiqlar u tomonidan bajariladi.",
+  "status.done": "{what} next.BREP tomonidan bajarildi: aniq, yuzlar: {faces}, hajm: {volume} mm³.",
+  "status.back": "next.BREP buni bajara olmadi ({why}). Buning oʻrniga Aniq jismlar bajardi.",
+  "what.union": "Birlashtirish",
+  "what.subtract": "Ayirish",
+  "what.intersect": "Kesishma",
+  "what.fillet": "Yumaloqlash",
+  "what.chamfer": "Faska",
+  "what.shell": "Qobiq",
+  "why.crash": "dvigatel toʻxtadi va qayta yuklanadi",
+  "why.load": "dvigatelni yuklab boʻlmadi",
+  "why.display": "uning natijasini, masalan burchak yumaloqlashini, bu yerda chizib boʻlmaydi"
+}

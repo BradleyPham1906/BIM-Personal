@@ -1,0 +1,20 @@
+{
+  "@locale": "my",
+  "@name": "မြန်မာ",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Motion guide (C++)",
+  "pass": "ပုံ",
+  "pass_shaded": "အရိပ်ထည့်ထားသည်",
+  "pass_wire": "ဘောင်သာ",
+  "pass_depth": "အနက်",
+  "pass_ids": "အရာဝတ္ထု အရောင်များ",
+  "quality": "အစွန်းနှင့် အရိပ်၏ အရည်အသွေး",
+  "quality_low": "နိမ့်",
+  "quality_medium": "အလယ်အလတ်",
+  "quality_high": "မြင့်",
+  "quality_extreme": "အလွန်မြင့်",
+  "no_frames": "Motion guide engine သည် ပုံတစ်ပုံချင်းကိုသာ ဆွဲနိုင်ပြီး လှုပ်ရှားမှုများကို မဆွဲနိုင်ပါ။",
+  "no_camera": "Motion guide engine သည် perspective နှင့် parallel မြင်ကွင်းများကိုသာ ဆွဲနိုင်ပါသည်။",
+  "no_scene": "ဆွဲရန် ဘာမျှမရှိပါ- မြင်ကွင်းတွင် မျက်နှာပြင်များ မရှိပါ။",
+  "too_big": "မော်ဒယ် သို့မဟုတ် ပုံသည် Motion guide engine အတွက် အလွန်ကြီးနေပါသည်။ အရည်အသွေး သို့မဟုတ် အရွယ်အစားကို လျှော့ပါ။"
+}

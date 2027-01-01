@@ -1,0 +1,8 @@
+{
+  "@locale": "sl",
+  "@name": "Slovenščina",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Prevajalnika skrajšane brajice ni mogoče naložiti. Preverite povezavo in poskusite znova.",
+  "err.chars": "Za naslednje znake ni skrajšanega brajevega znaka: {chars}. Nič ni spremenjeno.",
+  "err.translate": "Tega besedila ni mogoče pretvoriti v skrajšano brajico. Nič ni spremenjeno."
+}

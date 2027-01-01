@@ -1,0 +1,8 @@
+{
+  "@locale": "sr-Cyrl",
+  "@name": "Српски (ћирилица)",
+  "@note": "Draft: made from sr-Latn by tools/lang/sr-cyrl.mjs (transliteration); edit sr-Latn, not this file",
+  "err.load": "Скраћени брајев преводилац није могао да се учита. Провери везу, па покушај поново.",
+  "err.chars": "Нема скраћеног брајевог знака за: {chars}. Ништа није промењено.",
+  "err.translate": "Овај текст није могао да се претвори у скраћено брајево писмо. Ништа није промењено."
+}
