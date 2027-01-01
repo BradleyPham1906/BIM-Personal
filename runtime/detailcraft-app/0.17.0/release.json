@@ -1,0 +1,39 @@
+{
+    "format": "cadcraft-edition",
+    "version": 1,
+    "app": "detailcraft",
+    "name": "World BIM Platform",
+    "edition": "browser",
+    "release": "0.17",
+    "semver": "0.17.0",
+    "tag": "detailcraft-v0.17.0",
+    "zip": "detailcraft-browser-edition-v0.17.0.zip",
+    "packed_at": "2026-12-27T21:11:58Z",
+    "from": {
+        "build": "0.17",
+        "released_at": "2026-12-27 21:09 UTC",
+        "git": "0aa5f29e99 (dev had uncommitted changes)"
+    },
+    "license": "Apache-2.0",
+    "libs": {
+        "cpython-wasi": "3.14.7",
+        "noble-ciphers": "2.4.0",
+        "noble-curves": "2.4.0",
+        "noble-hashes": "2.4.0",
+        "three": "0.186.1",
+        "typescript": "5.9.3",
+        "wasmoon": "1.16.0",
+        "bootstrap": "5.3.8",
+        "bootstrap-icons": "1.13.2",
+        "archivo": "5.2.8",
+        "noto-sans-lao": "5.3.0"
+    },
+    "changes_to_copied_files": [
+        "help text left out of the edition (asked from the site when opened): 581 files, 129.7 MB",
+        "Renamed typescript.mjs to .js (and every reference to them), so servers that do not know the .mjs type still serve them as JavaScript.",
+        "Library URLs written as /assets/vendor/<lib>/current/ are pinned to the versions listed in release.json."
+    ],
+    "files": 1110,
+    "bytes_before_this_file": 44650566,
+    "notes": "World BIM Platform 0.17.0"
+}
