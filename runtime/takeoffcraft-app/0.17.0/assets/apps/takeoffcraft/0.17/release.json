@@ -1,0 +1,19 @@
+{
+    "app": "takeoffcraft",
+    "version": "0.17",
+    "released_at": "2026-12-27 21:08 UTC",
+    "git": "0aa5f29e99 (dev had uncommitted changes)",
+    "libs": {
+        "cpython-wasi": "3.14.7",
+        "manifold-3d": "3.5.4",
+        "noble-ciphers": "2.4.0",
+        "noble-curves": "2.4.0",
+        "noble-hashes": "2.4.0",
+        "pdf-lib": "1.17.1",
+        "pdfjs": "6.3.289",
+        "three": "0.186.1",
+        "typescript": "5.9.3",
+        "wasmoon": "1.16.0"
+    },
+    "notes": "World BIM Platform 0.17.0"
+}
