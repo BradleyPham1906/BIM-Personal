@@ -1,0 +1,8 @@
+{
+  "@locale": "sw",
+  "@name": "Kiswahili",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Tafsiri ya breli iliyofupishwa haikuweza kupakiwa. Angalia muunganisho, kisha ujaribu tena.",
+  "err.chars": "Hakuna seli ya breli iliyofupishwa kwa: {chars}. Hakuna kilichobadilishwa.",
+  "err.translate": "Maandishi haya hayakuweza kugeuzwa kuwa breli iliyofupishwa. Hakuna kilichobadilishwa."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "rolling-forging",
+  "name": "Rolling and Forging",
+  "version": "0.1.0",
+  "apps": [
+    "partcraft"
+  ],
+  "api": "1.3",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": [
+    "panel",
+    "commands",
+    "jobs.run"
+  ],
+  "description": "Plan a hot rolled or forged part before metal is heated: stock and volume balance, roll pass schedules, press and hammer hits, heats and reheats, a simulation, a machine program (G-code, JSON, CSV), a shop traveler and a cost estimate. Results are predictions. A qualified person reviews the plan before metal is heated or a machine is run.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "help": "./help/help.js",
+  "default": "off",
+  "honesty": "Plans and results are predictions from slab and upper-estimate formulas and a two-dimensional finite element model, checked against closed-form answers (homogeneous upsetting, slab pressure, lumped and one-dimensional heat conduction, volume constancy) and not compared with any other program, any measured forging or any rolled bar. Material values are typical handbook values, editable, never a supplier's certified data. No machine program has been run on a machine. A qualified person reviews the plan before metal is heated or a machine is run.",
+  "imports": {
+    "node": [
+      "fs",
+      "path",
+      "url"
+    ]
+  }
+}

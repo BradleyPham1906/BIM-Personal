@@ -1,0 +1,8 @@
+{
+  "@locale": "pl",
+  "@name": "Polski",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Nie udało się wczytać tłumacza brajla skróconego ani jego tabel. Sprawdź połączenie, a następnie spróbuj ponownie.",
+  "err.chars": "Brak skróconego znaku brajla dla: {chars}. Nic nie zmieniono.",
+  "err.translate": "Nie udało się przekształcić tego tekstu w skrócony brajl. Nic nie zmieniono."
+}

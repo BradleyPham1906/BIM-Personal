@@ -1,0 +1,15 @@
+Contracted braille add-on (PartCraft)
+
+This add-on as a whole is offered under the GNU Lesser General Public License, version 2.1 or later (see LICENSE).
+
+It carries liblouis, the braille translation library (https://liblouis.io), LGPL-2.1-or-later:
+  lib/liblouis.js  liblouis 3.2.0 compiled with Emscripten: the file build-no-tables-utf16.js of the npm package
+                   liblouis-build 3.2.0-rc (https://github.com/liblouis/js-build), fetched with `npm pack` 2026-12-23,
+                   wrapped as a JavaScript module (lines added before and after; the build is unchanged).
+  lib/tables/      en-ueb-g2.ctb and every table it includes, unchanged, from the same package. Each keeps its own header
+                   with its authors and licence.
+Source of the library and tables: https://github.com/liblouis/liblouis (release 3.2.0).
+
+The other files (main.js, translate.js, lang/) were written for this add-on and are under the same licence.
+
+This add-on must not be bundled inside an application binary without the owner's word.

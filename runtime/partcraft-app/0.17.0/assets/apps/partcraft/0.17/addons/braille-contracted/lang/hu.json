@@ -1,0 +1,8 @@
+{
+  "@locale": "hu",
+  "@name": "Magyar",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "A rövidített braille-fordítót nem sikerült betölteni. Ellenőrizze a kapcsolatot, majd próbálja újra.",
+  "err.chars": "Nincs rövidített braille-karakter ehhez: {chars}. Semmi sem változott.",
+  "err.translate": "Ezt a szöveget nem lehet rövidített braille-re alakítani. Semmi sem változott."
+}

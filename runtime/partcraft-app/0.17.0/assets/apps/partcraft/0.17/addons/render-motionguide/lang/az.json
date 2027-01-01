@@ -1,0 +1,20 @@
+{
+  "@locale": "az",
+  "@name": "Azərbaycanca",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Hərəkət təlimatı (C++)",
+  "pass": "Şəkil",
+  "pass_shaded": "Kölgəli",
+  "pass_wire": "Karkas",
+  "pass_depth": "Dərinlik",
+  "pass_ids": "Obyekt rəngləri",
+  "quality": "Kənar və kölgə keyfiyyəti",
+  "quality_low": "Aşağı",
+  "quality_medium": "Orta",
+  "quality_high": "Yüksək",
+  "quality_extreme": "Ekstremal",
+  "no_frames": "Hərəkət təlimatı mühərriki yalnız tək şəkillər çəkir, animasiya yox.",
+  "no_camera": "Hərəkət təlimatı mühərriki yalnız perspektiv və paralel görünüşləri çəkir.",
+  "no_scene": "Çəkiləcək heç nə yoxdur: səhnədə heç bir səth yoxdur.",
+  "too_big": "Model və ya şəkil hərəkət təlimatı mühərriki üçün çox böyükdür. Keyfiyyəti və ya ölçünü azaldın."
+}

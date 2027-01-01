@@ -1,0 +1,8 @@
+{
+  "@locale": "he",
+  "@name": "עברית",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "לא ניתן לטעון את מתרגם הברייל המקוצר. בדקו את החיבור ונסו שוב.",
+  "err.chars": "אין תו ברייל מקוצר עבור: {chars}. לא בוצע שינוי.",
+  "err.translate": "לא ניתן היה להמיר טקסט זה לברייל מקוצר. לא בוצע שינוי."
+}

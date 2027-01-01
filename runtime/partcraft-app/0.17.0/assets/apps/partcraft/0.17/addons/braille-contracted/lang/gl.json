@@ -1,0 +1,8 @@
+{
+  "@locale": "gl",
+  "@name": "Galego",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Non se puido cargar o tradutor de braille contraído. Comprobe a conexión e tente de novo.",
+  "err.chars": "Non hai cela de braille contraído para: {chars}. Non se cambiou nada.",
+  "err.translate": "Este texto non se puido converter en braille contraído. Non se cambiou nada."
+}

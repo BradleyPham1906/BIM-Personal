@@ -11,11 +11,11 @@ takes a name of its own). PartCraft shares BimCraft's shell, so BimCraft's brand
 tools/upstream_update.py rewrites the five pins when PartCraft publishes a release."""
 import importlib.util, pathlib
 
-VERSION = '0.16.0'
-TAG = 'partcraft-v0.16.0'
-ZIP_NAME = 'partcraft-browser-edition-v0.16.0.zip'
-ZIP_SHA256 = '0d82dd181528c88a8705c2ba9b0e12c290b3de4745fd30163f84ecabb434e3bb'
-TOP = 'partcraft-browser-edition-v0.16.0/'
+VERSION = '0.17.0'
+TAG = 'partcraft-v0.17.0'
+ZIP_NAME = 'partcraft-browser-edition-v0.17.0.zip'
+ZIP_SHA256 = 'ba0ab6f498eb6c200ac47490049beb88e71468e759a67e65f3b9784839c0ad87'
+TOP = 'partcraft-browser-edition-v0.17.0/'
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('bimcraft_copy', HERE.parent / 'bimcraft' / 'copy_edition.py')

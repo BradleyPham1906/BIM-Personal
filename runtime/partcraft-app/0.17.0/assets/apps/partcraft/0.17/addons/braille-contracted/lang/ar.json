@@ -1,0 +1,8 @@
+{
+  "@locale": "ar",
+  "@name": "العربية",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "تعذّر تحميل مترجم برايل المختصر أو جداوله. تحقّق من الاتصال، ثم حاول مرة أخرى.",
+  "err.chars": "لا يوجد رمز برايل مختصر لـ: {chars}. لم يتغيّر شيء.",
+  "err.translate": "تعذّر تحويل هذا النص إلى برايل مختصر. لم يتغيّر شيء."
+}

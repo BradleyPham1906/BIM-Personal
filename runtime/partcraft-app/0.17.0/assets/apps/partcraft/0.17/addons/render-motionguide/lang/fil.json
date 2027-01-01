@@ -1,0 +1,20 @@
+{
+  "@locale": "fil",
+  "@name": "Filipino",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Motion guide (C++)",
+  "pass": "Larawan",
+  "pass_shaded": "Shaded",
+  "pass_wire": "Wireframe",
+  "pass_depth": "Depth",
+  "pass_ids": "Kulay ng object",
+  "quality": "Kalidad ng gilid at anino",
+  "quality_low": "Mababa",
+  "quality_medium": "Katamtaman",
+  "quality_high": "Mataas",
+  "quality_extreme": "Sobrang taas",
+  "no_frames": "Iisang larawan lang ang kayang iguhit ng motion guide engine, hindi animation.",
+  "no_camera": "Perspective at parallel view lang ang kayang iguhit ng motion guide engine.",
+  "no_scene": "Walang maiguhit: walang face ang scene.",
+  "too_big": "Masyadong malaki ang model o larawan para sa motion guide engine. Babaan ang kalidad o ang laki."
+}

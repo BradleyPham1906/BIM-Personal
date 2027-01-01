@@ -1,0 +1,8 @@
+{
+  "@locale": "is",
+  "@name": "Íslenska",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Ekki tókst að hlaða stytta blindraletursþýðandanum. Athugaðu tenginguna og reyndu aftur.",
+  "err.chars": "Enginn stytt blindraletur fyrir: {chars}. Engu var breytt.",
+  "err.translate": "Ekki tókst að breyta þessum texta í stytta blindraletur. Engu var breytt."
+}

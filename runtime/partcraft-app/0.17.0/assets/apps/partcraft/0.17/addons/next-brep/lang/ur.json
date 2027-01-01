@@ -1,0 +1,18 @@
+{
+  "@locale": "ur",
+  "@name": "اردو",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "next.BREP انجن (لیب)",
+  "status.on": "next.BREP چالو ہے: Exact Solids چالو ہونے پر، ٹھوس بولین آپریشنز، فلٹس، چیمفرز اور شیلز اسی کے ذریعے بنائے جاتے ہیں۔",
+  "status.done": "next.BREP نے {what} کیا: درست طریقے سے، {faces} چہرے، حجم {volume} mm³",
+  "status.back": "next.BREP نے یہ کام نہیں کیا ({why})۔ اس کے بجائے Exact Solids نے کیا۔",
+  "what.union": "یونین",
+  "what.subtract": "منہا",
+  "what.intersect": "تقاطع",
+  "what.fillet": "فلٹ",
+  "what.chamfer": "چیمفر",
+  "what.shell": "شیل",
+  "why.crash": "انجن رک گیا اور اسے دوبارہ لوڈ کیا جائے گا",
+  "why.load": "انجن حاصل نہیں ہو سکا",
+  "why.display": "اس کا نتیجہ، مثلاً کونے کا بلینڈ، یہاں نہیں دکھایا جا سکتا"
+}

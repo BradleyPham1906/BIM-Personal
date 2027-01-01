@@ -1,0 +1,8 @@
+{
+  "@locale": "zh-Hant",
+  "@name": "繁體中文",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "無法載入縮寫點字翻譯器。檢查網路連線後再試一次。",
+  "err.chars": "以下字元沒有縮寫點字：{chars}。未做任何變更。",
+  "err.translate": "無法將此文字轉換為縮寫點字。未做任何變更。"
+}

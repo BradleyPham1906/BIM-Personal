@@ -1,0 +1,18 @@
+{
+  "@locale": "sw",
+  "@name": "Kiswahili",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Injini ya next.BREP (maabara)",
+  "status.on": "next.BREP imewashwa: Exact Solids ikiwa imewashwa, Boolean za miili imara, mviringo, mikato ya kona na ganda hutengenezwa nayo.",
+  "status.done": "{what} kwa next.BREP: sahihi, nyuso {faces}, ujazo {volume} mm³.",
+  "status.back": "next.BREP haikuweza kufanya hili ({why}). Exact Solids ililifanya badala yake.",
+  "what.union": "Unganisha",
+  "what.subtract": "Toa",
+  "what.intersect": "Pishana",
+  "what.fillet": "Mviringo wa kona",
+  "what.chamfer": "Mkato wa kona",
+  "what.shell": "Ganda",
+  "why.crash": "injini ilisimama na itapakiwa tena",
+  "why.load": "injini haikuweza kupakuliwa",
+  "why.display": "matokeo yake, mviringo wa kona kwa mfano, hayawezi kuchorwa hapa"
+}

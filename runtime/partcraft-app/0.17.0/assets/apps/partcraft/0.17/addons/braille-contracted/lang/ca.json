@@ -1,0 +1,8 @@
+{
+  "@locale": "ca",
+  "@name": "Català",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "No s'ha pogut carregar el traductor de braille abreujat del complement. Comproveu la connexió i torneu-ho a provar.",
+  "err.chars": "No hi ha cap cel·la de braille abreujat per a: {chars}. No s'ha canviat res.",
+  "err.translate": "No s'ha pogut convertir aquest text en braille abreujat. No s'ha canviat res."
+}

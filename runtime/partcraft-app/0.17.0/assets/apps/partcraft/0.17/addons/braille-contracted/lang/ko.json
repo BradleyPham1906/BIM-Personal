@@ -1,0 +1,8 @@
+{
+  "@locale": "ko",
+  "@name": "한국어",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "약자 점자 번역기를 불러올 수 없습니다. 연결을 확인한 후 다시 시도하십시오.",
+  "err.chars": "{chars}에 해당하는 약자 점자 칸이 없습니다. 아무것도 변경하지 않았습니다.",
+  "err.translate": "이 텍스트를 약자 점자로 변환할 수 없습니다. 아무것도 변경하지 않았습니다."
+}

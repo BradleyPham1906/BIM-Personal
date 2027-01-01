@@ -1,0 +1,20 @@
+{
+  "@locale": "cs",
+  "@name": "Čeština",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Průvodce pohybem (C++)",
+  "pass": "Obrázek",
+  "pass_shaded": "Stínovaný",
+  "pass_wire": "Drátový",
+  "pass_depth": "Hloubka",
+  "pass_ids": "Barvy objektů",
+  "quality": "Kvalita hran a stínů",
+  "quality_low": "Nízká",
+  "quality_medium": "Střední",
+  "quality_high": "Vysoká",
+  "quality_extreme": "Extrémní",
+  "no_frames": "Engine průvodce pohybem kreslí pouze jednotlivé obrázky, ne animace.",
+  "no_camera": "Engine průvodce pohybem kreslí pouze perspektivní a rovnoběžné pohledy.",
+  "no_scene": "Nelze nic vykreslit: scéna nemá žádné plochy.",
+  "too_big": "Model nebo obrázek je pro engine průvodce pohybem příliš velký. Snižte kvalitu nebo velikost."
+}

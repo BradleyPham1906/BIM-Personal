@@ -1,0 +1,8 @@
+{
+  "@locale": "am",
+  "@name": "አማርኛ",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "የተጨመቀ ብሬይል ተርጓሚው ወይም ሠንጠረዦቹ ሊጫኑ አልተቻለም። ግንኙነቱን ያረጋግጡ፣ ከዚያ እንደገና ይሞክሩ።",
+  "err.chars": "ለሚከተሉት ቁምፊዎች የተጨመቀ ብሬይል ሴል የለም: {chars}። ምንም አልተለወጠም።",
+  "err.translate": "ይህ ጽሑፍ ወደ የተጨመቀ ብሬይል ሊተረጎም አልተቻለም። ምንም አልተለወጠም።"
+}

@@ -1,0 +1,8 @@
+{
+  "@locale": "zh-Hans",
+  "@name": "简体中文",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "无法加载缩写盲文转换器。请检查网络连接后重试。",
+  "err.chars": "没有{chars}对应的缩写盲文符号。未更改任何内容。",
+  "err.translate": "无法将此文本转换为缩写盲文。未更改任何内容。"
+}

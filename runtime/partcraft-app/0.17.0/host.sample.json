@@ -1,0 +1,20 @@
+{
+    "partcraft": {
+        "profile": "school.partcraft-settings.json",
+        "fixed": [
+            "scroll",
+            "menuStyle"
+        ],
+        "hide": [
+            "view.section"
+        ],
+        "setups": {
+            "short": {
+                "hide": [
+                    "view.section",
+                    "view.measure"
+                ]
+            }
+        }
+    }
+}

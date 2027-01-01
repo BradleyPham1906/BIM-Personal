@@ -1,0 +1,20 @@
+{
+  "@locale": "gn",
+  "@name": "Avañeʼẽ",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Guía de movimiento (C++)",
+  "pass": "Imagen",
+  "pass_shaded": "Sombreado",
+  "pass_wire": "Malla",
+  "pass_depth": "Profundidad",
+  "pass_ids": "Colores de objeto",
+  "quality": "Calidad de bordes y sombras",
+  "quality_low": "Bajo",
+  "quality_medium": "Medio",
+  "quality_high": "Alto",
+  "quality_extreme": "Extremo",
+  "no_frames": "El motor de guía de movimiento solo dibuja imágenes individuales, no animaciones.",
+  "no_camera": "El motor de guía de movimiento solo dibuja vistas en perspectiva y paralelas.",
+  "no_scene": "No hay nada que dibujar: la escena no tiene caras.",
+  "too_big": "El modelo o la imagen es demasiado grande para el motor de guía de movimiento. Baje la calidad o el tamaño."
+}

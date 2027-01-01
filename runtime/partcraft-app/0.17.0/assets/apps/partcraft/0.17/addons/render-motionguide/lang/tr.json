@@ -1,0 +1,20 @@
+{
+  "@locale": "tr",
+  "@name": "Türkçe",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Hareket kılavuzu (C++)",
+  "pass": "Resim",
+  "pass_shaded": "Gölgeli",
+  "pass_wire": "Tel kafes",
+  "pass_depth": "Derinlik",
+  "pass_ids": "Nesne renkleri",
+  "quality": "Kenar ve gölge kalitesi",
+  "quality_low": "Düşük",
+  "quality_medium": "Orta",
+  "quality_high": "Yüksek",
+  "quality_extreme": "Çok yüksek",
+  "no_frames": "Hareket kılavuzu motoru yalnızca tek resim çizer, animasyon çizmez.",
+  "no_camera": "Hareket kılavuzu motoru yalnızca perspektif ve paralel görünümleri çizer.",
+  "no_scene": "Çizilecek bir şey yok: sahnede yüz bulunmuyor.",
+  "too_big": "Model veya resim, hareket kılavuzu motoru için çok büyük. Kaliteyi veya boyutu düşürün."
+}

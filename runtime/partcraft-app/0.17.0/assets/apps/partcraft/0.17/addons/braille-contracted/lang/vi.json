@@ -1,0 +1,8 @@
+{
+  "@locale": "vi",
+  "@name": "Tiếng Việt",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Không thể tải bộ chuyển đổi chữ nổi rút gọn. Kiểm tra kết nối, rồi thử lại.",
+  "err.chars": "Không có ký hiệu chữ nổi rút gọn cho: {chars}. Không có gì thay đổi.",
+  "err.translate": "Không thể chuyển văn bản này sang chữ nổi rút gọn. Không có gì thay đổi."
+}

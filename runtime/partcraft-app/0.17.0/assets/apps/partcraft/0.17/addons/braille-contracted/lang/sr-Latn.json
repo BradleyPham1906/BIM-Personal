@@ -1,0 +1,8 @@
+{
+  "@locale": "sr-Latn",
+  "@name": "Srpski (latinica)",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Skraćeni brajev prevodilac nije mogao da se učita. Proveri vezu, pa pokušaj ponovo.",
+  "err.chars": "Nema skraćenog brajevog znaka za: {chars}. Ništa nije promenjeno.",
+  "err.translate": "Ovaj tekst nije mogao da se pretvori u skraćeno brajevo pismo. Ništa nije promenjeno."
+}

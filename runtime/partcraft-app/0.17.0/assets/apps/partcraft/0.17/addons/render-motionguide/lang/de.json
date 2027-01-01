@@ -1,0 +1,20 @@
+{
+  "@locale": "de",
+  "@name": "Deutsch",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Bewegungsführung (C++)",
+  "pass": "Bild",
+  "pass_shaded": "Schattiert",
+  "pass_wire": "Drahtmodell",
+  "pass_depth": "Tiefe",
+  "pass_ids": "Objektfarben",
+  "quality": "Kanten- und Schattenqualität",
+  "quality_low": "Niedrig",
+  "quality_medium": "Mittel",
+  "quality_high": "Hoch",
+  "quality_extreme": "Extrem",
+  "no_frames": "Die Engine für Bewegungsführung zeichnet nur Einzelbilder, keine Animationen.",
+  "no_camera": "Die Engine für Bewegungsführung zeichnet nur Perspektiv- und Parallelansichten.",
+  "no_scene": "Es gibt nichts zu zeichnen: Die Szene enthält keine Flächen.",
+  "too_big": "Das Modell oder das Bild ist für die Engine für Bewegungsführung zu groß. Senken Sie die Qualität oder die Größe."
+}

@@ -1,0 +1,20 @@
+{
+  "@locale": "gl",
+  "@name": "Galego",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Guía de movemento (C++)",
+  "pass": "Imaxe",
+  "pass_shaded": "Sombreado",
+  "pass_wire": "Arame",
+  "pass_depth": "Profundidade",
+  "pass_ids": "Cores dos obxectos",
+  "quality": "Calidade de bordos e sombras",
+  "quality_low": "Baixa",
+  "quality_medium": "Media",
+  "quality_high": "Alta",
+  "quality_extreme": "Extrema",
+  "no_frames": "O motor da guía de movemento só debuxa imaxes fixas, non animacións.",
+  "no_camera": "O motor da guía de movemento só debuxa vistas en perspectiva e paralelas.",
+  "no_scene": "Non hai nada que debuxar: a escena non ten caras.",
+  "too_big": "O modelo ou a imaxe é demasiado grande para o motor da guía de movemento. Reduza a calidade ou o tamaño."
+}

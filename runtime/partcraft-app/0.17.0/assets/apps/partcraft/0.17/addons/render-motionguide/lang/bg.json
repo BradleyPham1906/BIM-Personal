@@ -1,0 +1,20 @@
+{
+  "@locale": "bg",
+  "@name": "Български",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Motion guide (C++)",
+  "pass": "Изображение",
+  "pass_shaded": "Оцветен",
+  "pass_wire": "Каркасен",
+  "pass_depth": "Дълбочина",
+  "pass_ids": "Цветове на обектите",
+  "quality": "Качество на ръбовете и сенките",
+  "quality_low": "Ниско",
+  "quality_medium": "Средно",
+  "quality_high": "Високо",
+  "quality_extreme": "Изключително високо",
+  "no_frames": "Двигателят Motion guide рисува само единични изображения, а не анимации.",
+  "no_camera": "Двигателят Motion guide рисува само перспективни и паралелни изгледи.",
+  "no_scene": "Няма какво да се нарисува: сцената няма стени.",
+  "too_big": "Моделът или изображението са твърде големи за двигателя Motion guide. Намалете качеството или размера."
+}

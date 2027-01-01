@@ -1,0 +1,8 @@
+{
+  "@locale": "gn",
+  "@name": "Avañeʼẽ",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Ndaikatúi ojekarga el traductor de braille contraído ni sus tablas. Revisá la conexión y probá de nuevo.",
+  "err.chars": "Ndaipóri braille contraído para: {chars}. Ndaipóri ojecambia nada.",
+  "err.translate": "Ko texto ndaikatúi ojeconvertí a braille contraído. Ndaipóri ojecambia nada."
+}

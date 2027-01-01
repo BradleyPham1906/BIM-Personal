@@ -1,0 +1,18 @@
+{
+  "@locale": "tr",
+  "@name": "Türkçe",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "next.BREP motoru (deneysel)",
+  "status.on": "next.BREP açık: Kesin Katılar açıkken katı Boolean işlemleri, köşe yuvarlatmaları, pahlar ve kabuklar onun tarafından yapılır.",
+  "status.done": "{what} işlemi next.BREP ile yapıldı: kesin, {faces} yüzey, hacim {volume} mm³.",
+  "status.back": "next.BREP bunu yapamadı ({why}). Bunun yerine Kesin Katılar yaptı.",
+  "what.union": "Birleşim",
+  "what.subtract": "Çıkarma",
+  "what.intersect": "Kesişim",
+  "what.fillet": "Köşe yuvarlatma",
+  "what.chamfer": "Pah kırma",
+  "what.shell": "Kabuk",
+  "why.crash": "motor durdu ve yeniden yüklenecek",
+  "why.load": "motor getirilemedi",
+  "why.display": "sonucu, örneğin bir köşe karışımı, burada çizilemiyor"
+}

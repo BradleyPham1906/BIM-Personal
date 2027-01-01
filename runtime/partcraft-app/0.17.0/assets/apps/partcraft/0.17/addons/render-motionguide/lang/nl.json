@@ -1,0 +1,20 @@
+{
+  "@locale": "nl",
+  "@name": "Nederlands",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Bewegingsgids (C++)",
+  "pass": "Afbeelding",
+  "pass_shaded": "Gearceerd",
+  "pass_wire": "Draadmodel",
+  "pass_depth": "Diepte",
+  "pass_ids": "Objectkleuren",
+  "quality": "Rand- en schaduwkwaliteit",
+  "quality_low": "Laag",
+  "quality_medium": "Middel",
+  "quality_high": "Hoog",
+  "quality_extreme": "Extreem",
+  "no_frames": "De bewegingsgids-engine tekent alleen losse afbeeldingen, geen animaties.",
+  "no_camera": "De bewegingsgids-engine tekent alleen perspectief- en parallelle weergaven.",
+  "no_scene": "Er valt niets te tekenen: de scène heeft geen vlakken.",
+  "too_big": "Het model of de afbeelding is te groot voor de bewegingsgids-engine. Verlaag de kwaliteit of het formaat."
+}

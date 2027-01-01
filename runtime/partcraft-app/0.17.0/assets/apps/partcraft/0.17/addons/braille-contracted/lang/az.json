@@ -1,0 +1,8 @@
+{
+  "@locale": "az",
+  "@name": "Azərbaycanca",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Kontraktlı brayl tərcüməçisi yüklənmədi. Əlaqəni yoxlayın, sonra yenidən cəhd edin.",
+  "err.chars": "{chars} üçün kontraktlı brayl simvolu yoxdur. Heç nə dəyişdirilmədi.",
+  "err.translate": "Bu mətni kontraktlı brayla çevirmək alınmadı. Heç nə dəyişdirilmədi."
+}

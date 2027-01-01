@@ -1,0 +1,20 @@
+{
+  "@locale": "sr-Cyrl",
+  "@name": "Српски (ћирилица)",
+  "@note": "Draft: made from sr-Latn by tools/lang/sr-cyrl.mjs (transliteration); edit sr-Latn, not this file",
+  "name": "Мотион гуиде (Ц++)",
+  "pass": "Слика",
+  "pass_shaded": "Сенчено",
+  "pass_wire": "Жичани модел",
+  "pass_depth": "Дубина",
+  "pass_ids": "Боје објеката",
+  "quality": "Квалитет ивица и сенки",
+  "quality_low": "Низак",
+  "quality_medium": "Средњи",
+  "quality_high": "Висок",
+  "quality_extreme": "Екстреман",
+  "no_frames": "Мотион гуиде механизам црта само појединачне слике, не анимације.",
+  "no_camera": "Мотион гуиде механизам црта само перспективне и паралелне приказе.",
+  "no_scene": "Нема шта да се нацрта: сцена нема површи.",
+  "too_big": "Модел или слика су превелики за Мотион гуиде механизам. Смањи квалитет или величину."
+}

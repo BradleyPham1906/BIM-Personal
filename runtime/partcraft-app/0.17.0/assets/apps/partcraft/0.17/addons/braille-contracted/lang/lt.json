@@ -1,0 +1,8 @@
+{
+  "@locale": "lt",
+  "@name": "Lietuvių",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "err.load": "Sutrumpintų Brailio rašto vertimo priemonių arba jų lentelių nepavyko įkelti. Patikrinkite ryšį ir bandykite dar kartą.",
+  "err.chars": "Nėra sutrumpinto Brailio rašto simbolių: {chars}. Nieko nepakeista.",
+  "err.translate": "Šio teksto nepavyko paversti sutrumpintu Brailio raštu. Nieko nepakeista."
+}
