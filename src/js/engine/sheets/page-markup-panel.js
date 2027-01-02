@@ -25,6 +25,7 @@ import { bimLdrTool } from './layout-draw-run.js';
 import { bimRvCloudRow } from './revisions-run.js';
 import { bimMkCsv, bimMkKind, bimMkLine, bimMkStat, bimMkStats } from './page-markup.js';
 import { A3D_MK, bimMkDay, bimMkLayer, bimMkNow, bimMkPrints, bimMkValue } from './page-markup-run.js';
+import { bimMbExport } from './markup-bcf.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
 /* page-markup-panel.js -- __acad3dV421: the Comments tab beside a sheet, and the same thread at the top of a markup's Properties
@@ -92,7 +93,7 @@ function bimMkTabHtml(){
       (on?'<div class="a3d-mkth">'+bimMkThread(n)+'</div>':'')+'</div>';
   });
   if(!L.length)h+='<div class="a3d-pnote">None of them.</div>';
-  return h+'</div><div class="a3d-bdeacts">'+bimMkBtn('csv','Export the list','As a table for a spreadsheet (CSV)')+'</div>';
+  return h+'</div><div class="a3d-bdeacts">'+bimMkBtn('csv','Export the list','As a table for a spreadsheet (CSV)')+bimMkBtn('bcf','Export as issues','A BCF file: Revit, Navisworks, Solibri, BIMcollab and others open it')+'</div>';
 }
 /* ---- what they do ---- */
 /* to one of them: its sheet open, it selected and in sight */
@@ -137,6 +138,7 @@ function bimMkExport(){
 }
 function bimMkDo(a,t){
   var n=bimMkSel()[0];
+  if(a==='bcf')bimMbExport(bimMkAll());   /* __acad3dV424 */
   if(a==='csv')bimMkExport();
   else if(!n)return;
   else if(a==='answer')bimMkAnswer(t.parentNode.querySelector('textarea'));
@@ -170,4 +172,4 @@ function bimMkListen(body){
     if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)&&ev.target.hasAttribute&&ev.target.hasAttribute('data-mkre')){ev.preventDefault();ev.stopPropagation();bimMkAnswer(ev.target);}
   });
 }
-export { bimMkListen, bimMkLook, bimMkPropsHtml, bimMkTabHtml, bimMkTabOn, bimMkTitle };
+export { bimMkAll, bimMkListen, bimMkLook, bimMkPropsHtml, bimMkTabHtml, bimMkTabOn, bimMkTitle };

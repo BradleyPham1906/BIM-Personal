@@ -18233,3 +18233,12 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - After anything that takes objects away, `bimFwMend(chains before)`, or a story ends where the frame was.
 - `W.set` on the work of `bimBdeWork()` changes the sheet's own fields in the same undo step.
 - `clipPath` ids are the whole document's: in a printed set each page's need their own.
+
+## Phase 424 (V424) - PDF pages in Present, and the set as one PDF (2026-12-28)
+
+- `docs/work-orders/v424/`. A page on a sheet is `{t:'pdf',src,p,...}`; the file is in the database under `pdf:<hash>` and in the project file as `pdfs`. Whatever prints or exports a page waits for `bimPageReady(done,boards)`, or its pictures are missing.
+- `bimPdDraw` takes the SVG a sheet prints as and gives PDF operators. It knows what our sheets use, not all of SVG: a new kind of mark on a sheet needs looking at in `pdf-draw.js`.
+- pdf-lib embeds a page with `PDFPageEmbedder.for(leaf)`: the page's `node`, not the page. Its annotations are drawn into the form first, as an embedded page has none.
+- `bimPdfWhole(id)`: a page that covers its sheet is not dragged or picked by a box until a click has picked it.
+- Markup inside a `foreignObject` is XML: an `<svg>` with no `xmlns` is not drawn, with no error. `bimRptBoardPng` adds it.
+- Text recognition runs from the MarkupCraft runtime folder: it must be moved before that folder can go.

@@ -11,6 +11,7 @@ import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimDocsOpenData } from '../assets/templates.js';
 import { frImagesForFile } from '../field/fr-panel.js';
 import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
+import { bimPdfForFile, bimPdfFromFile } from '../sheets/pdf-store.js';
 
   // ---- __acad3dV14: Project file save/load. Builds on bimSnapshotState/bimRestoreState (the
   // existing, already-tested undo/redo machinery) rather than a parallel serialization system --
@@ -23,6 +24,7 @@ import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
   function bimBuildProjectEnvelope(){
     var env={app:'acad3d-project',formatVersion:2,savedAt:new Date().toISOString(),appVersion:BIM_APP_VERSION.v,
       data:bimProjectRecord()},im=bimBimgForFile();
+    var pf=bimPdfForFile();if(pf)env.pdfs=pf;   /* __acad3dV424 */
     if(im)env.imgs=im;   /* __acad3dV174a: the boards' images, each once by its hash; an older version leaves the field */
     var fi=frImagesForFile(),fh;   /* __acad3dV363: the field report's photos and snapshots, in the same field */
     if(fi){env.imgs=env.imgs||{};for(fh in fi)if(fi.hasOwnProperty(fh))env.imgs[fh]=fi[fh];}
@@ -40,7 +42,7 @@ import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
     var warn=null;
     if(parsed.formatVersion>2)warn=   /* __acad3dV172g: version 2 is this build's */
       'this project file is from a newer version, some data may not load correctly';
-    return {data:parsed.data,warn:warn,imgs:parsed.imgs||null,crafts:parsed.crafts||null,hand:parsed.hand||null};
+    return {data:parsed.data,warn:warn,imgs:parsed.imgs||null,pdfs:parsed.pdfs||null,crafts:parsed.crafts||null,hand:parsed.hand||null};
   }
   /* __acad3dV115: with several projects open, "project.acad3d.json" and "plan.pdf" no longer say
      which project a file came from. Every download starts with the project's name, the way
@@ -89,6 +91,7 @@ import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
     if(res.error){a3dToast(filename+': '+res.error);return false;}
     if(bimProjWait(function(){bimImportProjectFile(text,filename);},filename))return false;
     if(res.imgs)bimBimgFromFile(res.imgs);   /* __acad3dV174a */
+    if(res.pdfs)bimPdfFromFile(res.pdfs);   /* __acad3dV424 */
     if(res.crafts)bimCraftDocsFromFile(res.crafts);   /* __acad3dV345 */
     if(res.hand)bimHcFromFile(res.hand);   /* __acad3dV362 */
     var id=bimDocsOpenData(res.data,filename);

@@ -25,7 +25,7 @@ test('a file one app owns goes there; a shared one lists every app that reads it
   assert.deepStrictEqual(E.bimRouteTargets('bcfzip', 'field'), ['field', 'markup']);
   assert.deepStrictEqual(E.bimRouteTargets('dwg'), ['app', 'civil', 'cad', 'takeoff', 'model']);
   assert.deepStrictEqual(E.bimRouteTargets('dwg', 'cad'), ['cad', 'app', 'civil', 'takeoff', 'model']);
-  assert.deepStrictEqual(E.bimRouteTargets('pdf'), ['civil', 'takeoff', 'markup']);
+  assert.deepStrictEqual(E.bimRouteTargets('pdf'), ['sheets', 'civil', 'takeoff', 'markup'], 'V424: a PDF\'s pages can be sheets');
   assert.deepStrictEqual(E.bimRouteTargets('ifc', 'gone'), ['app', 'civil', 'takeoff', 'detail']);
   assert.deepStrictEqual(E.bimRouteTargets('zzz'), []);
 });

@@ -1,0 +1,11 @@
+/* pdf-pages.css -- __acad3dV424: a PDF's pages on the sheets, and a word found in the set */
+.a3d-ldr-ov .found{fill:var(--m-care);fill-opacity:.3;stroke:none}
+.a3d-ldr-ov .found.at{fill-opacity:.45;stroke:var(--s2)}
+.a3d-pf{margin:0 8px 8px}
+.a3d-pf input{width:100%;box-sizing:border-box;min-height:32px;padding:4px 8px;border:1px solid var(--n-line);border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;font-size:var(--t-small)}
+.a3d-pfl{max-height:260px;overflow:auto;overscroll-behavior:contain}
+.a3d-pfgo{display:block;width:100%;min-height:32px;padding:4px 8px;border:0;border-radius:var(--r-field);background:none;color:inherit;font:inherit;font-size:var(--t-small);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.a3d-pfgo:hover,.a3d-pfgo.on{background:var(--m-soft);color:var(--m-onink)}
+.a3d-pdfold{color:var(--m-wrong)}
+.a3d-pdfnew{color:var(--m-onink)}
+@media(pointer:coarse){.a3d-pf input,.a3d-pfgo{min-height:44px}}

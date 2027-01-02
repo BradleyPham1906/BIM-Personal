@@ -186,4 +186,4 @@ function bimTbGive(id){
   A3D_LDR.fit=true;bimBdeSelect([]);bimTbDrawn();
 }
 window.__a3dTbFile=function(file){return bimTfOpen(file);};
-export { bimTfPick };
+export { bimTfPdfLib, bimTfPick };

@@ -1,0 +1,77 @@
+import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
+import { bimFileStem } from '../io/project-file.js';
+import { bimProjectLabel } from '../ui/project-tabs.js';
+import { bimBuildSheetSVG } from './viewports.js';
+import { bimLyLabel } from './layouts.js';
+import { bimLoLayoutSvg } from './layout-open.js';
+import { bimBoardPrintHtml, bimPresSeq } from './boards.js';
+import { bimBoardKey, bimBoardLabel, bimBrdRec } from './board-figures.js';
+import { bimPxBleedSvg } from './page-setup.js';
+import { bimPgBoardPage } from './page-sizes.js';
+import { bimRptBoardPng } from './report-build.js';
+import { bimPxBleed } from './page-guides.js';
+import { bimPdfLoad, bimPdfUsed } from './pdf-store.js';
+import { bimPageReady } from './pdf-page.js';
+import { bimPmMake } from './pdf-make.js';
+
+/* pdf-set.js -- __acad3dV424: the whole set, or one sheet, as a PDF file, straight to the device: no print dialog. Sheets are drawn; a board that is a
+   web page goes in as a picture of itself, and the message says which. */
+var A3D_PDS={on:false};
+function bimPsTall(id){   /* a board with no page of its own is as long as it is */
+  var d=document.createElement('div'),h;
+  d.style.cssText='position:fixed;left:-20000px;top:0;width:1488px;padding:28px 32px;box-sizing:border-box;visibility:hidden';d.innerHTML=bimBoardPrintHtml(id);
+  document.body.appendChild(d);h=d.scrollHeight;document.body.removeChild(d);
+  return Math.max(1052,Math.min(12000,Math.ceil(h)));
+}
+function bimPsBoard(e){
+  return new Promise(function(res,rej){
+    var id=bimBoardKey(e.b),pg=e.b.objs?bimPgBoardPage(e.b):null,h=pg?null:bimPsTall(id);
+    bimRptBoardPng(e.id,function(ok,v){
+      var w=pg?pg.w:420,H=pg?pg.h:h*420/1488;
+      if(!ok){rej(new Error(v));return;}
+      res({svg:'<svg viewBox="0 0 '+w+' '+H+'"><image href="'+v+'" x="0" y="0" width="'+w+'" height="'+H+'" preserveAspectRatio="none"/></svg>',w:w,h:H,pic:true});
+    },{k:h&&h>4000?1.25:2,h:h});
+  });
+}
+function bimPsPage(e,mode){
+  var r,w,h,bl;
+  if(e.t==='sheet')return Promise.resolve({svg:bimBuildSheetSVG(e.s,mode),w:e.s.w,h:e.s.h});
+  r=e.b.drawing?bimLoLayoutSvg(e.b,mode):{why:'a board'};
+  if(!r.svg)return bimPsBoard(e);
+  bl=bimPxBleed();w=r.w;h=r.h;r=bimPxBleedSvg(r.svg,w,h,bl);
+  return Promise.resolve({svg:r.svg,w:r.w,h:r.h,e:(r.w-w)/2,bl:bl?bl.o:0});
+}
+/* the bytes. Q: the pages of the set asked for. -> a promise of {u, note} */
+function bimPsBytes(Q,title){
+  var mode=A3D.presentMode?'presentation':'technical',marks={},L=[],pics=[];
+  Q.forEach(function(e){if(e.t==='board')(e.b.objs||[]).forEach(function(n){if(n.t==='mk')marks[e.id+'/'+n.id]={s:n.s||'',by:n.by||''};});});
+  return new Promise(function(res){bimPageReady(function(){bimPdfLoad(bimPdfUsed(),res);},null,true);}).then(function(){
+    return Q.reduce(function(w,e){
+      return w.then(function(){return bimPsPage(e,mode);}).then(function(p){
+        p.id=e.id;p.num=e.t==='board'?e.b.num||'':String(e.s.number==null?'':e.s.number);
+        p.title=bimLyLabel(p.num,e.t==='board'?bimBoardLabel(e.b):String(e.s.name||''));
+        if(p.pic)pics.push(p.title);
+        L.push(p);
+      });
+    },Promise.resolve());
+  }).then(function(){
+    return bimPmMake(L,{title:title,marks:marks,say:function(i){if(L.length>3&&i%5===0)a3dToast('Making the PDF: page '+(i+1)+' of '+L.length);}});
+  }).then(function(r){if(pics.length)r.note.push(pics.length===1?pics[0]+' is a board, and went in as a picture':pics.length+' boards went in as pictures');return r;});
+}
+/* one: the sheet on screen; else every page */
+function bimPsExport(one){
+  var Q=bimPresSeq(),B=bimBrdRec(),nm=bimFileStem();
+  if(A3D_PDS.on){a3dToast('The PDF is being made already');return Promise.resolve(null);}
+  if(one){Q=Q.filter(function(e){return B&&e.id===B.id;});if(Q[0])nm+='-'+(Q[0].b.num||'sheet').replace(/[^\w.-]+/g,'_');}
+  if(!Q.length){a3dToast('There are no pages to export yet');return Promise.resolve(null);}
+  A3D_PDS.on=true;a3dToast('Making the PDF\u2026');
+  return bimPsBytes(Q,one?bimProjectLabel()+' - '+bimLyLabel(Q[0].b.num||'',bimBoardLabel(Q[0].b)):bimProjectLabel()).then(function(r){
+    var u=URL.createObjectURL(new Blob([r.u],{type:'application/pdf'})),a=document.createElement('a');
+    a.href=u;a.download=nm+'.pdf';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u);},20000);
+    a3dToast(nm+'.pdf, '+Q.length+' page'+(Q.length===1?'':'s')+(r.note.length?'. '+r.note.join('. '):''));
+    return r;
+  })['catch'](function(e){console.warn('[BIM] The PDF could not be made',e);a3dToast('The PDF could not be made: '+(window.location.protocol==='file:'?'open the app from the web, not from a file. Print set still works':e&&e.message||e));return null;})
+    .then(function(r){A3D_PDS.on=false;return r;});
+}
+export { bimPsBytes, bimPsExport };

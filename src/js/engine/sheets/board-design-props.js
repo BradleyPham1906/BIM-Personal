@@ -27,6 +27,7 @@ import { bimRvProps } from './revisions-run.js';
 import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
 import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
 import { bimFwHead, bimFwIn, bimFwListen, bimFwWrapHtml } from './type-flow-run.js';
+import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
 
   /* ================= __acad3dV174a: a board's objects in the Layers tab and the Properties panel =================
      No panel of their own (the owner, 2026-11-08): a board's objects are listed in the Layers tab under the layer
@@ -101,6 +102,7 @@ import { bimFwHead, bimFwIn, bimFwListen, bimFwWrapHtml } from './type-flow-run.
         g+=bimBdeNum('X (mm)','x',n.x,1)+bimBdeNum('Y (mm)','y',n.y,1)+
           bimBdeNum(n.t==='line'||n.t==='dim'?'Run (mm)':'Width (mm)','w',n.w,1,n.t==='line'?undefined:0.5)+bimBdeNum(n.t==='line'||n.t==='dim'?'Rise (mm)':'Height (mm)','h',n.h,1,n.t==='line'?undefined:0.5);
       }
+      if(n.t==='pdf')h+=bimPdfPropsHtml(n);   /* __acad3dV424 */
       h+=bimPropGroup('Dimensions',g);
       g='';
       if(n.t!=='fig')g+=bimPropRow('Name','<input type="text" data-bdf="nm" maxlength="80" value="'+bimEsc(n.nm||'')+'" placeholder="'+bimEsc(bimBdeName(n,W))+'">');
@@ -191,6 +193,7 @@ import { bimFwHead, bimFwIn, bimFwListen, bimFwWrapHtml } from './type-flow-run.
     body.setAttribute('data-bdewired','1');
     bimFwListen(body);   /* __acad3dV423 */
     bimVlListen(body);   /* __acad3dV420 */
+    bimPdfListen(body);   /* __acad3dV424 */
     body.addEventListener('click',function(ev){
       var a=ev.target&&ev.target.closest?ev.target.closest('[data-bdact]'):null,v,r;
       if(!a||!bimBdeOwnsProps())return;

@@ -10,6 +10,7 @@ import { A3D_STORE, bimIdbDel, bimIdbGet, bimIdbPut } from '../core/idb-store.js
 import { bimDocEntry, bimDocName, bimDocsSave } from '../ui/project-tabs.js';
 import { frData, frImageHashes } from '../field/fr-panel.js';
 import { bimBimgLoad, bimBimgUsed } from '../sheets/board-images.js';
+import { bimPdfLoad, bimPdfUsed } from '../sheets/pdf-store.js';
 import { bimCsPhone } from '../ui/clean-screen.js';
 
   /* ================= __acad3dV172g: files as the real save =================
@@ -187,7 +188,7 @@ import { bimCsPhone } from '../ui/clean-screen.js';
   }
   function bimFileBytes(type){
     /* __acad3dV374e: after a reload the photos are in the browser's database, not in memory: read first, or the file goes without them */
-    return new Promise(function(ok){bimBimgLoad(frImageHashes(frData()).concat(bimBimgUsed()),ok);}).then(function(){
+    return new Promise(function(ok){bimBimgLoad(frImageHashes(frData()).concat(bimBimgUsed()),ok);}).then(function(){return new Promise(function(ok){bimPdfLoad(bimPdfUsed(),ok);});}).then(function(){   /* __acad3dV424 */
       var json=bimBuildProjectEnvelope();
       if(type!=='gz')return new Blob([json],{type:'application/json'});
       return bimGzip(json).then(function(u8){return new Blob([u8],{type:'application/gzip'});});

@@ -13,11 +13,20 @@ import { SHEET_SIZES } from './sheets.js';
     return [['iso','ISO A','paper.iso216',['A0','A1','A2','A3','A4']],['ansi','ANSI','paper.ansi',['A','B','C','D','E']],
       ['arch','Architectural','paper.arch',['A','B','C','D','E1','E']]];
   }
+  /* __acad3dV424: a size of its own, 'mm-610x914', short side first: what a PDF's page has when no standard one fits */
+  function bimPgOwn(key){
+    var m=/^mm-(\d{1,4}(?:\.\d)?)x(\d{1,4}(?:\.\d)?)$/.exec(String(key||'')),s=m?+m[1]:0,l=m?+m[2]:0;
+    return s>=20&&l>=s&&l<=5000?{key:key,fam:'mm',name:m[1]+'x'+m[2],label:'Its own size,',s:s,l:l,topic:null}:null;
+  }
+  function bimPgCustom(w,h){
+    var s=Math.max(20,Math.min(5000,Math.round(Math.min(w,h)*10)/10)),l=Math.max(s,Math.min(5000,Math.round(Math.max(w,h)*10)/10));
+    return {key:'mm-'+s+'x'+l,o:h>w?'p':'l'};
+  }
   function bimPgFamily(f){var L=bimPgFamilies(),i;for(i=0;i<L.length;i++)if(L[i][0]===f)return L[i];return null;}
   /* {key, fam, name, label, s (short mm), l (long mm), topic} or null */
   function bimPgSize(key){
     var m=/^(iso|ansi|arch)-([A-Z0-9]{1,3})$/.exec(String(key||'')),F,v;
-    if(!m)return null;
+    if(!m)return bimPgOwn(key);
     F=bimPgFamily(m[1]);
     if(!F||F[3].indexOf(m[2])<0)return null;
     v=bimStd(F[2],m[2]);
@@ -34,7 +43,7 @@ import { SHEET_SIZES } from './sheets.js';
   function bimPgLabel(key,o){
     var P=bimPgSize(key);
     if(!P)return '';
-    var d=bimPgDims(key,o),inch=P.fam!=='iso';
+    var d=bimPgDims(key,o),inch=P.fam!=='iso'&&P.fam!=='mm';
     return P.label+(o==='p'?' portrait':' landscape')+' ('+(inch?bimPgInches(d.w)+' x '+bimPgInches(d.h)+' in':Math.round(d.w)+' x '+Math.round(d.h)+' mm')+')';
   }
   /* ISO 5457: A0 to A3 landscape, A4 portrait (D14) */
@@ -112,6 +121,6 @@ import { SHEET_SIZES } from './sheets.js';
     return st;
   }
 export {
-  bimPgBoardPage, bimPgDims, bimPgEnsureSheetSize, bimPgFamilies, bimPgFit, bimPgGalleryHtml,
+  bimPgBoardPage, bimPgCustom, bimPgDims, bimPgEnsureSheetSize, bimPgFamilies, bimPgFit, bimPgGalleryHtml,
   bimPgGalleryWire, bimPgIso5457Ok, bimPgLabel, bimPgSheetKey, bimPgSize, bimPgValid
 };

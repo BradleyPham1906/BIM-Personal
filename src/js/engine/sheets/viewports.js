@@ -46,10 +46,10 @@ import { bimPxBleedSvg } from './page-setup.js';
 import {
   bimPgBoardPage, bimPgEnsureSheetSize, bimPgGalleryHtml, bimPgGalleryWire, bimPgSheetKey
 } from './page-sizes.js';
-import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { A3D_LPR, bimLprMissing, bimLprPicture } from './layout-print.js';
 import { bimVd3d } from './views-panel.js';
 import { bimPxBleed } from './page-guides.js';
+import { bimPageReady } from './pdf-page.js';
 import { refreshBrowser } from './presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
 
@@ -938,7 +938,7 @@ import { closeDlg } from '../ui/touch-input.js';
     if(!bimPresSeq().length){a3dToast('There are no pages to print yet: every sheet is a page');return false;}   /* __acad3dV162: a board is one too */
     var r,w=window.open('','_blank');
     if(!w){a3dToast('The print window was blocked -- allow pop-ups for this page and try again');return false;}
-    bimBimgLoad(bimBimgUsed(),function(){   /* __acad3dV174a: the boards' images loaded before the set is written */
+    bimPageReady(function(){   /* __acad3dV174a: the boards' images loaded before the set is written */
     try{r=bimPrintSetHtml();}
     catch(eB){console.warn('[BIM] The set could not be put together for printing',eB);a3dToast('The set could not be printed -- see the console');try{w.close();}catch(eC){}return;}
     try{w.document.write(r.html);w.document.close();}

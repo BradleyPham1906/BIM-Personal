@@ -20,7 +20,6 @@ import { bimBrdDupBoard, bimBrdEdit, bimBrdNewUi } from './board-edit.js';
 import { bimTsStylesValid } from './type-set.js';
 import { bimPxBleedKeep, bimPxParentId } from './page-setup.js';
 import { bimPgBoardPage, bimPgValid } from './page-sizes.js';
-import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { bimLvPrintNote } from './live-text.js';
 import { bimLiveStaleItems } from './live-sources.js';
 import { bimRptValid } from './report-build.js';
@@ -30,6 +29,8 @@ import { bimRvKeepAll } from './revisions.js';
 import { bimVlSetsValid } from './view-layers.js';
 import { bimPxParents, bimPxPick } from './page-parents.js';
 import { bimFwMend, bimFwNow } from './type-flow-run.js';
+import { bimPageReady } from './pdf-page.js';
+import { bimPdfPick } from './pdf-place.js';
 import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV162: the boards are pages of the set =================
@@ -106,8 +107,8 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
   }
   /* + Layout (D5): a drawing sheet, a blank board, or a site analysis board */
   function bimLayoutAddMenu(x,y){
-    bimLtMenuOpen(x,y,[['Drawing sheet','sheet'],['Board','new'],'-'].concat(bimBoards().map(function(k){return [k[1]+' board'+(bimBoardById('board-'+k[0])?' (in the set)':''),k[0]];})),
-      function(k){if(k==='sheet')bimLayoutNew();else if(k==='new')bimBrdNewUi();else bimBoardShow(k);});
+    bimLtMenuOpen(x,y,[['Drawing sheet','sheet'],['Pages of a PDF\u2026','pdf'],['Board','new'],'-'].concat(bimBoards().map(function(k){return [k[1]+' board'+(bimBoardById('board-'+k[0])?' (in the set)':''),k[0]];})),
+      function(k){if(k==='sheet')bimLayoutNew();else if(k==='pdf')bimPdfPick('sheets');else if(k==='new')bimBrdNewUi();else bimBoardShow(k);});
     return true;
   }
   function bimBoardById(id){var B=bimPxParentId(id)?bimPxParents():bimPresData().boards,i;for(i=0;i<B.length;i++)if(B[i].id===id)return B[i];return null;}
@@ -274,7 +275,7 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
     var bL=bimBoardById(kind);if(bL&&bL.drawing&&bimLoPrint(bL))return true;   /* __acad3dV175c: a drawing layout prints as one vector page */
     var w=window.open('','_blank');
     if(!w){a3dToast('The print window was blocked -- allow pop-ups for this page and try again');return false;}
-    bimBimgLoad(bimBimgUsed(),function(){   /* __acad3dV174a: its images loaded first */
+    bimPageReady(function(){   /* __acad3dV174a: its images loaded first */
     try{
       var bB=bimBoardById(kind)||bimBoardById('board-'+kind),bpg=bB&&bB.objs?bimPgBoardPage(bB):null;   /* __acad3dV174c: its own page size */
       w.document.write('<html><head><title>'+bimEsc(bimProjectLabel()+' - '+bimBoardKeyLabel(kind))+'</title><style>'+bimClbCss()+
