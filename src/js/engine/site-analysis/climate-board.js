@@ -475,6 +475,8 @@ import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-
     if(kind==='climate'||kind==='zoning'||kind==='access'){A3D_CLB.kind=kind;A3D_CLB.cid=null;}   /* __acad3dV160; __acad3dV161 */
     else if(kind&&bimBoardById(kind)&&bimBoardById(kind).kind==='custom'){A3D_CLB.kind='custom';A3D_CLB.cid=kind;}
     if(was!==bimClbWhich()){A3D_CLB.edit=!!(bimBrdRec()&&bimBrdRec().drawing);bimBrdDlgClose();}   /* __acad3dV390: a sheet opens ready to draw on */
+    var left=was&&was!==bimClbWhich()&&A3D_BDE.sel.length;   /* __acad3dV434: ids repeat across sheets, so what was chosen on the last one is let go */
+    if(left)A3D_BDE.sel=[];
     var host=document.querySelector('.a3d-vp')||document.body,b=bimClbEl(),w;
     if(!b){
       b=document.createElement('div');
@@ -496,6 +498,7 @@ import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-
     bimBdeAfterDraw(b);   /* __acad3dV174a: the selection and the layers panel */
     A3D_CLB.open=true;document.body.classList.add('a3d-clb-open');
     bimLdrAfter(b);   /* __acad3dV390 */
+    if(left){refreshProps();refreshLayers();}
     if(was!==bimClbWhich()){   /* a board opened, not one redrawn: the focus and the top go to it */
       b.scrollTop=0;
       var c=(bimLdrOn()&&bimLdrPaper())||b.querySelector('[data-clb="close"]');if(c)try{c.focus({preventScroll:true});}catch(eF){}

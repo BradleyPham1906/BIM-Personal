@@ -18318,3 +18318,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `BIM_SC_M` and `BIM_SC_F` (view-scales.js) are the one list of scales for views; `SHEET_SCALES` is left for the old dialogs and a PDF page's own scale. A scale stays a denominator in the file.
 - `bimNextScale` and `bimBmapNiceDen` use the project's units, so a view placed in a project in feet is at 384 or 480 where it was at 500.
 - `bimSbDraw` is called by `bimLdrOverlay`, on every move of the pointer: it compares a key first and only then writes.
+
+## Phase 434 (V434) - Sheets that look right from the start (2027-01-02)
+
+- `docs/work-orders/v434/`. `bimSfPlan` (sheet-fill.js, pure) gives the new frame and the others' moves, or null when a frame's `ar` is not its own or something is drawn on it; then V394's `bimVdFree` is used as before.
+- `bimVtSync` runs in `bimBdeCommit`, before the objects are validated: it writes each view's `vno` (`no` is a punch item's) and, while `name` is 'Untitled' or equals `an`, the sheet's name through `W.set`.
+- `bimVnGive` is the only source of a number, for the title, the marks, Properties and print, so an older file shows the same numbers before and after its first change.
+- `data-bdk` on a field is how many of the file's units make one shown; `bimBdeTyped` multiplies by it.
+- The sheet's name field was dead since V390: `bimLdrKey` now lets fields in the sheet's bar have their keys. `bimClbOpen` lets go of the selection when another sheet opens.

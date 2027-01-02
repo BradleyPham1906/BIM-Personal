@@ -25,10 +25,11 @@ import { bimLdrOverlay } from './layout-point.js';
 import {
   bimVd3d, bimVdAt, bimVdFree, bimVdGroups, bimVdRefit, bimVdSay, bimVdSig, bimVdSize
 } from './views-panel.js';
+import { bimSfHits, bimSfPlan, bimSfSig } from './sheet-fill.js';
 import { bimTbRoom, bimTbWhole } from './title-block-run.js';
 import { bimTbeEnd } from './title-block-edit.js';
 import { bimTbDrop, bimTbListPress } from './title-block-list.js';
-import { bimPxAll } from './page-parents.js';
+import { bimPxAll, bimPxObjs } from './page-parents.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
 /* views-panel-run.js -- V394 (docs/work-orders/v394/SPEC.md): a view dragged from the list in Presentation onto the sheet, or placed by a press;
@@ -107,22 +108,46 @@ function bimVdName(src){
   for(i=0;i<L.length;i++)if(L[i].kind+':'+L[i].refId===src)return L[i].label;
   return '';
 }
+/* __acad3dV434: where a view goes, dropped at p (mm) or pressed (null): {b, moves, full}. A sheet nobody has laid out by hand is filled; else
+   the frame of V394, full when nothing is free */
+function bimVdWhere(p){
+  var pg=bimLdrPage(),W=bimBdeWork(),box=bimBdeFigBox(W),all=W.objs.concat(bimPxObjs(W.B).filter(function(n){return n.pm;})),V=[],T=[],edge=null,P,s,b;
+  all.forEach(function(n){
+    var q;
+    if(bimTbWhole(n))return;
+    if(n.t==='map'&&!n.pm){V.push(n);return;}
+    q=bimBobBox(n,box);if(!q)return;
+    q={x:Math.min(q.x,q.x+q.w),y:Math.min(q.y,q.y+q.h),w:Math.abs(q.w),h:Math.abs(q.h)};
+    if(n.t==='border'||(q.w>pg.w*0.8&&q.h>pg.h*0.8)){if(!edge)edge=q;}else T.push(q);
+  });
+  T=T.concat(bimTbRoom(all));
+  edge=edge||{x:10,y:10,w:pg.w-20,h:pg.h-20};
+  P=bimSfPlan({x:edge.x+6,y:edge.y+6,w:edge.w-12,h:edge.h-9},V,T,p);
+  if(P)return P;
+  s=bimVdSize(pg);T=T.concat(V.map(function(n){return bimBobBox(n,box);}));b=p?bimVdAt(pg,p,s):bimVdFree(pg,s,T);
+  return {b:b,moves:[],full:!p&&T.some(function(t){return bimSfHits(b,t,0);})};
+}
+/* a view in the frame it is given; its scale and its middle follow while they are ours */
+function bimVdInto(n,b){
+  var ours=n.af===bimVdSig(n),F;
+  n.x=b.x;n.y=b.y;n.w=b.w;n.h=b.h;n.ar=bimSfSig(n);
+  if(ours){F=bimBmapFit(n);n.den=F.den;n.px=F.px;n.py=F.py;n.af=bimVdSig(n);}
+}
 /* at: [x, y] mm on the paper, or null for the first free place */
 function bimVdPlace(src,at){
-  var pg,s,W,n,F,b,name=bimVdName(src),made,box;
+  var n,F,b,P,name=bimVdName(src),made;
   if(src.indexOf('tb:')===0)return bimTbDrop(src.slice(3));   /* __acad3dV419 */
   bimTbeEnd();
   if(!name){a3dToast('That view is no longer in the project');return null;}
   if(!bimVdSheet())return null;
-  pg=bimLdrPage();s=bimVdSize(pg);W=bimBdeWork();box=bimBdeFigBox(W);
-  b=at?bimVdAt(pg,at,s):bimVdFree(pg,s,W.objs.filter(function(q){return q.t!=='border'&&!bimTbWhole(q);}).map(function(q){return bimBobBox(q,box);}).filter(function(q){return !!q;}).concat(bimTbRoom(W.objs)));   /* __acad3dV422: a title block the size of the page */
-  n={t:'map',x:b.x,y:b.y,w:b.w,h:b.h,src:src,nm:name};
+  P=bimVdWhere(at||null);b=P.b;
+  n={t:'map',x:b.x,y:b.y,w:b.w,h:b.h,src:src,nm:name};n.ar=P.full?'':bimSfSig(n);
   F=bimBmapFit(n);n.den=F.den;n.px=F.px;n.py=F.py;n.af=bimVdSig(n);
   bimLdrTool('select');
-  made=bimLdrKeep([n],'');
+  made=bimLdrKeep([n],'',null,function(O){P.moves.forEach(function(m){var f=bimBobFind(O,m.id);if(f)bimVdInto(f.n,m.b);});});
   if(!made)return null;
   bimBdeSelect(made);bimLdrOverlay();
-  a3dToast(name+(bimVd3d(src,A3D.views)?' placed as a picture':' placed at '+bimScSaid(n.den,bimUnFeet()))+'. Drag it to move it, its corners to size it');
+  a3dToast(name+(bimVd3d(src,A3D.views)?' placed as a picture':' placed at '+bimScSaid(n.den,bimUnFeet()))+(P.full?'. The sheet is full, so it lies over the others: move it, or put it on a new sheet':'. Drag it to move it, its corners to size it'));
   return made[0];
 }
 /* ---- the pointer ---- */
@@ -130,9 +155,10 @@ function bimVdGhost(ev){
   var D=A3D_VD.drag,g=D.g,S=bimLdrOn()?bimLdrStage():null,r=S&&S.getBoundingClientRect(),pg,s,b,q,p,on;
   D.at=null;D.ok=false;
   if(D.src.indexOf('tb:')!==0&&S&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){
-    pg=bimLdrPage();p=bimLdrMm(ev);s=bimVdSize(pg);q=1/bimLdrPx();
+    pg=bimLdrPage();p=bimLdrMm(ev);q=1/bimLdrPx();
     on=p[0]>=0&&p[1]>=0&&p[0]<=pg.w&&p[1]<=pg.h;
-    b=on?bimVdAt(pg,p,s):{x:p[0]-s.w/2,y:p[1]-s.h/2,w:s.w,h:s.h};
+    if(!on)s=bimVdSize(pg);
+    b=on?bimVdWhere(p).b:{x:p[0]-s.w/2,y:p[1]-s.h/2,w:s.w,h:s.h};
     g.className='a3d-vdghost'+(on?'':' off');
     g.style.left=r.left+A3D_LDR.x+b.x*q+'px';g.style.top=r.top+A3D_LDR.y+b.y*q+'px';g.style.width=b.w*q+'px';g.style.height=b.h*q+'px';
     g.firstChild.textContent=on?D.name:'Drop it on the sheet';

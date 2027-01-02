@@ -2,17 +2,14 @@ import { A3D } from '../core/state.js';
 import { bimEscXml } from '../io/export-mappings.js';
 import { bimPresentGraphics } from '../layers/plot-by-layers.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
-import { bimUnFeet } from '../properties/units-project.js';
 import { bimModelRev } from '../core/objects-save.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
-import { bimScSaid } from './view-scales.js';
 import { bimRasterImageEmbed } from './viewports.js';
 import { bimLmN } from './layout-merge.js';
 import { bimBdsShown, bimBdsTbFields } from './board-design.js';
 import {
   bimBmapCreditText, bimBmapFrameOf, bimBmapHtml, bimBmapLegendRows, bimBmapTiles
 } from './board-map.js';
-import { bimVd3d } from './views-panel.js';
 import { bimVlIn } from './view-layers-run.js';
 import { bimPxObjs } from './page-parents.js';
 
@@ -22,7 +19,6 @@ import { bimPxObjs } from './page-parents.js';
 /* the objects that are shown, in the order they are painted */
 function bimLprShown(B){return bimBdsShown(bimPxObjs(B),{}).map(function(p){return p.n;});}
 /* a view's title: its name and its scale */
-function bimLprVpTitle(n){return bimVd3d(n.src,A3D.views)?n.nm||'':(n.nm?n.nm+' \u2014 ':'')+bimScSaid(n.den,bimUnFeet(),true);}   /* __acad3dV394: a 3D view has no scale */
 function bimLprBorder(n){return '<rect x="'+bimLmN(n.x)+'" y="'+bimLmN(n.y)+'" width="'+bimLmN(n.w)+'" height="'+bimLmN(n.h)+'" fill="none" stroke="#0b0b0b" stroke-width="'+bimLmN(n.sw||0.5)+'"/>';}
 /* the title block's rows, as the page lays them: [height, fields] */
 function bimLprRows(n,F){
@@ -96,6 +92,5 @@ function bimLprMissing(src,svg){
   });
 }
 export {
-  A3D_LPR, bimLprBorder, bimLprMissing, bimLprPicture, bimLprShown, bimLprSmall, bimLprSurround, bimLprTitle,
-  bimLprVpTitle
+  A3D_LPR, bimLprBorder, bimLprMissing, bimLprPicture, bimLprShown, bimLprSmall, bimLprSurround, bimLprTitle
 };

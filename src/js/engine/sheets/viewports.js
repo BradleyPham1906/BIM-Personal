@@ -828,7 +828,8 @@ import { closeDlg } from '../ui/touch-input.js';
       body.push('<rect x="'+(xMM+0.15).toFixed(3)+'" y="'+(yMM+0.15).toFixed(3)+'" width="'+Math.max(0,wMM-0.3).toFixed(3)+'" height="'+Math.max(0,hMM-0.3).toFixed(3)+'" fill="none" stroke="'+(sheet.own?'#0b0b0b':'#888888')+'" stroke-width="0.3"/>');
       var scaleTxt=vp.kind==='schedule'||bimVd3d(vp.kind+':'+vp.refId,A3D.views)?'':(vp.scaleMode==='ratio'?(' — '+bimScSaid(vp.scaleDenom,bimUnFeet(),true)):' — Fit');
       var lbl=(vp.label||'')+scaleTxt;
-      if(!vp.bare)body.push('<text x="'+(xMM+0.8).toFixed(3)+'" y="'+(yMM+hMM+2.6).toFixed(3)+'" font-size="3.0" font-weight="bold" fill="#222222">'+bimEscXml(lbl)+'</text>');
+      if(vp.ttl)body.push(vp.ttl);   /* __acad3dV434 */
+      else if(!vp.bare)body.push('<text x="'+(xMM+0.8).toFixed(3)+'" y="'+(yMM+hMM+2.6).toFixed(3)+'" font-size="3.0" font-weight="bold" fill="#222222">'+bimEscXml(lbl)+'</text>');
     }
     if(!sheet.own)body.push(bimBuildTitleBlockSVG(sheet));
     return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+W+' '+H+'" width="'+W+'mm" height="'+H+'mm" font-family="system-ui,sans-serif">\n'+

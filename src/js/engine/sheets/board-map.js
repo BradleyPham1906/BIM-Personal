@@ -19,8 +19,8 @@ import { bimBrdPx } from './board-figures.js';
 import { bimBobBox } from './board-objects.js';
 import { bimRptLegend } from './report-model.js';
 import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
-import { bimLprVpTitle } from './layout-print.js';
 import { bimVd3d } from './views-panel.js';
+import { bimVtHtml } from './view-titles.js';
 import { bimVlIn, bimVlOf } from './view-layers-run.js';
 
   /* ================= __acad3dV174d: map frames on a board, and their surround =================
@@ -165,7 +165,7 @@ import { bimVlIn, bimVlOf } from './view-layers-run.js';
       if(r.error)return '<div'+attr('a3d-clb-dmap ph')+' style="'+pos+'"><span>'+bimClbE(r.error)+'</span></div>';
       return '<div'+attr('a3d-clb-dmap')+' style="'+pos+'"><img alt="'+bimClbE(n.nm||'Map frame')+'" src="'+r.url+'">'+
         (cr?'<span class="a3d-clb-dmapcr" style="font-size:'+bimBdsPx(1.8)+'px">'+bimClbE(cr)+'</span>':'')+'</div>'+
-        (ctx.B&&ctx.B.drawing&&!n.nt?'<div class="a3d-clb-dmapt" style="left:'+bimBdsPx(n.x+0.8-ox)+'px;top:'+bimBdsPx(n.y+n.h+0.4-oy)+'px;font-size:'+bimBdsPx(3)+'px">'+bimClbE(bimLprVpTitle(n))+'</div>':'');   /* __acad3dV390: a view's title and scale, as it prints */
+        (ctx.B&&ctx.B.drawing&&!n.nt?bimVtHtml(n,ctx.allObjs||[n],ox,oy):'');   /* __acad3dV434: its number, name and scale, as they print */
     }
     F=bimBmapFrameOf(n,ctx.allObjs||[]);
     if(n.t==='legend'){
