@@ -21,15 +21,17 @@ import {
   bimLdrCam, bimLdrCatchable, bimLdrImp, bimLdrKeep, bimLdrPaperLen, bimLdrTool, bimLdrWrite
 } from './layout-draw-run.js';
 import { bimLdrOverlay } from './layout-point.js';
+import { bimPuAt, bimPuBadge } from './page-punch.js';
 import {
   BIM_MK_TOOLS, bimMkArc, bimMkCloud, bimMkEdge, bimMkHalf, bimMkInk, bimMkIs, bimMkKind, bimMkLine,
   bimMkLong, bimMkMid, bimMkRing, bimMkStamps, bimMkThin, bimMkWide
 } from './page-markup.js';
+import { bimPuTake } from './page-punch-run.js';
 import { bimPdfCalAsk, bimPdfDen } from './pdf-place.js';
 
 /* page-markup-run.js -- __acad3dV421: markups on a page (docs/work-orders/v421/SPEC.md): drawn, the same on the screen, in Present, in print and in the
    exports; made by the tools of the sheet's Markup row; and kept on what they measure. page-markup.js has the record; page-markup-panel.js the comments. */
-var A3D_MK={cal:'',row:false,tab:false,ink:null,add:'',only:false,st:''};
+var A3D_MK={cal:'',row:false,tab:false,ink:null,add:'',only:false,st:'',who:'',sort:'',pun:false,late:false};
 /* in Present and in print; kept with the set */
 function bimMkPrints(){return !(A3D.pres&&A3D.pres.mkoff);}
 function bimMkPts(n){return bimLdrPlinePts(n);}
@@ -85,6 +87,8 @@ function bimMkSvg(n,ox,oy,hit){
     h='<'+d+' fill="'+c+'" stroke="#0b0b0b" stroke-width="'+w+'" stroke-linejoin="round"/>';
     [0.24,0.46].forEach(function(t){h+='<line x1="'+f(b.x+b.w*0.2)+'" y1="'+f(b.y+b.h*t)+'" x2="'+f(b.x+b.w*0.8)+'" y2="'+f(b.y+b.h*t)+'" stroke="#0b0b0b" stroke-width="'+w+'"/>';});
     hits(d,true);
+  }else if(n.k==='punch'){   /* __acad3dV427 */
+    h=bimPuBadge(n,b.x+b.w/2,b.y+b.h/2,Math.min(b.w,b.h)/2);hits('circle cx="'+f(b.x+b.w/2)+'" cy="'+f(b.y+b.h/2)+'" r="'+f(Math.min(b.w,b.h)/2)+'"',true);
   }else if(n.k==='stamp'){
     h='<'+rect(b)+' rx="'+f(Math.min(2,b.h/6))+'"'+st('#ffffff',0.7)+'/>';
     L=[[String(n.s||'Stamp').toUpperCase(),n.sub?0.5:0.6,700]];if(n.sub)L.push([n.sub,0.22,400]);
@@ -110,6 +114,7 @@ function bimMkSvg(n,ox,oy,hit){
     if(n.s){label([q[0],q[1]-(n.k==='area'?k*0.3:k*1.75)],n.s.replace(/\s+/g,' ').slice(0,60));label([q[0],q[1]+(n.k==='area'?k*0.95:-k*0.5)],bimMkValue(n));}
     else label([q[0],q[1]+(n.k==='area'?k*0.35:-k*0.5)],bimMkValue(n));
   }
+  if(n.no&&n.k!=='punch'){q=bimPuAt(b,/^(cnt|len)$/.test(n.k)?P:null);h+=bimPuBadge(n,q[0],q[1],2.6);}
   return h;
 }
 /* ---- kept in order, with every change of a sheet: a callout as high as its words, and what was measured or counted through a view where it is in it ---- */
@@ -146,7 +151,7 @@ function bimMkLike(k,objs){
 }
 /* what a tool's points make; null when it has no size yet. o: {s, sub, col, frame, ky} */
 function bimMkMake(tool,pts,o){
-  var k={mkcloud:'cloud',mkring:'cloud',mkcall:'call',mkhi:'hi',mkpen:'pen',mknote:'note',mkstamp:'stamp',mkcnt:'cnt',mklen:'len',mkarea:'area'}[tool],a=pts[0],b=pts[1],n,L,q;
+  var k={mkcloud:'cloud',mkring:'cloud',mkcall:'call',mkhi:'hi',mkpen:'pen',mknote:'note',mkpunch:'punch',mkstamp:'stamp',mkcnt:'cnt',mklen:'len',mkarea:'area'}[tool],a=pts[0],b=pts[1],n,L,q;
   o=o||{};
   if(!k||!a)return null;
   if(k==='cnt'||k==='len'||k==='area'||k==='pen'||tool==='mkring'){
@@ -155,6 +160,7 @@ function bimMkMake(tool,pts,o){
     if((k==='area'||k==='cloud')&&Math.abs(bimMkRing(pts))<0.5)return null;
     n=bimLdrPline(pts,false);
   }else if(k==='note')n={x:a[0],y:a[1]-6,w:7,h:6};
+  else if(k==='punch')n={x:a[0]-3.5,y:a[1]-3.5,w:7,h:7};
   else if(k==='stamp')n={x:a[0]-27,y:a[1]-8,w:54,h:16};
   else{
     if(!b)return null;
@@ -209,12 +215,13 @@ function bimMkPoint(tool){
   if(!T[3]||p.length<T[3]){bimLdrOverlay();bimSyncStatusHint();return true;}
   a=p[0];b=p[1];
   if(tool==='mkstamp'){bimMkStampAsk(a);return true;}
-  if(tool==='mknote'||tool==='mkcall'){
+  if(tool==='mknote'||tool==='mkcall'||tool==='mkpunch'){
     var n=bimMkMake(tool,p,{objs:bimBdeWork().objs});
     P.pts=[];
-    bimLdrWrite(tool==='mkcall'?[n.x,n.y]:[a[0]+9,a[1]-6],null,{x:n.x,y:n.y,w:n.k==='note'?60:n.w,h:n.h},function(s){
+    bimLdrWrite(tool==='mkcall'?[n.x,n.y]:[a[0]+9,a[1]-6],null,{x:n.x,y:n.y,w:n.k==='call'?n.w:60,h:n.h},function(s){
       n.s=s;if(n.k==='call')n.h=bimLdrR(bimMkHigh(n));
-      return bimMkPut(n,n.k==='call'?'Callout placed':'Note placed');
+      if(n.k==='punch')n.no=bimPuTake(bimBdeWork());   /* __acad3dV427 */
+      return bimMkPut(n,n.k==='call'?'Callout placed':n.no?'Punch item '+n.no+' placed':'Note placed');
     },n.ts);
     if(tool==='mkcall')P.pts=[a,b];   /* its line stays in sight while it is written */
     bimLdrOverlay();
@@ -286,6 +293,7 @@ function bimMkSay(tool,n){
   if(tool==='mkcall')return n<1?'Callout: click what it points at':'Callout: click where its words go';
   if(tool==='mkpen')return 'Pen: draw. Esc puts it down';
   if(tool==='mknote')return 'Note: click where it goes, then type';
+  if(tool==='mkpunch')return 'Punch item: click where it is, then type what has to be done';
   if(tool==='mkstamp')return 'Stamp: click where it goes';
   if(tool==='mkcnt')return n<1?'Count: click each thing'+(A3D_MK.add?' to add':''):n+' counted: click the next. Enter ends it, U takes one back';
   if(tool==='mklen'&&A3D_MK.cal)return n<1?'Scale: click one end of something you know the length of':'Scale: click its other end';
@@ -295,10 +303,10 @@ function bimMkSay(tool,n){
 /* ---- the row of tools ---- */
 var BIM_MK_ICONS={mk:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',mkcloud:'M7 18a3 3 0 0 1-3-4 3 3 0 0 1 2-5 3.500 3.500 0 0 1 6-3 3.500 3.500 0 0 1 6 3 3 3 0 0 1 2 5 3 3 0 0 1-3 4 3 3 0 0 1-5 1 3 3 0 0 1-5-1z',
   mkring:'M6 17a3 3 0 0 1-1-5 3 3 0 0 1 3-5 3 3 0 0 1 5-2 3 3 0 0 1 5 4 3 3 0 0 1 0 5 3 3 0 0 1-5 3 3 3 0 0 1-7 0zM11 12h2M12 11v2',mkcall:'M9 4h12v8H9zM9 11L3 20M3 20v-4M3 20h4',mkhi:'M4 8h16v8H4zM7 12h10M4 20h16',
-  mkpen:'M3 17c3-9 6-9 6-3s4 5 6-1 4-5 6-3',mknote:'M4 5h16v11h-8l-4 4v-4H4zM8 9h8M8 12h5',mkstamp:'M9 4h6l-1 8h5v4H5v-4h5zM5 20h14',mkcnt:'M7 7m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M17 9m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 17m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  mkpen:'M3 17c3-9 6-9 6-3s4 5 6-1 4-5 6-3',mknote:'M4 5h16v11h-8l-4 4v-4H4zM8 9h8M8 12h5',mkpunch:'M12 21c-4-5-6-8-6-11a6 6 0 0 1 12 0c0 3-2 6-6 11zM9.500 10l2 2 3.500-4',mkstamp:'M9 4h6l-1 8h5v4H5v-4h5zM5 20h14',mkcnt:'M7 7m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M17 9m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 17m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   mklen:'M3 15L15 3l6 6L9 21zM7 11l2 2M10 8l3 3M13 5l2 2',mkarea:'M4 6l9-2 7 6-3 10-12-3z',list:'M4 5h16v11h-8l-4 4v-4H4z'};
 function bimMkIcon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BIM_MK_ICONS[k]+'"/></svg>';}
-function bimMkRowBtn(){return '<button type="button" data-ldr="mkrow" aria-expanded="'+A3D_MK.row+'" title="Clouds, callouts, notes, stamps, counts and measures">'+bimMkIcon('mk')+'<span>Markup</span></button>';}
+function bimMkRowBtn(){return '<button type="button" data-ldr="mkrow" aria-expanded="'+A3D_MK.row+'" title="Clouds, callouts, notes, punch items, stamps, counts and measures">'+bimMkIcon('mk')+'<span>Markup</span></button>';}
 function bimMkRow(){
   if(!A3D_MK.row)return '';
   return '<div class="a3d-ldr-bar a3d-mk-row"><div class="a3d-ldr-tools" role="toolbar" aria-label="Mark up the sheet">'+BIM_MK_TOOLS.map(function(t){

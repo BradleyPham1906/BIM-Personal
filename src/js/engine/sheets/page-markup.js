@@ -1,4 +1,5 @@
 import { bimRvIs } from './revisions.js';
+import { bimPuDay, bimPuNo } from './page-punch.js';
 
 /* page-markup.js -- __acad3dV421: marking up a page of the set (docs/work-orders/v421/SPEC.md), the part that needs no page: the kinds, what a file may
    hold of one, its outline, and what a length, an area and a count come to. Millimetres on the paper, as every object of a sheet.
@@ -7,7 +8,7 @@ import { bimRvIs } from './revisions.js';
 /* the kinds: [key, name, colour, line mm, size of words pt] */
 function bimMkKinds(){
   return [['cloud','Cloud','#d0021b',0.5,9],['call','Callout','#d0021b',0.35,9],['hi','Highlight','#f5e000',0,9],['pen','Pen','#d0021b',0.5,9],['note','Note','#f2c230',0.25,9],
-    ['stamp','Stamp','#1e8c3a',0.7,9],['cnt','Count','#c25e00',0.35,7],['len','Length','#1e48c8',0.35,9],['area','Area','#1e48c8',0.35,9]];
+    ['stamp','Stamp','#1e8c3a',0.7,9],['cnt','Count','#c25e00',0.35,7],['len','Length','#1e48c8',0.35,9],['area','Area','#1e48c8',0.35,9],['punch','Punch item','#d0021b',0.35,9]];   /* __acad3dV427 */
 }
 function bimMkKind(k){var L=bimMkKinds(),i;for(i=0;i<L.length;i++)if(L[i][0]===k)return L[i];return null;}
 function bimMkStats(){return [['open','Open'],['acc','Accepted'],['rej','Rejected'],['done','Completed']];}
@@ -16,7 +17,7 @@ function bimMkStat(k){var L=bimMkStats(),i;for(i=0;i<L.length;i++)if(L[i][0]===k
 function bimMkStamps(){return [['Approved','#1e8c3a'],['Approved as noted','#1e8c3a'],['Revise and resubmit','#c25e00'],['Rejected','#c4122f'],['Reviewed','#1e48c8'],['For information','#1e48c8'],['Void','#c4122f']];}
 /* the tools, as layout-draw.js has its own: [key, name, the letters typed for it, how many points; 0: as many as one likes] */
 var BIM_MK_TOOLS=[['mkcloud','Cloud',['CLOUD','REVCLOUD'],2],['mkring','Cloud by points',['CLOUDP'],0],['mkcall','Callout',['CALLOUT','MLD','MLEADER'],2],['mkhi','Highlight',['HI','HIGHLIGHT'],2],
-  ['mkpen','Pen',['PEN','SKETCH'],1],['mknote','Note',['NOTE'],1],['mkstamp','Stamp',['STAMP'],1],['mkcnt','Count',['COUNT'],0],['mklen','Length',['DIST','LENGTH'],0],['mkarea','Area',['AREA','AA'],0]];
+  ['mkpen','Pen',['PEN','SKETCH'],1],['mknote','Note',['NOTE'],1],['mkpunch','Punch item',['PUNCH','SNAG'],1],['mkstamp','Stamp',['STAMP'],1],['mkcnt','Count',['COUNT'],0],['mklen','Length',['DIST','LENGTH'],0],['mkarea','Area',['AREA','AA'],0]];
 function bimMkIs(tool){return String(tool).indexOf('mk')===0;}
 
 /* ---- what is kept ---- */
@@ -56,6 +57,9 @@ function bimMkKeep(n,r,pts){
   if(n.st!=='open'&&bimMkStats().some(function(x){return x[0]===n.st;}))r.st=n.st;
   if(n.k==='cloud'&&bimRvIs(n.rv))r.rv=n.rv;   /* __acad3dV422: the revision it is about */
   L=bimMkAnswers(n.rp);if(L.length)r.rp=L;
+  if((s=bimMkLine(n.to,80)))r.to=s;   /* __acad3dV427: who it is for, when it is due, its number on the punch list */
+  if((s=bimPuDay(n.due)))r.due=s;
+  if((s=bimPuNo(n.no)))r.no=s;
   if(/^(cnt|len|area)$/.test(n.k)){
     r.den=bimMkNum(n.den,1,1e8,1);
     if(typeof n.ky==='number'&&n.ky>1&&n.ky<1.1)r.ky=n.ky;

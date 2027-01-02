@@ -18264,3 +18264,9 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - What was brought is in the project (`pres.mkx`), so undo gives back the offer too; the browser only remembers which project answered.
 - `tests/fixtures/markup/` was made by MarkupCraft 0.16.0 before it went: with the app gone, nothing else can make those files.
 - `window.__a3dOldMarkup(way)` presses the old rail button, ribbon tab and view, which have no button now.
+
+## Phase 427 (V427) - Punch items on the sheets (2027-01-02)
+
+- `docs/work-orders/v427/`. `no`, `to` and `due` are on any markup; the kind `punch` is only a pin that shows `no`. Whatever adds markups to the set in bulk calls `bimPuGive(objs,W)`, or two items have one number.
+- `<input type="date">` fires `change` at each digit that makes a day, year 0002 included. A panel that is drawn again on `change` takes the box away while it is typed: V427 waits for Enter or for the field to be left (`bimPuListen`).
+- Ctrl+D goes to the sheet only when the sheet has the focus; from a field of Properties it is the model's.

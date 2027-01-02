@@ -25,6 +25,7 @@ import { A3D_BDE, bimBdeAdd, bimBdeSelect, bimBdeSet, bimBdeWork } from './board
 import { A3D_LDR } from './layout-view.js';
 import { bimLdrTool } from './layout-draw-run.js';
 import { A3D_MK, bimMkLayer, bimMkSync } from './page-markup-run.js';
+import { bimPuGive } from './page-punch-run.js';
 import {
   A3D_PDF, bimPdfAll, bimPdfDoc, bimPdfIs, bimPdfKeep, bimPdfMax, bimPdfPages, bimPdfRead
 } from './pdf-store.js';
@@ -114,7 +115,7 @@ function bimPdfSheets(G,also){
         mk=g.M[q.p]||{objs:[]},page=bimLoPage(q)||bimPgCustom(q.w,q.h),r;
       r=bimBrdKeep({id:id,kind:'custom'},{name:(m&&m[2]?m[2]:!m&&nm?nm:fn.replace(/\.pdf$/i,'')+(A3D_PDF.rec[h].n>1?', page '+q.p:'')),num:m?bimLyNumberValid(m[1]):'',figs:[],page:page,drawing:true,
         objs:[{id:'e1',t:'pdf',layer:ly,x:0,y:0,w:q.w,h:q.h,src:h,p:q.p,fn:fn,rw:mk.rw||undefined}].concat(mk.objs.map(function(o,i){o=JSON.parse(JSON.stringify(o));o.id='e'+(i+2);o.layer=my;return o;}))});
-      if(r.objs)bimMkSync(r.objs);
+      if(r.objs){bimMkSync(r.objs);bimPuGive(r.objs,null);}   /* __acad3dV427 */
       P.boards.push(r);ids.push(id);
     });
   });

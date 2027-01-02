@@ -233,7 +233,7 @@ function bimLdrZoom(z,f,fit){return Math.max(Math.min(0.25,fit),Math.min(12,z*f)
 function bimLdrGrips(n){
   var D;
   if(n.t==='fig'||(n.t==='text'&&(n.fit==='auto-w'||!(n.fit==='fixed'||bimTsIs(n)))))return [];   /* __acad3dV418: a text frame has corners */
-  if(n.t==='mk'&&(n.k==='pen'||n.k==='note'))return [];   /* __acad3dV421 */
+  if(n.t==='mk'&&(n.k==='pen'||n.k==='note'||n.k==='punch'))return [];   /* __acad3dV421 */
   if(n.t==='mk'&&n.k==='call')return [[n.x,n.y],[n.x+n.w,n.y],[n.x+n.w,n.y+n.h],[n.x,n.y+n.h],[n.x+n.tx,n.y+n.ty]];
   if(n.t==='line')return [[n.x,n.y],[n.x+n.w,n.y+n.h]];
   if(n.t==='pline'||(n.t==='mk'&&n.pts))return bimLdrPlinePts(n);

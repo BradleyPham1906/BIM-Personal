@@ -36,6 +36,7 @@ import { bimTbBack, bimTbFree } from './title-block.js';
 import { bimTbBox } from './title-block-run.js';
 import { bimTbeAt, bimTbePut } from './title-block-edit.js';
 import { bimMkSync } from './page-markup-run.js';
+import { bimPuTake } from './page-punch-run.js';
 import { bimMkTitle } from './page-markup-panel.js';
 import { bimPxCatchable } from './page-guides.js';
 import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.js';
@@ -239,6 +240,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
         var f=bimBobFind(W.objs,x),c;
         if(!f||f.n.t==='fig')return;
         c=bimFwAlone(JSON.parse(JSON.stringify(f.n)),f.n,W.B);delete c.po;c.id=bimBobNewId(W.objs);bimBobShift(c,5,5,null);
+        if(c.no)c.no=bimPuTake(W);   /* __acad3dV427 */
         W.objs.splice(f.i+1,0,c);sel.push(c.id);changed=true;
       });
       if(!changed){a3dToast('A figure is on a board once: Duplicate in its menu puts a copy below the others');return false;}

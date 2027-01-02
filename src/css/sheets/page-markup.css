@@ -17,5 +17,9 @@
 .a3d-mkans{padding:4px 0 4px 8px;border-left:2px solid var(--n-line);margin:4px 0;font-size:var(--t-small);overflow-wrap:anywhere}
 .a3d-mkre{display:flex;gap:6px;align-items:flex-end;margin:6px 0}
 .a3d-mkre textarea{flex:1 1 auto;min-width:0}
+/* V427: who it is for and when */
+.a3d-mkgo .a3d-pu{color:var(--n-ink)}
+.a3d-mkgo .a3d-pu.late,.a3d-pu-late{color:var(--m-wrong);font-weight:var(--w-head)}
+.a3d-pu-late{font-size:var(--t-note);margin:2px 0 6px}
 @media(pointer:coarse){#a3d-right #a3d-propsbody .a3d-mkgo{min-height:44px}}
 @media print{.a3d-mk-row{display:none!important}}

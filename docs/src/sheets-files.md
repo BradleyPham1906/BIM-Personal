@@ -68,7 +68,7 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 
 ## Mark up a sheet
 
-1. On a sheet, press **Markup** in the row of tools. A second row opens: **Cloud**, **Cloud by points**, **Callout**, **Highlight**, **Pen**, **Note**, **Stamp**, **Count**, **Length** and **Area**.
+1. On a sheet, press **Markup** in the row of tools. A second row opens: **Cloud**, **Cloud by points**, **Callout**, **Highlight**, **Pen**, **Note**, **Punch item**, **Stamp**, **Count**, **Length** and **Area**.
 2. Draw it. The new markup is selected, so type its comment in **Properties** at once.
 3. Press **Comments**, the last button of the row, for every markup of the set, sheet by sheet.
 
@@ -76,6 +76,10 @@ The layers are the project's own, shared by the model and every sheet. Turned of
   rescaled. On bare paper they read the paper. A view that looks at an angle cannot be measured.
 - **Count**: click each thing, then Enter. **Count more** adds to the same count later.
 - Enter or a double-click ends a cloud by points, a length, an area or a count; U takes a point back.
+- **Punch item:** click where it is and type what has to be done. It gets a number, and a pin: red is to do, orange is completed, green is
+  accepted. To put another markup on the punch list, tick **On the punch list** in its **Properties**.
+- **For** and **Due**, under any markup's comment, say who it is for and by when. Names come from your contacts in **Workflow**, or type a new
+  one. In **Comments**, show one person's, the late ones or only the punch items, and sort them by person, day or number.
 - In **Comments**, press one to go to it, answer it, or set its status: Open, Accepted, Rejected or Completed. Give **Your name**
   once; it signs what you add from then on.
 - Clear **In Present, print and exports** to print the set clean. **Show them on the sheets** hides them while you draw.

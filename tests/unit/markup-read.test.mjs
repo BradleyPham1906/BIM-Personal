@@ -32,7 +32,8 @@ test('what has no kind of ours keeps its look, and its words are on a note', () 
     const r = one(t, { ...o, comment: 'see this' }); assert.equal(r.stay, true, t); assert.equal(r.L.length, 0); assert.match(r.note.s, /see this/); good([r.note]); assert.equal(one(t, o).stay, true);
   }
   assert.equal(one('angle', { pts: P }).note, null, 'nothing was said');
-  assert.match(one('cloudrect', { rect: [72, 648, 144, 720], punch: { n: 4, assignee: 'Bo', due: '2027-02-01', status: 'In progress' } }).L[0].rp[0].s, /Punch item 4: In progress, for Bo, due 2027-02-01/);
+  const u = { rect: [72, 648, 144, 720], punch: { n: 4, assignee: 'Bo', due: '2027-02-01', status: 'In progress' } }, n = one('cloudrect', u).L[0]; assert.deepEqual([n.no, n.to, n.due, n.st, n.rp[0].s], [4, 'Bo', '2027-02-01', undefined, 'In progress'], 'V427: on our punch list'); good([n]);
+  assert.equal(one('cloudrect', { ...u, punch: { ...u.punch, status: 'Closed' } }).L[0].st, 'acc'); assert.equal(one('rect', u).note.no, 4, 'a shape\'s is on the note beside it');
 });
 test('answers and statuses, a layer that is off, and a page with no room', () => {
   const rp = [{ by: 'Bo', at: "D:20261202093000-05'00'", s: 'Done' }, { by: 'Cy', at: 'D:20261203', s: 'Status set to Accepted by Cy.', st: 'Accepted' }];

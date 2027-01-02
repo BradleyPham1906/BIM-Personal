@@ -1,4 +1,5 @@
 import { bimLdrPline, bimLdrPlinePts } from './layout-draw.js';
+import { bimPuDay, bimPuNo } from './page-punch.js';
 import { bimMkThin } from './page-markup.js';
 
 /* markup-read.js -- __acad3dV425 (docs/work-orders/v425/SPEC.md): the markups of a PDF as ours, the part that needs no page and no library. An
@@ -25,12 +26,22 @@ function bimMrRec(json,rect){
   if(bimMrRect(d.ar)&&bimMrRect(rect)&&d.ar.some(function(v,i){return Math.abs(v-rect[i])>0.75;}))return null;
   return d;
 }
+/* __acad3dV427: its place on the punch list, or its task: {no, to, due, st} */
+function bimMrDo(d){
+  var q=d&&(d.punch||d.task),o={};
+  if(!q||typeof q!=='object')return o;
+  if(d.punch&&bimPuNo(+q.n))o.no=+q.n;
+  o.to=String((q.assignee&&q.assignee.name)||(typeof q.assignee==='string'?q.assignee:'')).replace(/\s+/g,' ').trim().slice(0,80);o.due=bimPuDay(q.due);
+  o.st={'Ready for review':'done',Closed:'acc'}[q.status]||'';
+  return o;
+}
 /* what it carries that ours have no place for, in words */
 function bimMrMore(d){
   var L=[],k,q;
   function t(v){return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,400);}
   function who(x){return (t(x.assignee&&x.assignee.name||x.assignee)?', for '+t(x.assignee.name||x.assignee):'')+(t(x.due)?', due '+t(x.due):'');}
-  q=d.punch;if(q&&typeof q==='object')L.push('Punch item '+t(q.n)+': '+(t(q.status)||'Open')+who(q));
+  q=d.punch;if(q&&typeof q==='object'&&!bimMrDo(d).no)L.push('Punch item: '+(t(q.status)||'Open')+who(q));
+  else if(q&&q.status==='In progress')L.push('In progress');
   q=d.task;if(q&&typeof q==='object')L.push('Task: '+(t(q.title)||'no title')+', '+(t(q.state)||'Open').toLowerCase()+who(q));
   q=d.decision;if(q&&typeof q==='object'&&t(q.text))L.push('Decision: '+t(q.text)+(t(q.by)?' ('+t(q.by)+')':''));
   if(t(d.link))L.push('Goes to sheet '+t(d.link));
@@ -53,8 +64,9 @@ function bimMrArc(a,m,b){
 function bimMrOne(a,C){
   var K=25.4/72,T=C.T,d=a.rec,S=d&&d.style&&typeof d.style==='object'?d.style:{},ty=d?d.type:'',col=bimMrCol(d?S.color:a.col,''),w=(bimMrNum(d?S.width:a.w)?d?S.width:a.w:1)*K,
     fs=bimMrNum(S.fontSize)?S.fontSize:9,by=String(d?d.author||'':a.by||''),at=bimMrWhen(d?d.created||d.modified:a.at),st=bimMrStat(d?d.status:a.st)||'open',
-    say=String(d?d.comment||'':a.s||'').trim(),rp=[],L=[],P,R,out={L:L,note:null,stay:false},full=d?bimMrPts(d.pts):null,n,r,x;
+    say=String(d?d.comment||'':a.s||'').trim(),todo=bimMrDo(d),rp=[],L=[],P,R,out={L:L,note:null,stay:false},full=d?bimMrPts(d.pts):null,n,r,x;
   if(a.off)return null;
+  if(st==='open'&&todo.st)st=todo.st;
   function p(q){return [(T[0]*q[0]+T[2]*q[1]+T[4])*K,(T[1]*q[0]+T[3]*q[1]+T[5])*K];}
   function box(r){var u=p([r[0],r[1]]),v=p([r[2],r[3]]);return {x:Math.min(u[0],v[0]),y:Math.min(u[1],v[1]),w:Math.abs(u[0]-v[0]),h:Math.abs(u[1]-v[1])};}
   function put(o){if(bimMrNum(S.opacity)&&S.opacity<0.995&&o.k!=='hi')o.tr=Math.round(Math.max(0,Math.min(90,(1-S.opacity)*100)));L.push(o);return o;}
@@ -64,6 +76,7 @@ function bimMrOne(a,C){
     o.t='mk';o.k=k;if(col)o.col=col;if(k!=='hi')o.sw=w;o.ts=fs;
     if(by)o.by=by;if(at)o.at=at;if(st!=='open')o.st=st;
     if(s)o.s=s;if(rp.length)o.rp=rp;
+    if(todo.no)o.no=todo.no;if(todo.to)o.to=todo.to;if(todo.due)o.due=todo.due;
     return k==='note'&&o.beside?o:put(o);
   }
   function first(s){if(s)rp.unshift({by:by,at:at,s:s});}   /* said of it, and not drawn on the sheet: the first of its answers */
@@ -113,7 +126,7 @@ function bimMrOne(a,C){
     r=P&&!R?bimLdrPline(P,false):R||(bimMrRect(a.rect)?box(a.rect):null);
     if(out.stay&&d)say=[String(d.label||''),String(d.text||''),say].filter(function(s){return s.trim();}).join('\n');
     if(out.stay&&!d&&a.sub==='FreeText')say='';   /* its words are on the page */
-    if(r&&(say||rp.length||st!=='open')){col='';w=0.25;out.note=mk('note',{x:r.x+r.w+1,y:Math.max(0,r.y-3),w:6.35,h:6.35,beside:true},say||({angle:'Angle',legend:'Legend',image:'Picture'}[ty]||'Markup'));delete out.note.beside;delete out.note.ts;}
+    if(r&&(say||rp.length||st!=='open'||todo.no||todo.to||todo.due)){col='';w=0.25;out.note=mk('note',{x:r.x+r.w+1,y:Math.max(0,r.y-3),w:6.35,h:6.35,beside:true},say||({angle:'Angle',legend:'Legend',image:'Picture'}[ty]||'Markup'));delete out.note.beside;delete out.note.ts;}
   }
   delete out.beside;
   return out;
@@ -123,7 +136,7 @@ function bimMrCounts(L){
   var G={},out=[];
   L.forEach(function(n){
     var k,g;
-    if(n.t!=='mk'||n.k!=='cnt'||n.rp){out.push(n);return;}
+    if(n.t!=='mk'||n.k!=='cnt'||n.rp||n.no||n.to||n.due){out.push(n);return;}
     k=[n.s||'',n.col||'',n.st||'',n.by||'',n.tr||0].join('\n');g=G[k];
     if(!g){G[k]={n:n,P:bimLdrPlinePts(n)};out.push(n);return;}
     g.P=g.P.concat(bimLdrPlinePts(n));if(n.at&&(!g.n.at||n.at<g.n.at))g.n.at=n.at;
