@@ -49,6 +49,7 @@ come first, so the later parts have new numbers. Claude builds them.
 | v429 | The markups as a table under the sheet, with the project's own columns and statuses | complete |
 | v431 | A legend that counts itself, the punch list on a sheet, and measures | complete |
 | v432 | A new issue: what changed since, clouds, a newer PDF set by number, marks that lead to their sheets | complete |
+| v433 | Pages first in the Presentation panel; a view's scale in the bottom bar, in the project's units | complete |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 

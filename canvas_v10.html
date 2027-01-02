@@ -1528,17 +1528,15 @@ body.a3d-drafting #a3d-navbar{display:none!important}
 .a3d-tssay{padding:var(--s-3) 0}
 @media(pointer:coarse){#a3d-right #a3d-propsbody :is(.a3d-tsb,.a3d-tsgive),.a3d-tsrow .a3d-pedit{min-height:var(--h-touch)}}
 /* V394: the views in Presentation, dragged onto a sheet (js/engine/sheets/views-panel-run.js) */
-.a3d-vd{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
-.a3d-vd>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
+.a3d-vd{margin:0 0 12px}
 .a3d-vdbar{display:flex;flex-wrap:wrap;gap:5px;padding:0 8px 6px}
 .a3d-vdnote{padding:0 10px 4px;color:var(--n-dim)}
-.a3d-vdlist{max-height:300px;overflow:auto;padding:0 4px 6px}
+.a3d-vdlist{padding:0 4px 6px}
 .a3d-vdh{padding:7px 6px 3px;font-size:var(--t-note);font-weight:var(--w-head);color:var(--n-dim)}
 .a3d-vdrow{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:4px 6px;border:0;border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;text-align:left;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .a3d-vdrow:hover{background:rgba(255,255,255,.07)}
 .a3d-vdrow span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .a3d-vdrow small{flex:0 0 auto;font-size:var(--t-note);color:var(--n-dim)}
-body.light-theme .a3d-vd{border-color:var(--n-line)}
 body.light-theme .a3d-vdnote,body.light-theme .a3d-vdh,body.light-theme .a3d-vdrow small{color:var(--n-dim)}
 body.light-theme .a3d-vdrow:hover{background:rgba(0,0,0,.05)}
 @media (pointer:coarse){.a3d-vdrow,.a3d-vdbar .a3d-prpbtn{min-height:44px}}
@@ -1740,6 +1738,20 @@ body.a3d-tier-phone .a3d-ldr .a3d-ldr-pr{display:block}
 .a3d-iurow{padding:6px 0 0;border-top:1px solid var(--n-line)}
 .a3d-iurow b,.a3d-iurow small{display:block;padding:0 10px}
 .a3d-iurow small{color:var(--n-dim)}
+/* V433: the Presentation panel in tabs, its pages first (js/engine/sheets/present-tabs.js), and the scale of a view in the bottom bar (view-scale-run.js) */
+.a3d-pttabs{display:flex;gap:var(--s-2);margin:0 0 var(--s-3);border-bottom:1px solid var(--n-line)}
+.a3d-pttabs .u-tab{flex:1 1 auto;margin-bottom:-1px}
+.a3d-ptp[hidden],.a3d-stscale[hidden]{display:none}
+.a3d-prp .a3d-prpbar .a3d-prpbtn:not(.a3d-ptmore){flex:1 1 auto}
+.a3d-ptmore{min-width:34px;font-weight:var(--w-head)}
+/* the pages side by side when the panel is pulled wider */
+.a3d-prp .a3d-prplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--s-3);padding:var(--s-2) 0 var(--s-5)}
+.a3d-prplist .a3d-prpempty{grid-column:1/-1}
+.a3d-stscale{display:inline-flex;align-items:center;gap:var(--s-2);white-space:nowrap}
+.a3d-stscale label{display:flex;align-items:center;gap:var(--s-2);color:var(--n-dim)}
+.a3d-stscale select{height:24px;max-width:150px;padding:0 var(--s-2);border:1px solid var(--n-line);border-radius:var(--r-field);background:var(--n-2);color:var(--n-ink);font:inherit}
+.a3d-stscale .a3d-stbtn{min-height:24px}
+@media (pointer:coarse){.a3d-pttabs .u-tab,.a3d-prp .a3d-prpbar .a3d-prpbtn,.a3d-stscale select{min-height:40px}}
 /* the panel scrolls, not the list in it: the search stays at its top while the list goes under it */
 .a3d-analyze-wrap>.a3d-anz{overflow:visible}
 .a3d-anz>.a3d-anzsearch{position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px var(--n-1)}
@@ -28661,7 +28673,7 @@ function bimBldUseDrop(id){
   /* ================= __acad3dV142: the user guide, and versions =================
      The guide is in docs/ beside the app, on the same site (and in the repository, so it opens
      offline). Its command reference has a section per command, anchored by the command's id. */
-  var BIM_APP_VERSION={v:'V432',date:'2027-01-02'};   /* tests/unit/ten-bugs.test.mjs holds it to the newest phase in the engineering log */
+  var BIM_APP_VERSION={v:'V433',date:'2027-01-02'};   /* tests/unit/ten-bugs.test.mjs holds it to the newest phase in the engineering log */
   var BIM_DOCS_BASE='docs/';
   /* a command's anchor in the reference: cmd:LINE -> cmd-LINE, act:bim:wall -> act-bim-wall */
   function bimDocsAnchor(id){return String(id||'').replace(/[^A-Za-z0-9_-]+/g,'-');}
@@ -91098,6 +91110,56 @@ function bimScCut(t,w,len){
   while(t.length>1&&len(t+'\u2026')>w)t=t.slice(0,-1);
   return t+'\u2026';
 }
+/* view-scales.js -- V433 (docs/work-orders/v433/SPEC.md): the scales a view on a sheet can have, in the project's own units, said and read as a
+   drawing says them. Pure: tests/unit/view-scales.test.mjs. A scale is its denominator: 96 is 1:96, which is 1/8" = 1'-0". */
+var BIM_SC_M=[1,2,5,10,20,25,50,100,200,250,500,1000,1250,2000,2500,5000];
+var BIM_SC_F=[[1,'Full size'],[4,'3" = 1\'-0"'],[8,'1 1/2" = 1\'-0"'],[12,'1" = 1\'-0"'],[16,'3/4" = 1\'-0"'],[24,'1/2" = 1\'-0"'],[32,'3/8" = 1\'-0"'],[48,'1/4" = 1\'-0"'],
+  [64,'3/16" = 1\'-0"'],[96,'1/8" = 1\'-0"'],[128,'3/32" = 1\'-0"'],[192,'1/16" = 1\'-0"'],[384,'1/32" = 1\'-0"'],[120,'1" = 10\''],[240,'1" = 20\''],[360,'1" = 30\''],
+  [480,'1" = 40\''],[600,'1" = 50\''],[720,'1" = 60\''],[1200,'1" = 100\''],[2400,'1" = 200\''],[4800,'1" = 400\''],[6000,'1" = 500\''],[12000,'1" = 1000\'']];
+function bimScOf(feet){return feet?BIM_SC_F:BIM_SC_M.map(function(d){return [d,'1:'+d];});}
+/* the denominators, smallest first: the steps the wheel takes, and what a view is fitted to */
+function bimScDens(feet){return bimScOf(feet).map(function(s){return s[0];}).sort(function(a,b){return a-b;});}
+function bimScNext(d,dir,feet){
+  var L=bimScDens(feet),i;
+  if(dir<0){for(i=L.length-1;i>=0;i--)if(L[i]<d-1e-9)return L[i];return d;}
+  for(i=0;i<L.length;i++)if(L[i]>d+1e-9)return L[i];
+  return d;
+}
+/* a scale in words. gap: as it is printed under a view, 1 : 100 */
+function bimScSaid(d,feet,gap){
+  var L=feet?BIM_SC_F:[],i;
+  for(i=0;i<L.length;i++)if(Math.abs(L[i][0]-d)<1e-6)return L[i][1];
+  return '1'+(gap?' : ':':')+Math.round(d*100)/100;
+}
+/* inches from a length: 1/8", 1 1/2", 20', 1'-0", 6; u is the mark a bare number has */
+function bimScInches(s,u){
+  var N='(?:(\\d+(?:\\.\\d+)?|\\.\\d+)|(?:(\\d+)[ -]+)?(\\d+)\\/(\\d+))',m;
+  function v(a,w,p,q){return a!==undefined?+a:+q?+(w||0)+p/q:NaN;}
+  if((m=new RegExp('^(\\d+(?:\\.\\d+)?) ?\'[ -]*'+N+' ?"?$').exec(s)))return +m[1]*12+v(m[2],m[3],m[4],m[5]);
+  if((m=new RegExp('^'+N+' ?([\'"]?)$').exec(s)))return v(m[1],m[2],m[3],m[4])*((m[5]||u)==='\''?12:1);
+  return NaN;
+}
+/* what is typed -> its denominator, or null: 1:300, 300, 1/8" = 1', 1/8, 1" = 25' */
+function bimScRead(s){
+  var t=String(s||'').toLowerCase().replace(/[\u2018\u2019\u2032]/g,'\'').replace(/[\u201c\u201d\u2033]/g,'"').replace(/\binch(es)?\b|\bin\b/g,'"').replace(/\bfeet\b|\bfoot\b|\bft\b/g,'\'').replace(/\s+/g,' ').trim(),m,d=NaN,p;
+  if((m=/^(?:(\d+(?:\.\d+)?) ?: ?)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)$/.exec(t)))d=+m[2].replace(/,/g,'')/(m[1]===undefined?1:+m[1]);
+  else{
+    p=t.split('=');
+    if(p.length===2)d=bimScInches(p[1].trim(),'\'')/bimScInches(p[0].trim(),'"');
+    else if(/[\/"]/.test(t))d=12/bimScInches(t,'"');   /* 1/8 alone is to the foot */
+  }
+  return isFinite(d)&&d>=1&&d<=1e7?Math.round(d*1e4)/1e4:null;
+}
+/* the choices: the project's own first, the other kind after; a scale of neither is listed as it is */
+function bimScOptions(d,feet){
+  var hit=false,h;
+  function esc(x){return x.replace(/"/g,'&quot;');}
+  function grp(f){return '<optgroup label="'+(f?'Feet and inches':'Metric')+'">'+bimScOf(f).filter(function(s){return f===feet||s[0]!==1;}).map(function(s){
+    var on=!hit&&Math.abs(s[0]-d)<1e-6;if(on)hit=true;
+    return '<option value="'+s[0]+'"'+(on?' selected':'')+'>'+esc(s[1])+'</option>';}).join('')+'</optgroup>';}
+  h=grp(feet)+grp(!feet);
+  return (hit?'':'<option value="'+d+'" selected>'+bimScSaid(d,false)+'</option>')+'<option value="own">Type a scale\u2026</option>'+h;
+}
   // ---- __acad3dV44: Sheets (printable layouts). A Sheet is a titled page composing one or more
   // Viewports, each a scaled window onto an existing orthographic Plan/Elevation/Section view (or
   // a Schedule table, drawn as a table). Viewports are rendered by temporarily redirecting the
@@ -91445,7 +91507,7 @@ function bimScCut(t,w,len){
       console.warn('[BIM] Sheet viewport '+vp.id+' could not be resolved: '+errMsg);
     }
     ctx.strokeStyle='#888';ctx.lineWidth=0.75;ctx.strokeRect(destX+0.5,destY+0.5,destW-1,destH-1);
-    var scaleTxt=vp.kind==='schedule'||(src&&src.fixed)?'':(vp.scaleMode==='ratio'?(' — 1 : '+vp.scaleDenom):' — Fit');
+    var scaleTxt=vp.kind==='schedule'||(src&&src.fixed)?'':(vp.scaleMode==='ratio'?(' — '+bimScSaid(vp.scaleDenom,bimUnFeet(),true)):' — Fit');
     var lbl=(vp.label||'')+scaleTxt;
     ctx.fillStyle='#222';ctx.font='bold '+Math.max(9,3.2*pxPerMM)+'px system-ui,sans-serif';
     ctx.textAlign='left';ctx.textBaseline='bottom';
@@ -92122,12 +92184,7 @@ function bimScCut(t,w,len){
     return null;
   }
   function bimSheetInVp(vp,mm){return mm[0]>=vp.x&&mm[0]<=vp.x+vp.w&&mm[1]>=vp.y&&mm[1]<=vp.y+vp.h;}
-  function bimNextScale(d,dir){
-    var i;
-    if(dir<0){for(i=SHEET_SCALES.length-1;i>=0;i--)if(SHEET_SCALES[i].denom<d-1e-9)return SHEET_SCALES[i].denom;return d;}
-    for(i=0;i<SHEET_SCALES.length;i++)if(SHEET_SCALES[i].denom>d+1e-9)return SHEET_SCALES[i].denom;
-    return d;
-  }
+  function bimNextScale(d,dir){return bimScNext(d,dir,bimUnFeet());}   /* __acad3dV433: in the project's units */
   /* A fitted viewport has no fixed scale or centre to pan from. The first pan or zoom gives it both:
      the smallest standard scale that still shows everything the fit showed, centred where the fit
      was -- read back from the fit's own camera, so this cannot drift from how 'fit' frames. */
@@ -92887,7 +92944,7 @@ function bimScCut(t,w,len){
       }
       body.push('<g clip-path="url(#'+clipId+')">'+inner+'</g>');
       body.push('<rect x="'+(xMM+0.15).toFixed(3)+'" y="'+(yMM+0.15).toFixed(3)+'" width="'+Math.max(0,wMM-0.3).toFixed(3)+'" height="'+Math.max(0,hMM-0.3).toFixed(3)+'" fill="none" stroke="'+(sheet.own?'#0b0b0b':'#888888')+'" stroke-width="0.3"/>');
-      var scaleTxt=vp.kind==='schedule'||bimVd3d(vp.kind+':'+vp.refId,A3D.views)?'':(vp.scaleMode==='ratio'?(' — 1 : '+vp.scaleDenom):' — Fit');
+      var scaleTxt=vp.kind==='schedule'||bimVd3d(vp.kind+':'+vp.refId,A3D.views)?'':(vp.scaleMode==='ratio'?(' — '+bimScSaid(vp.scaleDenom,bimUnFeet(),true)):' — Fit');
       var lbl=(vp.label||'')+scaleTxt;
       if(!vp.bare)body.push('<text x="'+(xMM+0.8).toFixed(3)+'" y="'+(yMM+hMM+2.6).toFixed(3)+'" font-size="3.0" font-weight="bold" fill="#222222">'+bimEscXml(lbl)+'</text>');
     }
@@ -97392,9 +97449,10 @@ function bimPrdStudySet(k,v){
   return true;
 }
 /* ---- the Presentation panel ---- */
+/* __acad3dV433: how many things the design's sheets still miss, on the panel's first tab */
+function bimPrdMissing(){return bimRptGet()&&!A3D_PRD.busy?bimPrdNeeds().length:0;}
 function bimPrdPanelHtml(){
-  var h='<div class="a3d-prpbar"><button type="button" class="a3d-prpbtn pri" data-prpact="design"'+(A3D_PRD.busy?' disabled':'')+
-      ' title="Make the design\'s sheets from the model, or bring them up to date, and show them full screen">'+(A3D_PRD.busy?bimEsc(A3D_PRD.busy):'Present design')+'</button></div>',R=bimRptGet(),S,N;
+  var h='',R=bimRptGet(),S,N;
   if(!R||A3D_PRD.busy)return h;
   N=bimPrdNeeds();
   if(N.length)h+='<div class="a3d-prpempty a3d-prpneed">Still missing'+N.map(function(n){
@@ -98523,7 +98581,7 @@ function bimTsSync(objs,B){
   }
   /* a nice scale near a denominator, from the sheets' scales or, beyond them, 1, 2, 2.5 or 5 times a power of ten */
   function bimBmapNiceDen(v){
-    var L=SHEET_SCALES.map(function(s){return s.denom;}),i,e,st=[1,2,2.5,5];
+    var L=bimScDens(bimUnFeet()),i,e,st=[1,2,2.5,5];
     for(i=0;i<L.length;i++)if(L[i]>=v-1e-9)return L[i];
     for(e=Math.floor(Math.log(v)/Math.LN10);e<12;e++)for(i=0;i<st.length;i++)if(st[i]*Math.pow(10,e)>=v-1e-9)return st[i]*Math.pow(10,e);
     return Math.round(v);
@@ -99495,6 +99553,7 @@ function bimTsWire(body){
     g+=bimPropRow('Transparency','<input type="number" data-bdf="tr" min="0" max="90" step="5" value="'+trs+'" placeholder="ByLayer ('+lt+')" title="Empty: ByLayer">');
     g+=bimPropRow('Blend','<select data-bdf="bm">'+bimBdeOpt('','ByLayer ('+(lb?lb[1]:'Normal')+')',bms)+bimBobBlends().map(function(x){return bimBdeOpt(x[0],x[1],bms);}).join('')+'</select>');
     if(!bimBdsPres())g+='<div class="a3d-pnote">Transparency and blend modes show in the Presentation appearance (Pres in the status bar) and in Present.</div>';
+    if(S.length===1&&n.t==='map')h+=bimPropGroup('The view',bimBdeMapProps(n,W));   /* __acad3dV433: its scale at the top */
     if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='map';}))h+=bimVlPropsHtml();   /* __acad3dV420 */
     if(!W.B.tbed)h+=bimPropGroup('Graphics',g);   /* __acad3dV419: a title block is on one layer */
     if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='text';}))h+=bimTsPropsHtml(n,S,bimFwIn(W,n)?bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="20000">'+bimEsc(bimFwHead(W,n).s)+'</textarea>'):n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="20000">'+bimEsc(W.B.tbed?bimTbWords(n.s,bimTbAll()):n.s)+'</textarea>'),W);   /* __acad3dV418 */
@@ -99521,12 +99580,12 @@ function bimTsWire(body){
       if(n.t==='smk')g+=bimSmkProps(n);   /* __acad3dV432 */
       if(n.t==='mklg')g+=bimMgProps(n);   /* __acad3dV431 */
       if(n.t==='border')g+=bimBdeNum('Line (mm)','sw',n.sw,0.05,0.1,5);   /* __acad3dV174c */
-      g+=bimBdeMapProps(n,W);   /* __acad3dV174d */
+      if(n.t!=='map')g+=bimBdeMapProps(n,W);   /* __acad3dV174d */
       if(n.t==='poly')g+=bimBdeNum('Sides','n',n.n,1,3,60);
       if(n.t==='star')g+=bimBdeNum('Points','n',n.n,1,3,60)+bimBdeNum('Inner (%)','ri',n.ri*100,1,5,95);
       if(n.t==='mk')g+=bimMkLook(n,bimBdeNum,bimBdeCol);   /* __acad3dV421 */
       if(n.t==='pline')g+=bimBdeChk('Closed','cl',n.cl);   /* __acad3dV390 */
-      if(n.t==='dim')g+=bimPropText('Measures',bimLdrDimText({dk:n.dk,off:n.off,x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fr:n.fr,ky:n.ky})+(n.den>1?' at 1:'+n.den:' on the paper'),true)+
+      if(n.t==='dim')g+=bimPropText('Measures',bimLdrDimText({dk:n.dk,off:n.off,x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fr:n.fr,ky:n.ky})+(n.den>1?' at '+bimScSaid(n.den,bimUnFeet()):' on the paper'),true)+
         bimPropRow('Direction','<select data-bdf="dk">'+bimBdeOpt('al','Along',n.dk)+bimBdeOpt('h','Across',n.dk)+bimBdeOpt('v','Up',n.dk)+'</select>')+bimBdeNum('Line stands off (mm)','off',n.off,1)+
         bimBdeNum('Text height (mm)','th',n.th,0.5,1,50)+bimPropRow('Words instead','<input type="text" data-bdf="s" maxlength="80" value="'+bimEsc(n.s||'')+'" placeholder="Its length">')+bimBdeCol('Colour','col',n.col,false);
       if(n.t==='line')g+=bimBdeChk('Arrow at its start','a0',n.a0)+bimBdeChk('Arrow at its end','a1',n.a1);
@@ -99576,8 +99635,7 @@ function bimTsWire(body){
       g+=bimPropRow('View','<select data-bdf="src">'+bimBmapSources().map(function(s){var v=s.kind+':'+s.refId;return bimBdeOpt(v,s.label,n.src);}).join('')+'</select>');
       var pic=bimVd3d(n.src,A3D.views);   /* __acad3dV394: a picture has no scale, and no pan */
       if(pic)g+='<div class="a3d-pnote">A 3D view is placed as a picture. To change it, go to the view, turn it, and save it again.</div>';
-      else g+=bimPropRow('Scale','<select data-bdf="den">'+SHEET_SCALES.map(function(s){return bimBdeOpt(s.denom,s.label,n.den);}).join('')+
-        (SHEET_SCALES.some(function(s){return s.denom===n.den;})?'':bimBdeOpt(n.den,'1:'+n.den,n.den))+'</select> '+bimBdeBtn('mapfit','Fit','The scale that shows the view whole'));
+      else g+=bimPropRow('Scale','<select data-bdf="den"'+(n.lk?' disabled title="The view is locked"':'')+'>'+bimScOptions(n.den,bimUnFeet())+'</select> '+bimBdeBtn('mapfit','Fit','The scale that shows the view whole'));   /* __acad3dV433 */
       g+=bimPropRow('Viewport',bimBdeBtn('mapwork','Work in viewport','Open this view in the model; the layout\'s tab brings it back'));   /* __acad3dV175c WO-18 */
       g+=(pic?'':bimBdeChk('Lock the view','lk',n.lk))+(W&&W.B&&W.B.drawing?bimBdeChk('No title under it','nt',n.nt):'');   /* __acad3dV390 */
       if(!pic)g+=bimBdeNum('Pan across (m)','px',n.px,1)+bimBdeNum('Pan up (m)','py',n.py,1);
@@ -99627,6 +99685,7 @@ function bimTsWire(body){
       if(!f||!bimBdeOwnsProps())return;
       if(f==='ov.s'){bimLvOverride(t.value);return;}   /* __acad3dV175a: words typed over a live text */
       if(f==='lv.dp'){bimLvSetDp(t.value);return;}
+      if(f==='den'){bimSbPick(t.value);return;}   /* __acad3dV433 */
       if(f==='sk'){bimBdeSet(null,{sk:t.value||null});return;}   /* __acad3dV175b: a schedule's sort */
       if(f==='sd'){bimBdeSet(null,{sd:t.checked?true:null});return;}
       if(f==='s'&&bimLvSetText(t.value))return;   /* a text's words, and the fields in them */
@@ -99942,7 +100001,7 @@ function bimLdrSay(tool,n,imp){
 /* the objects that are shown, in the order they are painted */
 function bimLprShown(B){return bimBdsShown(bimPxObjs(B),{}).map(function(p){return p.n;});}
 /* a view's title: its name and its scale */
-function bimLprVpTitle(n){return bimVd3d(n.src,A3D.views)?n.nm||'':(n.nm?n.nm+' \u2014 ':'')+'1 : '+n.den;}   /* __acad3dV394: a 3D view has no scale */
+function bimLprVpTitle(n){return bimVd3d(n.src,A3D.views)?n.nm||'':(n.nm?n.nm+' \u2014 ':'')+bimScSaid(n.den,bimUnFeet(),true);}   /* __acad3dV394: a 3D view has no scale */
 function bimLprBorder(n){return '<rect x="'+bimLmN(n.x)+'" y="'+bimLmN(n.y)+'" width="'+bimLmN(n.w)+'" height="'+bimLmN(n.h)+'" fill="none" stroke="#0b0b0b" stroke-width="'+bimLmN(n.sw||0.5)+'"/>';}
 /* the title block's rows, as the page lays them: [height, fields] */
 function bimLprRows(n,F){
@@ -100501,7 +100560,7 @@ function bimLdrPrompt(){
   if(P.word)return P.word.toUpperCase()+'  Enter starts it';
   if(P.typed)return bimLdrToolOf(P.tool)[1]+': '+P.typed+'  Enter places it';
   if(A3D_FW.load&&P.tool==='tframe')return 'Text in hand: '+(P.pts.length?'the other corner':'draw the frame it goes on in, here or on another sheet, or press a text')+'. Esc puts it down';   /* __acad3dV423 */
-  if(P.vp&&(F=bimLdrFrame(P.vp)))return 'In the viewport at 1:'+bimLdrViewNow(F).den+(F.lk?', locked: Properties unlocks it':': drag moves its view, the wheel takes the next scale')+'. Double-click outside, or Esc, goes back to the paper';
+  if(P.vp&&(F=bimLdrFrame(P.vp)))return 'In the viewport at '+bimScSaid(bimLdrViewNow(F).den,bimUnFeet())+(F.lk?', locked: Properties unlocks it':': drag moves its view, the wheel takes the next scale')+'. Double-click outside, or Esc, goes back to the paper';
   if(P.tool==='select'&&P.say)return P.say+'. Enter takes '+(P.last?bimLdrToolOf(P.last)[1]:'the tool')+' again';
   if(P.tool==='select'&&bimTbeOn())return 'The title block: double-click a text to change it, or take a tool. Done, or Esc, goes back to the sheet';
   if(P.tool==='select'&&bimLdrTbSel())return 'Click a blue value to change it. Edit title block, in Properties, changes the design';
@@ -100665,6 +100724,7 @@ document.addEventListener('keyup',function(ev){if(ev.key===' ')A3D_LDR.space=fal
 /* ---- what is drawn over the paper; u is a screen pixel, so its lines and marks keep their size ---- */
 function bimLdrOverlay(){
   var P=A3D_LDR,d=bimLdrOn()&&bimLdrPaper(),o=d&&d.querySelector('.a3d-ldr-ov'),pg,u,h='',p,q,n,W,f,F,tip,S,t='';
+  bimSbDraw();   /* __acad3dV433 */
   if(!o)return;
   pg=bimLdrPage();u=bimLdrPx();
   o.setAttribute('viewBox','0 0 '+pg.w+' '+pg.h);
@@ -100952,18 +101012,18 @@ function bimVdHtml(){
   var G,on={},h,n=bimVdPicked().length;
   bimVdEach(function(v,B){var s=v.src||v.kind+':'+v.refId,b=B.num||B.number||B.name||'a sheet';on[s]=on[s]||[];if(on[s].indexOf(b)<0)on[s].push(b);});
   G=bimVdGroups(A3D.levels,['front','back','left','right'].map(function(k){return [k,VIEWS[k].label];}),A3D.views);
-  h='<details class="a3d-vd"'+(A3D_VD.open?' open':'')+'><summary>Views</summary><div class="a3d-vdbar">'+
+  h='<div class="a3d-vd"><div class="a3d-vdbar">'+
     '<button type="button" class="a3d-prpbtn" data-vd="update" title="Draw the views on the sheets again, and fit the ones nobody has scaled or moved to the design as it is now">'+bimVdWord(n)+'</button>'+
     '<button type="button" class="a3d-prpbtn" data-vd="save" title="Keep the model\'s view on the screen, to place on a sheet"'+(A3D_CLB.open||bimSheetOnScreen()?' disabled':'')+'>+ Save this view</button></div>'+
-    '<div class="a3d-vdnote">Drag a view onto the sheet, or press it.</div><div class="a3d-vdlist">';
+    '<div class="a3d-vdlist">';
   G.forEach(function(g){
     h+='<div class="a3d-vdh">'+g.name+'</div>';
     g.rows.forEach(function(r){
       var L=on[r.src];
-      h+='<button type="button" class="a3d-vdrow" data-vdsrc="'+bimEsc(r.src)+'"><span>'+bimEsc(r.name)+'</span>'+(L?'<small title="On '+bimEsc(L.join(', '))+'">on '+(L.length>1?L.length+' sheets':bimEsc(L[0]))+'</small>':'')+'</button>';
+      h+='<button type="button" class="a3d-vdrow" data-vdsrc="'+bimEsc(r.src)+'" title="Drag it onto the sheet, or press it"><span>'+bimEsc(r.name)+'</span>'+(L?'<small title="On '+bimEsc(L.join(', '))+'">on '+(L.length>1?L.length+' sheets':bimEsc(L[0]))+'</small>':'')+'</button>';
     });
   });
-  return h+'</div></details>';
+  return h+'</div></div>';
 }
 function bimVdWord(n){return n?'Update '+n+' view'+(n===1?'':'s'):'Update all views';}
 /* every placed view, on drawing sheets, boards and plain sheets: fn(view, sheet) */
@@ -101036,7 +101096,7 @@ function bimVdPlace(src,at){
   made=bimLdrKeep([n],'');
   if(!made)return null;
   bimBdeSelect(made);bimLdrOverlay();
-  a3dToast(name+(bimVd3d(src,A3D.views)?' placed as a picture':' placed at 1:'+n.den)+'. Drag it to move it, its corners to size it');
+  a3dToast(name+(bimVd3d(src,A3D.views)?' placed as a picture':' placed at '+bimScSaid(n.den,bimUnFeet()))+'. Drag it to move it, its corners to size it');
   return made[0];
 }
 /* ---- the pointer ---- */
@@ -102296,7 +102356,7 @@ function bimTbListHtml(){
     bimLibEntries('tblock').forEach(function(e){var d=bimTbEntry(e);if(d)G[1][1].push(['l:'+e.id,e.name,'',bimTbListPic('l',d,e.f||[])]);});
     bimTbStarts().forEach(function(s){G[2][1].push(['s:'+s[0],s[1],'',bimTbListPic('s',bimTbStart(s[0]),[])]);});
   }
-  h='<details class="a3d-tbl"'+(A3D_TBL.open?' open':'')+'><summary>Title blocks</summary><div class="a3d-vdnote">Drag one onto the sheet, or press it.</div>'+
+  h='<details class="a3d-tbl"'+(A3D_TBL.open?' open':'')+' title="Drag one onto the sheet, or press it"><summary>Title blocks</summary>'+
     '<button type="button" class="a3d-pedit a3d-tb-from" title="Your own: a DWG or DXF as lines and fields, a PDF or a picture behind fields">From a file\u2026</button>';   /* __acad3dV422 */
   G.forEach(function(g){
     if(!g[1].length)return;
@@ -105192,6 +105252,89 @@ function bimIuWire(panel){
     else if(a[0]==='save'){q=bimIuAll().filter(function(x){return x.id===a[1];})[0];if(q)bimPdfDoc(q.src).then(function(d){return d.getData();}).then(function(u){bimTriggerDownload(u,bimFileStem()+'-'+q.nm.replace(/[^\w.-]+/g,'_')+'.pdf','application/pdf');})['catch'](function(e){bimIuFail('The PDF could not be saved',e);});}
   });
 }
+/* view-scale-run.js -- V433 (docs/work-orders/v433/SPEC.md): the scale and the lock of the view that is chosen on the sheet, or worked in, in the
+   bottom bar, where a drawing program has them; and a scale that is typed. */
+var A3D_SCB={key:null};
+/* the one view on the sheet the bar is about, or null. A 3D view is a picture and has no scale */
+function bimSbOf(){
+  var W=bimLdrOn()?bimBdeWork():null,id=W?A3D_LDR.vp||(A3D_BDE.sel.length===1?A3D_BDE.sel[0]:null):null,f=id&&bimBobFind(W.objs,id);
+  return f&&f.n.t==='map'&&!bimVd3d(f.n.src,A3D.views)?{W:W,n:f.n}:null;
+}
+function bimSbDraw(){
+  var e=document.getElementById('a3d-stscale'),q,d,feet=bimUnFeet(),key;
+  if(!e)return false;
+  q=bimSbOf();d=q&&bimLdrViewNow(q.n).den;key=q?q.n.id+'|'+d+'|'+!!q.n.lk+'|'+feet:'';
+  if(key===A3D_SCB.key)return false;
+  A3D_SCB.key=key;e.hidden=!q;
+  e.innerHTML=q?'<label title="The scale of this view. The wheel changes it too, inside the view (double-click it)">Scale <select data-sbden="1"'+(q.n.lk?' disabled':'')+'>'+bimScOptions(d,feet)+'</select></label>'+
+    '<button type="button" class="a3d-stbtn'+(q.n.lk?' on':'')+'" data-sblk="1" aria-pressed="'+!!q.n.lk+'" title="'+(q.n.lk?'Locked: its scale and place stay. Press to unlock':'Lock its scale and place')+'">'+(q.n.lk?'Locked':'Lock')+'</button>':'';
+  return true;
+}
+/* {den} or {lk} on the view the bar is about, one step to undo */
+function bimSbSet(o){
+  var q,k;
+  bimLdrKeepView();q=bimSbOf();
+  if(!q)return false;
+  if(o.den&&q.n.lk){a3dToast('This view is locked');return false;}
+  for(k in o)if(o.hasOwnProperty(k)){if(o[k]===null)delete q.n[k];else q.n[k]=o[k];}
+  bimBdeCommit(q.W,null,A3D_LDR.vp?[]:[q.n.id]);
+  A3D_SCB.key=null;bimSbDraw();bimLdrOverlay();bimSyncStatusHint();
+  return true;
+}
+/* a scale chosen in a list: a number, or own, to type one */
+function bimSbPick(v){
+  var q;
+  if(v!=='own')return bimSbSet({den:+v});
+  q=bimSbOf();A3D_SCB.key=null;bimSbDraw();refreshProps();   /* the lists say the scale it has, until one is typed */
+  if(!q)return false;
+  bimAskText('The view\'s scale: 1:300, or 1/8" = 1\'',bimScSaid(q.n.den,bimUnFeet()),'Set the scale',function(s){
+    var d=bimScRead(s);
+    if(!d)a3dToast('That is not a scale. Type it like 1:300, or 1/8" = 1\'');
+    else bimSbSet({den:d});
+  });
+  return true;
+}
+function bimSbWire(bar){
+  bar.addEventListener('change',function(ev){if(ev.target.hasAttribute&&ev.target.hasAttribute('data-sbden'))bimSbPick(ev.target.value);});
+  bar.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('[data-sblk]')){var q=bimSbOf();if(q)bimSbSet({lk:q.n.lk?null:true});}});
+}
+/* present-tabs.js -- V433 (docs/work-orders/v433/SPEC.md): the Presentation panel in three tabs, its pages first. Pages is the pictures of the pages;
+   Views is what can be put on one; Setup is what sheets are made with, and what was issued. */
+var A3D_PTB={tab:'pages'},BIM_PT_TABS=[['pages','Pages'],['views','Views'],['setup','Setup']];
+function bimPtHtml(n,busy,P){
+  var h='<div class="a3d-prpbar"><button type="button" class="a3d-prpbtn" data-prpact="layout" title="A new page: a drawing sheet, a board, or the pages of a PDF" aria-haspopup="menu">+ Page</button>'+
+    '<button type="button" class="a3d-prpbtn pri" data-prpact="present"'+(n?'':' disabled')+' title="'+(n?'Present the pages full screen, one at a time':'No pages to present yet')+'">Present</button>'+
+    '<button type="button" class="a3d-prpbtn a3d-ptmore" data-prpact="more" aria-haspopup="menu" aria-label="Print, export and report" title="Print, export and report">\u22ef</button></div>';
+  if(busy)h+='<div class="a3d-prpempty" role="status">'+bimEsc(busy)+'</div>';
+  h+='<div class="a3d-pttabs" role="tablist" aria-label="Presentation">'+BIM_PT_TABS.map(function(t){
+    var on=A3D_PTB.tab===t[0];
+    return '<button type="button" class="u-tab" role="tab" data-pt="'+t[0]+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'">'+t[1]+(t[0]==='pages'&&n?' <span class="a3d-prpcount">'+n+'</span>':'')+'</button>';
+  }).join('')+'</div>';
+  return h+BIM_PT_TABS.map(function(t){return '<div class="a3d-ptp" role="tabpanel" data-ptp="'+t[0]+'" aria-label="'+t[1]+'"'+(A3D_PTB.tab===t[0]?'':' hidden')+'>'+P[t[0]]+'</div>';}).join('');
+}
+function bimPtPick(k){
+  if(!BIM_PT_TABS.some(function(t){return t[0]===k;}))return false;
+  A3D_PTB.tab=k;
+  return bimPresPanelRefresh();
+}
+/* Print, export and report */
+function bimPtMore(b){
+  var r=b.getBoundingClientRect(),n=bimPresSeq().length,L=n?[['Export PDF','pdf'],['Print set\u2026','print'],'-']:[];
+  L.push(['Report\u2026','report'],['Make the design\'s sheets, and present them','design']);
+  bimLtMenuOpen(r.left,r.bottom+4,L,function(k){bimPresAct(k,document.querySelector('.a3d-prp .a3d-ptmore'));});
+  return true;
+}
+function bimPtWire(panel){
+  panel.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pt]');if(b)bimPtPick(b.getAttribute('data-pt'));});
+  panel.addEventListener('keydown',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-pt]'),i,e;
+    if(!b||(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight'))return;
+    ev.preventDefault();
+    for(i=0;i<BIM_PT_TABS.length;i++)if(BIM_PT_TABS[i][0]===b.getAttribute('data-pt'))break;
+    bimPtPick(BIM_PT_TABS[(i+(ev.key==='ArrowRight'?1:2))%3][0]);
+    e=panel.querySelector('[data-pt][aria-selected="true"]');if(e)e.focus();
+  });
+}
 /* markup-table-run.js -- __acad3dV429 (docs/work-orders/v429/SPEC.md): every markup of the set as a table along the bottom of the sheet: sorted, filtered, grouped and
    added up, changed in place, one or several at once. It stands beside the sheet, not in it, so that a sheet drawn again leaves it as it is.
    pick: the rows chosen, {key: 1}; those on the open sheet are what is selected there, both ways. markup-table.js says what it shows. */
@@ -105693,7 +105836,7 @@ function bimPxAsk(ev){
 
 /* ---- the list, in Presentation ---- */
 function bimPxListHtml(){
-  var L=bimPxParents(),P=bimPresData(),h='<details class="a3d-pxl"'+(A3D_PX.open?' open':'')+'><summary>Parent pages</summary><div class="a3d-vdnote">What is on one shows on every sheet that has it.</div>';
+  var L=bimPxParents(),P=bimPresData(),h='<details class="a3d-pxl"'+(A3D_PX.open?' open':'')+' title="What is on one shows on every sheet that has it"><summary>Parent pages</summary>';
   if(A3D_PX.open)L.forEach(function(M){
     var u=bimPxUsed(M.id).length;
     h+='<button type="button" class="a3d-pxrow" data-pxm="'+M.id+'" aria-haspopup="menu" aria-current="'+(A3D_CLB.open&&A3D_CLB.cid===M.id)+'"><b>'+bimEsc(M.pf)+'</b><span>'+bimEsc(M.name)+'</span><small>'+(u?u+(u===1?' sheet':' sheets'):'not used')+(P.mpd===M.id?', new sheets':'')+'</small></button>';
@@ -108338,19 +108481,8 @@ function bimMuAsk(){
   }
   function bimPresPanelHtml(){
     var Q=bimPresSeq(),n=Q.length,cur=A3D_CLB.open&&A3D_CLB.board?A3D_CLB.board:(bimSheetOnScreen()?A3D.activeSheetId:null),i,e,s,d,lab,h;   /* __acad3dV162 */
-    h='<div class="a3d-prp"><div class="a3d-prphd"><span class="a3d-prpttl">Presentation</span>'+
-      '<span class="a3d-prpcount">'+n+' page'+(n===1?'':'s')+'</span></div>'+
-      (cur?'<button type="button" class="a3d-prpmodel" data-prpact="model" title="Leave the page and go back to the model">&larr; Back to the model</button>':'')+   /* __acad3dV389 */
-      '<div class="a3d-prpbar">'+
-      '<button type="button" class="a3d-prpbtn pri" data-prpact="present"'+(n?'':' disabled')+
-        ' title="'+(n?'Present the pages full screen, one at a time':'No pages to present yet')+'">Present</button>'+
-      '<button type="button" class="a3d-prpbtn" data-prpact="layout" title="A new layout, the last page of the set: a drawing sheet, a board, or a board of the site analysis" aria-haspopup="menu">+ Layout</button>'+   /* __acad3dV175c (D5) */
-      '<button type="button" class="a3d-prpbtn" data-prpact="print"'+(n?'':' disabled')+
-        ' title="'+(n?'Print every page in one go -- Save as PDF in the print dialog makes a PDF':'No pages to print yet')+'">Print set</button>'+
-      '<button type="button" class="a3d-prpbtn" data-prpact="pdf"'+(n?'':' disabled')+' title="Every page as one PDF file: sharp lines, words that can be found, a list of the sheets at its side">Export PDF</button>'+   /* __acad3dV424 */
-      '<button type="button" class="a3d-prpbtn" data-prpact="report" title="The site analysis report: its boards, synced headings, PDF and PNG export with a manifest" aria-haspopup="menu">Report</button>'+   /* __acad3dV178 */
-      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+bimVdHtml()+bimPxListHtml()+bimTbListHtml()+bimIuHtml()+bimPfHtml()+'<div class="a3d-prplist" data-prplist="1">';
-    if(!n)h+='<div class="a3d-prpempty">No layouts yet. Every drawing sheet and board is a layout, a page of the set; + Layout makes the first.</div>';
+    h=bimLyDupNote()+(bimPrdMissing()?'<button type="button" class="a3d-pedit" data-pt="setup">Still missing: '+bimPrdMissing()+'</button>':'')+bimPfHtml()+'<div class="a3d-prplist" data-prplist="1">';   /* __acad3dV433: the tabs are present-tabs.js's */
+    if(!n)h+='<div class="a3d-prpempty">No pages yet. + Page makes the first.</div>';
     for(i=0;i<n;i++){
       e=Q[i];
       if(e.t==='board'){
@@ -108372,7 +108504,8 @@ function bimMuAsk(){
           '<span class="a3d-prpname" data-prpname="'+bimEsc(s.id)+'">'+bimEsc(lab)+'</span>')+
         '</div></div>';
     }
-    return h+'</div></div>';
+    return '<div class="a3d-prp">'+bimPtHtml(n,A3D_PRD.busy,{pages:h+'</div>',views:bimVdHtml(),
+      setup:bimPxListHtml()+bimTbListHtml()+bimIuHtml()+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')})+'</div>';
   }
   function bimPresHost(){return document.querySelector('#a3d-leftpanel .a3d-pres-wrap');}
   function bimPresPanelRefresh(){
@@ -108391,7 +108524,7 @@ function bimMuAsk(){
   function bimPresThumbNext(){
     A3D_PRP.timer=null;
     var host=bimPresHost(),panel=document.getElementById('a3d-leftpanel');
-    if(!host||!panel)return;
+    if(!host||!panel||A3D_PTB.tab!=='pages')return;   /* __acad3dV433: pictures nobody sees are not drawn */
     var pr=panel.getBoundingClientRect(),cvs=host.querySelectorAll('canvas[data-prpthumb]'),i,cv,s,key,t,r,id,live={};
     for(i=0;i<A3D.sheets.length;i++)live[A3D.sheets[i].id]=1;
     for(id in A3D_PRP.thumbs)if(A3D_PRP.thumbs.hasOwnProperty(id)&&!live[id])delete A3D_PRP.thumbs[id];
@@ -108480,6 +108613,7 @@ function bimMuAsk(){
     if(a==='layout'){var r=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimLayoutAddMenu(r.left,r.bottom+4);}   /* __acad3dV175c */
     if(a==='print')return bimPrintSet();
     if(a==='pdf'){bimPsExport(false);return true;}   /* __acad3dV424 */
+    if(a==='more')return bimPtMore(btn);   /* __acad3dV433 */
     if(a==='report'){var rr=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimRptMenu(rr.left,rr.bottom+4);}   /* __acad3dV178 */
     return false;
   }
@@ -108510,6 +108644,7 @@ function bimMuAsk(){
   function bimWirePresPanel(panel){
     if(!panel||panel.getAttribute('data-prpwired'))return;
     panel.setAttribute('data-prpwired','1');
+    bimPtWire(panel);   /* __acad3dV433 */
     bimVdWire(panel);   /* __acad3dV394: the views, dragged onto a sheet */
     bimPxListWire(panel);   /* __acad3dV423 */
     bimPfListen(panel);   /* __acad3dV424 */
@@ -108989,7 +109124,7 @@ function bimMuAsk(){
     }
     if(!drag.moved&&(Math.abs(xy[0]-drag.x0)>3||Math.abs(xy[1]-drag.y0)>3))drag.moved=true;
     if(!drag.moved)return;
-    if(A3D_PT.lit)bimPtSetLit(null);   /* __acad3dV376 */
+    if(A3D_PTB.lit)bimPtSetLit(null);   /* __acad3dV376 */
     if(drag.gridMv){   /* __acad3dV98 */
       var gm=drag.gridMv,gmG=bimGridById(gm.id),gN=groundPoint(xy[0],xy[1],gm.y);
       if(gmG&&gN){
@@ -115864,9 +115999,11 @@ function bimCsPut(id,h){
 }
 /* ---- the steps ---- */
 function bimCsNow(S){return bimCsStep(A3D_CS.step,S);}
+/* __acad3dV433: what the bar lights: with a page on the screen that is Present, whatever step the model is at */
+function bimCsLit(S){return A3D_CLB.open&&A3D_CLB.board?'present':bimCsNow(S);}
 /* the path in the bar: the five steps and the option; one button, the step in use, where they do not fit */
 function bimCsPathHtml(S,W,option){
-  var cur=bimCsNow(S),i,n=null;
+  var cur=bimCsLit(S),i,n=null;
   for(i=0;i<S.length;i++)if(S[i].id===cur)n=S[i];
   var prog=bimRtIsOpen();   /* __acad3dV392: Program, the room table, is a place of its own: first of the steps */
   if(prog)cur='';
@@ -119102,6 +119239,7 @@ function hubCraftToolRun(tab,tid){
 var BIM_WORDS_NONE='No tool here works this out. The nearest:';
 var BIM_WORDS=[
   [['tool chest','markup tools','saved markups','my tools','symbols','hatch markup'],['cmd:MARKUP'],'Tools, in a sheet\u2019s Markup row, keeps markups and symbols ready; a right click adds one:'],
+  [['viewport scale','view scale','drawing scale','scale list','zoom xp','custom scale'],['tab:presentation'],'Choose a view on a sheet: its scale is in the bottom bar. To place one:'],   /* __acad3dV433 */
   [['issue','bulletin','addendum','what changed','compare sheets','revision clouds'],['tab:presentation'],'Present has Issues of the set: issue it, see what changed since, cloud the changes:'],   /* __acad3dV432 */
   [['detail mark','section mark','elevation mark','callout bubble'],['tab:presentation'],'On a sheet, Detail mark is in the row of tools:'],
   [['markup legend','legend of markups','takeoff legend','room area','perimeter','cutout','measure angle'],['cmd:MARKUP'],'On a sheet, Markup has Measures: perimeter, room area, volume, angle, a legend that counts itself:'],   /* __acad3dV431 */
@@ -121960,6 +122098,7 @@ function bimWdNote(q,T){
       '<span id="a3d-sthint" class="a3d-sthint"></span>'+
       '<button class="a3d-stbtn a3d-stfile" id="a3d-stfile" data-state="none" hidden></button>'+   /* __acad3dV172g: in a file or not (D2) */
       '<span class="a3d-stspring"></span>'+
+      '<span id="a3d-stscale" class="a3d-stscale" hidden></span>'+   /* __acad3dV433: a view's scale, and its lock */
       '<button class="a3d-stbtn a3d-stspace" id="a3d-stspace" title="Paper space or model space on this sheet (MSPACE / PSPACE)">PAPER</button>'+
       '<label class="a3d-stlvl" title="Active level -- new walls, floors and sketches are placed here">'+
         'Level <select id="a3d-stlevel"></select></label>'+
@@ -122762,6 +122901,7 @@ function bimWdNote(q,T){
       if(m&&!(ev.target&&ev.target.closest&&ev.target.closest('#a3d-ltmenu')))bimLtMenuClose();
     },true);
     el.sthint=root.querySelector('#a3d-sthint');
+    bimSbWire(root.querySelector('#a3d-stscale'));   /* __acad3dV433 */
     el.stcoords=root.querySelector('#a3d-stcoords');
     el.stlevel=root.querySelector('#a3d-stlevel');
     if(el.stlevel)el.stlevel.addEventListener('change',function(){

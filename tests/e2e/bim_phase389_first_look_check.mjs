@@ -36,7 +36,7 @@ const parts = {
     await step(p, 'mass'); s = await S(p); await shot('step_mass'); ok(!s.sheet && !s.paper && s.tab === 'layers', 'Mass goes back to the model and the panel there was', s);
     await esc(p); await step(p, 'present'); s = await S(p); ok(s.sheet, 'Present opens the first page', s);
     await esc(p); await p.locator('.a3d-cback').click(); await w(700); s = await S(p); ok(!s.sheet && !s.back, 'Back to the model, from the bar', s);
-    await p.locator('.a3d-prp [data-prpitem]').first().click(); await w(800); await p.locator('.a3d-prp [data-prpact="model"]').click(); await w(700); s = await S(p); ok(!s.sheet, 'and from the panel', s);
+    await p.locator('.a3d-prp [data-prpitem]').first().click(); await w(800); await p.locator('#acad3d .a3d-clb-hd [data-clb="close"], .a3d-ldr-row [data-clb="close"], [data-clb="close"]').first().click(); await w(700); s = await S(p); ok(!s.sheet, 'and by Close', s);
     /* a board's number, in the panel */
     await p.locator('.a3d-prp [data-prpact="layout"]').click(); await w(300); await p.locator('#a3d-ltmenu button', { hasText: 'oard' }).first().click(); await w(1200); await esc(p); if (await p.locator('.a3d-clb-dlg:visible').count()) await esc(p);
     const B = p.locator('.a3d-prp .a3d-prpbrd').first(); await B.click({ button: 'right' }); await w(300); await p.locator('#a3d-ltmenu button', { hasText: 'Number' }).click(); await w(300);

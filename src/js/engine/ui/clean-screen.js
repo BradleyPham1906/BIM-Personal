@@ -7,6 +7,7 @@ import { bimRightApply, bimRightDesktop } from '../history/branches-merge.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_UNITS } from '../properties/palette.js';
+import { A3D_CLB } from '../site-analysis/climate-board.js';
 import { bimCdKeySync } from '../map/clear-drawing.js';
 import { bimSltFold, bimSltShown } from '../map/site-lots-run.js';
 import { paint } from '../map/terrain-3d.js';
@@ -142,9 +143,11 @@ function bimCsPut(id,h){
 }
 /* ---- the steps ---- */
 function bimCsNow(S){return bimCsStep(A3D_CS.step,S);}
+/* __acad3dV433: what the bar lights: with a page on the screen that is Present, whatever step the model is at */
+function bimCsLit(S){return A3D_CLB.open&&A3D_CLB.board?'present':bimCsNow(S);}
 /* the path in the bar: the five steps and the option; one button, the step in use, where they do not fit */
 function bimCsPathHtml(S,W,option){
-  var cur=bimCsNow(S),i,n=null;
+  var cur=bimCsLit(S),i,n=null;
   for(i=0;i<S.length;i++)if(S[i].id===cur)n=S[i];
   var prog=bimRtIsOpen();   /* __acad3dV392: Program, the room table, is a place of its own: first of the steps */
   if(prog)cur='';

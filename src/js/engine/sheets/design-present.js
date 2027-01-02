@@ -133,9 +133,10 @@ function bimPrdStudySet(k,v){
   return true;
 }
 /* ---- the Presentation panel ---- */
+/* __acad3dV433: how many things the design's sheets still miss, on the panel's first tab */
+function bimPrdMissing(){return bimRptGet()&&!A3D_PRD.busy?bimPrdNeeds().length:0;}
 function bimPrdPanelHtml(){
-  var h='<div class="a3d-prpbar"><button type="button" class="a3d-prpbtn pri" data-prpact="design"'+(A3D_PRD.busy?' disabled':'')+
-      ' title="Make the design\'s sheets from the model, or bring them up to date, and show them full screen">'+(A3D_PRD.busy?bimEsc(A3D_PRD.busy):'Present design')+'</button></div>',R=bimRptGet(),S,N;
+  var h='',R=bimRptGet(),S,N;
   if(!R||A3D_PRD.busy)return h;
   N=bimPrdNeeds();
   if(N.length)h+='<div class="a3d-prpempty a3d-prpneed">Still missing'+N.map(function(n){
@@ -149,4 +150,4 @@ function bimPrdPanelHtml(){
   }
   return h;
 }
-export { bimPrdGet, bimPrdNeeds, bimPrdPanelHtml, bimPrdStudySet, bimPresentDesign };
+export { A3D_PRD, bimPrdGet, bimPrdMissing, bimPrdNeeds, bimPrdPanelHtml, bimPrdStudySet, bimPresentDesign };

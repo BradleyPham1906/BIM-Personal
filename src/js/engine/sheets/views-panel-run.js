@@ -2,11 +2,13 @@ import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimUnFeet } from '../properties/units-project.js';
 import { A3D_CLB } from '../site-analysis/climate-board.js';
 import { VIEWS } from '../editing/modify-toolbox.js';
 import { bimShellDrawer, bimShellOverlay } from '../assets/library-drag.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimSaveCurrentView } from '../views/saved-views.js';
+import { bimScSaid } from './view-scales.js';
 import { bimResolveViewportSource, bimSheetViewRefresh } from './sheets.js';
 import { bimSheetOnScreen } from './present.js';
 import { bimLayoutNew } from './layout-tabs.js';
@@ -36,18 +38,18 @@ function bimVdHtml(){
   var G,on={},h,n=bimVdPicked().length;
   bimVdEach(function(v,B){var s=v.src||v.kind+':'+v.refId,b=B.num||B.number||B.name||'a sheet';on[s]=on[s]||[];if(on[s].indexOf(b)<0)on[s].push(b);});
   G=bimVdGroups(A3D.levels,['front','back','left','right'].map(function(k){return [k,VIEWS[k].label];}),A3D.views);
-  h='<details class="a3d-vd"'+(A3D_VD.open?' open':'')+'><summary>Views</summary><div class="a3d-vdbar">'+
+  h='<div class="a3d-vd"><div class="a3d-vdbar">'+
     '<button type="button" class="a3d-prpbtn" data-vd="update" title="Draw the views on the sheets again, and fit the ones nobody has scaled or moved to the design as it is now">'+bimVdWord(n)+'</button>'+
     '<button type="button" class="a3d-prpbtn" data-vd="save" title="Keep the model\'s view on the screen, to place on a sheet"'+(A3D_CLB.open||bimSheetOnScreen()?' disabled':'')+'>+ Save this view</button></div>'+
-    '<div class="a3d-vdnote">Drag a view onto the sheet, or press it.</div><div class="a3d-vdlist">';
+    '<div class="a3d-vdlist">';
   G.forEach(function(g){
     h+='<div class="a3d-vdh">'+g.name+'</div>';
     g.rows.forEach(function(r){
       var L=on[r.src];
-      h+='<button type="button" class="a3d-vdrow" data-vdsrc="'+bimEsc(r.src)+'"><span>'+bimEsc(r.name)+'</span>'+(L?'<small title="On '+bimEsc(L.join(', '))+'">on '+(L.length>1?L.length+' sheets':bimEsc(L[0]))+'</small>':'')+'</button>';
+      h+='<button type="button" class="a3d-vdrow" data-vdsrc="'+bimEsc(r.src)+'" title="Drag it onto the sheet, or press it"><span>'+bimEsc(r.name)+'</span>'+(L?'<small title="On '+bimEsc(L.join(', '))+'">on '+(L.length>1?L.length+' sheets':bimEsc(L[0]))+'</small>':'')+'</button>';
     });
   });
-  return h+'</div></details>';
+  return h+'</div></div>';
 }
 function bimVdWord(n){return n?'Update '+n+' view'+(n===1?'':'s'):'Update all views';}
 /* every placed view, on drawing sheets, boards and plain sheets: fn(view, sheet) */
@@ -120,7 +122,7 @@ function bimVdPlace(src,at){
   made=bimLdrKeep([n],'');
   if(!made)return null;
   bimBdeSelect(made);bimLdrOverlay();
-  a3dToast(name+(bimVd3d(src,A3D.views)?' placed as a picture':' placed at 1:'+n.den)+'. Drag it to move it, its corners to size it');
+  a3dToast(name+(bimVd3d(src,A3D.views)?' placed as a picture':' placed at '+bimScSaid(n.den,bimUnFeet()))+'. Drag it to move it, its corners to size it');
   return made[0];
 }
 /* ---- the pointer ---- */

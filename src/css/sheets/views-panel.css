@@ -1,15 +1,13 @@
 /* V394: the views in Presentation, dragged onto a sheet (js/engine/sheets/views-panel-run.js) */
-.a3d-vd{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
-.a3d-vd>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
+.a3d-vd{margin:0 0 12px}
 .a3d-vdbar{display:flex;flex-wrap:wrap;gap:5px;padding:0 8px 6px}
 .a3d-vdnote{padding:0 10px 4px;color:var(--n-dim)}
-.a3d-vdlist{max-height:300px;overflow:auto;padding:0 4px 6px}
+.a3d-vdlist{padding:0 4px 6px}
 .a3d-vdh{padding:7px 6px 3px;font-size:var(--t-note);font-weight:var(--w-head);color:var(--n-dim)}
 .a3d-vdrow{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:4px 6px;border:0;border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;text-align:left;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .a3d-vdrow:hover{background:rgba(255,255,255,.07)}
 .a3d-vdrow span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .a3d-vdrow small{flex:0 0 auto;font-size:var(--t-note);color:var(--n-dim)}
-body.light-theme .a3d-vd{border-color:var(--n-line)}
 body.light-theme .a3d-vdnote,body.light-theme .a3d-vdh,body.light-theme .a3d-vdrow small{color:var(--n-dim)}
 body.light-theme .a3d-vdrow:hover{background:rgba(0,0,0,.05)}
 @media (pointer:coarse){.a3d-vdrow,.a3d-vdbar .a3d-prpbtn{min-height:44px}}

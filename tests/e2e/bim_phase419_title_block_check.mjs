@@ -72,7 +72,7 @@ const parts = {
   },
   async list() {
     const { page: p, errs, shot, close } = await open(); p.setDefaultTimeout(6000); await start(p); const one = await id(p); await newSheet(p); const two = await id(p);
-    await p.locator('.a3d-tbl>summary').click(); await w(500); const tile = (s) => p.locator(`.a3d-tbtile[data-vdsrc="tb:${s}"]`); ok(await p.locator('.a3d-tbtile').count() === 5, 'five to start from'); await shot('list');
+    await p.locator('.a3d-prp [data-pt="setup"]').click(); await w(200); await p.locator('.a3d-tbl>summary').click(); await w(500); const tile = (s) => p.locator(`.a3d-tbtile[data-vdsrc="tb:${s}"]`); ok(await p.locator('.a3d-tbtile').count() === 5, 'five to start from'); await shot('list');
     await tile('s:side').scrollIntoViewIfNeeded(); let b = await tile('s:side').boundingBox(), q = await at(p, 200, 150); await p.mouse.move(b.x + 20, b.y + 20); await p.mouse.down(); await p.mouse.move(q[0], q[1], { steps: 6 }); await p.mouse.up(); await w(600);
     let n = await tb(p, two); ok(n.d && n.w === 64 && !(await tb(p, one)).d, 'one dragged onto the sheet is on this sheet', n); await shot('side');
     await tile('s:band').click(); await w(300); await menu(p, /all 2 sheets/); n = await tb(p, one); ok(n.d && n.h === 18 && (await tb(p, two)).d === n.d, 'one given to all sheets', n);
@@ -84,7 +84,7 @@ const parts = {
     const had = await pg('s:small'), m = await tb(p); ok(had === 'd:' + n.d && m.d && m.d !== n.d && (await rec(p)).objs.filter((o) => o.t === 'tblock' || o.t === 'border').length === 2, 'the page dialog knows the one there is, and gives another', [had, m]); await shot('page');
     /* opened again */
     const D0 = JSON.stringify(await data(p)); await w(2500); await p.reload(); await p.waitForFunction(() => window.__a3dTb && window.__a3dPresent && window.__a3dPath, null, { timeout: 30000 }); await w(2000);
-    ok(JSON.stringify(await data(p)) === D0 && (await tb(p, one)).d === n.d, 'opened again, all of it is there'); await p.locator('#a3d-path [data-pa="present"]').click(); await w(900); await p.keyboard.press('Escape'); if (!(await p.locator('.a3d-tbl[open]').count())) await p.locator('.a3d-tbl>summary').click(); await w(400); ok(await p.locator('.a3d-tbtile[data-vdsrc^="tb:l:"]').count() === 1, 'and the library\'s');
+    ok(JSON.stringify(await data(p)) === D0 && (await tb(p, one)).d === n.d, 'opened again, all of it is there'); await p.locator('#a3d-path [data-pa="present"]').click(); await w(900); await p.keyboard.press('Escape'); await p.locator('.a3d-prp [data-pt="setup"]').click(); await w(200); if (!(await p.locator('.a3d-tbl[open]').count())) await p.locator('.a3d-tbl>summary').click(); await w(400); ok(await p.locator('.a3d-tbtile[data-vdsrc^="tb:l:"]').count() === 1, 'and the library\'s');
     await p.locator('.a3d-tbtile[data-vdsrc^="tb:l:"]').click(); await w(300); await menu(p, /[Rr]emove/); await p.locator('#a3d-filedlg button', { hasText: 'Remove' }).click(); await w(300); ok(await p.locator('.a3d-tbtile[data-vdsrc^="tb:l:"]').count() === 0, 'removed from the library');
     ok(!errs.length, 'no errors on the page', errs); await close();
   },

@@ -20,7 +20,7 @@ import { bimSltPress } from '../map/site-lots-run.js';
 import { bimDlDrag, bimDlDropped } from '../map/site-draw-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimDragAnnotPoint } from '../annotation/annotation-grips.js';
-import { A3D_PT, bimPtSetLit } from '../gizmo/pointer-answers.js';
+import { bimPtSetLit } from '../gizmo/pointer-answers.js';
 import { A3D_GIZ, bimBodyDragStart } from '../gizmo/transform-gizmo.js';
 import { bimApplyZoomWindow, bimCancelZoomWindow } from '../ui/zoom-window-save-image.js';
 import { bimRhClick, bimRhPress } from '../gizmo/roof-handle.js';
@@ -74,11 +74,14 @@ import {
   bimLyEntries, bimPresBoardThumb, bimPresData, bimPresMoveNear, bimPresOpenBoard, bimPresSeq
 } from './boards.js';
 import { bimBoardLabel, bimClbWhich } from './board-figures.js';
-import { bimPrdGet, bimPrdPanelHtml, bimPrdStudySet, bimPresentDesign } from './design-present.js';
+import {
+  A3D_PRD, bimPrdGet, bimPrdMissing, bimPrdPanelHtml, bimPrdStudySet, bimPresentDesign
+} from './design-present.js';
 import { bimRptHas, bimRptMenu, bimRptStatus } from './report-build.js';
 import { bimVdHtml, bimVdWire } from './views-panel-run.js';
 import { bimTbListHtml, bimTbListWire } from './title-block-list.js';
 import { bimIuHtml, bimIuWire } from './issue-set.js';
+import { A3D_PTB, bimPtHtml, bimPtMore, bimPtWire } from './present-tabs.js';
 import { bimPxListHtml, bimPxListWire } from './page-parents.js';
 import { bimPsExport } from './pdf-set.js';
 import { bimPfHtml, bimPfListen } from './pdf-find.js';
@@ -104,19 +107,8 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   }
   function bimPresPanelHtml(){
     var Q=bimPresSeq(),n=Q.length,cur=A3D_CLB.open&&A3D_CLB.board?A3D_CLB.board:(bimSheetOnScreen()?A3D.activeSheetId:null),i,e,s,d,lab,h;   /* __acad3dV162 */
-    h='<div class="a3d-prp"><div class="a3d-prphd"><span class="a3d-prpttl">Presentation</span>'+
-      '<span class="a3d-prpcount">'+n+' page'+(n===1?'':'s')+'</span></div>'+
-      (cur?'<button type="button" class="a3d-prpmodel" data-prpact="model" title="Leave the page and go back to the model">&larr; Back to the model</button>':'')+   /* __acad3dV389 */
-      '<div class="a3d-prpbar">'+
-      '<button type="button" class="a3d-prpbtn pri" data-prpact="present"'+(n?'':' disabled')+
-        ' title="'+(n?'Present the pages full screen, one at a time':'No pages to present yet')+'">Present</button>'+
-      '<button type="button" class="a3d-prpbtn" data-prpact="layout" title="A new layout, the last page of the set: a drawing sheet, a board, or a board of the site analysis" aria-haspopup="menu">+ Layout</button>'+   /* __acad3dV175c (D5) */
-      '<button type="button" class="a3d-prpbtn" data-prpact="print"'+(n?'':' disabled')+
-        ' title="'+(n?'Print every page in one go -- Save as PDF in the print dialog makes a PDF':'No pages to print yet')+'">Print set</button>'+
-      '<button type="button" class="a3d-prpbtn" data-prpact="pdf"'+(n?'':' disabled')+' title="Every page as one PDF file: sharp lines, words that can be found, a list of the sheets at its side">Export PDF</button>'+   /* __acad3dV424 */
-      '<button type="button" class="a3d-prpbtn" data-prpact="report" title="The site analysis report: its boards, synced headings, PDF and PNG export with a manifest" aria-haspopup="menu">Report</button>'+   /* __acad3dV178 */
-      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+bimVdHtml()+bimPxListHtml()+bimTbListHtml()+bimIuHtml()+bimPfHtml()+'<div class="a3d-prplist" data-prplist="1">';
-    if(!n)h+='<div class="a3d-prpempty">No layouts yet. Every drawing sheet and board is a layout, a page of the set; + Layout makes the first.</div>';
+    h=bimLyDupNote()+(bimPrdMissing()?'<button type="button" class="a3d-pedit" data-pt="setup">Still missing: '+bimPrdMissing()+'</button>':'')+bimPfHtml()+'<div class="a3d-prplist" data-prplist="1">';   /* __acad3dV433: the tabs are present-tabs.js's */
+    if(!n)h+='<div class="a3d-prpempty">No pages yet. + Page makes the first.</div>';
     for(i=0;i<n;i++){
       e=Q[i];
       if(e.t==='board'){
@@ -138,7 +130,8 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
           '<span class="a3d-prpname" data-prpname="'+bimEsc(s.id)+'">'+bimEsc(lab)+'</span>')+
         '</div></div>';
     }
-    return h+'</div></div>';
+    return '<div class="a3d-prp">'+bimPtHtml(n,A3D_PRD.busy,{pages:h+'</div>',views:bimVdHtml(),
+      setup:bimPxListHtml()+bimTbListHtml()+bimIuHtml()+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')})+'</div>';
   }
   function bimPresHost(){return document.querySelector('#a3d-leftpanel .a3d-pres-wrap');}
   function bimPresPanelRefresh(){
@@ -157,7 +150,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   function bimPresThumbNext(){
     A3D_PRP.timer=null;
     var host=bimPresHost(),panel=document.getElementById('a3d-leftpanel');
-    if(!host||!panel)return;
+    if(!host||!panel||A3D_PTB.tab!=='pages')return;   /* __acad3dV433: pictures nobody sees are not drawn */
     var pr=panel.getBoundingClientRect(),cvs=host.querySelectorAll('canvas[data-prpthumb]'),i,cv,s,key,t,r,id,live={};
     for(i=0;i<A3D.sheets.length;i++)live[A3D.sheets[i].id]=1;
     for(id in A3D_PRP.thumbs)if(A3D_PRP.thumbs.hasOwnProperty(id)&&!live[id])delete A3D_PRP.thumbs[id];
@@ -246,6 +239,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     if(a==='layout'){var r=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimLayoutAddMenu(r.left,r.bottom+4);}   /* __acad3dV175c */
     if(a==='print')return bimPrintSet();
     if(a==='pdf'){bimPsExport(false);return true;}   /* __acad3dV424 */
+    if(a==='more')return bimPtMore(btn);   /* __acad3dV433 */
     if(a==='report'){var rr=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimRptMenu(rr.left,rr.bottom+4);}   /* __acad3dV178 */
     return false;
   }
@@ -276,6 +270,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   function bimWirePresPanel(panel){
     if(!panel||panel.getAttribute('data-prpwired'))return;
     panel.setAttribute('data-prpwired','1');
+    bimPtWire(panel);   /* __acad3dV433 */
     bimVdWire(panel);   /* __acad3dV394: the views, dragged onto a sheet */
     bimPxListWire(panel);   /* __acad3dV423 */
     bimPfListen(panel);   /* __acad3dV424 */
@@ -755,7 +750,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     }
     if(!drag.moved&&(Math.abs(xy[0]-drag.x0)>3||Math.abs(xy[1]-drag.y0)>3))drag.moved=true;
     if(!drag.moved)return;
-    if(A3D_PT.lit)bimPtSetLit(null);   /* __acad3dV376 */
+    if(A3D_PTB.lit)bimPtSetLit(null);   /* __acad3dV376 */
     if(drag.gridMv){   /* __acad3dV98 */
       var gm=drag.gridMv,gmG=bimGridById(gm.id),gN=groundPoint(xy[0],xy[1],gm.y);
       if(gmG&&gN){
@@ -895,7 +890,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   /* setters: other files assign these through them (an ES module cannot assign to an import) */
   function setDrag(v){drag=v;return v;}
 export {
-  A3D_PRP, BIM_ZOOM_MAX, BIM_ZOOM_MIN, bimPresHost, bimPresOpenPage, bimPresPanelHtml, bimPresPanelRefresh,
-  bimPresRename, bimPresThumbsQueue, bimWirePresPanel, bimZoomAbout, bimZoomClamp, cvXY, drag, onDown, onMove,
-  onUp, onWheel, refreshBrowser, refreshTree, setDrag
+  A3D_PRP, BIM_ZOOM_MAX, BIM_ZOOM_MIN, bimPresAct, bimPresHost, bimPresOpenPage, bimPresPanelHtml,
+  bimPresPanelRefresh, bimPresRename, bimPresThumbsQueue, bimWirePresPanel, bimZoomAbout, bimZoomClamp, cvXY,
+  drag, onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree, setDrag
 };

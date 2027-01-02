@@ -21,7 +21,7 @@ import {
 import { bimLookPlotAttrs, bimLookPlotGraphics, bimWithPlotPass } from '../layers/plot-by-layers.js';
 import { bimLayerShown, bimWithViewLayers } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimUnLenOr } from '../properties/units-project.js';
+import { bimUnFeet, bimUnLenOr } from '../properties/units-project.js';
 import { bimLsMid } from '../site-tools/lot-split.js';
 import { bimLsText } from '../site-tools/lot-split-run.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
@@ -30,6 +30,7 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
 import { saveSoon } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimActivateView, bimObjectLevelId } from '../views/saved-views.js';
+import { bimScNext, bimScSaid } from './view-scales.js';
 import {
   SHEET_EXPORT_PXMM, SHEET_NEW_SIZE, SHEET_PREVIEW_PXMM, SHEET_SCALES, SHEET_SIZES, bimAddSheet,
   bimConfirmDeleteSheet, bimDrawScheduleViewport, bimGetScratchCanvas, bimNewViewport, bimNextSheetNumber,
@@ -65,12 +66,7 @@ import { closeDlg } from '../ui/touch-input.js';
     return null;
   }
   function bimSheetInVp(vp,mm){return mm[0]>=vp.x&&mm[0]<=vp.x+vp.w&&mm[1]>=vp.y&&mm[1]<=vp.y+vp.h;}
-  function bimNextScale(d,dir){
-    var i;
-    if(dir<0){for(i=SHEET_SCALES.length-1;i>=0;i--)if(SHEET_SCALES[i].denom<d-1e-9)return SHEET_SCALES[i].denom;return d;}
-    for(i=0;i<SHEET_SCALES.length;i++)if(SHEET_SCALES[i].denom>d+1e-9)return SHEET_SCALES[i].denom;
-    return d;
-  }
+  function bimNextScale(d,dir){return bimScNext(d,dir,bimUnFeet());}   /* __acad3dV433: in the project's units */
   /* A fitted viewport has no fixed scale or centre to pan from. The first pan or zoom gives it both:
      the smallest standard scale that still shows everything the fit showed, centred where the fit
      was -- read back from the fit's own camera, so this cannot drift from how 'fit' frames. */
@@ -830,7 +826,7 @@ import { closeDlg } from '../ui/touch-input.js';
       }
       body.push('<g clip-path="url(#'+clipId+')">'+inner+'</g>');
       body.push('<rect x="'+(xMM+0.15).toFixed(3)+'" y="'+(yMM+0.15).toFixed(3)+'" width="'+Math.max(0,wMM-0.3).toFixed(3)+'" height="'+Math.max(0,hMM-0.3).toFixed(3)+'" fill="none" stroke="'+(sheet.own?'#0b0b0b':'#888888')+'" stroke-width="0.3"/>');
-      var scaleTxt=vp.kind==='schedule'||bimVd3d(vp.kind+':'+vp.refId,A3D.views)?'':(vp.scaleMode==='ratio'?(' — 1 : '+vp.scaleDenom):' — Fit');
+      var scaleTxt=vp.kind==='schedule'||bimVd3d(vp.kind+':'+vp.refId,A3D.views)?'':(vp.scaleMode==='ratio'?(' — '+bimScSaid(vp.scaleDenom,bimUnFeet(),true)):' — Fit');
       var lbl=(vp.label||'')+scaleTxt;
       if(!vp.bare)body.push('<text x="'+(xMM+0.8).toFixed(3)+'" y="'+(yMM+hMM+2.6).toFixed(3)+'" font-size="3.0" font-weight="bold" fill="#222222">'+bimEscXml(lbl)+'</text>');
     }

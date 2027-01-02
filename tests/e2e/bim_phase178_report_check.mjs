@@ -31,7 +31,7 @@ const R = (f, ...a) => page.evaluate(([f, a]) => window.__a3dReport[f](...a), [f
 
 // 1. the panel has Report; its menu makes the Site Analysis report
 ck(await R('tab'), 'the presentation panel has the Report button');
-await page.click('[data-prpact="report"]');
+await page.click('.a3d-prp .a3d-ptmore'); await page.click('#a3d-ltmenu [data-ltm="report"]');   /* V433: in the panel's menu */
 await page.waitForSelector('#a3d-ltmenu [data-ltm="sa"]');
 await page.click('#a3d-ltmenu [data-ltm="sa"]');
 const rep = await R('get');
@@ -74,7 +74,7 @@ ck(lg.rows === 12 && lg.more === 3, 'a 15-row legend shows 12 and says 3 more');
 for (const [w, h, nm] of [[390, 844, 'phone'], [820, 1180, 'tablet'], [1600, 900, 'desktop']]) {
   await page.setViewportSize({ width: w, height: h });
   await R('tab');
-  const vis = await page.evaluate(() => { const b = document.querySelector('[data-prpact="report"]'); if (!b) return false; const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  const vis = await page.evaluate(() => { const b = document.querySelector('.a3d-prp .a3d-ptmore'); if (!b) return false; const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
   ck(vis, 'Report is shown on ' + nm);
 }
 ck(errs.length === 0, 'no page errors (' + errs.slice(0, 3).join(' | ') + ')');
