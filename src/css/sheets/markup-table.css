@@ -1,0 +1,55 @@
+/* V429: the markups as a table along the bottom of a sheet, and what opens from it (js/engine/sheets/markup-table-run.js, markup-table-menu.js) */
+.a3d-vp.a3d-mlon>.a3d-clb{bottom:var(--ml-h)}
+#a3d-marklist{position:absolute;left:0;right:0;bottom:0;z-index:var(--z-drawing);box-sizing:border-box;height:var(--ml-h);display:flex;flex-direction:column;background:var(--n-1);border-top:1px solid var(--n-line);color:var(--n-ink);font:var(--w-body) var(--t-small)/1.35 var(--font)}
+.a3d-ml-grip{position:absolute;left:0;right:0;top:-4px;height:8px;z-index:3;cursor:ns-resize;touch-action:none}
+.a3d-ml-grip:is(:hover,:focus-visible){background:var(--m-on);outline:0}
+.a3d-ml-in{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.a3d-ml-bar{flex:0 0 auto;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3) var(--s-2) var(--s-4);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.a3d-ml-bar>b{font-size:var(--t-body);font-weight:var(--w-head)}
+.a3d-ml-bar input{flex:0 1 160px;min-width:90px}
+.a3d-ml-bar label{display:flex;align-items:center;gap:var(--s-2)}
+.a3d-ml-bar .say{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--n-dim)}
+.a3d-ml-bar .u-btn{flex:0 0 auto}
+.a3d-ml-sc{flex:1 1 auto;min-height:0;overflow:auto;border-top:1px solid var(--n-line)}
+.a3d-ml-sc table{table-layout:fixed;border-collapse:separate;border-spacing:0}
+.a3d-ml-sc :is(th,td){box-sizing:border-box;height:28px;padding:0 var(--s-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border-bottom:1px solid var(--n-line);font-weight:var(--w-body)}
+.a3d-ml-sc :is(th,td).c{padding:0;text-align:center}
+.a3d-ml-sc td.n{text-align:right;font-variant-numeric:tabular-nums}
+.a3d-ml-sc td.ed{cursor:text}
+.a3d-ml-sc td.late{color:var(--m-wrong);font-weight:var(--w-head)}
+.a3d-ml-sc thead th{position:sticky;top:0;z-index:2;background:var(--n-2);padding:0}
+.a3d-ml-sc thead div{display:flex;align-items:center;position:relative}
+.a3d-ml-sc thead button{height:28px;border:0;background:none;color:var(--n-dim);font:var(--w-name) var(--t-small)/1 var(--font);cursor:pointer}
+.a3d-ml-sc thead .nm{flex:1 1 auto;min-width:0;padding:0 0 0 var(--s-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.a3d-ml-sc thead .mn{flex:0 0 24px;padding:0 var(--s-2) 0 0}
+.a3d-ml-sc thead :is(.mn.on,button:hover),.a3d-ml-sc [aria-sort] .nm{color:var(--m-onink)}
+.a3d-ml-sc thead i{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize;touch-action:none;border-right:1px solid var(--n-line)}
+.a3d-ml-sc tr.g th{background:var(--n-2);color:var(--n-dim)}
+.a3d-ml-sc tr.g span{position:sticky;left:var(--s-3)}
+.a3d-ml-sc tr.g b{color:var(--n-ink);font-weight:var(--w-head);margin-right:var(--s-3)}
+.a3d-ml-sc tbody tr[data-mlr]:hover td{background:var(--n-2)}
+.a3d-ml-sc tbody tr[data-mlr].on td{background:var(--m-soft)}
+.a3d-ml-sc :is(td,button):focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
+.a3d-ml-sc td.in{padding:0;overflow:visible;position:relative}
+.a3d-ml-sc td.in :is(input,select,textarea){box-sizing:border-box;width:100%;height:27px;padding:0 var(--s-3);border:0;outline:2px solid var(--m-onink);outline-offset:-2px;background:var(--n-0);color:var(--n-ink);font:inherit}
+.a3d-ml-sc td.in textarea{position:absolute;left:0;top:0;z-index:1;height:72px;min-width:240px;padding:var(--s-2) var(--s-3);white-space:pre-wrap;resize:none}
+.a3d-ml-sc .a3d-lydot{display:inline-block;margin-right:var(--s-3);vertical-align:baseline}
+.a3d-ml-sc p{margin:0;padding:var(--s-4);color:var(--n-dim);position:sticky;left:0;width:max-content}
+.a3d-ml-ft{flex:0 0 auto;padding:var(--s-2) var(--s-4);border-top:1px solid var(--n-line);color:var(--n-dim);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-ldr-stage .a3d-mldim{opacity:.15}
+.a3d-mlm{position:fixed;z-index:calc(var(--z-window) + 1);box-sizing:border-box;width:260px;max-height:calc(100vh - 16px);overflow:auto;padding:var(--s-3);background:var(--n-1);border:1px solid var(--n-line);border-radius:var(--r-button);box-shadow:var(--e-menu);color:var(--n-ink);font:var(--w-body) var(--t-small)/1.35 var(--font)}
+.a3d-mlm hr{border:0;border-top:1px solid var(--n-line);margin:var(--s-2) 0}
+.a3d-mlm .hd{padding:var(--s-2) var(--s-3);color:var(--n-dim)}
+.a3d-mlm p{margin:0;padding:0 var(--s-3) var(--s-2)}
+.a3d-mlm .u-field{width:100%;margin-bottom:var(--s-2)}
+.a3d-mlm .u-row{font-size:var(--t-small)}
+.a3d-mlm .u-row:disabled{opacity:.45}
+.a3d-mlm .bad{color:var(--m-wrong)}
+.a3d-mlm .ls{max-height:220px;overflow:auto}
+.a3d-mlm :is(label,.r){display:flex;align-items:center;gap:var(--s-3);min-height:26px;padding:0 var(--s-3)}
+.a3d-mlm [hidden]{display:none}
+.a3d-mlm :is(label,.r)>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3d-mlm .r small{display:block}
+.a3d-mlm small{color:var(--n-dim)}
+@media(pointer:coarse){.a3d-ml-sc :is(th,td),.a3d-ml-sc thead button{height:var(--h-touch)}.a3d-ml-sc thead .mn{flex-basis:36px}.a3d-ml-sc td.in :is(input,select,textarea){height:43px;font-size:var(--t-touch)}.a3d-ml-sc td.in textarea{height:88px}.a3d-ml-grip{height:20px;top:-10px}.a3d-mlm label{min-height:var(--h-touch)}}
+@media print{#a3d-marklist,.a3d-mlm{display:none!important}.a3d-vp.a3d-mlon>.a3d-clb{bottom:0}.a3d-ldr-stage .a3d-mldim{opacity:1}}

@@ -24,6 +24,7 @@ import { A3D_LDR, bimLdrK, bimLdrLook, bimLdrOn, bimLdrStage } from './layout-vi
 import { bimLdrTool } from './layout-draw-run.js';
 import { bimRvCloudRow } from './revisions-run.js';
 import { bimPuCol, bimPuList, bimPuToday } from './page-punch.js';
+import { bimMoAs } from './markup-own.js';
 import {
   bimMkCsv, bimMkDashes, bimMkFilled, bimMkFills, bimMkKind, bimMkLine, bimMkLined, bimMkName, bimMkStat,
   bimMkStats
@@ -34,6 +35,8 @@ import {
   bimPuField, bimPuFields, bimPuFilters, bimPuHead, bimPuLine, bimPuListen
 } from './page-punch-run.js';
 import { bimMtKeep, bimMtSubjects } from './markup-tools-run.js';
+import { bimMlField, bimMlFields } from './markup-table-menu.js';
+import { bimMlPut, bimMlTable } from './markup-table-run.js';
 import { bimMbExport } from './markup-bcf.js';
 import { bimMuAsk } from './markup-summary-run.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
@@ -54,10 +57,10 @@ function bimMkTitle(n){
 function bimMkBtn(a,label,title,danger){return '<button type="button" class="a3d-pedit'+(danger?' a3d-tsdel':'')+'" data-mka="'+a+'"'+(title?' title="'+bimEsc(title)+'"':'')+'>'+bimEsc(label)+'</button>';}
 function bimMkBy(q){return [q.by||'No name',bimMkDay(q.at)].filter(function(x){return x;}).join(', ');}
 /* __acad3dV428: what it is about, one word or two, which lists are sorted by; those used already are offered */
+function bimMkSubjects(){var S={};bimMkAll().forEach(function(q){if(q.n.sj)S[q.n.sj]=1;});bimMtSubjects().forEach(function(s){S[s]=1;});return Object.keys(S).sort();}
 function bimMkSubject(L){
-  var a=L[0].sj||'',same=L.every(function(n){return (n.sj||'')===a;}),S={};
-  bimMkAll().forEach(function(q){if(q.n.sj)S[q.n.sj]=1;});bimMtSubjects().forEach(function(s){S[s]=1;});
-  return bimPropRow('Subject','<input type="text" data-mkf="sj" list="a3d-mk-subj" maxlength="60" autocomplete="off" aria-label="Subject" value="'+bimEsc(same?a:'')+'" placeholder="'+(same?bimEsc(bimMkName(L[0])):'Several')+'"><datalist id="a3d-mk-subj">'+Object.keys(S).sort().map(function(s){return '<option value="'+bimEsc(s)+'"></option>';}).join('')+'</datalist>');
+  var a=L[0].sj||'',same=L.every(function(n){return (n.sj||'')===a;});
+  return bimPropRow('Subject','<input type="text" data-mkf="sj" list="a3d-mk-subj" maxlength="60" autocomplete="off" aria-label="Subject" value="'+bimEsc(same?a:'')+'" placeholder="'+(same?bimEsc(bimMkName(L[0])):'Several')+'"><datalist id="a3d-mk-subj">'+bimMkSubjects().map(function(s){return '<option value="'+bimEsc(s)+'"></option>';}).join('')+'</datalist>');
 }
 function bimMkPick(f,label,now,O){return bimPropRow(label,'<select data-mkf="'+f+'" aria-label="'+label+'">'+O.map(function(o){return '<option value="'+o[0]+'"'+((now||'')===o[0]?' selected':'')+'>'+bimEsc(o[1])+'</option>';}).join('')+'</select>');}
 /* one markup's words, status and answers. id: its own, for the fields */
@@ -65,7 +68,7 @@ function bimMkThread(n){
   var h='';
   h+=bimPropRow(n.k==='cnt'?'What is counted':n.k==='stamp'?'It says':'Comment','<textarea data-mkf="s" rows="2" maxlength="2000" aria-label="'+(n.k==='cnt'?'What is counted':'Its words')+'">'+bimEsc(n.s||'')+'</textarea>');
   h+=bimPropRow('Status','<select data-mkf="st" aria-label="Status">'+bimMkStats().map(function(q){return '<option value="'+q[0]+'"'+((n.st||'open')===q[0]?' selected':'')+'>'+q[1]+'</option>';}).join('')+'</select>');
-  h+=bimMkSubject([n])+bimPuFields([n]);   /* __acad3dV428 */   /* __acad3dV427 */
+  h+=bimMkSubject([n])+bimPuFields([n])+bimMlFields([n]);   /* __acad3dV429 */   /* __acad3dV428 */   /* __acad3dV427 */
   if(n.k==='cloud')h+=bimRvCloudRow(n);   /* __acad3dV422 */
   (n.rp||[]).forEach(function(q){
     h+='<div class="a3d-mkans"><small>'+bimEsc(bimMkBy(q))+(q.st?' \u00b7 '+bimMkStat(q.st):'')+'</small>'+(q.s?'<div>'+bimEsc(q.s).replace(/\n/g,'<br>')+'</div>':'')+'</div>';
@@ -81,7 +84,7 @@ function bimMkSel(){
 }
 /* at the top of Properties */
 function bimMkPropsHtml(n,S){
-  if(S.length>1)return bimPropGroup('Comments',bimPropRow('Status','<select data-mkf="st" aria-label="Status of all of them"><option value="">\u2014</option>'+bimMkStats().map(function(q){return '<option value="'+q[0]+'">'+q[1]+'</option>';}).join('')+'</select>')+bimMkSubject(bimMkSel())+bimPuFields(bimMkSel()));
+  if(S.length>1)return bimPropGroup('Comments',bimPropRow('Status','<select data-mkf="st" aria-label="Status of all of them"><option value="">\u2014</option>'+bimMkStats().map(function(q){return '<option value="'+q[0]+'">'+q[1]+'</option>';}).join('')+'</select>')+bimMkSubject(bimMkSel())+bimPuFields(bimMkSel())+bimMlFields(bimMkSel()));
   return bimPropGroup('Comment','<div class="a3d-pnote">'+bimEsc(bimMkBy(n))+(bimMkValue(n)?' \u00b7 '+bimEsc(bimMkValue(n))+(n.k==='cnt'?' counted':n.fr||n.den>1?' at 1:'+(n.den>=100?Math.round(n.den):Math.round(n.den*10)/10):' on the paper'):'')+'</div>'+bimMkThread(n));
 }
 /* the marks of what a markup is drawn with, under Other */
@@ -97,7 +100,7 @@ function bimMkListed(){
   return bimPuList(bimMkAll().filter(function(q){return !A3D_MK.only||(B&&q.B.id===B.id);}),A3D_MK,bimPuToday());   /* __acad3dV427 */
 }
 function bimMkTabHtml(){
-  var all=bimMkAll(),fil=bimPuFilters(all),L=bimMkListed(),sel=A3D_BDE.sel,B=bimBrdRec(),last='',h,ly=bimMkLayer(),open=all.filter(function(q){return !q.n.st;}).length;
+  var all=bimMkAll(),fil=bimPuFilters(all),L=bimMkListed(),sel=A3D_BDE.sel,B=bimBrdRec(),last='',h,ly=bimMkLayer(),open=all.filter(function(q){return !bimMoAs(q.n.st);}).length;
   h=bimPropRow('Your name','<input type="text" data-mkf="me" maxlength="80" value="'+bimEsc(frMe())+'" placeholder="Signs what you add">');
   if(!all.length)return h+'<div class="a3d-pnote">No markups yet. On a sheet, press <b>Markup</b> in the row of tools, then a cloud, a callout, a note, a punch item, a stamp, a count or a measure.</div>';
   h+=bimPropRow('Show','<select data-mkf="fst" aria-label="Which ones"><option value="">All ('+all.length+')</option>'+bimMkStats().map(function(q){
@@ -110,11 +113,11 @@ function bimMkTabHtml(){
     var n=q.n,name=bimLyLabel(q.B.num||'',bimBoardLabel(q.B)),hd=bimPuHead(n,name),on=B&&q.B.id===B.id&&sel.length===1&&sel[0]===n.id;
     if(last!==hd){last=hd;h+='<div class="a3d-vlh">'+bimEsc(hd)+'</div>';}
     h+='<div class="a3d-mki'+(on?' on':'')+'"><button type="button" class="a3d-mkgo" data-mkgo="'+bimEsc(q.B.id+'/'+n.id)+'" aria-expanded="'+!!on+'"><span class="a3d-lydot" style="background:'+(n.no?bimPuCol(n):n.col)+'"></span><span class="tx"><b>'+bimEsc(bimMkTitle(n))+
-      '</b>'+bimPuLine(n)+'<small>'+(A3D_MK.sort?bimEsc(name)+' \u00b7 ':'')+bimEsc(bimMkBy(n))+(n.rp&&n.rp.some(function(x){return x.s;})?' \u00b7 '+n.rp.filter(function(x){return x.s;}).length+' answered':'')+'</small></span><span class="st '+(n.st||'open')+'">'+bimMkStat(n.st)+'</span></button>'+
+      '</b>'+bimPuLine(n)+'<small>'+(A3D_MK.sort?bimEsc(name)+' \u00b7 ':'')+bimEsc(bimMkBy(n))+(n.rp&&n.rp.some(function(x){return x.s;})?' \u00b7 '+n.rp.filter(function(x){return x.s;}).length+' answered':'')+'</small></span><span class="st '+(bimMoAs(n.st)||'open')+'">'+bimMkStat(n.st)+'</span></button>'+
       (on?'<div class="a3d-mkth">'+bimMkThread(n)+'</div>':'')+'</div>';
   });
   if(!L.length)h+='<div class="a3d-pnote">None of them.</div>';
-  return h+'</div><div class="a3d-bdeacts">'+bimMkBtn('sum','PDF summary','Each with a picture of its place, to print or to send')+bimMkBtn('csv','Export the list','As a table for a spreadsheet (CSV)')+bimMkBtn('bcf','Export as issues','A BCF file: Revit, Navisworks, Solibri, BIMcollab and others open it')+'</div>';
+  return h+'</div><div class="a3d-bdeacts">'+bimMkBtn('table','As a table','Along the bottom of the sheet: sort, filter, group, and change several at once')+bimMkBtn('sum','PDF summary','Each with a picture of its place, to print or to send')+bimMkBtn('csv','Export the list','As a table for a spreadsheet (CSV)')+bimMkBtn('bcf','Export as issues','A BCF file: Revit, Navisworks, Solibri, BIMcollab and others open it')+'</div>';
 }
 /* ---- what they do ---- */
 /* to one of them: its sheet open, it selected and in sight */
@@ -132,17 +135,22 @@ function bimMkGo(key){
   }
   return true;
 }
+/* onto one. false: it has that status already */
+function bimMkSaid(f,o,me){
+  var r={at:bimMkNow()};
+  if(o.st&&o.st===(f.st||'open'))return false;
+  if(me)r.by=me;
+  if(o.s)r.s=o.s;
+  if(o.st){r.st=o.st;if(o.st==='open')delete f.st;else f.st=o.st;}
+  f.rp=(f.rp||[]).concat([r]);
+  return true;
+}
 /* an answer, or a status, onto the markups selected; both are signed and dated */
 function bimMkSay2(o){
   var L=bimMkSel(),W=bimBdeWork(),me=bimMkLine(frMe(),80),n=0;
   if(!L.length)return false;
   L.forEach(function(x){
-    var f=bimBobFind(W.objs,x.id).n,r={at:bimMkNow()};
-    if(o.st&&o.st===(f.st||'open'))return;
-    if(me)r.by=me;
-    if(o.s)r.s=o.s;
-    if(o.st){r.st=o.st;if(o.st==='open')delete f.st;else f.st=o.st;}
-    f.rp=(f.rp||[]).concat([r]);n++;
+    if(bimMkSaid(bimBobFind(W.objs,x.id).n,o,me))n++;
   });
   return n?bimBdeCommit(W,null,bimBdeSel(W)):false;
 }
@@ -159,6 +167,7 @@ function bimMkExport(){
 }
 function bimMkDo(a,t){
   var n=bimMkSel()[0];
+  if(a==='table')bimMlTable(true);   /* __acad3dV429 */
   if(a==='bcf')bimMbExport(bimMkAll());   /* __acad3dV424 */
   if(a==='sum')bimMuAsk();   /* __acad3dV430 */
   if(a==='csv')bimMkExport();
@@ -171,6 +180,7 @@ function bimMkDo(a,t){
 function bimMkField(t){
   var f=t.getAttribute('data-mkf'),v=t.value,ly;
   if(bimPuField(f,t))return;   /* __acad3dV427 */
+  if(f.indexOf('cv:')===0){ly=bimMlField(f,t);if(ly)bimMlPut(bimMkSel().map(function(n){return bimBrdRec().id+'/'+n.id;}),ly);else refreshProps();return;}   /* __acad3dV429 */
   if(f==='s'){bimBdeSet(null,{s:v.trim()?v:null});return;}
   if(f==='st'){if(v)bimMkSay2({st:v});return;}
   if(f==='sj'||f==='ls'||f==='fi'){bimBdeSet(null,f==='sj'?{sj:bimMkLine(v,60)||null}:f==='ls'?{ls:v||null}:{fi:v||null});return;}   /* __acad3dV428 */
@@ -199,6 +209,6 @@ function bimMkListen(body){
   });
 }
 export {
-  bimMkAll, bimMkBy, bimMkListed, bimMkListen, bimMkLook, bimMkPropsHtml, bimMkSay2, bimMkTabHtml, bimMkTabOn,
-  bimMkTitle
+  bimMkAll, bimMkBy, bimMkGo, bimMkListed, bimMkListen, bimMkLook, bimMkPropsHtml, bimMkSaid, bimMkSay2,
+  bimMkSubjects, bimMkTabHtml, bimMkTabOn, bimMkTitle
 };

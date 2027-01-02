@@ -89,6 +89,17 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - **Shapes** has a line, an arrow, an arc, a rectangle, an ellipse and a polygon. **Cloud and words** is a cloud and its callout in one: drag the cloud, then click where the words go.
 - **Subject**, in **Properties**, says what a markup is about. The list can be sorted by it. **Line style** and **Fill** are further down, under how it looks.
 
+### The markups as a table
+
+- In **Comments**, press **As a table**, or right-click empty paper. Every markup of the set stands in a table under the sheet. Drag its top edge to make it higher.
+- Press a column's name to sort. The small arrow beside it filters, moves or hides the column. **Group by** adds up each group: how many, lengths, areas, counts and your own numbers.
+- Click a row to go to that markup. Click again in the row to change what you clicked: the comment, the status, who it is for, the day, the subject. Enter goes down, Tab goes to the next.
+- Tick several rows, or use Ctrl or Shift, and a change in one changes all of them, on every sheet. Ctrl+Z takes it back in one step.
+- While the table is filtered, the other markups are faint on the sheet. They still print.
+- **Room** is read from the model, from the plan the markup is on.
+- **Columns** adds columns of your own, such as a cost or a trade. **Statuses** adds statuses of your own; each counts as Open, Completed, Accepted or Rejected. Both are saved with the project.
+- **Export** writes the table as you see it, for a spreadsheet.
+
 ### Tools kept ready
 
 - Press **Tools**, in the Markup row or beside the sheet. Press a tool, then draw or click on the sheet. Esc puts it down.

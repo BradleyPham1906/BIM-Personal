@@ -62,7 +62,7 @@ test('what is locked stays where it is, can still be answered, and can be unlock
 });
 test('the menu offers what can be done to what was pressed', () => {
   const keys = (S, c, t) => X.bimShRows({ B: { tbed: t } }, S, c).filter((r) => r !== '-').map((r) => r[1]);
-  assert.deepEqual(J(keys([], false)), ['all', 'fit']); assert.ok(keys([], true).includes('every'));
+  assert.deepEqual(J(keys([], false)), ['all', 'table', 'fit']); assert.ok(keys([], true).includes('every'));
   const m = keys([mk({})], false); ['st:done', 'c', 'front', 'lock', 'look', 'copy', 'del'].forEach((k) => assert.ok(m.includes(k), k));
   assert.ok(!keys([{ id: 'e1', t: 'rect', x: 0, y: 0, w: 5, h: 5 }], false).some((k) => /^st/.test(k))); assert.ok(!keys([mk({ k: 'sym', sy: 'tick' })], false).includes('look'));
 });

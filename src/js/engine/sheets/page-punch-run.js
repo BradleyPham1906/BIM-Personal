@@ -105,4 +105,6 @@ function bimPuListen(box){
   },true);
   box.addEventListener('focusout',function(ev){var t=due(ev);if(t)setTimeout(function(){take(t);},0);},true);
 }
-export { bimPuField, bimPuFields, bimPuFilters, bimPuGive, bimPuHead, bimPuLine, bimPuListen, bimPuTake };
+export {
+  bimPuField, bimPuFields, bimPuFilters, bimPuGive, bimPuHead, bimPuLine, bimPuListen, bimPuNames, bimPuTake
+};

@@ -25,6 +25,7 @@ import { bimLdrOverlay } from './layout-point.js';
 import { bimVd3d } from './views-panel.js';
 import { A3D_TBE, bimTbeBar, bimTbeCheck, bimTbeOn } from './title-block-edit.js';
 import { bimMkRow, bimMkRowBtn, bimMkRowGo, bimMkShapes } from './page-markup-run.js';
+import { bimMlDim, bimMlSoon } from './markup-table-run.js';
 import { bimPxDone, bimPxIs } from './page-parents.js';
 import { A3D_PXG, bimPxAddNumber, bimPxRulers, bimPxView, bimPxViewSet } from './page-guides.js';
 import { A3D_FW } from './type-flow-run.js';
@@ -97,6 +98,7 @@ function bimLdrFoot(){
   var f=document.getElementById('a3d-statusbar');
   if(f)f.classList.toggle('a3d-onsheet',bimSheetOnScreen()||bimLdrOn());
   document.body.classList.toggle('a3d-drafting',bimLdrOn());
+  bimMlDim();bimMlSoon();   /* __acad3dV429 */
   bimSyncStatusHint();
 }
 /* ---- the paper in the stage ---- */
