@@ -24,6 +24,8 @@ import { bimMkIs } from './page-markup.js';
 import {
   A3D_MK, bimMkInkOn, bimMkInkTo, bimMkInkUp, bimMkMake, bimMkPreview, bimMkScale, bimMkSvg, bimMkValue
 } from './page-markup-run.js';
+import { bimMtGhost } from './markup-tools-run.js';
+import { bimShCtx, bimShEnded, bimShHold, bimShHoldMove, bimShHoldOff, bimShLift } from './sheet-menu.js';
 import { bimPxAsk, bimPxAt, bimPxRelease } from './page-parents.js';
 import { A3D_PXG, bimPxDown, bimPxMarks, bimPxMove, bimPxTip, bimPxUp } from './page-guides.js';
 import { bimFwMarks, bimFwPortAt, bimFwPress } from './type-flow-run.js';
@@ -57,10 +59,10 @@ function bimLdrDown(ev){
   if(t.closest('[data-pxr]')){if(P.edit)P.edit.end(true);if(P.tool!=='select')bimLdrTool('select');bimPxDown(ev,bimLdrMm(ev));bimLdrCap(ev);ev.preventDefault();return true;}   /* __acad3dV423: a guide pulled from a ruler */
   if(P.edit)P.edit.end(true);
   try{bimLdrPaper().focus({preventScroll:true});}catch(e){}
-  if(finger){P.touch[ev.pointerId]=[ev.clientX,ev.clientY];if(Object.keys(P.touch).length===2){P.pan=P.down=P.grip=null;A3D_MK.ink=null;bimBdeDragOff();P.pinch=bimLdrPinch();bimLdrCap(ev);return true;}}
+  if(finger){P.touch[ev.pointerId]=[ev.clientX,ev.clientY];if(P.tool==='select')bimShHold(ev);if(Object.keys(P.touch).length===2){bimShHoldOff();P.pan=P.down=P.grip=null;A3D_MK.ink=null;bimBdeDragOff();P.pinch=bimLdrPinch();bimLdrCap(ev);return true;}}
   p=bimLdrMm(ev);
   if(ev.button===1||P.space){P.pan={id:ev.pointerId,x:ev.clientX,y:ev.clientY,x0:P.x,y0:P.y};bimLdrCap(ev);ev.preventDefault();return true;}
-  if(ev.button===2){if(P.tool!=='select'){if(!bimLdrFinish())bimLdrTool('select');}return true;}
+  if(ev.button===2){if(P.tool!=='select'){bimShEnded();if(!bimLdrFinish())bimLdrTool('select');}return true;}
   if(ev.button>0)return true;
   if(P.tool==='mkpen'){bimMkInkOn(p,ev.pointerId);bimLdrCap(ev);ev.preventDefault();return true;}   /* __acad3dV421 */
   if(P.tool!=='select'){
@@ -89,6 +91,7 @@ function bimLdrPinch(){var k=Object.keys(A3D_LDR.touch),a=A3D_LDR.touch[k[0]],b=
 function bimLdrMove(ev){
   var P=A3D_LDR,q,p,D,k;
   if(!bimLdrOn())return false;
+  bimShHoldMove(ev);
   if(P.touch[ev.pointerId])P.touch[ev.pointerId]=[ev.clientX,ev.clientY];
   if(P.pinch){if(Object.keys(P.touch).length===2){q=bimLdrPinch();P.x+=q.x-P.pinch.x;P.y+=q.y-P.pinch.y;bimLdrZoomAt(q.d/P.pinch.d,q.x,q.y);P.pinch=q;}return true;}
   if(P.pan&&P.pan.id===ev.pointerId){
@@ -120,6 +123,7 @@ function bimLdrMove(ev){
 function bimLdrUp(ev){
   var P=A3D_LDR,D,W,f,p,L,fb;
   if(!bimLdrOn())return false;
+  bimShLift();
   delete P.touch[ev.pointerId];
   if(bimPxUp(ev))return true;   /* __acad3dV423 */
   if(P.port===ev.pointerId){P.port=null;return true;}
@@ -148,7 +152,7 @@ function bimLdrUp(ev){
   }
   return P.tool!=='select';
 }
-function bimLdrLost(){var P=A3D_LDR;A3D_PXG.drag=null;P.port=null;P.pan=P.drag=P.grip=P.box=P.down=P.pinch=A3D_MK.ink=null;P.touch={};if(P.pend)bimLdrKeepView();bimLdrOverlay();}
+function bimLdrLost(){bimShLift();var P=A3D_LDR;A3D_PXG.drag=null;P.port=null;P.pan=P.drag=P.grip=P.box=P.down=P.pinch=A3D_MK.ink=null;P.touch={};if(P.pend)bimLdrKeepView();bimLdrOverlay();}
 /* a double click: into a viewport, or out of it; a text's words */
 function bimLdrDbl(ev){
   if(A3D_LDR.edit)return;   /* its second click opened a value */
@@ -179,7 +183,7 @@ function bimLdrWire(b){
   b.addEventListener('click',bimLdrClick);
   b.addEventListener('dblclick',bimLdrDbl);
   b.addEventListener('wheel',bimLdrWheel,{passive:false});
-  b.addEventListener('contextmenu',function(ev){if(bimLdrOn()&&ev.target.closest('.a3d-ldr-stage'))ev.preventDefault();});
+  b.addEventListener('contextmenu',bimShCtx);   /* __acad3dV428 */
 }
 document.addEventListener('keyup',function(ev){if(ev.key===' ')A3D_LDR.space=false;});
 
@@ -213,7 +217,7 @@ function bimLdrOverlay(){
   p=P.pts;q=P.at;
   if(P.tool!=='select'&&p.length){
     if(P.typed&&q)q=bimLdrTyped(P.tool,P.typed,p[p.length-1],q,bimLdrImp())||q;
-    if(bimMkIs(P.tool)){h+=bimMkPreview(P.tool,q&&!P.edit?p.concat([q]):p);if(q&&p.length<2&&P.tool!=='mkcnt'&&P.tool!=='mkcloud'&&P.tool!=='mkhi')ln(p[0],q);}   /* __acad3dV421 */
+    if(bimMkIs(P.tool)){h+=bimMkPreview(P.tool,q&&!P.edit?p.concat([q]):p);if(q&&p.length<2&&!/^mk(cnt|cloud|hi|plus|box|ell|line|arrow|arc)$/.test(P.tool))ln(p[0],q);}   /* __acad3dV421 */
     else if(P.tool==='line'||P.tool==='pline'||P.tool==='arrow'){p.forEach(function(a,i){if(i)ln(p[i-1],a);});if(q)ln(p[p.length-1],q);}
     else if(q&&(P.tool==='rect'||P.tool==='map'||P.tool==='tframe'))box({x:Math.min(p[0][0],q[0]),y:Math.min(p[0][1],q[1]),w:Math.abs(p[0][0]-q[0]),h:Math.abs(p[0][1]-q[1])},'pv');
     else if(q&&P.tool==='circle')h+='<circle class="pv" cx="'+p[0][0]+'" cy="'+p[0][1]+'" r="'+bimLdrDist(p[0],q)+'" stroke-width="'+1.5*u+'"/>';
@@ -224,6 +228,7 @@ function bimLdrOverlay(){
     if(q)t=P.typed||bimLdrRead(P.tool,p[p.length-1],q);
   }
   if(A3D_MK.ink)h+=bimMkPreview('mkpen',[]);
+  if(P.tool==='mkput'&&q)h+=bimMtGhost(q);   /* __acad3dV428 */
   if(P.snap&&P.tool+(P.grip?'g':'')!=='select')h+=bimLdrMark(P.snap,u);
   o.innerHTML=h;
   tip=bimLdrStage().querySelector('.a3d-ldr-tip');
@@ -233,9 +238,9 @@ function bimLdrDist(a,b){return Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a
 /* the size beside the pointer: on the paper, and of the model when both ends are in one viewport */
 function bimLdrRead(tool,a,b){
   var g,F,S,s;
-  if(tool==='dim'||/^mk(call|cnt)$/.test(tool))return '';
+  if(tool==='dim'||/^mk(call|cnt|put|plus)$/.test(tool))return '';
   if(tool==='mklen'||tool==='mkarea'){g=bimMkScale(tool,A3D_LDR.pts.concat([b]));g=g.flat&&bimMkMake(tool,A3D_LDR.pts.concat([b]),{frame:g.frame,ky:g.ky});return g?bimMkValue(g):'';}   /* __acad3dV421 */
-  if(/^(rect|map|tframe|mkcloud|mkhi)$/.test(tool))return bimLdrPaperLen(Math.abs(a[0]-b[0]))+' x '+bimLdrPaperLen(Math.abs(a[1]-b[1]));
+  if(/^(rect|map|tframe|mkcloud|mkhi|mkbox|mkell)$/.test(tool))return bimLdrPaperLen(Math.abs(a[0]-b[0]))+' x '+bimLdrPaperLen(Math.abs(a[1]-b[1]));
   s=(tool==='circle'?'R ':'')+bimLdrPaperLen(bimLdrDist(a,b));
   if(tool!=='circle'){g=Math.round(Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI*10)/10;s+=' < '+(g<0?g+360:g);}
   F=bimLdrFrameOf(bimLdrCatchable().W.objs,a,b);S=F&&bimLdrCam(F);
@@ -249,4 +254,4 @@ function bimLdrMark(s,u){
   if(s.kind==='cen')return '<circle'+a+' cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
   return '<rect'+a+' x="'+(x-r)+'" y="'+(y-r)+'" width="'+2*r+'" height="'+2*r+'"/>';
 }
-export { bimLdrDown, bimLdrLost, bimLdrMove, bimLdrOverlay, bimLdrUp, bimLdrWire };
+export { bimLdrDown, bimLdrLost, bimLdrMove, bimLdrObjAt, bimLdrOverlay, bimLdrUp, bimLdrWire };

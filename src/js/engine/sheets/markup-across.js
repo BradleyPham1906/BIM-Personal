@@ -74,7 +74,7 @@ function bimMaRead(u,doc,own){
           F=raw(d,'F');if(F instanceof P.PDFNumber&&F.asNumber()&2)return;
           rec=raw(d,'World BIM Platform');bs=raw(d,'BS');bs=bs instanceof P.PDFDict?raw(bs,'W'):null;be=raw(d,'BE');
           a={sub:sub,rect:nums(raw(d,'Rect')),rec:rec?bimMrRec(str(rec),nums(raw(d,'Rect'))):null,cloudy:be instanceof P.PDFDict&&name(raw(be,'S'))==='C',col:colour(raw(d,'C')),
-            w:bs instanceof P.PDFNumber?bs.asNumber():1,s:str(raw(d,'Contents')),by:str(raw(d,'T')),at:str(raw(d,'CreationDate'))||str(raw(d,'M')),vert:two(nums(raw(d,'Vertices'))),rp:[]};
+            w:bs instanceof P.PDFNumber?bs.asNumber():1,s:str(raw(d,'Contents')),by:str(raw(d,'T')),at:str(raw(d,'CreationDate'))||str(raw(d,'M')),vert:two(nums(raw(d,'Vertices'))),mine:str(raw(d,'BIMSheet')),rp:[]};   /* __acad3dV430: mine, what this app wrote beside it */
           r=two(nums(raw(d,'QuadPoints')));if(r.length>=4){a.quads=[];for(F=0;F+3<r.length;F+=4)a.quads.push(r.slice(F,F+4));}
           r=raw(d,'InkList');if(r instanceof P.PDFArray)a.ink=r.asArray().map(function(q){return two(nums(cx.lookup(q)));});
           if(a.rec&&a.rec.layer&&hid[String(a.rec.layer).toLowerCase()])a.off=true;
@@ -83,7 +83,7 @@ function bimMaRead(u,doc,own){
         });
         all.forEach(function(x){   /* what was answered */
           var d=cx.lookup(x),a;
-          if(!(d instanceof P.PDFDict)||!d.get(N('IRT'))||name(raw(d,'RT'))==='Group'||name(raw(d,'Subtype'))!=='Text')return;
+          if(!(d instanceof P.PDFDict)||!d.get(N('IRT'))||name(raw(d,'RT'))==='Group'||name(raw(d,'Subtype'))!=='Text'||d.get(N('BIMSheet')))return;
           a=by[root(x)];if(!a)return;
           r=str(raw(d,'State'));
           a.rp.push({by:str(raw(d,'T')),at:str(raw(d,'CreationDate'))||str(raw(d,'M')),s:str(raw(d,'Contents')),st:r&&str(raw(d,'StateModel')).toLowerCase()!=='marked'?r:''});

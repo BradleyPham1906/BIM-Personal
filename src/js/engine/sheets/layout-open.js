@@ -164,7 +164,8 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
   function bimLoShapesSvg(B){
     var L=bimLprShown(B),cx={pres:bimBdsPres(),lk:{}};
     return L.map(function(n){
-      var s=n.t==='north'||n.t==='sbar'||n.t==='legend'?bimLprSurround(n,L):bimLoShapeSvg(n,B,A3D_LPR.small),c=s&&n.t!=='map'&&n.t!=='mk'?bimBdsComp(n,cx):'';   /* __acad3dV423: see through and blended, as the page shows it */
+      var s=n.t==='north'||n.t==='sbar'||n.t==='legend'?bimLprSurround(n,L):bimLoShapeSvg(n,B,A3D_LPR.small),c=s&&n.t!=='map'?bimBdsComp(n,cx):'';   /* __acad3dV423: see through and blended, as the page shows it */
+      if(n.t==='mk')return c?s.replace(/^<g data-mk="([^"]*)"(?: style="([^"]*)")?/,function(m,i,t){return '<g data-mk="'+i+'" style="'+c+(t||'')+'"';}):s;   /* __acad3dV430: see through in print too */
       return c?'<g style="'+c+'">'+s+'</g>':s;
     }).join('');
   }

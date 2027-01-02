@@ -1,6 +1,7 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimFileStem } from '../io/project-file.js';
+import { bimLayerById } from '../layers/layer-rules.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimBuildSheetSVG } from './viewports.js';
 import { bimLyLabel } from './layouts.js';
@@ -10,9 +11,13 @@ import { bimBoardKey, bimBoardLabel, bimBrdRec } from './board-figures.js';
 import { bimPxBleedSvg } from './page-setup.js';
 import { bimPgBoardPage } from './page-sizes.js';
 import { bimRptBoardPng } from './report-build.js';
+import { bimLdrImp } from './layout-draw-run.js';
+import { bimRvOf } from './revisions-run.js';
+import { bimMkValue } from './page-markup-run.js';
 import { bimPxBleed } from './page-guides.js';
 import { bimPdfLoad, bimPdfUsed } from './pdf-store.js';
 import { bimPageReady } from './pdf-page.js';
+import { bimAnOf } from './markup-annot.js';
 import { bimPmMake } from './pdf-make.js';
 
 /* pdf-set.js -- __acad3dV424: the whole set, or one sheet, as a PDF file, straight to the device: no print dialog. Sheets are drawn; a board that is a
@@ -42,21 +47,31 @@ function bimPsPage(e,mode){
   bl=bimPxBleed();w=r.w;h=r.h;r=bimPxBleedSvg(r.svg,w,h,bl);
   return Promise.resolve({svg:r.svg,w:r.w,h:r.h,e:(r.w-w)/2,bl:bl?bl.o:0});
 }
-/* the bytes. Q: the pages of the set asked for. -> a promise of {u, note} */
-function bimPsBytes(Q,title){
-  var mode=A3D.presentMode?'presentation':'technical',marks={},L=[],pics=[];
-  Q.forEach(function(e){if(e.t==='board')(e.b.objs||[]).forEach(function(n){if(n.t==='mk')marks[e.id+'/'+n.id]={s:n.s||'',by:n.by||''};});});
+/* __acad3dV430: what the PDF says of a sheet's markups. p: its page, as it is drawn */
+function bimPsMarks(e,p,marks){
+  var R=bimRvOf(e.b);
+  (e.b.objs||[]).forEach(function(n){
+    var ly=n.t==='mk'&&bimLayerById(n.layer),r=n.t==='mk'&&n.rv?R.filter(function(q){return q.id===n.rv;})[0]:null,q;
+    if(n.t!=='mk')return;
+    q=marks[e.id+'/'+n.id]=bimAnOf(n,{h:p.h,e:p.e||0,v:bimMkValue(n),rv:r?r.no:'',imp:bimLdrImp(),key:e.id+'/'+n.id});
+    q.layer=ly?ly.name:'';
+  });
+}
+/* the bytes. Q: the pages of the set asked for; x (V430): {first: pages before them, sheets: those drawn inside the first}, as bimPmMake has them. -> a promise of {u, note} */
+function bimPsBytes(Q,title,x){
+  var mode=A3D.presentMode?'presentation':'technical',marks={},L=x&&x.first||[],pics=[];
   return new Promise(function(res){bimPageReady(function(){bimPdfLoad(bimPdfUsed(),res);},null,true);}).then(function(){
     return Q.reduce(function(w,e){
       return w.then(function(){return bimPsPage(e,mode);}).then(function(p){
         p.id=e.id;p.num=e.t==='board'?e.b.num||'':String(e.s.number==null?'':e.s.number);
         p.title=bimLyLabel(p.num,e.t==='board'?bimBoardLabel(e.b):String(e.s.name||''));
         if(p.pic)pics.push(p.title);
+        if(e.t==='board')bimPsMarks(e,p,marks);
         L.push(p);
       });
     },Promise.resolve());
   }).then(function(){
-    return bimPmMake(L,{title:title,marks:marks,say:function(i){if(L.length>3&&i%5===0)a3dToast('Making the PDF: page '+(i+1)+' of '+L.length);}});
+    return bimPmMake(L,{title:title,marks:marks,sheets:x&&x.sheets,say:function(i){if(L.length>3&&i%5===0)a3dToast('Making the PDF: page '+(i+1)+' of '+L.length);}});
   }).then(function(r){if(pics.length)r.note.push(pics.length===1?pics[0]+' is a board, and went in as a picture':pics.length+' boards went in as pictures');return r;});
 }
 /* one: the sheet on screen; else every page */
@@ -74,4 +89,4 @@ function bimPsExport(one){
   })['catch'](function(e){console.warn('[BIM] The PDF could not be made',e);a3dToast('The PDF could not be made: '+(window.location.protocol==='file:'?'open the app from the web, not from a file. Print set still works':e&&e.message||e));return null;})
     .then(function(r){A3D_PDS.on=false;return r;});
 }
-export { bimPsBytes, bimPsExport };
+export { bimPsBytes, bimPsExport, bimPsPage };

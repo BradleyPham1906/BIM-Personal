@@ -134,7 +134,7 @@ function bimPdFit(par,w,h,W,H){
   return [(W-w*k)*(m?A[m[1]]:0.5),(H-h*k)*(m?A[m[2]]:0.5),k,k];
 }
 /* the page. T: the tree. w, h: its size, mm. X: what the page is given: font(style, text) -> [{res, hex, em, t}], wide(style, text) -> em,
-   pic(i) -> {res, w, h} or null, page(key) -> {res, w, h} or null (a page of another PDF, upright). ->
+   pic(i) -> {res, w, h} or null, page(key) -> {res, w, h} or null (a page of another PDF, upright), sheet(key) the same (V430: one of the set's own). ->
    {ops, res: {gs, forms, tiles}, marks: [{id, ops, box}], words: [{s, x, y, w, h}]}; words in mm, y down */
 function bimPdDraw(T,w,h,X){
   var K=72/25.4,ids={},R={gs:{},forms:[],tiles:[]},out=[],marks=[],words=[],box=null,vb=bimPdNums(T.root.a.viewBox),base,depth=0;
@@ -204,7 +204,7 @@ function bimPdDraw(T,w,h,X){
     if(!X.font)return;
     sw=num(s,'stroke-width',1)*Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]));under=/^\s*stroke/.test(s['paint-order']||'');
     function run(mode){
-      out.push('BT'+(mode?' '+mode+' Tr':''));at=0;
+      out.push('BT'+(mode||under?' '+mode+' Tr':''));   /* __acad3dV430: said again after the halo: it stays as it was from one text to the next (ISO 32000-1, 9.3.1) */at=0;
       (t.match(/\s*\S+\s*/g)||[]).forEach(function(c){
         var x1=x0+wide(t.slice(0,at)),L=X.font(s,c),em=0,to=X.wide(s,c),z;
         at+=c.length;
@@ -224,7 +224,7 @@ function bimPdDraw(T,w,h,X){
     out.push('Q');
   }
   function image(o,m){
-    var x=num(o,'x',0),y=num(o,'y',0),W=num(o,'width',0),H=num(o,'height',0),I=o['data-pdfpage']&&X.page?X.page(o['data-pdfpage']):null,F,k,ps=!!I,c=/^pic:(\d+)$/.exec(o.href||'');
+    var x=num(o,'x',0),y=num(o,'y',0),W=num(o,'width',0),H=num(o,'height',0),I=o['data-pdfpage']&&X.page?X.page(o['data-pdfpage']):o['data-sheet']&&X.sheet?X.sheet(o['data-sheet']):null,F,k,ps=!!I,c=/^pic:(\d+)$/.exec(o.href||'');
     if(!I&&c&&X.pic)I=X.pic(+c[1]);
     if(!I||!(W>0&&H>0))return;
     F=ps?bimPdFit('xMidYMid meet',I.w,I.h,W,H):bimPdFit(o.preserveAspectRatio,I.w,I.h,W,H);

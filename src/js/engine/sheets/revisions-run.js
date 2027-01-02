@@ -141,5 +141,6 @@ function bimRvProps(n){
 }
 window.__a3dRevs={data:function(){return JSON.parse(JSON.stringify(bimRvHas()));},of:function(id){return bimRvOf(bimBoardById(id));},fill:function(tb,key){return bimRvFill(tb,key);}};
 export {
-  bimRvCloudRow, bimRvFill, bimRvHtml, bimRvMark, bimRvMarks, bimRvNow, bimRvPick, bimRvProps, bimRvSvg
+  bimRvCloudRow, bimRvFill, bimRvHtml, bimRvMark, bimRvMarks, bimRvNow, bimRvOf, bimRvPick, bimRvProps,
+  bimRvSvg
 };

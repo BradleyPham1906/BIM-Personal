@@ -282,7 +282,7 @@ function bimTbFirst(objs,pg,num){
 }
 export {
   bimTbAct, bimTbAll, bimTbAsk, bimTbBox, bimTbById, bimTbData, bimTbDesign, bimTbDrawn, bimTbFieldAt,
-  bimTbFill, bimTbFillAt, bimTbFirst, bimTbFollow, bimTbHas, bimTbHtml, bimTbMake, bimTbMarks, bimTbOf,
-  bimTbOnto, bimTbOwnValue, bimTbPic, bimTbPropsHtml, bimTbPut, bimTbRoom, bimTbSay, bimTbSheets, bimTbSvg,
-  bimTbUse, bimTbUsedOn, bimTbWhole
+  bimTbFill, bimTbFillAt, bimTbFilled, bimTbFirst, bimTbFollow, bimTbHas, bimTbHtml, bimTbMake, bimTbMarks,
+  bimTbOf, bimTbOnto, bimTbOwnValue, bimTbPic, bimTbPropsHtml, bimTbPut, bimTbRoom, bimTbSay, bimTbSheets,
+  bimTbSvg, bimTbUse, bimTbUsedOn, bimTbWhole
 };

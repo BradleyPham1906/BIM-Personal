@@ -4,6 +4,7 @@ import { TAKEOFF_CRAFT_APP } from '../takeoff/takeoffcraft-app.js';
 import { A3D_PDF } from './pdf-store.js';
 import { bimPdfCanvas } from './pdf-page.js';
 import { bimPdDraw, bimPdN, bimPdTree } from './pdf-draw.js';
+import { bimPnWriter } from './pdf-annot.js';
 
 /* pdf-make.js -- __acad3dV424 (docs/work-orders/v424/SPEC.md): pages of SVG as one PDF file, with pdf-lib (TakeoffCraft's own copy) for the file and
    CadCraft's reader and cutter of fonts for the letters: lines are lines, words can be selected and searched, and a page of another PDF goes in as
@@ -59,9 +60,10 @@ function bimPmPng(u){
   });
 }
 function bimPmInv(m){var d=m[0]*m[3]-m[1]*m[2];return [m[3]/d,-m[1]/d,-m[2]/d,m[0]/d,(m[2]*m[5]-m[3]*m[4])/d,(m[1]*m[4]-m[0]*m[5])/d];}
-/* L: [{svg, w, h (mm), e: the paper around the sheet for its marks, bl: its bleed, title, num, id}]; o: {title, say(i), marks: {key: {s, by}}} -> a promise of {u: the bytes, note: []} */
+/* L: [{svg, w, h (mm), e: the paper around the sheet for its marks, bl: its bleed, title, num, id, links: [{box: mm, to: a page's id, at: mm on it}]}];
+   o: {title, say(i), marks: {key: bimAnOf's, with its layer}, sheets: pages that are only drawn inside others, by their id in data-sheet (V430)} -> a promise of {u: the bytes, note: []} */
 function bimPmMake(L,o){
-  var K=72/25.4,note={},lost={},Q,P,doc,cx,fonts,uses={},pics={},pages={},srcs={},n=0;
+  var K=72/25.4,note={},lost={},Q,P,doc,cx,fonts,uses={},pics={},pages={},srcs={},n=0,inner={},places={},later=[],AN;
   function N(k){return P.PDFName.of(k);}
   function stream(ops,d){return cx.register(cx.flateStream(ops,d||{}));}
   /* ---- letters ---- */
@@ -180,30 +182,55 @@ function bimPmMake(L,o){
   }
   /* ---- one page of the set ---- */
   var fontsRef,refs=[];
-  function put(q){
-    var T=bimPdTree(q.svg),want=[],keys=[];
-    (function find(e){var k=e.a&&e.a['data-pdfpage'],m;if(k){if(keys.indexOf(k)<0)keys.push(k);}else if((m=/^pic:(\d+)$/.exec(e.n==='image'&&e.a.href||''))&&want.indexOf(+m[1])<0)want.push(+m[1]);e.c.forEach(find);})(T.root);
+  function put(q,inside){
+    var T=bimPdTree(q.svg),want=[],keys=[],subs=[];
+    (function find(e){var k=e.a&&e.a['data-pdfpage'],m;if(e.a&&e.a['data-sheet'])subs.push(e.a['data-sheet']);else if(k){if(keys.indexOf(k)<0)keys.push(k);}else if((m=/^pic:(\d+)$/.exec(e.n==='image'&&e.a.href||''))&&want.indexOf(+m[1])<0)want.push(+m[1]);e.c.forEach(find);})(T.root);
     return Promise.all([Promise.all(want.map(function(i){return pic(T.pics[i]);})),Promise.all(keys.map(page))]).then(function(G){
       var XO={},D,R,GS={},PT={},res,pg,k,at=(q.e||0)*K,W=q.w*K,H=q.h*K,bl=(q.bl||0)*K,An=[];
       function give(g,nm){if(!g)return null;XO[nm]=g.ref;return {res:nm,w:g.w,h:g.h,pic:g.pic};}
-      D=bimPdDraw(T,q.w,q.h,{font:font,wide:bimPmWide,pic:function(i){return give(G[0][want.indexOf(i)],'I'+i);},page:function(key){return give(G[1][keys.indexOf(key)],'Q'+keys.indexOf(key));}});
+      D=bimPdDraw(T,q.w,q.h,{font:font,wide:bimPmWide,pic:function(i){return give(G[0][want.indexOf(i)],'I'+i);},page:function(key){return give(G[1][keys.indexOf(key)],'Q'+keys.indexOf(key));},
+        sheet:function(key){return give(inner[key],'S'+subs.indexOf(key));}});
       R=D.res;
       for(k in R.gs){GS[k]={Type:'ExtGState',ca:R.gs[k].ca,CA:R.gs[k].CA};if(R.gs[k].BM)GS[k].BM=R.gs[k].BM;}
       res=cx.nextRef();
       R.tiles.forEach(function(t){PT[t.res]=stream(t.ops,{Type:'Pattern',PatternType:1,PaintType:1,TilingType:1,BBox:[0,0,t.w,t.h],XStep:t.w,YStep:t.h,Matrix:t.m,Resources:res});});
       R.forms.forEach(function(f){XO[f.res]=stream(f.ops,{Type:'XObject',Subtype:'Form',BBox:[0,0,W,H],Group:{Type:'Group',S:'Transparency'},Resources:res});});
-      D.marks.forEach(function(m){   /* each markup is a comment in the PDF too: its look, its words, who made it */
-        var c=o.marks&&o.marks[q.id+'/'+m.id]||{},x=m.box.map(function(v,i){return Math.max(0,Math.min(i%2?H:W,v));}),pre='';
-        if(m.bm){GS['M'+m.bm]={Type:'ExtGState',BM:m.bm};pre='/M'+m.bm+' gs ';}
-        An.push(cx.register(cx.obj({Type:'Annot',Subtype:'Stamp',Rect:x,F:4,NM:P.PDFHexString.fromText(m.id),Contents:P.PDFHexString.fromText(c.s||''),T:P.PDFHexString.fromText(c.by||''),
-          AP:{N:stream(pre+m.ops,{Type:'XObject',Subtype:'Form',BBox:x,Resources:res})}})));
+      function look(m){   /* a markup's look, blended and see through as it is on the sheet: that has to be in it (12.5.2, CA) */
+        var s=m.ops,f;
+        if(!m.bm&&!(m.a<1))return s;
+        GS['M'+(m.bm||'')+Math.round(m.a*1000)]={Type:'ExtGState',BM:m.bm||'Normal',ca:m.a,CA:m.a};
+        if(m.a<1){f='K'+m.id;XO[f]=stream(s,{Type:'XObject',Subtype:'Form',BBox:[0,0,W,H],Group:{Type:'Group',S:'Transparency'},Resources:res});s='/'+f+' Do';}
+        return '/M'+(m.bm||'')+Math.round(m.a*1000)+' gs '+s;
+      }
+      if(inside)D.ops+=D.marks.map(function(m){return '\nq '+look(m)+' Q';}).join('');
+      else An=D.marks.map(function(m){
+        var x=m.box.map(function(v,i){return Math.max(0,Math.min(i%2?H:W,v));});
+        return {m:m,x:x,ap:stream(look(m),{Type:'XObject',Subtype:'Form',BBox:x,Resources:res})};
       });
       cx.assign(res,cx.obj({ProcSet:['PDF','Text','ImageB','ImageC'],Font:fontsRef,XObject:XO,ExtGState:GS,Pattern:PT}));
+      if(inside){inner[q.id]={ref:stream(D.ops,{Type:'XObject',Subtype:'Form',BBox:[0,0,W,H],Resources:res}),w:W,h:H};return;}
       pg=doc.addPage([W,H]);
       pg.node.set(N('Contents'),stream(D.ops));pg.node.set(N('Resources'),res);
-      if(An.length)pg.node.set(N('Annots'),cx.obj(An));
+      k=[];
+      An.forEach(function(a){   /* each markup is a comment in the PDF, of its own kind, as another program lists it */
+        var c=o.marks&&o.marks[q.id+'/'+a.m.id]||{d:{Type:'Annot',Subtype:'Stamp',F:4,NM:{t:q.id+'/'+a.m.id},C:[0,0,0]},box:a.x,thread:[]};
+        k=k.concat(AN.put(c,{rect:a.x,look:a.ap,page:pg.ref,layer:c.layer,op:a.m.a}));
+      });
+      if(k.length)pg.node.set(N('Annots'),cx.obj(k));
       if(at){pg.setTrimBox(at,at,W-2*at,H-2*at);pg.setBleedBox(at-bl,at-bl,W-2*(at-bl),H-2*(at-bl));}
+      places[q.id]={ref:pg.ref,h:H};
+      (q.links||[]).forEach(function(l){later.push({pg:pg,h:H,l:l});});
       refs.push(pg.ref);
+    });
+  }
+  /* places pressed to go to another page, once all are there */
+  function links(){
+    function pts(b,h){return [b.x*K,h-(b.y+b.h)*K,(b.x+b.w)*K,h-b.y*K].map(function(v){return Math.round(v*100)/100;});}
+    later.forEach(function(q){
+      var t=places[q.l.to],A;
+      if(!t)return;
+      A=q.pg.node.Annots();if(!A){A=cx.obj([]);q.pg.node.set(N('Annots'),A);}
+      A.push(AN.link(pts(q.l.box,q.h),t.ref,pts(q.l.at,t.h)));
     });
   }
   /* the sheets by name at the side, and their numbers where a page's number is asked for */
@@ -219,10 +246,12 @@ function bimPmMake(L,o){
     c.set(N('PageLabels'),cx.obj({Nums:[].concat.apply([],L.map(function(q,i){return [i,q.num?{P:P.PDFHexString.fromText(q.num)}:{S:'D',St:i+1}];}))}));
   }
   return bimPmLibs().then(function(z){Q=z;P=z.P;return P.PDFDocument.create();}).then(function(d){
-    doc=d;cx=d.context;fonts=cx.obj({});fontsRef=cx.register(fonts);
+    doc=d;cx=d.context;fonts=cx.obj({});fontsRef=cx.register(fonts);AN=bimPnWriter(P,cx);
+    return (o.sheets||[]).reduce(function(w,q){return w.then(function(){return new Promise(function(res){setTimeout(res,0);});}).then(function(){return put(q,true);});},Promise.resolve());
+  }).then(function(){
     return L.reduce(function(w,q,i){return w.then(function(){if(o.say)o.say(i);return new Promise(function(res){setTimeout(res,0);});}).then(function(){return put(q);});},Promise.resolve());
   }).then(putFonts).then(function(){
-    side();doc.setTitle(o.title,{showInWindowTitleBar:true});doc.setProducer('BIM-Personal, with pdf-lib');doc.setCreator('BIM-Personal');
+    links();side();AN.done(doc.catalog);doc.setTitle(o.title,{showInWindowTitleBar:true});doc.setProducer('BIM-Personal, with pdf-lib');doc.setCreator('BIM-Personal');
     if(Object.keys(lost).length)note['No letter for '+Object.keys(lost).slice(0,8).join(' ')+': a question mark stands there']=1;
     return doc.save();
   }).then(function(u){return {u:u,note:Object.keys(note)};});

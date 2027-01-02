@@ -1,5 +1,7 @@
 import { bimLdrPline, bimLdrPlinePts } from './layout-draw.js';
-import { bimMkThin } from './page-markup.js';
+import { bimPuDay, bimPuNo } from './page-punch.js';
+import { bimMkArc3, bimMkThin } from './page-markup.js';
+import { bimAnMine } from './markup-annot.js';
 
 /* markup-read.js -- __acad3dV425 (docs/work-orders/v425/SPEC.md): the markups of a PDF as ours, the part that needs no page and no library. An
    annotation comes in as markup-across.js reads it: {sub, rect, rec: MarkupCraft's own record of it or null, cloudy, col, w, s, by, at, ink, vert,
@@ -25,12 +27,22 @@ function bimMrRec(json,rect){
   if(bimMrRect(d.ar)&&bimMrRect(rect)&&d.ar.some(function(v,i){return Math.abs(v-rect[i])>0.75;}))return null;
   return d;
 }
+/* __acad3dV427: its place on the punch list, or its task: {no, to, due, st} */
+function bimMrDo(d){
+  var q=d&&(d.punch||d.task),o={};
+  if(!q||typeof q!=='object')return o;
+  if(d.punch&&bimPuNo(+q.n))o.no=+q.n;
+  o.to=String((q.assignee&&q.assignee.name)||(typeof q.assignee==='string'?q.assignee:'')).replace(/\s+/g,' ').trim().slice(0,80);o.due=bimPuDay(q.due);
+  o.st={'Ready for review':'done',Closed:'acc'}[q.status]||'';
+  return o;
+}
 /* what it carries that ours have no place for, in words */
 function bimMrMore(d){
   var L=[],k,q;
   function t(v){return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,400);}
   function who(x){return (t(x.assignee&&x.assignee.name||x.assignee)?', for '+t(x.assignee.name||x.assignee):'')+(t(x.due)?', due '+t(x.due):'');}
-  q=d.punch;if(q&&typeof q==='object')L.push('Punch item '+t(q.n)+': '+(t(q.status)||'Open')+who(q));
+  q=d.punch;if(q&&typeof q==='object'&&!bimMrDo(d).no)L.push('Punch item: '+(t(q.status)||'Open')+who(q));
+  else if(q&&q.status==='In progress')L.push('In progress');
   q=d.task;if(q&&typeof q==='object')L.push('Task: '+(t(q.title)||'no title')+', '+(t(q.state)||'Open').toLowerCase()+who(q));
   q=d.decision;if(q&&typeof q==='object'&&t(q.text))L.push('Decision: '+t(q.text)+(t(q.by)?' ('+t(q.by)+')':''));
   if(t(d.link))L.push('Goes to sheet '+t(d.link));
@@ -38,23 +50,14 @@ function bimMrMore(d){
   q=d.fields;if(q&&typeof q==='object')for(k in q)if(q.hasOwnProperty(k)&&t(q[k]))L.push(t(k)+': '+t(q[k]));
   return L;
 }
-/* an arc through three points, as short lines */
-function bimMrArc(a,m,b){
-  var d=2*(a[0]*(m[1]-b[1])+m[0]*(b[1]-a[1])+b[0]*(a[1]-m[1])),q=function(p){return p[0]*p[0]+p[1]*p[1];},x,y,r,s,u,v,out=[],i,T=2*Math.PI;
-  if(Math.abs(d)<1e-6)return [a,b];
-  x=(q(a)*(m[1]-b[1])+q(m)*(b[1]-a[1])+q(b)*(a[1]-m[1]))/d;y=(q(a)*(b[0]-m[0])+q(m)*(a[0]-b[0])+q(b)*(m[0]-a[0]))/d;
-  r=Math.sqrt(Math.pow(a[0]-x,2)+Math.pow(a[1]-y,2));s=Math.atan2(a[1]-y,a[0]-x);
-  u=((Math.atan2(m[1]-y,m[0]-x)-s)%T+T)%T;v=((Math.atan2(b[1]-y,b[0]-x)-s)%T+T)%T;if(u>v)v-=T;
-  for(i=0;i<=24;i++)out.push([x+r*Math.cos(s+v*i/24),y+r*Math.sin(s+v*i/24)]);
-  return out;
-}
 /* one annotation. C: {T: the page's own turn and place, as pdf.js gives it; rot: how it is turned}. -> {L: objects, note: a note for its words or null,
    stay: it keeps its look in the page}; null: nothing to do with it */
 function bimMrOne(a,C){
   var K=25.4/72,T=C.T,d=a.rec,S=d&&d.style&&typeof d.style==='object'?d.style:{},ty=d?d.type:'',col=bimMrCol(d?S.color:a.col,''),w=(bimMrNum(d?S.width:a.w)?d?S.width:a.w:1)*K,
     fs=bimMrNum(S.fontSize)?S.fontSize:9,by=String(d?d.author||'':a.by||''),at=bimMrWhen(d?d.created||d.modified:a.at),st=bimMrStat(d?d.status:a.st)||'open',
-    say=String(d?d.comment||'':a.s||'').trim(),rp=[],L=[],P,R,out={L:L,note:null,stay:false},full=d?bimMrPts(d.pts):null,n,r,x;
+    say=String(d?d.comment||'':a.s||'').trim(),todo=bimMrDo(d),rp=[],L=[],P,R,out={L:L,note:null,stay:false},full=d?bimMrPts(d.pts):null,n,r,x;
   if(a.off)return null;
+  if(st==='open'&&todo.st)st=todo.st;
   function p(q){return [(T[0]*q[0]+T[2]*q[1]+T[4])*K,(T[1]*q[0]+T[3]*q[1]+T[5])*K];}
   function box(r){var u=p([r[0],r[1]]),v=p([r[2],r[3]]);return {x:Math.min(u[0],v[0]),y:Math.min(u[1],v[1]),w:Math.abs(u[0]-v[0]),h:Math.abs(u[1]-v[1])};}
   function put(o){if(bimMrNum(S.opacity)&&S.opacity<0.995&&o.k!=='hi')o.tr=Math.round(Math.max(0,Math.min(90,(1-S.opacity)*100)));L.push(o);return o;}
@@ -64,6 +67,7 @@ function bimMrOne(a,C){
     o.t='mk';o.k=k;if(col)o.col=col;if(k!=='hi')o.sw=w;o.ts=fs;
     if(by)o.by=by;if(at)o.at=at;if(st!=='open')o.st=st;
     if(s)o.s=s;if(rp.length)o.rp=rp;
+    if(todo.no)o.no=todo.no;if(todo.to)o.to=todo.to;if(todo.due)o.due=todo.due;
     return k==='note'&&o.beside?o:put(o);
   }
   function first(s){if(s)rp.unshift({by:by,at:at,s:s});}   /* said of it, and not drawn on the sheet: the first of its answers */
@@ -75,6 +79,11 @@ function bimMrOne(a,C){
     if(!d&&t)st=t;
     if(o.s||o.st)rp.push(o);
   });
+  if(a.mine&&(x=bimAnMine(a,C,rp))){   /* __acad3dV430: it was made here */
+    if(st!=='open')x.st=st;
+    if(rp.length)x.rp=rp;
+    return {L:[x],note:null,stay:false};
+  }
   P=full&&full.map(p);R=d&&bimMrRect(d.rect)?box(d.rect):null;
   if(d&&d.rot&&(+d.rot||0)!==(C.rot||0)&&/^(callout|stamp|text)$/.test(ty))ty='turned';
   /* ---- kinds both have ---- */
@@ -96,7 +105,7 @@ function bimMrOne(a,C){
   else if((ty==='rect'||ty==='ellipse')&&R){R.t=ty;shape(R);out.beside=true;}
   else if((ty==='line'||ty==='arrow')&&P&&P.length>1){n={t:'line',x:P[0][0],y:P[0][1],w:P[1][0]-P[0][0],h:P[1][1]-P[0][1]};if(ty==='arrow')n.a1=true;shape(n);out.beside=true;}
   else if((ty==='polyline'||ty==='polygon')&&P&&P.length>1){shape(poly(P,ty==='polygon'));out.beside=true;}
-  else if(ty==='arc'&&P&&P.length===3){shape(poly(bimMrArc(P[0],P[1],P[2]),false));out.beside=true;}
+  else if(ty==='arc'&&P&&P.length===3){shape(poly(bimMkArc3(P[0],P[1],P[2]),false));out.beside=true;}
   else if(ty==='text'&&R){
     if(S.fill&&S.fill!=='paper'||w>0)shape({t:'rect',x:R.x,y:R.y,w:R.w,h:R.h});
     put({t:'text',x:R.x+1.06,y:R.y+1.06,w:Math.max(1,R.w-2.12),h:Math.max(1,R.h-2.12),s:String(d.text||''),fs:fs,fw:S.bold?700:400,al:'left',col:bimMrCol(S.textColor,col||'#0b0b0b'),fit:'fixed'});out.beside=true;
@@ -113,7 +122,7 @@ function bimMrOne(a,C){
     r=P&&!R?bimLdrPline(P,false):R||(bimMrRect(a.rect)?box(a.rect):null);
     if(out.stay&&d)say=[String(d.label||''),String(d.text||''),say].filter(function(s){return s.trim();}).join('\n');
     if(out.stay&&!d&&a.sub==='FreeText')say='';   /* its words are on the page */
-    if(r&&(say||rp.length||st!=='open')){col='';w=0.25;out.note=mk('note',{x:r.x+r.w+1,y:Math.max(0,r.y-3),w:6.35,h:6.35,beside:true},say||({angle:'Angle',legend:'Legend',image:'Picture'}[ty]||'Markup'));delete out.note.beside;delete out.note.ts;}
+    if(r&&(say||rp.length||st!=='open'||todo.no||todo.to||todo.due)){col='';w=0.25;out.note=mk('note',{x:r.x+r.w+1,y:Math.max(0,r.y-3),w:6.35,h:6.35,beside:true},say||({angle:'Angle',legend:'Legend',image:'Picture'}[ty]||'Markup'));delete out.note.beside;delete out.note.ts;}
   }
   delete out.beside;
   return out;
@@ -123,7 +132,7 @@ function bimMrCounts(L){
   var G={},out=[];
   L.forEach(function(n){
     var k,g;
-    if(n.t!=='mk'||n.k!=='cnt'||n.rp){out.push(n);return;}
+    if(n.t!=='mk'||n.k!=='cnt'||n.rp||n.no||n.to||n.due){out.push(n);return;}
     k=[n.s||'',n.col||'',n.st||'',n.by||'',n.tr||0].join('\n');g=G[k];
     if(!g){G[k]={n:n,P:bimLdrPlinePts(n)};out.push(n);return;}
     g.P=g.P.concat(bimLdrPlinePts(n));if(n.at&&(!g.n.at||n.at<g.n.at))g.n.at=n.at;

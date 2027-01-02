@@ -25,7 +25,7 @@ import { bimLdrDimText } from './layout-draw-run.js';
 import { bimTbById, bimTbHtml } from './title-block-run.js';
 import { bimRvHtml, bimRvMark } from './revisions-run.js';
 import { bimTbeUnder } from './title-block-edit.js';
-import { bimMkKind } from './page-markup.js';
+import { bimMkName } from './page-markup.js';
 import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
 import { bimPxObjs } from './page-parents.js';
 import { bimFwOf } from './type-flow-run.js';
@@ -109,7 +109,7 @@ import { bimPdfHtml } from './pdf-page.js';
     if(t==='pline'||t==='dim'||t==='mk'||t==='revs'){   /* __acad3dV390: in millimetres, as the print draws them */
       Wp=Math.max(0.1,b.w);Hp=Math.max(0.1,b.h);
       return '<svg'+bimBdsAttr(n,'a3d-clb-dshp ln',ctx)+' xmlns="http://www.w3.org/2000/svg" style="left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;width:'+bimBdsPx(Wp)+'px;height:'+bimBdsPx(Hp)+'px;'+(t==='mk'&&n.k==='hi'?'mix-blend-mode:multiply;':'')+bimBdsComp(n,ctx)+
-        '" viewBox="0 0 '+Wp+' '+Hp+'"'+(t==='mk'?' role="img"><title>'+bimClbE(n.s||bimMkKind(n.k)[1])+'</title>':'>')+(t==='revs'?bimRvHtml(n,ctx.B||null):t==='mk'?bimMkSvg(n,b.x,b.y,ctx.edit)+bimRvMark(n,ctx.B||null,b.x,b.y):t==='pline'?bimLdrPlineSvg(n,b.x,b.y,ctx.edit):bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),b.x,b.y,ctx.edit))+'</svg>';
+        '" viewBox="0 0 '+Wp+' '+Hp+'"'+(t==='mk'?' role="img"><title>'+bimClbE(n.s||bimMkName(n))+'</title>':'>')+(t==='revs'?bimRvHtml(n,ctx.B||null):t==='mk'?bimMkSvg(n,b.x,b.y,ctx.edit)+bimRvMark(n,ctx.B||null,b.x,b.y):t==='pline'?bimLdrPlineSvg(n,b.x,b.y,ctx.edit):bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),b.x,b.y,ctx.edit))+'</svg>';
     }
     if(t==='line'){   /* a level line's box is 0 high, and an SVG of no size is not painted: it grows by its stroke and heads */
       S=bimBdsShape(n,ctx.edit);

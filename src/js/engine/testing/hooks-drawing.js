@@ -530,6 +530,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV341: TakeoffCraft whole (takeoff/takeoffcraft-app.js) */
   window.__acad3dV341='takeoffcraft,edition,quantities';
   window.__a3dTakeoffCraft={state:function(){return A3D_TCA;},send:takeoffCraftAppSend,rows:takeoffCraftAppRows,act:takeoffCraftAppAct};
+  window.__acad3dV427='punch items on the sheets,for and due';
   window.__acad3dV426='markup in Present only,tesseract on its own,unsaved markup found';
   window.__a3dOldMarkup=function(k){return k==='rail'?bimShellSetTab('markupcraft'):k==='ribbon'?bimRibTab('markup'):bimViewGo('sheets');};   /* the old ways to the tab */
   /* __acad3dV343: ModelCraft whole (model/modelcraft-app.js) */

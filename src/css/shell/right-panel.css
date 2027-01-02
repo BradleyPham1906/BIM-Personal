@@ -4,7 +4,9 @@ body.a3d-rp-one #a3d-right{display:none;position:relative;min-width:0;border-lef
 body.a3d-rp-one.a3d-cs-props #a3d-right{display:flex}
 body.a3d-rp-one .a3d-rgrip{left:0}
 body.a3d-rp-one .a3d-rpwbtn{display:none}   /* a press on the edge does what it did: the next width */
-.a3d-rptabs{display:flex;min-width:0;margin-right:auto}
+.a3d-rptabs{display:flex;flex:0 1 auto;min-width:0;margin-right:auto;overflow-x:auto;scrollbar-width:none}   /* V428: five beside a sheet do not fit a narrow panel */
+.a3d-rptabs::-webkit-scrollbar{display:none}
+.a3d-rptabs .a3d-rptab{flex:0 0 auto}
 .a3d-rptab[hidden]{display:none}
 body.a3d-cs #a3d-right .a3d-palhd{box-sizing:border-box;flex:0 0 auto;height:40px;padding:0 var(--s-2) 0 var(--s-3);gap:0}
 body.a3d-cs #a3d-right .a3d-rptab{height:40px;padding:0 clamp(var(--s-2),calc(var(--right-w,320px) / 10 - 24px),var(--s-3));color:var(--n-dim);font:var(--w-name) var(--t-body)/1.2 var(--font);opacity:1}
@@ -50,3 +52,4 @@ body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg+.a3d-pgbody{padding:0 0 var(--s-4
 #a3d-right #a3d-propsbody .a3d-pslet:hover{background:var(--n-3);color:var(--n-ink)}
 body.a3d-cs #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet):focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
 body.a3d-tier-phone #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet,.a3d-psq input){min-height:var(--h-touch)}
+body.a3d-tier-phone #a3d-right #a3d-propsbody{padding-bottom:calc(var(--h-touch) + var(--s-6) + var(--s-4) + env(safe-area-inset-bottom,0px))}   /* __acad3dV430: the last of it is clear of the bar at the bottom */

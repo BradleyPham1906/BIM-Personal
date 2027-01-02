@@ -20,6 +20,7 @@ import { bimLdrPlinePts, bimLdrR } from './layout-draw.js';
 import { A3D_LDR, bimLdrPx } from './layout-view.js';
 import { bimLdrImp, bimLdrTool } from './layout-draw-run.js';
 import { bimLdrOverlay } from './layout-point.js';
+import { bimPuGive } from './page-punch-run.js';
 import { bimPxIs, bimPxObjs } from './page-parents.js';
 
 /* type-flow-run.js -- V423 (docs/work-orders/v423/SPEC.md): text that goes on in another frame and round pictures, on the pages: which frames a
@@ -146,10 +147,10 @@ function bimFwAlone(c,n,B){
 }
 /* a page copied: a story that is all on it stays one in the copy */
 function bimFwPageCopy(B){
-  return (B.objs||[]).map(function(n){
+  return bimPuGive((B.objs||[]).map(function(n){
     var c=JSON.parse(JSON.stringify(n)),C=bimFwChain(B,n);
     return C&&!C.every(function(q){return q.b===B.id;})?bimFwAlone(c,n,B):c;
-  });
+  }),null);   /* __acad3dV427: a copy's punch items have numbers of their own */
 }
 
 /* ---- linking, by hand ---- */
