@@ -18270,3 +18270,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `docs/work-orders/v427/`. `no`, `to` and `due` are on any markup; the kind `punch` is only a pin that shows `no`. Whatever adds markups to the set in bulk calls `bimPuGive(objs,W)`, or two items have one number.
 - `<input type="date">` fires `change` at each digit that makes a day, year 0002 included. A panel that is drawn again on `change` takes the box away while it is typed: V427 waits for Enter or for the field to be left (`bimPuListen`).
 - Ctrl+D goes to the sheet only when the sheet has the focus; from a field of Properties it is the model's.
+
+## Phase 430 (V430) - Markups out to others (2027-01-02)
+
+- `docs/work-orders/v430/`. `bimAnOf` makes the annotation, `bimPnWriter` writes it, `bimAnMine` reads ours back. A new field of a markup goes into our record by itself; one that names something of this project (a view, a layer, a revision) must be left out there.
+- A PDF's text render mode (`Tr`) stays from one text to the next. A fill after an outline has to say `0 Tr`, or it is outlined again.
+- `data-sheet="id"` on an `<image>` draws a page of the set as a form, when `bimPmMake` was given it in `sheets`. `A3D_MK.all` draws the markups though print leaves them out, while a summary is made.
+- `bimLiveGet` keeps a value by the board's id: a made-up board for each page needs an id of its own, or each page shows the first one's number.
+- `tests/e2e/helpers/read_annots.py` reads a PDF's comments with pypdf: a second program, not the library that wrote them.

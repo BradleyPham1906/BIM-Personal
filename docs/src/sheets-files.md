@@ -86,6 +86,15 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - **Export the list** saves the comments as a table (CSV).
 - They are on a layer named Markup. **Export as issues** saves them as BCF, for other BIM programs.
 
+### Markups for people who use Bluebeam or Acrobat
+
+- Export the sheets as a PDF as always. Each markup in it is a comment of its own kind (cloud, callout, highlight, length and so on), with its words,
+  who made it and when, its answers and its status. It can still be moved, answered and changed there.
+- The markups are on a layer, which can be turned off in the other program. A punch number, a name and a due day have no place of their own in a PDF, so they are the last line of the comment.
+- When such a PDF comes back, add it with **+ Layout**, **Pages of a PDF** and choose **Make them mine to change**: your own markups are as they were, with the new answers, and the others' are beside them.
+- **PDF summary**, under the list in **Comments**, makes pages with a picture of each markup. It follows the list: filter it or sort it by person first to get that person's.
+  **Summary and sheets** puts the sheets after it, and a picture clicked goes to its place.
+
 ## PDF pages
 
 - **Bring one in:** press **+ Layout**, then **Pages of a PDF...**. Each page becomes a sheet of its own size. To put one page on a sheet

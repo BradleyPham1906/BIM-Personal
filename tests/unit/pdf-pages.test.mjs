@@ -124,3 +124,7 @@ test('V426: what reads a scan is in runtime/tesseract, in a folder of its own', 
   assert.equal(L.length, 4); assert.ok(src.includes("+'tesseract/'+f"));
   for (const f of L) assert.ok(existsSync(new URL('../../runtime/tesseract/' + f, import.meta.url)), f);
 });
+test('V430: words with paper round them are filled after the paper, not outlined again', () => {
+  const o = draw('<svg viewBox="0 0 100 50"><text x="10" y="10" fill="#1e48c8" stroke="#ffffff" stroke-width="0.9" paint-order="stroke">Hall</text></svg>').ops, t = [...o.matchAll(/BT( \d Tr)?/g)].map((m) => m[1]);
+  assert.deepEqual(t, [' 1 Tr', ' 0 Tr'], o);
+});

@@ -3973,6 +3973,7 @@ body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg+.a3d-pgbody{padding:0 0 var(--s-4
 #a3d-right #a3d-propsbody .a3d-pslet:hover{background:var(--n-3);color:var(--n-ink)}
 body.a3d-cs #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet):focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
 body.a3d-tier-phone #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet,.a3d-psq input){min-height:var(--h-touch)}
+body.a3d-tier-phone #a3d-right #a3d-propsbody{padding-bottom:calc(var(--h-touch) + var(--s-6) + var(--s-4) + env(safe-area-inset-bottom,0px))}   /* __acad3dV430: the last of it is clear of the bar at the bottom */
 /* V394: the step's toolbar at the edge the person chose (js/engine/ui/tool-place.js), and the window of kept panel layouts (kept-layouts.js) */
 #a3d-ctools .a3d-cgrip{width:24px;padding:0;background:var(--cs-bg);cursor:grab;touch-action:none}
 .a3d-cgrip i{display:block;width:8px;height:16px;margin:auto;background-image:radial-gradient(circle,var(--cs-dim) 1.2px,transparent 1.5px);background-size:4px 5.3px;pointer-events:none}
@@ -28578,7 +28579,7 @@ function bimBldUseDrop(id){
   /* ================= __acad3dV142: the user guide, and versions =================
      The guide is in docs/ beside the app, on the same site (and in the repository, so it opens
      offline). Its command reference has a section per command, anchored by the command's id. */
-  var BIM_APP_VERSION={v:'V427',date:'2027-01-02'};   /* tests/unit/ten-bugs.test.mjs holds it to the newest phase in the engineering log */
+  var BIM_APP_VERSION={v:'V430',date:'2027-01-02'};   /* tests/unit/ten-bugs.test.mjs holds it to the newest phase in the engineering log */
   var BIM_DOCS_BASE='docs/';
   /* a command's anchor in the reference: cmd:LINE -> cmd-LINE, act:bim:wall -> act-bim-wall */
   function bimDocsAnchor(id){return String(id||'').replace(/[^A-Za-z0-9_-]+/g,'-');}
@@ -93554,7 +93555,8 @@ function bimLyDupNumbers(entries) {
   function bimLoShapesSvg(B){
     var L=bimLprShown(B),cx={pres:bimBdsPres(),lk:{}};
     return L.map(function(n){
-      var s=n.t==='north'||n.t==='sbar'||n.t==='legend'?bimLprSurround(n,L):bimLoShapeSvg(n,B,A3D_LPR.small),c=s&&n.t!=='map'&&n.t!=='mk'?bimBdsComp(n,cx):'';   /* __acad3dV423: see through and blended, as the page shows it */
+      var s=n.t==='north'||n.t==='sbar'||n.t==='legend'?bimLprSurround(n,L):bimLoShapeSvg(n,B,A3D_LPR.small),c=s&&n.t!=='map'?bimBdsComp(n,cx):'';   /* __acad3dV423: see through and blended, as the page shows it */
+      if(n.t==='mk')return c?s.replace(/^<g data-mk="([^"]*)"(?: style="([^"]*)")?/,function(m,i,t){return '<g data-mk="'+i+'" style="'+c+(t||'')+'"';}):s;   /* __acad3dV430: see through in print too */
       return c?'<g style="'+c+'">'+s+'</g>':s;
     }).join('');
   }
@@ -102808,7 +102810,7 @@ function bimMkCsv(rows){
    exports; made by the tools of the sheet's Markup row; and kept on what they measure. page-markup.js has the record; page-markup-panel.js the comments. */
 var A3D_MK={cal:'',row:false,tab:false,ink:null,add:'',only:false,st:'',who:'',sort:'',pun:false,late:false};
 /* in Present and in print; kept with the set */
-function bimMkPrints(){return !(A3D.pres&&A3D.pres.mkoff);}
+function bimMkPrints(){return A3D_MK.all||!(A3D.pres&&A3D.pres.mkoff);}   /* __acad3dV430: all, while a summary of them is made */
 function bimMkPts(n){return bimLdrPlinePts(n);}
 /* what it comes to, in words: a length, an area, how many; '' for the others */
 function bimMkValue(n){
@@ -103249,7 +103251,7 @@ function bimMkTabHtml(){
       (on?'<div class="a3d-mkth">'+bimMkThread(n)+'</div>':'')+'</div>';
   });
   if(!L.length)h+='<div class="a3d-pnote">None of them.</div>';
-  return h+'</div><div class="a3d-bdeacts">'+bimMkBtn('csv','Export the list','As a table for a spreadsheet (CSV)')+bimMkBtn('bcf','Export as issues','A BCF file: Revit, Navisworks, Solibri, BIMcollab and others open it')+'</div>';
+  return h+'</div><div class="a3d-bdeacts">'+bimMkBtn('sum','PDF summary','Each with a picture of its place, to print or to send')+bimMkBtn('csv','Export the list','As a table for a spreadsheet (CSV)')+bimMkBtn('bcf','Export as issues','A BCF file: Revit, Navisworks, Solibri, BIMcollab and others open it')+'</div>';
 }
 /* ---- what they do ---- */
 /* to one of them: its sheet open, it selected and in sight */
@@ -103295,6 +103297,7 @@ function bimMkExport(){
 function bimMkDo(a,t){
   var n=bimMkSel()[0];
   if(a==='bcf')bimMbExport(bimMkAll());   /* __acad3dV424 */
+  if(a==='sum')bimMuAsk();   /* __acad3dV430 */
   if(a==='csv')bimMkExport();
   else if(!n)return;
   else if(a==='answer')bimMkAnswer(t.parentNode.querySelector('textarea'));
@@ -104347,6 +104350,113 @@ function bimPdfOcr(src,p){
 }
 /* the recogniser let go when no more is asked of it */
 function bimPdfOcrEnd(){var e=A3D_PDW.eng;A3D_PDW.eng=null;if(e)e.then(function(w){w.terminate();},function(){});}
+/* markup-annot.js -- __acad3dV430 (docs/work-orders/v430/SPEC.md): a markup of ours as a PDF says it, the part that needs no page and no library: its kind,
+   subject, words, who and when, its answers and its status, as ISO 32000-1, 12.5.6 has them, so that Bluebeam and Acrobat list it as they list their own.
+   pdf-annot.js writes it. Beside that goes our own record of it, so that a PDF which comes back gives the same markup again.
+   In what is made here {t: words}, {l: a plain string} and {d: a date} are texts; any other string is a PDF's name. */
+var BIM_AN_K=72/25.4;
+function bimAnR(v){return Math.round(v*1000)/1000;}
+function bimAnCol(c){var v=parseInt(String(c||'').slice(1),16)||0;return [v>>16&255,v>>8&255,v&255].map(function(q){return bimAnR(q/255);});}
+/* what the PDF has no place of its own for, in words: its number on the punch list, for whom, when, the revision */
+function bimAnDo(n,rv){
+  var L=[n.no?'punch item '+n.no:'',n.to?'for '+n.to:'',n.due?'due '+bimPuDayText(n.due):'',rv?'revision '+rv:''].filter(Boolean).join(', ');
+  return L?L.charAt(0).toUpperCase()+L.slice(1):'';
+}
+/* what its row in a list of comments says. v: its value */
+function bimAnSays(n,v,rv){
+  var s=String(n.s||'').trim(),d=bimAnDo(n,rv);
+  if(n.k==='call')return s;   /* drawn in its box again when somebody changes it: nothing else is in it */
+  if(/^(cnt|len|area)$/.test(n.k))s=(s||(n.k==='cnt'?'Count':''))+(s||n.k==='cnt'?': ':'')+v;
+  if(n.k==='stamp')s=[s||'Stamp',n.sub||''].filter(Boolean).join('\n');
+  return [s,d].filter(Boolean).join('\n');
+}
+/* the scale of a length or an area, for a program that measures again. per pt of the paper: den */
+function bimAnScale(den,imp){
+  var mm=den/BIM_AN_K,paper=!(den>1),u=paper?(imp?['in',25.4]:['mm',1]):imp?['ft',304.8]:['m',1000],D=paper&&!imp?10:100;
+  function f(U,C){return [{Type:'NumberFormat',U:{l:U},C:C,D:D,F:'D'}];}
+  return {Type:'Measure',Subtype:'RL',R:{l:paper?'1:1':'1:'+bimAnR(den)},X:f(u[0],Math.round(mm/u[1]*1e9)/1e9),D:f(u[0],1),A:f('sq '+u[0],1)};
+}
+/* every answer and every status, in order; a PDF has one or the other in one answer. up: which of these it answers, -1: the markup itself.
+   A person's next status answers that person's last one (12.5.6.3) */
+function bimAnThread(n,say){
+  var out=[],last={},st='open';
+  function put(q){out.push(q);return out.length-1;}
+  function state(by,at,k){
+    var w=by||'',i=put({by:w,at:at||'',s:{acc:'Accepted',rej:'Rejected',done:'Completed'}[k]||'Open',state:{acc:'Accepted',rej:'Rejected',done:'Completed'}[k]||'None',up:last[w]===undefined?-1:last[w]});
+    if(w)out[i].s+=' set by '+w;
+    last[w]=i;st=k;
+  }
+  if(say)put({by:n.by||'',at:n.at||'',s:say,up:-1,own:true});
+  (n.rp||[]).forEach(function(q){
+    if(q.s)put({by:q.by||'',at:q.at||'',s:q.s,up:-1});
+    if(q.st)state(q.by,q.at,q.st);
+  });
+  if(st!==(n.st||'open'))state(n.by,n.at,n.st||'open');
+  return out;
+}
+/* n: a markup; o: {h: its page's height, e: the paper round the sheet, both mm; v: its value; rv: its revision; imp: feet; key: its name in the file}
+   -> {d: the entries of its annotation but where it is and how it looks, box: what is drawn, without its line, thread, rec: ours} */
+function bimAnOf(n,o){
+  var K=BIM_AN_K,e=o.e||0,P=n.pts?bimLdrPlinePts(n).map(pt):null,a=pt([n.x,n.y+n.h]),b=pt([n.x+n.w,n.y]),box=[a[0],a[1],b[0],b[1]],kind=bimMkKind(n.k)[1],says=bimAnSays(n,o.v||'',o.rv),col=bimAnCol(n.col),late=n.at||'',
+    d={Type:'Annot',F:4,NM:{t:o.key||n.id},T:{t:n.by||''},Subj:{t:kind},Contents:{t:says},C:col,BS:{Type:'Border',W:bimAnR(n.sw*K),S:'S'}},q,L,own,k;
+  function pt(p){return [bimAnR((p[0]+e)*K),bimAnR((o.h-p[1]-e)*K)];}
+  function flat(L){return [].concat.apply([],L);}
+  (n.rp||[]).forEach(function(r){if(r.at&&r.at>late)late=r.at;});
+  if(n.at)d.CreationDate={d:n.at};
+  if(late)d.M={d:late};
+  if(n.k==='cloud'){
+    d.BE={S:'C',I:1};
+    if(P){d.Subtype='Polygon';d.IT='PolygonCloud';d.Vertices=flat(P);}else d.Subtype='Square';
+  }else if(n.k==='hi'){d.Subtype='Highlight';d.QuadPoints=[box[0],box[3],box[2],box[3],box[0],box[1],box[2],box[1]];delete d.BS;}   /* top, then bottom, left to right: as Acrobat writes and reads them, whatever 12.5.6.10 says */
+  else if(n.k==='pen'){d.Subtype='Ink';d.InkList=[flat(P)];}
+  else if(n.k==='note'){d.Subtype='Text';d.Name='Comment';d.Open=false;delete d.BS;}
+  else if(n.k==='call'){
+    q=[n.x+n.tx,n.y+n.ty];
+    d.Subtype='FreeText';d.IT='FreeTextCallout';d.CL=pt(q).concat(pt(bimMkEdge(n,q)));d.LE='ClosedArrow';d.Q=0;
+    d.DA={l:'/Helv '+bimAnR(n.ts)+' Tf 0.043 g'};d.DS={l:'font: Helvetica,sans-serif '+bimAnR(n.ts)+'pt; color: #0b0b0b'};
+  }else if(n.k==='len'){
+    if(P.length===2){d.Subtype='Line';d.IT='LineDimension';d.L=flat(P);d.LE=['Butt','Butt'];}
+    else{d.Subtype='PolyLine';d.IT='PolyLineDimension';d.Vertices=flat(P);}
+  }else if(n.k==='area'){d.Subtype='Polygon';d.IT='PolygonDimension';d.Vertices=flat(P);}
+  else if(n.k==='cnt'){   /* a ring round each */
+    q=n.ts*0.95;d.Subtype='Ink';
+    d.InkList=P.map(function(p){var R=[],i;for(i=0;i<=12;i++)R.push(bimAnR(p[0]+q*Math.cos(i*Math.PI/6)),bimAnR(p[1]+q*Math.sin(i*Math.PI/6)));return R;});
+  }else{
+    d.Subtype='Stamp';delete d.BS;
+    d.Name=n.k==='punch'?'PunchItem':{approved:'Approved',rejected:'NotApproved'}[String(n.s||'').toLowerCase()]||'Stamp';
+  }
+  if(/^(len|area)$/.test(n.k)&&!n.ky)d.Measure=bimAnScale(n.den||1,o.imp);
+  own={};for(k in n)if(!/^(id|layer|fr|fv|fs|m|pp|rv|rp|st|nm|lw|lh|la|mask)$/.test(k))own[k]=n[k];   /* a view's, a layer's and a revision's names are this project's */
+  own.x=bimAnR(n.x+e);own.y=bimAnR(n.y+e);
+  L=bimAnThread(n,n.k==='call'?bimAnDo(n,o.rv):'');
+  return {d:d,box:box,thread:L,rec:{v:1,h:bimAnR(o.h),c:says,o:own}};
+}
+/* ours out of a PDF. a: {mine: what was written beside it, rect, s, col}; C: {T: the page's turn and place, rot}. null: it is not one, or it was changed
+   in a way only the annotation itself says, which is then read as any other. rp: what was answered, which more may come to here */
+function bimAnMine(a,C,rp){
+  var d,o,T=C.T,r=a.rect,q,dx,dy,s;
+  try{d=JSON.parse(a.mine);}catch(e){return null;}
+  if(!d||d.v!==1||!d.o||d.o.t!=='mk'||typeof d.h!=='number'||!Array.isArray(d.r)||d.r.length!==4||!Array.isArray(r)||r.length!==4||(C.rot||0)!==0)return null;
+  if(Math.abs(T[0]-1)>1e-6||Math.abs(T[3]+1)>1e-6||Math.abs(T[1])+Math.abs(T[2])>1e-6)return null;
+  q=d.r;
+  if(Math.abs(r[2]-r[0]-q[2]+q[0])>0.75||Math.abs(r[3]-r[1]-q[3]+q[1])>0.75)return null;
+  d.o.id='e1';o=bimBobOne(d.o,{});
+  if(!o)return null;
+  delete o.id;delete o.layer;
+  dx=(r[0]-q[0]+T[4])/BIM_AN_K;dy=(T[5]-(r[1]-q[1]))/BIM_AN_K-d.h;
+  if(Math.abs(dx)>0.1)o.x=bimAnR(o.x+dx);   /* moved there */
+  if(Math.abs(dy)>0.1)o.y=bimAnR(o.y+dy);
+  if(a.col&&d.k&&a.col!==d.k)o.col=a.col;
+  if(typeof d.c==='string'&&String(a.s||'').trim()!==d.c.trim()){   /* its words were changed there */
+    s=String(a.s||'').trim();q=bimAnDo(o,'');
+    if(/^(cnt|len|area|stamp)$/.test(o.k)){if(s)rp.unshift({by:'',at:'',s:s.slice(0,1000)});}
+    else{
+      s=s.split(/\r\n|\r|\n/).filter(function(l){return !q||l.indexOf(q)!==0;}).join('\n').trim();
+      if(s)o.s=s.slice(0,2000);else delete o.s;
+    }
+  }
+  return o;
+}
 /* markup-read.js -- __acad3dV425 (docs/work-orders/v425/SPEC.md): the markups of a PDF as ours, the part that needs no page and no library. An
    annotation comes in as markup-across.js reads it: {sub, rect, rec: MarkupCraft's own record of it or null, cloudy, col, w, s, by, at, ink, vert,
    quads, off, rp: [{by, at, s, st}]}; points are the PDF's, in points from its corner. What comes out are objects of a sheet, in millimetres.
@@ -104433,6 +104543,11 @@ function bimMrOne(a,C){
     if(!d&&t)st=t;
     if(o.s||o.st)rp.push(o);
   });
+  if(a.mine&&(x=bimAnMine(a,C,rp))){   /* __acad3dV430: it was made here */
+    if(st!=='open')x.st=st;
+    if(rp.length)x.rp=rp;
+    return {L:[x],note:null,stay:false};
+  }
   P=full&&full.map(p);R=d&&bimMrRect(d.rect)?box(d.rect):null;
   if(d&&d.rot&&(+d.rot||0)!==(C.rot||0)&&/^(callout|stamp|text)$/.test(ty))ty='turned';
   /* ---- kinds both have ---- */
@@ -104859,7 +104974,7 @@ function bimMaRead(u,doc,own){
           F=raw(d,'F');if(F instanceof P.PDFNumber&&F.asNumber()&2)return;
           rec=raw(d,'World BIM Platform');bs=raw(d,'BS');bs=bs instanceof P.PDFDict?raw(bs,'W'):null;be=raw(d,'BE');
           a={sub:sub,rect:nums(raw(d,'Rect')),rec:rec?bimMrRec(str(rec),nums(raw(d,'Rect'))):null,cloudy:be instanceof P.PDFDict&&name(raw(be,'S'))==='C',col:colour(raw(d,'C')),
-            w:bs instanceof P.PDFNumber?bs.asNumber():1,s:str(raw(d,'Contents')),by:str(raw(d,'T')),at:str(raw(d,'CreationDate'))||str(raw(d,'M')),vert:two(nums(raw(d,'Vertices'))),rp:[]};
+            w:bs instanceof P.PDFNumber?bs.asNumber():1,s:str(raw(d,'Contents')),by:str(raw(d,'T')),at:str(raw(d,'CreationDate'))||str(raw(d,'M')),vert:two(nums(raw(d,'Vertices'))),mine:str(raw(d,'BIMSheet')),rp:[]};   /* __acad3dV430: mine, what this app wrote beside it */
           r=two(nums(raw(d,'QuadPoints')));if(r.length>=4){a.quads=[];for(F=0;F+3<r.length;F+=4)a.quads.push(r.slice(F,F+4));}
           r=raw(d,'InkList');if(r instanceof P.PDFArray)a.ink=r.asArray().map(function(q){return two(nums(cx.lookup(q)));});
           if(a.rec&&a.rec.layer&&hid[String(a.rec.layer).toLowerCase()])a.off=true;
@@ -104868,7 +104983,7 @@ function bimMaRead(u,doc,own){
         });
         all.forEach(function(x){   /* what was answered */
           var d=cx.lookup(x),a;
-          if(!(d instanceof P.PDFDict)||!d.get(N('IRT'))||name(raw(d,'RT'))==='Group'||name(raw(d,'Subtype'))!=='Text')return;
+          if(!(d instanceof P.PDFDict)||!d.get(N('IRT'))||name(raw(d,'RT'))==='Group'||name(raw(d,'Subtype'))!=='Text'||d.get(N('BIMSheet')))return;
           a=by[root(x)];if(!a)return;
           r=str(raw(d,'State'));
           a.rp.push({by:str(raw(d,'T')),at:str(raw(d,'CreationDate'))||str(raw(d,'M')),s:str(raw(d,'Contents')),st:r&&str(raw(d,'StateModel')).toLowerCase()!=='marked'?r:''});
@@ -105142,7 +105257,7 @@ function bimPdFit(par,w,h,W,H){
   return [(W-w*k)*(m?A[m[1]]:0.5),(H-h*k)*(m?A[m[2]]:0.5),k,k];
 }
 /* the page. T: the tree. w, h: its size, mm. X: what the page is given: font(style, text) -> [{res, hex, em, t}], wide(style, text) -> em,
-   pic(i) -> {res, w, h} or null, page(key) -> {res, w, h} or null (a page of another PDF, upright). ->
+   pic(i) -> {res, w, h} or null, page(key) -> {res, w, h} or null (a page of another PDF, upright), sheet(key) the same (V430: one of the set's own). ->
    {ops, res: {gs, forms, tiles}, marks: [{id, ops, box}], words: [{s, x, y, w, h}]}; words in mm, y down */
 function bimPdDraw(T,w,h,X){
   var K=72/25.4,ids={},R={gs:{},forms:[],tiles:[]},out=[],marks=[],words=[],box=null,vb=bimPdNums(T.root.a.viewBox),base,depth=0;
@@ -105212,7 +105327,7 @@ function bimPdDraw(T,w,h,X){
     if(!X.font)return;
     sw=num(s,'stroke-width',1)*Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]));under=/^\s*stroke/.test(s['paint-order']||'');
     function run(mode){
-      out.push('BT'+(mode?' '+mode+' Tr':''));at=0;
+      out.push('BT'+(mode||under?' '+mode+' Tr':''));   /* __acad3dV430: said again after the halo: it stays as it was from one text to the next (ISO 32000-1, 9.3.1) */at=0;
       (t.match(/\s*\S+\s*/g)||[]).forEach(function(c){
         var x1=x0+wide(t.slice(0,at)),L=X.font(s,c),em=0,to=X.wide(s,c),z;
         at+=c.length;
@@ -105232,7 +105347,7 @@ function bimPdDraw(T,w,h,X){
     out.push('Q');
   }
   function image(o,m){
-    var x=num(o,'x',0),y=num(o,'y',0),W=num(o,'width',0),H=num(o,'height',0),I=o['data-pdfpage']&&X.page?X.page(o['data-pdfpage']):null,F,k,ps=!!I,c=/^pic:(\d+)$/.exec(o.href||'');
+    var x=num(o,'x',0),y=num(o,'y',0),W=num(o,'width',0),H=num(o,'height',0),I=o['data-pdfpage']&&X.page?X.page(o['data-pdfpage']):o['data-sheet']&&X.sheet?X.sheet(o['data-sheet']):null,F,k,ps=!!I,c=/^pic:(\d+)$/.exec(o.href||'');
     if(!I&&c&&X.pic)I=X.pic(+c[1]);
     if(!I||!(W>0&&H>0))return;
     F=ps?bimPdFit('xMidYMid meet',I.w,I.h,W,H):bimPdFit(o.preserveAspectRatio,I.w,I.h,W,H);
@@ -105288,6 +105403,54 @@ function bimPdDraw(T,w,h,X){
   node(T.root,{},base);
   return {ops:out.join('\n'),res:R,marks:marks,words:words};
 }
+/* pdf-annot.js -- __acad3dV430 (docs/work-orders/v430/SPEC.md): what markup-annot.js makes of a markup, written into a PDF with pdf-lib: the annotation with
+   its look, its answers and its status as annotations that answer it, and its layer, which another program can turn off. */
+var BIM_PN_KEY='BIMSheet';
+/* P: pdf-lib; cx: the file's context */
+function bimPnWriter(P,cx){
+  var layers={},order=[],none=null;
+  function val(v){
+    var o,k;
+    if(v===null||typeof v!=='object'||v instanceof P.PDFObject)return v;
+    if(Array.isArray(v))return v.map(val);
+    if(v.t!==undefined)return P.PDFHexString.fromText(String(v.t));
+    if(v.l!==undefined)return P.PDFString.of(String(v.l).replace(/[\\()]/g,''));
+    if(v.d!==undefined)return P.PDFString.of('D:'+String(v.d).slice(0,19).replace(/\D/g,'')+'Z');
+    o={};for(k in v)if(v[k]!==undefined)o[k]=val(v[k]);
+    return o;
+  }
+  function reg(d){return cx.register(cx.obj(val(d)));}
+  function layer(name){
+    if(!layers[name]){layers[name]=reg({Type:'OCG',Name:{t:name}});order.push(layers[name]);}
+    return layers[name];
+  }
+  return {
+    /* q: bimAnOf's; o: {rect, look: its appearance's ref, page: its page's ref, layer, op} -> the refs for the page, the markup first */
+    put:function(q,o){
+      var d={},k,r=o.rect,b=q.box,root,L=[];
+      for(k in q.d)d[k]=q.d[k];
+      d.Rect=r;d.P=o.page;d.AP={N:o.look};
+      if(o.op<1)d.CA=o.op;
+      if(o.layer)d.OC=layer(o.layer);
+      if(/^(Square|FreeText)$/.test(d.Subtype))d.RD=[b[0]-r[0],b[1]-r[1],r[2]-b[2],r[3]-b[3]].map(function(v){return Math.max(0,Math.round(v*1000)/1000);});
+      if(q.rec){q.rec.r=r.map(function(v){return Math.round(v*1000)/1000;});q.rec.k='#'+q.d.C.map(function(v){return ('0'+Math.round(v*255).toString(16)).slice(-2);}).join('');d[BIM_PN_KEY]={t:JSON.stringify(q.rec)};}
+      root=reg(d);
+      if(!none)none=cx.register(cx.flateStream('',{Type:'XObject',Subtype:'Form',BBox:[0,0,1,1]}));   /* an answer leaves no mark on the sheet */
+      q.thread.forEach(function(a,i){
+        var e={Type:'Annot',Subtype:'Text',Rect:[r[0],r[3]-16,r[0]+16,r[3]],F:4,P:o.page,IRT:a.up<0?root:L[a.up],RT:'R',Name:'Comment',Open:false,NM:{t:q.d.NM.t+'/'+(i+1)},T:{t:a.by},Contents:{t:a.s},AP:{N:none}};
+        if(a.at)e.M=e.CreationDate={d:a.at};
+        if(a.state){e.State={t:a.state};e.StateModel={t:'Review'};}
+        if(a.own)e[BIM_PN_KEY]=true;
+        L.push(reg(e));
+      });
+      return [root].concat(L);
+    },
+    /* a place pressed to go to another page. box: points; to: the page; at: what is shown of it */
+    link:function(box,to,at){return reg({Type:'Annot',Subtype:'Link',Rect:box,Border:[0,0,0],F:4,Dest:[to,'FitR'].concat(at)});},
+    /* the layers, once every page is made */
+    done:function(catalog){if(order.length)catalog.set(P.PDFName.of('OCProperties'),cx.obj({OCGs:order,D:{Order:order,ON:order}}));}
+  };
+}
 /* pdf-make.js -- __acad3dV424 (docs/work-orders/v424/SPEC.md): pages of SVG as one PDF file, with pdf-lib (TakeoffCraft's own copy) for the file and
    CadCraft's reader and cutter of fonts for the letters: lines are lines, words can be selected and searched, and a page of another PDF goes in as
    the page it is, with the comments that were on it. Both load the first time a PDF is made. */
@@ -105342,9 +105505,10 @@ function bimPmPng(u){
   });
 }
 function bimPmInv(m){var d=m[0]*m[3]-m[1]*m[2];return [m[3]/d,-m[1]/d,-m[2]/d,m[0]/d,(m[2]*m[5]-m[3]*m[4])/d,(m[1]*m[4]-m[0]*m[5])/d];}
-/* L: [{svg, w, h (mm), e: the paper around the sheet for its marks, bl: its bleed, title, num, id}]; o: {title, say(i), marks: {key: {s, by}}} -> a promise of {u: the bytes, note: []} */
+/* L: [{svg, w, h (mm), e: the paper around the sheet for its marks, bl: its bleed, title, num, id, links: [{box: mm, to: a page's id, at: mm on it}]}];
+   o: {title, say(i), marks: {key: bimAnOf's, with its layer}, sheets: pages that are only drawn inside others, by their id in data-sheet (V430)} -> a promise of {u: the bytes, note: []} */
 function bimPmMake(L,o){
-  var K=72/25.4,note={},lost={},Q,P,doc,cx,fonts,uses={},pics={},pages={},srcs={},n=0;
+  var K=72/25.4,note={},lost={},Q,P,doc,cx,fonts,uses={},pics={},pages={},srcs={},n=0,inner={},places={},later=[],AN;
   function N(k){return P.PDFName.of(k);}
   function stream(ops,d){return cx.register(cx.flateStream(ops,d||{}));}
   /* ---- letters ---- */
@@ -105463,30 +105627,55 @@ function bimPmMake(L,o){
   }
   /* ---- one page of the set ---- */
   var fontsRef,refs=[];
-  function put(q){
-    var T=bimPdTree(q.svg),want=[],keys=[];
-    (function find(e){var k=e.a&&e.a['data-pdfpage'],m;if(k){if(keys.indexOf(k)<0)keys.push(k);}else if((m=/^pic:(\d+)$/.exec(e.n==='image'&&e.a.href||''))&&want.indexOf(+m[1])<0)want.push(+m[1]);e.c.forEach(find);})(T.root);
+  function put(q,inside){
+    var T=bimPdTree(q.svg),want=[],keys=[],subs=[];
+    (function find(e){var k=e.a&&e.a['data-pdfpage'],m;if(e.a&&e.a['data-sheet'])subs.push(e.a['data-sheet']);else if(k){if(keys.indexOf(k)<0)keys.push(k);}else if((m=/^pic:(\d+)$/.exec(e.n==='image'&&e.a.href||''))&&want.indexOf(+m[1])<0)want.push(+m[1]);e.c.forEach(find);})(T.root);
     return Promise.all([Promise.all(want.map(function(i){return pic(T.pics[i]);})),Promise.all(keys.map(page))]).then(function(G){
       var XO={},D,R,GS={},PT={},res,pg,k,at=(q.e||0)*K,W=q.w*K,H=q.h*K,bl=(q.bl||0)*K,An=[];
       function give(g,nm){if(!g)return null;XO[nm]=g.ref;return {res:nm,w:g.w,h:g.h,pic:g.pic};}
-      D=bimPdDraw(T,q.w,q.h,{font:font,wide:bimPmWide,pic:function(i){return give(G[0][want.indexOf(i)],'I'+i);},page:function(key){return give(G[1][keys.indexOf(key)],'Q'+keys.indexOf(key));}});
+      D=bimPdDraw(T,q.w,q.h,{font:font,wide:bimPmWide,pic:function(i){return give(G[0][want.indexOf(i)],'I'+i);},page:function(key){return give(G[1][keys.indexOf(key)],'Q'+keys.indexOf(key));},
+        sheet:function(key){return give(inner[key],'S'+subs.indexOf(key));}});
       R=D.res;
       for(k in R.gs){GS[k]={Type:'ExtGState',ca:R.gs[k].ca,CA:R.gs[k].CA};if(R.gs[k].BM)GS[k].BM=R.gs[k].BM;}
       res=cx.nextRef();
       R.tiles.forEach(function(t){PT[t.res]=stream(t.ops,{Type:'Pattern',PatternType:1,PaintType:1,TilingType:1,BBox:[0,0,t.w,t.h],XStep:t.w,YStep:t.h,Matrix:t.m,Resources:res});});
       R.forms.forEach(function(f){XO[f.res]=stream(f.ops,{Type:'XObject',Subtype:'Form',BBox:[0,0,W,H],Group:{Type:'Group',S:'Transparency'},Resources:res});});
-      D.marks.forEach(function(m){   /* each markup is a comment in the PDF too: its look, its words, who made it */
-        var c=o.marks&&o.marks[q.id+'/'+m.id]||{},x=m.box.map(function(v,i){return Math.max(0,Math.min(i%2?H:W,v));}),pre='';
-        if(m.bm){GS['M'+m.bm]={Type:'ExtGState',BM:m.bm};pre='/M'+m.bm+' gs ';}
-        An.push(cx.register(cx.obj({Type:'Annot',Subtype:'Stamp',Rect:x,F:4,NM:P.PDFHexString.fromText(m.id),Contents:P.PDFHexString.fromText(c.s||''),T:P.PDFHexString.fromText(c.by||''),
-          AP:{N:stream(pre+m.ops,{Type:'XObject',Subtype:'Form',BBox:x,Resources:res})}})));
+      function look(m){   /* a markup's look, blended and see through as it is on the sheet: that has to be in it (12.5.2, CA) */
+        var s=m.ops,f;
+        if(!m.bm&&!(m.a<1))return s;
+        GS['M'+(m.bm||'')+Math.round(m.a*1000)]={Type:'ExtGState',BM:m.bm||'Normal',ca:m.a,CA:m.a};
+        if(m.a<1){f='K'+m.id;XO[f]=stream(s,{Type:'XObject',Subtype:'Form',BBox:[0,0,W,H],Group:{Type:'Group',S:'Transparency'},Resources:res});s='/'+f+' Do';}
+        return '/M'+(m.bm||'')+Math.round(m.a*1000)+' gs '+s;
+      }
+      if(inside)D.ops+=D.marks.map(function(m){return '\nq '+look(m)+' Q';}).join('');
+      else An=D.marks.map(function(m){
+        var x=m.box.map(function(v,i){return Math.max(0,Math.min(i%2?H:W,v));});
+        return {m:m,x:x,ap:stream(look(m),{Type:'XObject',Subtype:'Form',BBox:x,Resources:res})};
       });
       cx.assign(res,cx.obj({ProcSet:['PDF','Text','ImageB','ImageC'],Font:fontsRef,XObject:XO,ExtGState:GS,Pattern:PT}));
+      if(inside){inner[q.id]={ref:stream(D.ops,{Type:'XObject',Subtype:'Form',BBox:[0,0,W,H],Resources:res}),w:W,h:H};return;}
       pg=doc.addPage([W,H]);
       pg.node.set(N('Contents'),stream(D.ops));pg.node.set(N('Resources'),res);
-      if(An.length)pg.node.set(N('Annots'),cx.obj(An));
+      k=[];
+      An.forEach(function(a){   /* each markup is a comment in the PDF, of its own kind, as another program lists it */
+        var c=o.marks&&o.marks[q.id+'/'+a.m.id]||{d:{Type:'Annot',Subtype:'Stamp',F:4,NM:{t:q.id+'/'+a.m.id},C:[0,0,0]},box:a.x,thread:[]};
+        k=k.concat(AN.put(c,{rect:a.x,look:a.ap,page:pg.ref,layer:c.layer,op:a.m.a}));
+      });
+      if(k.length)pg.node.set(N('Annots'),cx.obj(k));
       if(at){pg.setTrimBox(at,at,W-2*at,H-2*at);pg.setBleedBox(at-bl,at-bl,W-2*(at-bl),H-2*(at-bl));}
+      places[q.id]={ref:pg.ref,h:H};
+      (q.links||[]).forEach(function(l){later.push({pg:pg,h:H,l:l});});
       refs.push(pg.ref);
+    });
+  }
+  /* places pressed to go to another page, once all are there */
+  function links(){
+    function pts(b,h){return [b.x*K,h-(b.y+b.h)*K,(b.x+b.w)*K,h-b.y*K].map(function(v){return Math.round(v*100)/100;});}
+    later.forEach(function(q){
+      var t=places[q.l.to],A;
+      if(!t)return;
+      A=q.pg.node.Annots();if(!A){A=cx.obj([]);q.pg.node.set(N('Annots'),A);}
+      A.push(AN.link(pts(q.l.box,q.h),t.ref,pts(q.l.at,t.h)));
     });
   }
   /* the sheets by name at the side, and their numbers where a page's number is asked for */
@@ -105502,10 +105691,12 @@ function bimPmMake(L,o){
     c.set(N('PageLabels'),cx.obj({Nums:[].concat.apply([],L.map(function(q,i){return [i,q.num?{P:P.PDFHexString.fromText(q.num)}:{S:'D',St:i+1}];}))}));
   }
   return bimPmLibs().then(function(z){Q=z;P=z.P;return P.PDFDocument.create();}).then(function(d){
-    doc=d;cx=d.context;fonts=cx.obj({});fontsRef=cx.register(fonts);
+    doc=d;cx=d.context;fonts=cx.obj({});fontsRef=cx.register(fonts);AN=bimPnWriter(P,cx);
+    return (o.sheets||[]).reduce(function(w,q){return w.then(function(){return new Promise(function(res){setTimeout(res,0);});}).then(function(){return put(q,true);});},Promise.resolve());
+  }).then(function(){
     return L.reduce(function(w,q,i){return w.then(function(){if(o.say)o.say(i);return new Promise(function(res){setTimeout(res,0);});}).then(function(){return put(q);});},Promise.resolve());
   }).then(putFonts).then(function(){
-    side();doc.setTitle(o.title,{showInWindowTitleBar:true});doc.setProducer('BIM-Personal, with pdf-lib');doc.setCreator('BIM-Personal');
+    links();side();AN.done(doc.catalog);doc.setTitle(o.title,{showInWindowTitleBar:true});doc.setProducer('BIM-Personal, with pdf-lib');doc.setCreator('BIM-Personal');
     if(Object.keys(lost).length)note['No letter for '+Object.keys(lost).slice(0,8).join(' ')+': a question mark stands there']=1;
     return doc.save();
   }).then(function(u){return {u:u,note:Object.keys(note)};});
@@ -105537,21 +105728,31 @@ function bimPsPage(e,mode){
   bl=bimPxBleed();w=r.w;h=r.h;r=bimPxBleedSvg(r.svg,w,h,bl);
   return Promise.resolve({svg:r.svg,w:r.w,h:r.h,e:(r.w-w)/2,bl:bl?bl.o:0});
 }
-/* the bytes. Q: the pages of the set asked for. -> a promise of {u, note} */
-function bimPsBytes(Q,title){
-  var mode=A3D.presentMode?'presentation':'technical',marks={},L=[],pics=[];
-  Q.forEach(function(e){if(e.t==='board')(e.b.objs||[]).forEach(function(n){if(n.t==='mk')marks[e.id+'/'+n.id]={s:n.s||'',by:n.by||''};});});
+/* __acad3dV430: what the PDF says of a sheet's markups. p: its page, as it is drawn */
+function bimPsMarks(e,p,marks){
+  var R=bimRvOf(e.b);
+  (e.b.objs||[]).forEach(function(n){
+    var ly=n.t==='mk'&&bimLayerById(n.layer),r=n.t==='mk'&&n.rv?R.filter(function(q){return q.id===n.rv;})[0]:null,q;
+    if(n.t!=='mk')return;
+    q=marks[e.id+'/'+n.id]=bimAnOf(n,{h:p.h,e:p.e||0,v:bimMkValue(n),rv:r?r.no:'',imp:bimLdrImp(),key:e.id+'/'+n.id});
+    q.layer=ly?ly.name:'';
+  });
+}
+/* the bytes. Q: the pages of the set asked for; x (V430): {first: pages before them, sheets: those drawn inside the first}, as bimPmMake has them. -> a promise of {u, note} */
+function bimPsBytes(Q,title,x){
+  var mode=A3D.presentMode?'presentation':'technical',marks={},L=x&&x.first||[],pics=[];
   return new Promise(function(res){bimPageReady(function(){bimPdfLoad(bimPdfUsed(),res);},null,true);}).then(function(){
     return Q.reduce(function(w,e){
       return w.then(function(){return bimPsPage(e,mode);}).then(function(p){
         p.id=e.id;p.num=e.t==='board'?e.b.num||'':String(e.s.number==null?'':e.s.number);
         p.title=bimLyLabel(p.num,e.t==='board'?bimBoardLabel(e.b):String(e.s.name||''));
         if(p.pic)pics.push(p.title);
+        if(e.t==='board')bimPsMarks(e,p,marks);
         L.push(p);
       });
     },Promise.resolve());
   }).then(function(){
-    return bimPmMake(L,{title:title,marks:marks,say:function(i){if(L.length>3&&i%5===0)a3dToast('Making the PDF: page '+(i+1)+' of '+L.length);}});
+    return bimPmMake(L,{title:title,marks:marks,sheets:x&&x.sheets,say:function(i){if(L.length>3&&i%5===0)a3dToast('Making the PDF: page '+(i+1)+' of '+L.length);}});
   }).then(function(r){if(pics.length)r.note.push(pics.length===1?pics[0]+' is a board, and went in as a picture':pics.length+' boards went in as pictures');return r;});
 }
 /* one: the sheet on screen; else every page */
@@ -105746,6 +105947,144 @@ function bimMbExport(L){
   bimTriggerDownload(z,nm,'application/octet-stream');
   a3dToast(nm+': '+L.length+' markup'+(L.length===1?'':'s')+' as issues');
   return z;
+}
+/* markup-summary.js -- __acad3dV430 (docs/work-orders/v430/SPEC.md): the markups of a set as pages to read and to print, each with a picture of its place:
+   where everything stands, page by page. Millimetres. Pure: markup-summary-run.js gives it the markups and the width of a text. */
+var BIM_MU={pw:62,ph:42,gap:5};   /* a picture, and the room beside and under it */
+/* what of a sheet W x H the picture shows: the markup b with room round it, never closer than life, and within the sheet where it can be */
+function bimMuCrop(b,W,H){
+  var A=BIM_MU.pw/BIM_MU.ph,w=Math.max(BIM_MU.pw,b.w+24),h=Math.max(BIM_MU.ph,b.h+24),x,y;
+  if(w/h<A)w=h*A;else h=w/A;
+  x=b.x+b.w/2-w/2;y=b.y+b.h/2-h/2;
+  x=w>W?(W-w)/2:Math.max(0,Math.min(W-w,x));y=h>H?(H-h)/2:Math.max(0,Math.min(H-h,y));
+  return {x:x,y:y,w:w,h:h};
+}
+/* where a markup and all that belongs to it is: a callout's line too */
+function bimMuBox(n){
+  var x0=Math.min(n.x,n.x+n.w),y0=Math.min(n.y,n.y+n.h),x1=Math.max(n.x,n.x+n.w),y1=Math.max(n.y,n.y+n.h);
+  if(n.k==='call'){x0=Math.min(x0,n.x+n.tx);x1=Math.max(x1,n.x+n.tx);y0=Math.min(y0,n.y+n.ty);y1=Math.max(y1,n.y+n.ty);}
+  return {x:x0,y:y0,w:x1-x0,h:y1-y0};
+}
+/* a text in lines no wider than w. wide(text, pt, bold) -> mm */
+function bimMuWrap(t,w,pt,b,wide){
+  var out=[];
+  String(t).split(/\r\n|\r|\n/).forEach(function(p){
+    var l='';
+    p.split(/\s+/).forEach(function(q){
+      var s=l?l+' '+q:q,i;
+      if(wide(s,pt,b)<=w){l=s;return;}
+      if(l)out.push(l);
+      while(q.length>1&&wide(q,pt,b)>w){for(i=q.length-1;i>1&&wide(q.slice(0,i),pt,b)>w;i--);out.push(q.slice(0,i));q=q.slice(i);}   /* one word wider than the page */
+      l=q;
+    });
+    out.push(l);
+  });
+  return out;
+}
+/* R: the rows: {hd: the group it is in, t: its name, st, stc: its status and that one's colour, col: its own, s: its words, L: smaller lines, A: [{w: who, s}],
+   key: its sheet's id, W, H: the sheet's size, at: bimMuCrop's}. o: {x0, x1, y0, y1: where the page is free, title, sub: lines under it, wide}
+   -> [{s: the page's marks as SVG, links: [{box, to, at}]}] */
+function bimMuPages(R,o){
+  var pages=[],P=null,y=0,hd=null,M=BIM_MU,tx=o.x0+M.pw+M.gap,tw=o.x1-tx,lh=function(pt){return pt*0.352778*1.32;};
+  function f(v){return Math.round(v*1000)/1000;}
+  function text(x,t,pt,b,c){
+    if(t)P.s+='<text x="'+f(x)+'" y="'+f(y+pt*0.352778)+'" font-family="Arial,sans-serif" font-size="'+f(pt*0.352778)+'" font-weight="'+(b?700:400)+'" fill="'+(c||'#0b0b0b')+'">'+bimEscXml(t)+'</text>';
+  }
+  function line(c,w){P.s+='<line x1="'+f(o.x0)+'" y1="'+f(y)+'" x2="'+f(o.x1)+'" y2="'+f(y)+'" stroke="'+c+'" stroke-width="'+w+'"/>';}
+  function page(){P={s:'',links:[]};pages.push(P);y=o.y0;}
+  function head(more){text(o.x0,more?hd+', continued':hd,10.5,true);y+=lh(10.5)+1;line('#0b0b0b',0.35);y+=3;}
+  page();
+  text(o.x0,o.title,17,true);y+=lh(17)+1;
+  (o.sub||[]).forEach(function(s){bimMuWrap(s,o.x1-o.x0,9,false,o.wide).forEach(function(l){text(o.x0,l,9,false,'#52514e');y+=lh(9);});});
+  y+=4;
+  R.forEach(function(r){
+    var L=[],sw=o.wide(r.st,8.5,true),top,low,i,need,x=tx;
+    function add(t,pt,b,c,in_){bimMuWrap(t,tw-(in_||0),pt,b,o.wide).forEach(function(l){L.push([l,pt,b,c,in_||0]);});}
+    bimMuWrap(r.t,tw-sw-6,10,true,o.wide).forEach(function(l){L.push([l,10,true,null,0]);});
+    if(r.s)add(r.s,9.5,false,null);
+    r.L.forEach(function(s){add(s,8,false,'#52514e');});
+    r.A.forEach(function(a){L.push(['',3,false,null,0]);add(a.w,8,false,'#52514e',3);if(a.s)add(a.s,9,false,null,3);});
+    need=Math.max(M.ph,Math.min((o.y1-o.y0)*0.5,L.reduce(function(s,l){return s+lh(l[1]);},0)));   /* one longer than half a page goes on over the page */
+    if(r.hd!==hd){
+      hd=r.hd;
+      if(y+lh(10.5)+4+need>o.y1)page();
+      head(false);
+    }else if(y+need>o.y1){page();head(true);}
+    top=y;low=y+M.ph;
+    P.s+='<svg x="'+f(o.x0)+'" y="'+f(y)+'" width="'+M.pw+'" height="'+M.ph+'" viewBox="'+[r.at.x,r.at.y,r.at.w,r.at.h].map(f).join(' ')+'"><image data-sheet="'+bimEscXml(r.key)+'" x="0" y="0" width="'+f(r.W)+'" height="'+f(r.H)+'"/></svg>'+
+      '<rect x="'+f(o.x0)+'" y="'+f(y)+'" width="'+M.pw+'" height="'+M.ph+'" fill="none" stroke="#898781" stroke-width="0.2"/>'+
+      '<circle cx="'+f(o.x1-sw-2.4)+'" cy="'+f(y+1.9)+'" r="1.1" fill="'+r.stc+'"/>';
+    y+=0.4;text(o.x1-sw,r.st,8.5,true);y-=0.4;
+    P.links.push({box:{x:o.x0,y:top,w:M.pw,h:M.ph},to:r.key,at:r.at});
+    for(i=0;i<L.length;i++){
+      if(y+lh(L[i][1])>o.y1){page();head(true);low=y;}
+      text(x+L[i][4],L[i][0],L[i][1],L[i][2],L[i][3]);y+=lh(L[i][1]);
+    }
+    y=Math.max(y,low)+2.5;
+    if(y<o.y1)line('#c3c2b7',0.2);
+    y+=3;
+  });
+  return pages;
+}
+/* markup-summary-run.js -- __acad3dV430 (docs/work-orders/v430/SPEC.md): the Comments tab's list as a PDF: what it shows, in its order, each with a picture
+   of its place, on the set's own title block; and after it, when asked, the sheets themselves with their markups, which the pictures go to. */
+var A3D_MU={on:false};
+/* the page: a letter in feet, A4 in metres, with the set's own title block when a page so small has room for it, else the small one. i of n: its number. -> {w, h, y1: how low it is free, svg} */
+function bimMuPaper(i,of){
+  var d=bimPgDims(bimLdrImp()?'ansi-A':'iso-A4','p'),T=null,p,B;
+  bimTbSheets().some(function(b){var n=bimTbOf(b);T=n&&n.d?bimTbDesign(n):null;return !!n;});
+  if(!T||T.at==='p'||T.at==='r'||T.h>50||(T.w>d.w-20&&T.at!=='b'))T=bimTbStart('small');
+  p=bimTbPlace(T,d,null);
+  B={id:'markup-summary-'+i,kind:'custom',name:'Markup summary',num:String(i),drawing:true,objs:[{id:'e1',t:'tblock',x:p.x,y:p.y,w:p.w,h:p.h,num:String(i)}]};
+  return {w:d.w,h:d.h,y1:p.y-4,svg:bimTbFit(T,p).map(function(o){
+    if(o.t==='text')o.s=o.s.replace(/\{\{board\.number[^}]*\}\}/g,i).replace(/\{\{board\.count[^}]*\}\}/g,of);   /* of these pages, not of the set */
+    return bimLoShapeSvg(bimTbFilled(o,B,bimTbAll()),B,false);
+  }).join('')};
+}
+/* the rows. Q: {id: a sheet's page as the PDF has it} */
+function bimMuRows(L,Q){
+  return L.map(function(q){
+    var n=q.n,p=Q[q.B.id],name=bimLyLabel(q.B.num||'',bimBoardLabel(q.B)),b=bimMuBox(n),v=bimMkValue(n),e=p.e||0,rest;
+    rest=[n.to?'For '+n.to:'',n.due?(bimPuLate(n,bimPuToday())?'late, ':'')+'due '+bimPuDayText(n.due):''].filter(Boolean).join(', ');
+    b.x+=e;b.y+=e;
+    return {hd:bimPuHead(n,name),t:bimMkKind(n.k)[1]+(n.no?(n.k==='punch'?' ':', punch item ')+n.no:'')+(v?': '+v:''),st:bimMkStat(n.st),stc:bimPuCol(n),s:(n.s||'').trim(),
+      L:[A3D_MK.sort?name:'',rest.charAt(0).toUpperCase()+rest.slice(1),bimMkBy(n)].filter(Boolean),
+      A:(n.rp||[]).map(function(r){return {w:bimMkBy(r)+(r.st?' \u00b7 '+bimMkStat(r.st):''),s:r.s||''};}),key:q.B.id,W:p.w,H:p.h,at:bimMuCrop(b,p.w,p.h)};
+  });
+}
+/* -> a promise of {u, note, n: pages of the summary}. all: the sheets after it */
+function bimMuBytes(L,all){
+  var mode=A3D.presentMode?'presentation':'technical',ids={},seq,Q={},S=[],open=L.filter(function(q){return !q.n.st||q.n.st==='rej';}).length;
+  L.forEach(function(q){ids[q.B.id]=1;});seq=bimPresSeq().filter(function(e){return e.t==='board'&&ids[e.id];});
+  A3D_MK.all=true;   /* also when print leaves them out */
+  return new Promise(function(res){bimPageReady(function(){bimPdfLoad(bimPdfUsed(),res);},null,true);}).then(function(){
+    return seq.reduce(function(w,e){return w.then(function(){return bimPsPage(e,mode);}).then(function(p){p.id=e.id;Q[e.id]=p;S.push(p);});},Promise.resolve());
+  }).then(function(){
+    var F=bimMuPaper(1,1),by={who:'by person',due:'by day',no:'by number'}[A3D_MK.sort]||'by sheet',T;
+    T=bimMuPages(bimMuRows(L,Q),{x0:10,x1:F.w-10,y0:12,y1:F.y1,title:'Markup summary',wide:function(t,pt,b){return bimTsWide(t,{fs:pt,fw:b?700:400,ff:'Arial',ls:0});},
+      sub:[bimProjectLabel()+' \u00b7 '+bimMkDay(new Date().toISOString()),L.length+' markup'+(L.length===1?'':'s')+' on '+seq.length+' sheet'+(seq.length===1?'':'s')+', '+by+' \u00b7 '+(open?open+' still to do':'nothing left to do')]});
+    return bimPsBytes(all?seq:[],bimProjectLabel()+' - Markup summary',{sheets:S,first:T.map(function(p,i){
+      var G=bimMuPaper(i+1,T.length);
+      return {svg:'<svg viewBox="0 0 '+G.w+' '+G.h+'">'+p.s+G.svg+'</svg>',w:G.w,h:G.h,id:'markup-summary-'+(i+1),title:'Markup summary'+(T.length>1?', page '+(i+1):''),num:'',links:p.links};
+    })}).then(function(r){r.n=T.length;return r;});
+  }).then(function(r){A3D_MK.all=false;return r;},function(e){A3D_MK.all=false;throw e;});
+}
+function bimMuExport(all){
+  var L=bimMkListed(),nm=bimFileStem()+'-markup-summary.pdf';
+  if(A3D_MU.on){a3dToast('The summary is being made already');return Promise.resolve(null);}
+  A3D_MU.on=true;a3dToast('Making the summary\u2026');
+  return bimMuBytes(L,all).then(function(r){
+    bimTriggerDownload(r.u,nm,'application/pdf');
+    a3dToast(nm+', '+L.length+' markup'+(L.length===1?'':'s')+' on '+r.n+' page'+(r.n===1?'':'s')+(all?', and the sheets after them':'')+(r.note.length?'. '+r.note.join('. '):''));
+    return r;
+  })['catch'](function(e){console.warn('[BIM] The markup summary could not be made',e);a3dToast('The summary could not be made: '+(window.location.protocol==='file:'?'open the app from the web, not from a file':e&&e.message||e));return null;})
+    .then(function(r){A3D_MU.on=false;return r;});
+}
+function bimMuAsk(){
+  var n=bimMkListed().length,how={who:'by person',due:'by day',no:'by number'}[A3D_MK.sort]||'sheet by sheet';
+  if(!n){a3dToast('The list shows no markups');return;}
+  bimFileAsk('Markups as a PDF',n+' markup'+(n===1?'':'s')+' as the list shows '+(n===1?'it':'them')+', '+how+', each with a picture of its place. For others, or another order, set the list first. With the sheets after it, Bluebeam and Acrobat list the markups too.',
+    [{k:'all',label:'Summary and sheets',pri:true},{k:'one',label:'Summary only'},{k:'cancel',label:'Cancel'}],function(k){if(k!=='cancel')bimMuExport(k==='all');});
 }
   /* ================= __acad3dV122: the Presentation panel =================
      The presentation's pages, the thumbnail column of a PDF reader. A thumbnail is the page as it
@@ -116523,6 +116862,7 @@ function hubCraftToolRun(tab,tid){
    Every id is proven to exist (tests/unit/work-by-role.test.mjs). */
 var BIM_WORDS_NONE='No tool here works this out. The nearest:';
 var BIM_WORDS=[
+  [['markup summary','comments summary','markup report','bluebeam'],['cmd:MARKUP'],'Comments, beside a sheet, makes a PDF of its list; Bluebeam and Acrobat list the markups of an exported sheet:'],
   [['punch list','punch item','snag','snag list','defect','deficiency'],['cmd:FIELDREPORT','cmd:MARKUP','cmd:WFAPPS'],'Punch items are pinned to the model in the Field report; on a sheet, as markups in Present:'],
   [['daily log','daily report','site diary','site report'],['cmd:FIELDREPORT'],'Daily reports are kept in the Field report:'],
   [['photo','progress photo','site photo'],['cmd:FIELDREPORT','cmd:FIELD','cmd:FACADE']],
@@ -124221,7 +124561,7 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dBrdCapture=function(kind,narrow){var c=bimFigCapture(kind,!!narrow);return {order:c.order,notes:!!c.notes,cls:c.order.map(function(f){return c.figs[f].cls||null;})};};
   window.__a3dLayoutNew=function(){return bimLayoutNew();};
   /* __acad3dV424 */
-  window.__a3dPdf={store:function(){return A3D_PDF;},open:bimPdfOpen,find:bimPfRun,found:function(){return A3D_PF;},bytes:function(){return bimPsBytes(bimPresSeq(),'Test');},bcf:function(){return bimMbFiles(bimMkAll(),'Test');},file:bimPdfForFile,words:bimPdfWords,read:bimPdfRead,parse:bimParseProjectEnvelope,env:bimBuildProjectEnvelope};
+  window.__a3dPdf={store:function(){return A3D_PDF;},open:bimPdfOpen,find:bimPfRun,found:function(){return A3D_PF;},bytes:function(){return bimPsBytes(bimPresSeq(),'Test');},summary:function(all){return bimMuBytes(bimMkListed(),all);},bcf:function(){return bimMbFiles(bimMkAll(),'Test');},file:bimPdfForFile,words:bimPdfWords,read:bimPdfRead,parse:bimParseProjectEnvelope,env:bimBuildProjectEnvelope};
   window.__a3dLdr=function(){var P=A3D_LDR;return {on:bimLdrOn(),id:P.id,tool:P.tool,pts:P.pts.length,vp:P.vp,z:P.z,x:P.x,y:P.y,fit:P.fit,snap:P.snap?P.snap.kind:null,typed:P.typed,word:P.word,say:bimLdrOn()?bimLdrPrompt():'',sel:A3D_BDE.sel.slice()};};   /* __acad3dV390 */
   window.__a3dLdrCatch=function(){return bimLdrOn()?bimLdrCatchable().L.map(function(q){return q.slice();}):[];};
   window.__a3dBrdRecord=function(id){var b=bimBoardById(id);return b?JSON.parse(JSON.stringify(b)):null;};

@@ -344,6 +344,6 @@ import { bimPdfKeepOn } from './pdf-store.js';
 export {
   bimBobBlend, bimBobBlends, bimBobBm, bimBobBox, bimBobFigBox, bimBobFigCols, bimBobFigMover, bimBobFind,
   bimBobKind, bimBobLayApply, bimBobLayKids, bimBobLayReorder, bimBobLayValid, bimBobLayer, bimBobMaskTypes,
-  bimBobMax, bimBobNewId, bimBobOnLayer, bimBobPaint, bimBobPxMm, bimBobReorder, bimBobRuns, bimBobShift,
-  bimBobSync, bimBobTr, bimBobUnion, bimBobValid
+  bimBobMax, bimBobNewId, bimBobOnLayer, bimBobOne, bimBobPaint, bimBobPxMm, bimBobReorder, bimBobRuns,
+  bimBobShift, bimBobSync, bimBobTr, bimBobUnion, bimBobValid
 };

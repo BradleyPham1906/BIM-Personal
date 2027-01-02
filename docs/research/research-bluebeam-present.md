@@ -177,7 +177,11 @@ Left out: forms, digital signatures, redaction, page repair, scanning, a file se
 2. **The list at the bottom**, wide, as in Revu, with the Comments tab kept for reading and answering? Recommended.
 3. **Reviewing with others:** by file, each person's PDF or project merged by markup, which needs no server (recommended); or live, as Studio is, which needs a server to run and pay for, and accounts.
 
-Answers: not yet given.
+Answers (the owner, 2027-01-02):
+
+- 1: **V430 first**, then V428, V429, V431 and V432: the consultants work in Bluebeam.
+- 2: **yes**, the list at the bottom, wide, with the Comments tab kept.
+- 3: **not answered yet**. V430 and V428 do not depend on it.
 
 ## 13. References (read 2027-01-02)
 

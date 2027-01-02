@@ -1,6 +1,7 @@
 import { bimLdrPline, bimLdrPlinePts } from './layout-draw.js';
 import { bimPuDay, bimPuNo } from './page-punch.js';
 import { bimMkThin } from './page-markup.js';
+import { bimAnMine } from './markup-annot.js';
 
 /* markup-read.js -- __acad3dV425 (docs/work-orders/v425/SPEC.md): the markups of a PDF as ours, the part that needs no page and no library. An
    annotation comes in as markup-across.js reads it: {sub, rect, rec: MarkupCraft's own record of it or null, cloudy, col, w, s, by, at, ink, vert,
@@ -88,6 +89,11 @@ function bimMrOne(a,C){
     if(!d&&t)st=t;
     if(o.s||o.st)rp.push(o);
   });
+  if(a.mine&&(x=bimAnMine(a,C,rp))){   /* __acad3dV430: it was made here */
+    if(st!=='open')x.st=st;
+    if(rp.length)x.rp=rp;
+    return {L:[x],note:null,stay:false};
+  }
   P=full&&full.map(p);R=d&&bimMrRect(d.rect)?box(d.rect):null;
   if(d&&d.rot&&(+d.rot||0)!==(C.rot||0)&&/^(callout|stamp|text)$/.test(ty))ty='turned';
   /* ---- kinds both have ---- */

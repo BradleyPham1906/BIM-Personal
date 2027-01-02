@@ -33,7 +33,7 @@ import { bimPdfCalAsk, bimPdfDen } from './pdf-place.js';
    exports; made by the tools of the sheet's Markup row; and kept on what they measure. page-markup.js has the record; page-markup-panel.js the comments. */
 var A3D_MK={cal:'',row:false,tab:false,ink:null,add:'',only:false,st:'',who:'',sort:'',pun:false,late:false};
 /* in Present and in print; kept with the set */
-function bimMkPrints(){return !(A3D.pres&&A3D.pres.mkoff);}
+function bimMkPrints(){return A3D_MK.all||!(A3D.pres&&A3D.pres.mkoff);}   /* __acad3dV430: all, while a summary of them is made */
 function bimMkPts(n){return bimLdrPlinePts(n);}
 /* what it comes to, in words: a length, an area, how many; '' for the others */
 function bimMkValue(n){

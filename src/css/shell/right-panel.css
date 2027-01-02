@@ -50,3 +50,4 @@ body.a3d-cs #a3d-right #a3d-propsbody .a3d-psg+.a3d-pgbody{padding:0 0 var(--s-4
 #a3d-right #a3d-propsbody .a3d-pslet:hover{background:var(--n-3);color:var(--n-ink)}
 body.a3d-cs #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet):focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
 body.a3d-tier-phone #a3d-right #a3d-propsbody :is(.a3d-psg,.a3d-psmore,.a3d-pslook button,.a3d-pslet,.a3d-psq input){min-height:var(--h-touch)}
+body.a3d-tier-phone #a3d-right #a3d-propsbody{padding-bottom:calc(var(--h-touch) + var(--s-6) + var(--s-4) + env(safe-area-inset-bottom,0px))}   /* __acad3dV430: the last of it is clear of the bar at the bottom */

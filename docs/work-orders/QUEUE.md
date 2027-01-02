@@ -45,6 +45,7 @@ come first, so the later parts have new numbers. Claude builds them.
 | v425 | Markup's old work brought onto the sheets; a scale for a PDF page | complete |
 | v426 | The Markup tab taken out | complete |
 | v427 | Punch items on the sheets: who, when, numbers | complete |
+| v430 | Out to others: markups Bluebeam and Acrobat list, the PDF summary | complete |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 
