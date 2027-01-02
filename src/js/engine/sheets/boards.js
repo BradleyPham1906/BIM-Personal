@@ -28,6 +28,7 @@ import { bimTbKeepAll } from './title-block.js';
 import { bimRvKeepAll } from './revisions.js';
 import { bimVlSetsValid } from './view-layers.js';
 import { bimPuNo } from './page-punch.js';
+import { bimMoKeep } from './markup-own.js';
 import { bimMtSet } from './markup-tools.js';
 import { bimPxParents, bimPxPick } from './page-parents.js';
 import { bimFwMend, bimFwNow } from './type-flow-run.js';
@@ -69,6 +70,7 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
       if(p.bl){var Bl=bimPxBleedKeep(p.bl);if(Bl)out.bl=Bl;}
       if(p.mkx){var Mx=bimMrKept(p.mkx);if(Mx)out.mkx=Mx;}   /* __acad3dV425: the Markup tab's files that were brought, or not now */
       if(p.mt){var Mt=bimMtSet(p.mt);if(Mt.length)out.mt=Mt;}   /* __acad3dV428: the project's own markup tools */
+      if(p.ml){var Ml=bimMoKeep(p.ml);if(Ml)out.ml=Ml;}   /* __acad3dV429: its own columns and statuses for markups */
       if(bimPuNo(p.pun))out.pun=p.pun;   /* __acad3dV427: the highest number the punch list has given */
       if(p.mkoff===true)out.mkoff=true;   /* __acad3dV421: markups left out of Present and print */
       if(p.report){var Rp=bimRptValid(p.report);if(Rp)out.report=Rp;}   /* __acad3dV178: the report, kept */

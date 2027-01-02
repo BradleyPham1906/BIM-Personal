@@ -1,7 +1,10 @@
 import { bimBobOne } from './board-objects.js';
 import { bimLdrPlinePts } from './layout-draw.js';
 import { bimPuDayText } from './page-punch.js';
-import { bimMkArc3, bimMkCallBox, bimMkDash, bimMkEdge, bimMkName, bimMkReach } from './page-markup.js';
+import { bimMoAs, bimMoSays } from './markup-own.js';
+import {
+  bimMkArc3, bimMkCallBox, bimMkDash, bimMkEdge, bimMkName, bimMkReach, bimMkStat
+} from './page-markup.js';
 import { bimMsName } from './mark-symbols.js';
 
 /* markup-annot.js -- __acad3dV430 (docs/work-orders/v430/SPEC.md): a markup of ours as a PDF says it, the part that needs no page and no library: its kind,
@@ -13,7 +16,7 @@ function bimAnR(v){return Math.round(v*1000)/1000;}
 function bimAnCol(c){var v=parseInt(String(c||'').slice(1),16)||0;return [v>>16&255,v>>8&255,v&255].map(function(q){return bimAnR(q/255);});}
 /* what the PDF has no place of its own for, in words: its number on the punch list, for whom, when, the revision */
 function bimAnDo(n,rv){
-  var L=[n.no?'punch item '+n.no:'',n.to?'for '+n.to:'',n.due?'due '+bimPuDayText(n.due):'',rv?'revision '+rv:''].filter(Boolean).join(', ');
+  var L=[n.no?'punch item '+n.no:'',n.to?'for '+n.to:'',n.due?'due '+bimPuDayText(n.due):'',rv?'revision '+rv:'',bimMoSays(n)].filter(Boolean).join(', ');
   return L?L.charAt(0).toUpperCase()+L.slice(1):'';
 }
 /* what its row in a list of comments says. v: its value */
@@ -37,7 +40,7 @@ function bimAnThread(n,say){
   var out=[],last={},st='open';
   function put(q){out.push(q);return out.length-1;}
   function state(by,at,k){
-    var w=by||'',i=put({by:w,at:at||'',s:{acc:'Accepted',rej:'Rejected',done:'Completed'}[k]||'Open',state:{acc:'Accepted',rej:'Rejected',done:'Completed'}[k]||'None',up:last[w]===undefined?-1:last[w]});
+    var w=by||'',i=put({by:w,at:at||'',s:bimMkStat(k),state:{acc:'Accepted',rej:'Rejected',done:'Completed'}[bimMoAs(k)]||'None',up:last[w]===undefined?-1:last[w]});
     if(w)out[i].s+=' set by '+w;
     last[w]=i;st=k;
   }
@@ -88,7 +91,7 @@ function bimAnOf(n,o){
     d.Name=n.k==='punch'?'PunchItem':{approved:'Approved',rejected:'NotApproved'}[String(n.s||'').toLowerCase()]||'Stamp';
   }
   if(/^(len|area)$/.test(n.k)&&!n.ky)d.Measure=bimAnScale(n.den||1,o.imp);
-  own={};for(k in n)if(!/^(id|layer|fr|fv|fs|m|pp|rv|rp|st|nm|lw|lh|la|mask|fx)$/.test(k))own[k]=n[k];   /* a view's, a layer's and a revision's names are this project's */
+  own={};for(k in n)if(!/^(id|layer|fr|fv|fs|m|pp|rv|rp|st|cv|nm|lw|lh|la|mask|fx)$/.test(k))own[k]=n[k];   /* a view's, a layer's and a revision's names are this project's */
   own.x=bimAnR(n.x+e);own.y=bimAnR(n.y+e);
   L=bimAnThread(n,n.k==='call'?bimAnDo(n,o.rv):'');
   return {d:d,box:box,thread:L,rec:{v:1,h:bimAnR(o.h),c:says,o:own}};

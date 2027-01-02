@@ -15,7 +15,7 @@ function bimMtCopies(t){return !t.o.some(function(n){return n.t==='mk'&&/^(len|a
 /* without what belongs to where it was; keep: the links within a view stay */
 function bimMtBare(n,keep){
   var c=JSON.parse(JSON.stringify(n));
-  ['by','at','st','rp','to','due','fx','po','pm','bind','ov','ovAt'].concat(keep?[]:['rv','layer','fr','fv','fs','m','pp','lw','lh','la','mask']).forEach(function(k){
+  ['by','at','st','rp','to','due','fx','cv','po','pm','bind','ov','ovAt'].concat(keep?[]:['rv','layer','fr','fv','fs','m','pp','lw','lh','la','mask']).forEach(function(k){
     if((k==='bind'||k==='ov'||k==='ovAt')&&keep)return;
     delete c[k];
   });

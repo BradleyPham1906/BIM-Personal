@@ -39,6 +39,7 @@ import { bimMkSync } from './page-markup-run.js';
 import { bimPuTake } from './page-punch-run.js';
 import { bimShGuard, bimShKey } from './sheet-menu.js';
 import { bimMkTitle } from './page-markup-panel.js';
+import { bimMlSoon } from './markup-table-run.js';
 import { bimPxCatchable } from './page-guides.js';
 import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.js';
 
@@ -462,7 +463,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
     var W=bimBdeWork();
     bimVdSync();   /* __acad3dV394 */
     if(W){A3D_BDE.sel=bimBdeSel(W);bimBdeOverlay(bimBdeDsn(),W,null);}
-    refreshProps();refreshLayers();
+    refreshProps();refreshLayers();bimMlSoon();   /* __acad3dV429 */
   }
 export {
   A3D_BDE, bimBdeAdd, bimBdeAddImage, bimBdeAfterDraw, bimBdeCommit, bimBdeDo, bimBdeDragOff, bimBdeDrawDo,

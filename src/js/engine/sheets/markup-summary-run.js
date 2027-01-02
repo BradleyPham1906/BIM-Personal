@@ -13,7 +13,8 @@ import { bimTsWide } from './type-draw.js';
 import { bimLdrImp } from './layout-draw-run.js';
 import { bimTbFit, bimTbPlace, bimTbStart } from './title-block.js';
 import { bimTbAll, bimTbDesign, bimTbFilled, bimTbOf, bimTbSheets } from './title-block-run.js';
-import { bimPuCol, bimPuDayText, bimPuLate, bimPuToday } from './page-punch.js';
+import { bimPuCol, bimPuDayText, bimPuLate, bimPuToDo, bimPuToday } from './page-punch.js';
+import { bimMoSays } from './markup-own.js';
 import { bimMkName, bimMkStat } from './page-markup.js';
 import { A3D_MK, bimMkDay, bimMkValue } from './page-markup-run.js';
 import { bimPuHead } from './page-punch-run.js';
@@ -42,7 +43,7 @@ function bimMuPaper(i,of){
 function bimMuRows(L,Q){
   return L.map(function(q){
     var n=q.n,p=Q[q.B.id],name=bimLyLabel(q.B.num||'',bimBoardLabel(q.B)),b=bimMuBox(n),v=bimMkValue(n),e=p.e||0,rest;
-    rest=[n.to?'For '+n.to:'',n.due?(bimPuLate(n,bimPuToday())?'late, ':'')+'due '+bimPuDayText(n.due):''].filter(Boolean).join(', ');
+    rest=[n.to?'For '+n.to:'',n.due?(bimPuLate(n,bimPuToday())?'late, ':'')+'due '+bimPuDayText(n.due):'',bimMoSays(n)].filter(Boolean).join(', ');
     b.x+=e;b.y+=e;
     return {hd:bimPuHead(n,name),t:bimMkName(n)+(n.no?(n.k==='punch'?' ':', punch item ')+n.no:'')+(v?': '+v:''),st:bimMkStat(n.st),stc:bimPuCol(n),s:(n.s||'').trim(),
       L:[A3D_MK.sort?name:'',rest.charAt(0).toUpperCase()+rest.slice(1),bimMkBy(n)].filter(Boolean),
@@ -51,7 +52,7 @@ function bimMuRows(L,Q){
 }
 /* -> a promise of {u, note, n: pages of the summary}. all: the sheets after it */
 function bimMuBytes(L,all){
-  var mode=A3D.presentMode?'presentation':'technical',ids={},seq,Q={},S=[],open=L.filter(function(q){return !q.n.st||q.n.st==='rej';}).length;
+  var mode=A3D.presentMode?'presentation':'technical',ids={},seq,Q={},S=[],open=L.filter(function(q){return bimPuToDo(q.n);}).length;
   L.forEach(function(q){ids[q.B.id]=1;});seq=bimPresSeq().filter(function(e){return e.t==='board'&&ids[e.id];});
   A3D_MK.all=true;   /* also when print leaves them out */
   return new Promise(function(res){bimPageReady(function(){bimPdfLoad(bimPdfUsed(),res);},null,true);}).then(function(){

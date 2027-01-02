@@ -46,6 +46,7 @@ come first, so the later parts have new numbers. Claude builds them.
 | v426 | The Markup tab taken out | complete |
 | v427 | Punch items on the sheets: who, when, numbers | complete |
 | v430 | Out to others: markups Bluebeam and Acrobat list, the PDF summary | complete |
+| v429 | The markups as a table under the sheet, with the project's own columns and statuses | complete |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 

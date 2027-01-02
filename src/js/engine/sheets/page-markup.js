@@ -1,5 +1,6 @@
 import { bimRvIs } from './revisions.js';
 import { bimPuDay, bimPuNo } from './page-punch.js';
+import { bimMoIs, bimMoStats, bimMoVals } from './markup-own.js';
 import { bimMsIs, bimMsName } from './mark-symbols.js';
 
 /* page-markup.js -- __acad3dV421: marking up a page of the set (docs/work-orders/v421/SPEC.md), the part that needs no page: the kinds, what a file may
@@ -13,7 +14,7 @@ function bimMkKinds(){
     ['line','Line','#d0021b',0.5,9],['arc','Arc','#d0021b',0.5,9],['box','Rectangle','#d0021b',0.5,9],['ell','Ellipse','#d0021b',0.5,9],['pgn','Polygon','#d0021b',0.5,9],['sym','Symbol','#1e48c8',0.35,9]];   /* __acad3dV428 */
 }
 function bimMkKind(k){var L=bimMkKinds(),i;for(i=0;i<L.length;i++)if(L[i][0]===k)return L[i];return null;}
-function bimMkStats(){return [['open','Open'],['acc','Accepted'],['rej','Rejected'],['done','Completed']];}
+function bimMkStats(){return [['open','Open'],['acc','Accepted'],['rej','Rejected'],['done','Completed']].concat(bimMoStats().map(function(q){return [q.id,q.nm];}));}   /* __acad3dV429: and the project's own */
 function bimMkStat(k){var L=bimMkStats(),i;for(i=0;i<L.length;i++)if(L[i][0]===k)return L[i][1];return 'Open';}
 /* the stamps to choose from, and their colours: yes is green, not yet orange, no red, seen blue */
 function bimMkStamps(){return [['Approved','#1e8c3a'],['Approved as noted','#1e8c3a'],['Revise and resubmit','#c25e00'],['Rejected','#c4122f'],['Reviewed','#1e48c8'],['For information','#1e48c8'],['Void','#c4122f']];}
@@ -37,7 +38,7 @@ function bimMkAnswers(L){
     if(!q||typeof q!=='object'||out.length>=100)return;
     s=bimMkText(q.s,1000).trim();r={by:bimMkLine(q.by,80),at:bimMkWhen(q.at)};
     if(s)r.s=s;
-    if(bimMkStats().some(function(x){return x[0]===q.st;}))r.st=q.st;
+    if(bimMoIs(q.st)||bimMkStats().some(function(x){return x[0]===q.st;}))r.st=q.st;
     if(r.s||r.st)out.push(r);
   });
   return out;
@@ -66,7 +67,8 @@ function bimMkKeep(n,r,pts){
   if((s=bimMkLine(n.sub,120)))r.sub=s;
   if((s=bimMkLine(n.by,80)))r.by=s;
   if((s=bimMkWhen(n.at)))r.at=s;
-  if(n.st!=='open'&&bimMkStats().some(function(x){return x[0]===n.st;}))r.st=n.st;
+  if(n.st!=='open'&&(bimMoIs(n.st)||bimMkStats().some(function(x){return x[0]===n.st;})))r.st=n.st;   /* __acad3dV429: a project's own is read before its list is */
+  if((s=bimMoVals(n.cv)))r.cv=s;
   if(n.k==='cloud'&&bimRvIs(n.rv))r.rv=n.rv;   /* __acad3dV422: the revision it is about */
   L=bimMkAnswers(n.rp);if(L.length)r.rp=L;
   if((s=bimMkLine(n.to,80)))r.to=s;   /* __acad3dV427: who it is for, when it is due, its number on the punch list */

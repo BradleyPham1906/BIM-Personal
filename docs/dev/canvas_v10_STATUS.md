@@ -18286,3 +18286,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimShGuard`, in `bimBdeCommit`, puts back what is locked, so every way of moving or deleting it is covered by one place.
 - `A3D_MK.like` is the look of a kept tool in hand: `bimMkAgain` keeps it for the next one drawn, `bimLdrTool` clears it.
 - A menu opened by a finger still on the glass gets a click when the finger lifts: it is swallowed (`bimShLift`). A board takes Escape in the capture phase before a menu over it hears it: `bimClbKey` lets `.a3d-shmenu` have its keys.
+
+## Phase 429 (V429) - The markups as a table (2027-01-02)
+
+- `docs/work-orders/v429/`. `#a3d-marklist` stands beside `.a3d-clb` in `.a3d-vp`, not in it: a sheet drawn again rewrites all that is inside the board, and a table there would lose its place and its cursor. `--ml-h` is how much the board gives up.
+- `A3D_ML.pick` holds the rows chosen, on any sheet; `bimMlFrom` makes those of the open sheet the same as `A3D_BDE.sel`. `bimMkGo` lets go of what is selected already, so `bimMlPick` clears the selection first.
+- `bimMlPut(keys, fn, also)` changes markups on any sheets in one undo step: what has to change several sheets at once goes through it.
+- `bimMoAs(st)` says which of the four a status counts as. Compare that, never `n.st`, for what is still to do, a colour or a PDF. A status `s1` is kept when a file is read though its list is not read yet.
+- `cv` on a markup is what stands in the project's columns. It is not in our own record in a PDF: the names are this project's.
