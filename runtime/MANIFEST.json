@@ -377,14 +377,6 @@
    "licence": "Apache-2.0 (TakeoffCraft); its libraries under MIT, ISC, Apache-2.0 and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
-   "path": "markupcraft-app/0.16.0/FILES.json",
-   "bytes": 116487,
-   "sha256": "85fbe2aa237b177fa43120eec89d2e8bf038e5d80b0dd72baf2edeb2627c7686",
-   "tree": "markupcraft-app/0.16.0",
-   "from": "https://github.com/getcadcraft/markupcraft/releases/download/markupcraft-v0.16.0/markupcraft-browser-edition-v0.16.0.zip (SHA-256 bfe46acb9bbea5a2c49c40b58ab593c1ad4151f6bc02cc730ceb6690115b7966), English only, under the app's name and look (V310), copied by tools/markupcraft/copy_edition.py; its FILES.json pins each of its 936 files",
-   "licence": "Apache-2.0 (MarkupCraft); its libraries under MIT, Apache-2.0 (Tesseract, tesseract.js, tessdata_fast), BSD-2-Clause, BSD-3-Clause, zlib and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "modelcraft-app/0.16.0/FILES.json",
    "bytes": 593811,
    "sha256": "fff9284b3a79168a0757150f529858dbb5bc1367191dd6f4f42728e69355dc4e",
@@ -444,6 +436,97 @@
    "tree": "cadcraft-app/0.17.0",
    "from": "https://github.com/getcadcraft/cadcraft/releases/download/cadcraft-v0.17.0/cadcraft-browser-edition-v0.17.0.zip (SHA-256 a182a0c8b082cf5c4cb4a19f75a8ddf96ed17369c8ee9140e2ec5b9ac9b14686), English only, under the app's name and look (V310), copied by tools/cadcraft/copy_edition.py; its FILES.json pins each of its 8,215 files",
    "licence": "Apache-2.0 (CadCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0 and OFL-1.1 (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
+  },
+  {
+   "path": "tesseract/7.0.0/LICENSE",
+   "bytes": 26017,
+   "sha256": "86a85d32619aed2b273d321b72404d2564bfe12b32e06b8c1a47959735bd7572",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/7.0.0/NOTICE",
+   "bytes": 1149,
+   "sha256": "83dd2942ad0b41df7c345811d6acd4f793cdcb17a9b552b9b943bd1e4644f70b",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/7.0.0/SOURCE.txt",
+   "bytes": 1337,
+   "sha256": "ea7dd7e7e3accff8f7772c3399db6dc08966a8f40d6b2c2a8c24d69532ad745f",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/7.0.0/core/tesseract-core-lstm.wasm.js",
+   "bytes": 3896484,
+   "sha256": "eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/7.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+   "bytes": 3905767,
+   "sha256": "861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/7.0.0/core/tesseract-core-simd-lstm.wasm.js",
+   "bytes": 3899472,
+   "sha256": "c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/7.0.0/tesseract.esm.min.js",
+   "bytes": 63220,
+   "sha256": "64871d76c75609fd5413b88a8171e2ef40deedd77d5875ba23df104b2d05eb29",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/7.0.0/tesseract.min.js.LICENSE.txt",
+   "bytes": 149,
+   "sha256": "cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/7.0.0/worker.min.js",
+   "bytes": 111307,
+   "sha256": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/7.0.0/worker.min.js.LICENSE.txt",
+   "bytes": 466,
+   "sha256": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
+   "from": "npm tesseract.js@7.0.0 and tesseract.js-core@7.0.0, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tesseract.js, Tesseract); the libraries built into it in NOTICE and LICENSE"
+  },
+  {
+   "path": "tesseract/tessdata/4.1.0/LICENSE",
+   "bytes": 11358,
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "from": "github.com/tesseract-ocr/tessdata_fast 4.1.0, English only, gzipped, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tessdata_fast)"
+  },
+  {
+   "path": "tesseract/tessdata/4.1.0/SOURCE.txt",
+   "bytes": 1009,
+   "sha256": "2b682c4b2dae00aa219f463b49b29de84f3f04e43936078bbbc8f48d9184d00a",
+   "from": "github.com/tesseract-ocr/tessdata_fast 4.1.0, English only, gzipped, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tessdata_fast)"
+  },
+  {
+   "path": "tesseract/tessdata/4.1.0/eng.traineddata.gz",
+   "bytes": 1976309,
+   "sha256": "dfd09abcdac2e910274bfea898d481de1e3d30a64a347a339f6a85292ecc7c73",
+   "from": "github.com/tesseract-ocr/tessdata_fast 4.1.0, English only, gzipped, unchanged, as MarkupCraft 0.16.0 carried it (V426 took that app out): SOURCE.txt beside it",
+   "licence": "Apache-2.0 (tessdata_fast)"
   }
  ],
  "three": "0.187.0",
@@ -455,5 +538,6 @@
  "thatopen": "3.6.1",
  "bimcraft": "1164d342",
  "mediapipe": "1.2.3",
- "webxr-hands": "1.0.20"
+ "webxr-hands": "1.0.20",
+ "tesseract": "7.0.0"
 }

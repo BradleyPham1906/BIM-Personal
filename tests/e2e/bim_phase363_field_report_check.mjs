@@ -286,7 +286,7 @@ const w2 = it2 ? await pa.evaluate((id) => window.__a3dFieldReport.world(id), g)
 ck(it2 && it2.title === 'Rebar exposed at the column base' && it2.kind === 'Issue' && it2.comments.length === 1 && it2.pin.guid === C1, 'another tool\'s BCF 3.0 topic comes in as an item on Column C1');
 ck(near3(w2, [0, 1.75, 0], 0.01), 'with no point given, its pin is put on the column\'s centre (' + (w2 || []).map((v) => v.toFixed(3)).join(', ') + ')');
 const route = await pa.evaluate(() => window.__a3dFieldReport.route('site.bcfzip'));
-ck(route.includes('field') && route.includes('markup'), 'a BCF file opened from the app goes to the Field report or Markup, as chosen (' + route.join(', ') + ')');
+ck(JSON.stringify(route) === '["field"]', 'a BCF file opened from the app goes to the Field report (' + route.join(', ') + ')');
 
 // ===== the project file carries the report and its images to another browser =====
 const env = JSON.parse(await pa.evaluate(() => window.__a3dProjectEnvelope()));

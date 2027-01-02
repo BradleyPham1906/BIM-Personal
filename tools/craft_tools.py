@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'src/js/engine/hub/craft-tools.js'
 # tab id, app, toolbar prefix, the data attributes its tools carry (the order the modes read them in)
 APPS = [('civil', 'civilcraft', 'cv', ['cmd']), ('cad', 'cadcraft', 'cc', ['cmd']), ('parts', 'partcraft', 'pc', ['cmd']),
-        ('takeoff', 'takeoffcraft', 'tc', ['act', 'tool']), ('markup', 'markupcraft', 'mc', ['act', 'tool']),
+        ('takeoff', 'takeoffcraft', 'tc', ['act', 'tool']),
         ('model', 'modelcraft', 'mc', ['act', 'tool', 'export']), ('detail', 'detailcraft', 'dc', ['act', 'tool'])]
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 

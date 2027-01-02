@@ -154,7 +154,7 @@ test('V374c: a point typed in feet and inches', () => {
 });
 
 /* ---- WO-05 ---- */
-const ROLES = [{ id: 'a', name: 'Architect', ws: 'build', tab: 'arch', does: [['Draw a wall', 'cad:WALL'], ['Print', 'cad:EXPORTPDF']] }, { id: 's', name: 'On site', ws: 'issue', tab: 'markup', does: [['Punch item', 'site:punch']] }];
+const ROLES = [{ id: 'a', name: 'Architect', ws: 'build', tab: 'arch', does: [['Draw a wall', 'cad:WALL'], ['Print', 'cad:EXPORTPDF']] }, { id: 's', name: 'On site', ws: 'issue', tab: 'a3dannotate', does: [['Punch item', 'site:punch']] }];
 test('WO-05 bimRoStart: a role\'s start, without a tool that is not there', () => {
   const b = JSON.stringify(ROLES), r = X.bimRoStart(ROLES, 'a', (x) => x !== 'cad:EXPORTPDF'); assert.equal(JSON.stringify(ROLES), b, 'the input was changed');
   assert.equal(r.id, 'a'); assert.equal(r.ws, 'build'); assert.equal(r.tab, 'arch'); assert.equal(JSON.stringify(r.does), '[["Draw a wall","cad:WALL"]]');

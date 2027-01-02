@@ -34,7 +34,7 @@ test('V349a: a card per workspace but All tools, numbered, with each chip once',
 });
 
 test('V349a: the apps with work kept come from the project record', () => {
-  assert.deepEqual(E.bimHomeAppsWith({ v: 1, apps: { civil: {}, markup: {} }, links: {} }), ['Civil', 'Markup']);
+  assert.deepEqual(E.bimHomeAppsWith({ v: 1, apps: { civil: {}, takeoff: {}, markup: {} }, links: {} }), ['Civil', 'Takeoff']);
   assert.deepEqual(E.bimHomeAppsWith(null), []);
 });
 

@@ -95,7 +95,8 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - **Somebody else's markups:** when a PDF has notes, clouds, highlights or pen marks on it, you are asked whether to make them yours to
   change. Other marks stay in the page as they look, with their words on a note beside them.
 - **Your work from the Markup tab:** a project that has some asks once whether to bring it onto your sheets. It is also under **+ Layout**,
-  as **Work from the Markup tab**. The PDFs themselves stay in the project.
+  as **Work from the Markup tab**. That tab is gone: marking up is done on the sheets. The PDFs themselves stay in the project, and **Save the PDF**
+  in that question, or **Export set**, gives them to you as files. Work you never saved there is looked for in this browser and offered too.
 - **Export PDF** makes one file of the whole set, with lines and words that can be searched. For one sheet, open it and use **Export PDF** under
   **More**. Your markups go in as comments other PDF programs list. Boards that are not sheets go in as pictures.
 
@@ -331,7 +332,7 @@ Text on a board can follow the project, so a board says what the model says.
 | the project file (.json) | `SAVE` |
 
 The PDF and the PNG are what the view shows, on a white A3 page. In plan they are a drawing to scale (1:100, 1:200, 1:500 and so on, the
-largest that fits), with the project's name, the scale, the date and north; the PDF carries the scale, so Markup and PDF readers that
+largest that fits), with the project's name, the scale, the date and north; the PDF carries the scale, so PDF readers that
 measure read true lengths. In 3D they are the view as you see it, with no scale. **Save image** still saves the screen as it is.
 
 ### IFC files

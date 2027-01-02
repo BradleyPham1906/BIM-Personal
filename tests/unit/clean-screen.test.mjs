@@ -18,9 +18,10 @@ const menu = new Set(E.bimCsReach());   /* V404: each in its zone, the Menu one 
 /* tools an edition since has put under another name: each is asked for by the old one or, once that edition is in, the new one.
    CivilCraft 0.16: the 0.10 copy is a choice in Save as. CadCraft 0.16: Linked drawings is its panel's own command. */
 const MOVED = { 'craft:civil:cmd:save-older': 'craft:civil:cmd:save-as', 'craft:cad:cmd:XREF': 'craft:cad:cmd:XREFPANEL' };
+const GONE = /^craft:markup:/;   /* V426: the Markup tab; a sheet's own markup tools are in Present */
 test('every command from before is still in Find a tool', () => {
   assert.equal(before.commands.length, 1490);
-  assert.deepEqual(before.commands.filter((id) => !ids.has(id) && !ids.has(MOVED[id])), []);
+  assert.deepEqual(before.commands.filter((id) => !GONE.test(id) && !ids.has(id) && !ids.has(MOVED[id])), []);
 });
 test('every ribbon tool from before is still on the ribbon, which All tools opens', () => {
   const now = new Set(E.a3drAllCommands().map((a) => a.act));
@@ -28,8 +29,8 @@ test('every ribbon tool from before is still on the ribbon, which All tools open
   assert.deepEqual(before.ribbon.filter((a) => !now.has(a)), []);
 });
 test('every view and rail panel from before has its place', () => {
-  assert.deepEqual(before.views.filter((v) => !menu.has('view:' + v)), []);
-  assert.deepEqual(before.rail.filter((r) => !menu.has('tab:' + r) && !menu.has('rail:' + r)), []);
+  assert.deepEqual(before.views.filter((v) => v !== 'sheets' && !menu.has('view:' + v)), []);
+  assert.deepEqual(before.rail.filter((r) => r !== 'markupcraft' && !menu.has('tab:' + r) && !menu.has('rail:' + r)), []);
 });
 test('what stood in the top strips has its place', () => {
   for (const id of ['cmd:SAVE', 'cmd:OPEN', 'cmd:REDO', 'cmd:PLOT', 'cs:home', 'act:m:exportset', 'cmd:WORKFLOW', 'cmd:NEW', 'cmd:CLOSE', 'cs:full', 'cs:line', 'cs:ui']) assert.ok(menu.has(id), id);

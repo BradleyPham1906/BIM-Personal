@@ -12,7 +12,7 @@ var BIM_PLACES={kinds:{step:'bar',path:'tools',view:'left',tab:'left',page:'left
 })()};
 /* the second doors allowed, each with its reason */
 var BIM_PL_TWICE={
-  'view:site':['card'],'view:model3d':['card'],'view:building':['card'],'view:steel':['card'],'view:parts':['card'],'view:drawing':['card'],'view:sheets':['card'],'view:quantities':['card'],   /* the views a step works in, in its card (V349b) */
+  'view:site':['card'],'view:model3d':['card'],'view:building':['card'],'view:steel':['card'],'view:parts':['card'],'view:drawing':['card'],'view:quantities':['card'],   /* the views a step works in, in its card (V349b) */
   'path:lots':['card'],'path:mass':['card'],'path:makebuilding':['card'],'path:analyzedesign':['card'],'path:presentdesign':['card'],   /* the step's next move, in its card */
   'path:deal':['view'],   /* the yield is one of the design's numbers, in the drawing's corner */
   'act:m:exportset':['tools'],'cmd:PLOT':['tools'],   /* Present ends with them */
@@ -32,7 +32,7 @@ var BIM_PL_ROWS=[
   ['User interface','cs:ui','which parts of the screen show','panels hide'],['Pin all tools','cs:full','keep the ribbon and the panels open','full screen ribbon classic'],
   ['Building view','view:building','production design and documentation','bim bimcraft'],['Civil view','view:site','roads, corridors, grading, pipes and survey','site civilcraft'],['2D drawing view','view:drawing','DWG and DXF drafting','cad cadcraft'],
   ['3D model view','view:model3d','free-form modelling','modelcraft'],['Parts view','view:parts','mechanical parts and assemblies','partcraft'],['Steel view','view:steel','connections and shop drawings','detailcraft'],
-  ['Quantities view','view:quantities','the takeoff and the estimate','takeoffcraft cost'],['Sheets and markup view','view:sheets','review of sheets and PDFs','markupcraft']
+  ['Quantities view','view:quantities','the takeoff and the estimate','takeoffcraft cost']
 ];
 /* where Find says a thing is: its zone, and for a tool the first step that has it; under All tools, its tab of the ribbon */
 function bimPlSay(ids,where,steps){

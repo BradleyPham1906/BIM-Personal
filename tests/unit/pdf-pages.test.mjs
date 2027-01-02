@@ -1,6 +1,6 @@
 /* V424: a PDF's pages on the sheets: the record, the pages typed, the words and where they are, two versions compared, a sheet's SVG as the marks of a PDF
    page, the search, the page's own size, and the markups as issues. docs/work-orders/v424/SPEC.md. */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEngine } from './helpers/engine.mjs';
@@ -118,4 +118,9 @@ test('markups as issues: one topic each, the same one every time, its answers wi
 });
 test('every file a PDF is made with is in runtime/, whichever version of an app is there', () => {
   for (const f of E.bimPmFiles()) assert.ok(existsSync(new URL('../../runtime/' + f, import.meta.url)), f);
+});
+test('V426: what reads a scan is in runtime/tesseract, in a folder of its own', () => {
+  const src = readFileSync(new URL('../../src/js/engine/sheets/pdf-words.js', import.meta.url), 'utf8'), L = [...src.matchAll(/at\('([^']+)'\)/g)].map((m) => m[1]);
+  assert.equal(L.length, 4); assert.ok(src.includes("+'tesseract/'+f"));
+  for (const f of L) assert.ok(existsSync(new URL('../../runtime/tesseract/' + f, import.meta.url)), f);
 });

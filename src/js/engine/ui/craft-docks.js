@@ -2,7 +2,6 @@ import { A3D_CCA } from '../civil/civilcraft-app.js';
 import { A3D_KCA } from '../cad/cadcraft-app.js';
 import { A3D_PCA } from '../parts/partcraft-app.js';
 import { A3D_TCA } from '../takeoff/takeoffcraft-app.js';
-import { A3D_MCA } from '../markup/markupcraft-app.js';
 import { A3D_MDC } from '../model/modelcraft-app.js';
 import { A3D_DTC } from '../detail/detailcraft-app.js';
 import { bimMirStart, bimMirStop } from '../bim/bim-mirror.js';
@@ -13,14 +12,14 @@ import { bimRpDraw, bimRpPane } from './right-tabs-run.js';
 /* __acad3dV349d: the docks fed by every app. The owner, 2026-12-06, the reference studio's frame: one left dock and one
    Properties pane whatever app draws the view. When a sister app's view is on screen on a computer, its own left panel
    (its tree: Site, Layers, Feature history, Sheets, Outliner, Model) fills the left dock and its right panel (Properties,
-   Items, Markup panels, Entity info) the dock's Properties pane, each a live copy (bim/bim-mirror.js) that does what is
+   Items, Entity info) the dock's Properties pane, each a live copy (bim/bim-mirror.js) that does what is
    done in it to the original, as BimCraft's have since V322; the app's own panels give way in its page. Leaving the view
    gives the docks back. A phone or tablet, with no dock, keeps the app's panels in its page.
    docs/research/research-studio-ui.md, rows D1 to D5. */
 
 /* each sister app's state, by its ribbon tab */
 var BIM_CDOCK_ST={civil:function(){return A3D_CCA;},cad:function(){return A3D_KCA;},parts:function(){return A3D_PCA;},
-  takeoff:function(){return A3D_TCA;},markup:function(){return A3D_MCA;},model:function(){return A3D_MDC;},detail:function(){return A3D_DTC;}};
+  takeoff:function(){return A3D_TCA;},model:function(){return A3D_MDC;},detail:function(){return A3D_DTC;}};
 var A3D_CDOCK={id:'',L:null,R:null};
 
 /* ---- pure (tests/unit/craft-docks.test.mjs) ---- */

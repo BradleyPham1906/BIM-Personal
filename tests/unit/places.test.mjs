@@ -15,7 +15,7 @@ test('each thing stands in its own zone, or behind a second door with a reason',
 });
 test('nothing of the build before is lost', () => {
   assert.equal(before.length, 98);
-  assert.deepEqual(E.bimPlLost(before, Z, all), ['cs:light'], 'light or dark is in Look, one list for both');
+  assert.deepEqual(E.bimPlLost(before, Z, all).filter((x) => x !== 'view:sheets'), ['cs:light'], 'light or dark is in Look, one list for both');
   assert.ok(Z.set.includes('rail:appear'));
 });
 test('the Menu has fifteen entries, and Settings nine', () => {

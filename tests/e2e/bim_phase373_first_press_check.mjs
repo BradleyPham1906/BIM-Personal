@@ -171,11 +171,6 @@ part('disk', { file: true }, async (page) => {
   ok(/web version of this app/.test(t), 'from disk, Wall says where Building runs'); await page.evaluate(() => document.querySelector('#a3d-rail .a3d-railbtn[data-tab="browser"]').click()); await w(400);
   await ribbon(page, 'View', 'Top'); await w(400); const f = await gets(page, () => ribbon(page, 'Manage', 'PDF')); ok(/-plan\.pdf$/.test(f.name) && /1:\d+\)/.test(f.b.toString('latin1')), 'and the plan prints', f.name);
 });
-part('markup', {}, async (page) => {
-  await building(page); await ribbon(page, 'View', 'Top'); await w(400); await page.evaluate(() => document.querySelector('#a3d-rail [data-tab="markupcraft"],#a3d-rail [data-tab="markup"]').click());
-  const m = () => page.evaluate(() => { const f = [...document.querySelectorAll('iframe')].find((x) => /markupcraft/.test(x.src)), p = f && f.contentWindow.markupcraft; if (!p || !(p.sheets || []).length) return null; const s = p.sheets[0]; return { keys: Object.keys(s).join(), scale: JSON.stringify(s.scale || s.calibration || s.cal || s.measure || null), text: f.contentDocument.body.innerText.slice(0, 1500) }; }).catch(() => null);
-  let r; await until(async () => (r = await m()), 30000); await w(1500); r = await m(); await shot(page, 'markup'); ok(!!r, 'Markup has the plan as a sheet', r && r.keys); ok(!!r && /1\s*:\s*100/.test(r.text) && !/Not calibrated/.test(r.text), 'and measures by its scale', r && (r.scale + ' ' + r.text.replace(/\s+/g, ' ').slice(0, 500)));
-});
 /* ---- run ---- */
 async function run(name) {
   const { chromium } = createRequire(import.meta.url)(fs.existsSync('/opt/node-tools/node_modules/playwright') ? '/opt/node-tools/node_modules/playwright' : 'playwright');

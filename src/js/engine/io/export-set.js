@@ -11,14 +11,19 @@ import {
   A3D_CRAFTDOC, bimCraftDocCapture, bimCraftDocEntry, bimCraftDocGet, bimCraftDocWin
 } from './craft-docs.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
+import { bimProjectLabel } from '../ui/project-tabs.js';
+import { bimPresSeq } from '../sheets/boards.js';
 import { bimPpBytes } from '../sheets/plan-print.js';
+import { bimMkAll } from '../sheets/page-markup-panel.js';
+import { bimPsBytes } from '../sheets/pdf-set.js';
+import { bimMbZip } from '../sheets/markup-bcf.js';
 import { hubCraftApi } from '../hub/hub.js';
 import { hubCraftOf, hubCraftToolSel } from '../hub/craft-search.js';
 
 /* __acad3dV347c: one export set. The project's files for others, in one zip: PDF, DWG, DXF, IFC, BCF, XLSX and STEP, each
    written by the app that owns it. The app writes our plan (PDF, DXF, and DWG through cc-dwg, CadCraft's own library),
    the building's IFC (as BimCraft wrote it) and our solids' STEP (OpenCASCADE). Each sister app writes its own through its
-   own export: CAD's drawing, Markup's marked-up sheets and their issues as BCF, Takeoff's estimate as XLSX, Detail's steel
+   own export: CAD's drawing, Takeoff's estimate as XLSX, Detail's steel
    as IFC, Parts' part as STEP. A file that cannot be written now says why, and the zip's README.txt says who wrote each
    file and what was left out. docs/research/research-export-set.md. */
 
@@ -26,19 +31,19 @@ import { hubCraftOf, hubCraftToolSel } from '../hub/craft-search.js';
    control of its own pressed, sel, with the app's own question answered, answer, and what it needs checked first, none) */
 var BIM_XSET=[
   {id:'pdf-plan',fmt:'PDF',what:'Our plan',by:'app'},
-  {id:'pdf-markup',fmt:'PDF',what:'The marked-up sheets',by:'markup',how:'save'},
+  {id:'pdf-sheets',fmt:'PDF',what:'The sheets, with their markups',by:'app'},   /* __acad3dV426: Present's own, as its Export PDF writes them */
+  {id:'pdf-markup',fmt:'PDF',what:'The PDFs kept from the Markup tab',by:'markup',kept:true},
   {id:'dwg-plan',fmt:'DWG',what:'Our plan',by:'app'},
   {id:'dwg-cad',fmt:'DWG',what:'The drawing made in CAD',by:'cad',how:'save'},
   {id:'dxf-plan',fmt:'DXF',what:'Our plan',by:'app'},
   {id:'ifc-building',fmt:'IFC',what:'The building',by:'bim'},
   {id:'ifc-steel',fmt:'IFC',what:'The steel',by:'detail',sel:['detail','act:ifc'],answer:'.dc-dlg-foot button[data-key="IFC4"]'},   /* its schema: IFC4, its own default */
-  {id:'bcf-markup',fmt:'BCF',what:'The markups, as issues',by:'markup',sel:'[data-act="list-bcf"]',
-    none:function(p){var S=p&&p.store,n=S?(S.liveRecords?S.liveRecords().length:(S.records?S.records.size:0)):0;return n?'':'Markup has no issues in its review list to send';}},
+  {id:'bcf-markup',fmt:'BCF',what:'The markups, as issues',by:'app'},
   {id:'xlsx-takeoff',fmt:'XLSX',what:'The estimate',by:'takeoff',sel:['takeoff','act:export-xlsx']},
   {id:'step-part',fmt:'STEP',what:'The part',by:'parts',sel:['parts','cmd:export-step']},
   {id:'step-solids',fmt:'STEP',what:'Our solids',by:'app'}
 ];
-var BIM_XSET_BY={app:'the app',bim:'BIM (BimCraft)',cad:'CAD (CadCraft)',markup:'Markup (MarkupCraft)',takeoff:'Takeoff (TakeoffCraft)',
+var BIM_XSET_BY={app:'the app',bim:'BIM (BimCraft)',cad:'CAD (CadCraft)',markup:'the Markup tab that was (MarkupCraft)',takeoff:'Takeoff (TakeoffCraft)',
   parts:'Parts (PartCraft)',detail:'Detail (DetailCraft)'};
 
 /* ---- pure (tests/unit/export-set.test.mjs) ---- */
@@ -101,10 +106,13 @@ function bimXsetFootprint(){try{var s=bimBuildDXF().stats;return !!(s.lwpolyline
 function bimXsetOff(r){
   if(r.by==='app'){
     if((r.id==='dwg-plan'||r.id==='dxf-plan')&&!bimXsetFootprint())return 'nothing in the model has a 2D footprint';
+    if(r.id==='pdf-sheets'&&!bimPresSeq().length)return 'no sheets yet: Present makes them';
+    if(r.id==='bcf-markup'&&!bimMkAll().length)return 'no markups on the sheets';
     if(r.id==='step-solids'&&!A3D.objs.some(bimOcctIsSolid))return 'no solids made by the solid tools';
     return '';
   }
   if(r.by==='bim')return bimCraftAppIfcText()==null?'no building yet: draw it in the BIM mode':'';
+  if(r.kept)return bimXsetKept(r.by)?'':'none in this project';
   var c=hubCraftOf(r.by),a=c&&hubCraftApi(c.block),E=bimCraftDocEntry(r.by),D=E&&E.st();
   if(!a)return 'not in this app';
   if(!a.url(window.location&&window.location.protocol,'x'))return a.name+' opens only when the app is served over the web, not from a file';
@@ -137,12 +145,14 @@ function bimXsetReady(id){
 function bimXsetRun(r){
   var stem=bimFileStem()||'project';
   if(r.id==='pdf-plan')return bimXsetBytes(bimPpBytes(true)).then(function(b){return [{name:stem+'-plan.pdf',bytes:b}];});
+  if(r.id==='pdf-sheets')return bimPsBytes(bimPresSeq(),bimProjectLabel()).then(function(q){return [{name:stem+'-sheets.pdf',bytes:q.u}];});
+  if(r.id==='bcf-markup')return Promise.resolve([{name:stem+'-markups.bcf',bytes:bimMbZip(bimMkAll())}]);
   if(r.id==='dxf-plan')return bimXsetBytes(bimBuildDXF().text).then(function(b){return [{name:stem+'-plan.dxf',bytes:b}];});
   if(r.id==='dwg-plan')return bimExportDWG(undefined,true).then(function(w){if(!w)throw new Error('cc-dwg wrote nothing');return [{name:stem+'-plan.dwg',bytes:w.bytes}];});
   if(r.id==='ifc-building')return bimXsetBytes(bimCraftAppIfcText()).then(function(b){return [{name:stem+'.ifc',bytes:b}];});
   if(r.id==='step-solids')return Promise.resolve(bimOcctExportStep(true)).then(function(bl){if(!bl)throw new Error('the solid modeller wrote nothing');return bimXsetBytes(bl);}).then(function(b){return [{name:stem+'.step',bytes:b}];});
   var E=bimCraftDocEntry(r.by),D=E&&E.st();
-  if(r.how==='save'&&!(D&&D.ready)){   /* the app's work as the project keeps it, without opening the app */
+  if(r.kept||(r.how==='save'&&!(D&&D.ready))){   /* the app's work as the project keeps it, without opening the app */
     return Promise.all(bimXsetKept(r.by).map(function(f){return bimCraftDocGet(f.h).then(function(b64){return b64?{name:f.name,bytes:bimXsetB64(b64)}:null;});}))
       .then(function(L){L=L.filter(Boolean);if(!L.length)throw new Error('its work is not in this browser\'s database');return L;});
   }
@@ -163,7 +173,7 @@ function bimXsetRun(r){
 /* the set: the chosen files, one after another; the zip and its README; the tab that was on screen shown again */
 function bimXsetMake(ids,save){
   var sh=document.getElementById('a3d-shell'),was=sh&&sh.getAttribute('data-tab'),done=[],left=[],used={},files=[],stem=bimFileStem()||'project',i=0;
-  BIM_XSET.forEach(function(r){if(ids.indexOf(r.id)<0)left.push({fmt:r.fmt,what:r.what,why:bimXsetOff(r)||'not chosen'});});
+  BIM_XSET.forEach(function(r){if(ids.indexOf(r.id)<0&&!(r.kept&&bimXsetOff(r)))left.push({fmt:r.fmt,what:r.what,why:bimXsetOff(r)||'not chosen'});});
   var next=function(){
     if(i>=ids.length)return Promise.resolve();
     var r=bimXsetRow(ids[i++]),why=r&&bimXsetOff(r);
@@ -193,6 +203,7 @@ function bimXsetAsk(){
   d.id='a3d-xset';d.className='a3d-filedlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','a3d-xset-t');
   BIM_XSET.forEach(function(r){
     var why=bimXsetOff(r);
+    if(why&&r.kept)return;
     h+='<label class="a3d-xset-row'+(why?' off':'')+'"><input type="checkbox" data-xset="'+r.id+'"'+(why?' disabled':' checked')+'>'+
       '<b>'+r.fmt+'</b><span>'+r.what+' <small>'+(why?why:'by '+(BIM_XSET_BY[r.by]||r.by))+'</small></span></label>';
   });

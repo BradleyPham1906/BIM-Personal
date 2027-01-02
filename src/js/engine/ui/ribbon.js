@@ -6,9 +6,6 @@ import { A3D_PCA, partCraftAppAct, partCraftAppCmd, partCraftAppModel } from '..
 import {
   A3D_TCA, takeoffCraftAppAct, takeoffCraftAppCmd, takeoffCraftAppModel
 } from '../takeoff/takeoffcraft-app.js';
-import {
-  A3D_MCA, markupCraftAppAct, markupCraftAppCmd, markupCraftAppModel
-} from '../markup/markupcraft-app.js';
 import { A3D_MDC, modelCraftAppAct, modelCraftAppCmd, modelCraftAppModel } from '../model/modelcraft-app.js';
 import {
   A3D_DTC, detailCraftAppAct, detailCraftAppCmd, detailCraftAppModel
@@ -140,7 +137,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop],[data-ribview],[data-ribcraft]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop],[data-ribview],[data-ribcraft]');
     if(!t)return;
     if(t.hasAttribute('data-ribview')){bimViewGo(t.getAttribute('data-ribview'));return;}   /* __acad3dV349b: a view */
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
@@ -163,8 +160,6 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribpart')){partCraftAppCmd(t.getAttribute('data-ribpart'));setTimeout(bimRibRender,80);}
     if(t.hasAttribute('data-ribtca'))takeoffCraftAppAct(t.getAttribute('data-ribtca'));   /* __acad3dV341 */
     if(t.hasAttribute('data-ribtko')){takeoffCraftAppCmd(t.getAttribute('data-ribtko'));setTimeout(bimRibRender,80);}
-    if(t.hasAttribute('data-ribmca'))markupCraftAppAct(t.getAttribute('data-ribmca'));   /* __acad3dV342 */
-    if(t.hasAttribute('data-ribmkp')){markupCraftAppCmd(t.getAttribute('data-ribmkp'));setTimeout(bimRibRender,80);}
     if(t.hasAttribute('data-ribmdc'))modelCraftAppAct(t.getAttribute('data-ribmdc'));   /* __acad3dV343 */
     if(t.hasAttribute('data-ribmdl')){modelCraftAppCmd(t.getAttribute('data-ribmdl'));setTimeout(bimRibRender,80);}
     if(t.hasAttribute('data-ribdtc'))detailCraftAppAct(t.getAttribute('data-ribdtc'));   /* __acad3dV344 */
@@ -173,12 +168,13 @@ function bimRibEnsure(){
   return el;
 }
 function bimRibTab(id){
+  if(id==='markup'){bimViewGo('sheets');return;}   /* __acad3dV426 */
   A3D_RIB.drop=null;
   if(String(id).indexOf('ws:')===0){bimRibWorkspace(id.slice(3));return;}   /* __acad3dV349c: a workspace's tab */
   /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
   var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
   if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
-  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(({cad:A3D_KCA,parts:A3D_PCA,takeoff:A3D_TCA,markup:A3D_MCA,model:A3D_MDC,detail:A3D_DTC}[was.id]||A3D_CCA).prev));bimRibRender();return;}
+  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(({cad:A3D_KCA,parts:A3D_PCA,takeoff:A3D_TCA,model:A3D_MDC,detail:A3D_DTC}[was.id]||A3D_CCA).prev));bimRibRender();return;}
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
 }
@@ -190,6 +186,7 @@ function bimRibWorkspace(id,stay){
   if(stay)t=bimRibCraftOf(stay)?null:stay;
   else if(!t&&!A3D_RIB.on){w=bimWsOf(id);if(w&&bimRibCraftOf(w.start))t=w.start;}   /* __acad3dV374a: a phone has no ribbon to read the tabs from; the app still opens */
   if(t)bimRibTab(t);else bimRibRender();
+  w=bimWsOf(id);if(!stay&&w&&w.panel)bimShellSetTab(w.panel);   /* __acad3dV426 */
   return true;
 }
 /* __acad3dV322: Revit's View > User Interface, at the tab row's right end in both modes */
@@ -253,12 +250,6 @@ function bimRibRender(){
     if(tko){model.forEach(function(t){if(t.id==='takeoff')t.panels=tko;});attr='data-ribtko';}
     end=bimRibTool({id:'send',label:'Send quantities',title:'Send our model\'s quantities to Takeoff: the rows they made before update in place'},false,'data-ribtca')+
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribtca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribtca');
-  }
-  if(A3D_RIB.tab==='markup'){   /* __acad3dV342: MarkupCraft's own toolbar, the same way; our plan sent as a sheet */
-    var mkp=markupCraftAppModel();
-    if(mkp){model.forEach(function(t){if(t.id==='markup')t.panels=mkp;});attr='data-ribmkp';}
-    end=bimRibTool({id:'send',label:'Send sheet',title:'Send our plan to Markup as a sheet for review: each sending is a sheet of its own, to compare'},false,'data-ribmca')+
-      end+bimRibTool({id:'help',label:'Help'},false,'data-ribmca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribmca');
   }
   if(A3D_RIB.tab==='model'){   /* __acad3dV343: ModelCraft's own toolbar, the same way; the selected solids there and back */
     var mdl=modelCraftAppModel();

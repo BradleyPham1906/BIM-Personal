@@ -55,12 +55,12 @@ test('the model domain is ModelCraft\'s: every line of it can be pressed in its 
   assert.strictEqual(E.modelCraftAppSel('export:stl'), '.mc-tools [data-export="stl"]');
   assert.strictEqual(E.modelCraftAppSel('other:x'), null);
 });
-test('Model is a tab of the app\'s ribbon after Markup, and leaving it goes back to the app\'s tab', () => {
+test('Model is a tab of the app\'s ribbon after Takeoff, and leaving it goes back to the app\'s tab', () => {
   const m = E.hubRibbonModel([{ id: 'arch', name: 'Architecture', panels: [] }], E.HUB_MANIFESTS, E.HUB_CRAFTS);
   const t = m.find((x) => x.id === 'model');
   assert.ok(t && t.craft.rail === 'modelcraft');
   const ids = m.map((x) => x.id);
-  assert.strictEqual(ids.indexOf('model'), ids.indexOf('markup') + 1);
+  assert.strictEqual(ids.indexOf('model'), ids.indexOf('takeoff') + 1);
   assert.deepStrictEqual(t.panels.map((x) => x.title), ['File', 'Modify', 'Organize']);
   assert.strictEqual(E.bimRibPrev('modelcraft'), 'browser');
 });

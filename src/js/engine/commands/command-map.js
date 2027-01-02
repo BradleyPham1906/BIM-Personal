@@ -80,7 +80,6 @@ import { civilCraftAppCommand } from '../civil/civilcraft-app.js';
 import { cadCraftAppCommand } from '../cad/cadcraft-app.js';
 import { partCraftAppCommand } from '../parts/partcraft-app.js';
 import { takeoffCraftAppCommand } from '../takeoff/takeoffcraft-app.js';
-import { markupCraftAppCommand } from '../markup/markupcraft-app.js';
 import { modelCraftAppCommand } from '../model/modelcraft-app.js';
 import { detailCraftAppCommand } from '../detail/detailcraft-app.js';
 import { bimHvCommand } from '../xr/hand-view.js';
@@ -143,6 +142,7 @@ import { bimPresentDesign } from '../sheets/design-present.js';
 import { bimVdUpdate } from '../sheets/views-panel-run.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
+import { bimViewGo } from '../ui/view-tabs.js';
 import { bimPbMenu } from '../ui/path-bar.js';
 import { bimStwNew } from '../ui/start-window-run.js';
 import { bimLnkOpen } from '../io/look-link-run.js';
@@ -322,7 +322,7 @@ import { bimDesignPanelOpen } from './design-tools.js';
     cadcraft:function(){cadCraftAppCommand();},   /* __acad3dV338 */
     partcraft:function(){partCraftAppCommand();},   /* __acad3dV339 */
     takeoffcraft:function(){takeoffCraftAppCommand();},   /* __acad3dV341 */
-    markupcraft:function(){markupCraftAppCommand();},   /* __acad3dV342 */
+    markupcraft:function(){bimViewGo('sheets');},   /* __acad3dV426: a sheet's own markup tools */
     modelcraft:function(){modelCraftAppCommand();},   /* __acad3dV343 */
     detailcraft:function(){detailCraftAppCommand();},   /* __acad3dV344 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */

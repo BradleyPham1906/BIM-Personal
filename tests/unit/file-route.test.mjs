@@ -5,7 +5,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import { loadEngine } from './helpers/engine.mjs';
 const E = loadEngine();
-const APP = { civil: 'civilcraft', cad: 'cadcraft', parts: 'partcraft', takeoff: 'takeoffcraft', markup: 'markupcraft', model: 'modelcraft', detail: 'detailcraft' };
+const APP = { civil: 'civilcraft', cad: 'cadcraft', parts: 'partcraft', takeoff: 'takeoffcraft', model: 'modelcraft', detail: 'detailcraft' };
 const page = (app) => { const d = new URL('../../runtime/' + app + '-app/', import.meta.url); const v = fs.readdirSync(d).filter((x) => /^\d/.test(x)).sort().pop(); return fs.readFileSync(new URL(v + '/index.html', d), 'utf8'); };
 
 test('a file\'s kind: by its name, and for JSON by what it starts with', () => {
@@ -21,11 +21,11 @@ test('a file\'s kind: by its name, and for JSON by what it starts with', () => {
 test('a file one app owns goes there; a shared one lists every app that reads it, the last choice first', () => {
   assert.deepStrictEqual(E.bimRouteTargets('project'), ['project']);
   assert.deepStrictEqual(E.bimRouteTargets('detailcraft'), ['detail']);
-  assert.deepStrictEqual(E.bimRouteTargets('bcf'), ['markup', 'field'], 'V363: Markup and the Field report both read BCF');
-  assert.deepStrictEqual(E.bimRouteTargets('bcfzip', 'field'), ['field', 'markup']);
+  assert.deepStrictEqual(E.bimRouteTargets('bcf'), ['field'], 'V426: the Field report reads BCF');
+  assert.deepStrictEqual(E.bimRouteTargets('bcfzip', 'field'), ['field']);
   assert.deepStrictEqual(E.bimRouteTargets('dwg'), ['app', 'civil', 'cad', 'takeoff', 'model']);
   assert.deepStrictEqual(E.bimRouteTargets('dwg', 'cad'), ['cad', 'app', 'civil', 'takeoff', 'model']);
-  assert.deepStrictEqual(E.bimRouteTargets('pdf'), ['sheets', 'civil', 'takeoff', 'markup'], 'V424: a PDF\'s pages can be sheets');
+  assert.deepStrictEqual(E.bimRouteTargets('pdf'), ['sheets', 'civil', 'takeoff'], 'V424: a PDF\'s pages can be sheets');
   assert.deepStrictEqual(E.bimRouteTargets('ifc', 'gone'), ['app', 'civil', 'takeoff', 'detail']);
   assert.deepStrictEqual(E.bimRouteTargets('zzz'), []);
 });

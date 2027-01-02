@@ -9,16 +9,16 @@ import { bimUiApply, bimUiGet, bimUiSet } from './revit-dock.js';
    docs/research/research-workspaces.md. */
 
 var BIM_WS_KEY='a3d-workspace-v1';
-/* id, name, the tab it opens on, the tabs (ribbon ids, in no order: the ribbon's is kept), the panels shown (revit-dock.js BIM_UI_ITEMS) */
+/* id, name, the tab it opens on, the left panel it opens (V426: the sheets, for Issue), the tabs (ribbon ids, in no order: the ribbon's is kept), the panels shown (revit-dock.js BIM_UI_ITEMS) */
 var BIM_WORKSPACES=[
   {id:'all',name:'All tools',tabs:null,ui:null},
   {id:'site',name:'Site',start:'a3dmassing',tabs:['a3dmassing','civil','a3dinsert','a3dview','a3dmanage'],ui:{props:true,browser:true}},
   {id:'build',name:'Design and build',start:'arch',tabs:['arch','struct','a3dmodify','a3ddraft','a3dannotate','a3dinsert','a3dview','detail'],ui:{props:true,browser:true}},
   {id:'model',name:'Model and make',start:'model',tabs:['model','parts','a3dmodify','a3dinsert','a3dview'],ui:{props:true,browser:false}},
   {id:'price',name:'Report and price',start:'takeoff',tabs:['takeoff','a3dannotate','a3dview','a3dmanage'],ui:{props:false,browser:true}},
-  {id:'issue',name:'Issue',start:'markup',tabs:['cad','markup','a3dannotate','a3dinsert','a3dview'],ui:{props:false,browser:true}},
+  {id:'issue',name:'Issue',start:'a3dannotate',panel:'presentation',tabs:['cad','a3dannotate','a3dinsert','a3dview'],ui:{props:false,browser:true}},
   /* __acad3dV349c: every app's export in one tab (out: only what writes something out) */
-  {id:'final',name:'Finalize and export',start:'a3dmanage',tabs:['a3dmanage','civil','cad','parts','takeoff','markup','model','detail'],out:true,ui:{props:false,browser:true}}
+  {id:'final',name:'Finalize and export',start:'a3dmanage',tabs:['a3dmanage','civil','cad','parts','takeoff','model','detail'],out:true,ui:{props:false,browser:true}}
 ];
 var A3D_WS={menu:null};
 

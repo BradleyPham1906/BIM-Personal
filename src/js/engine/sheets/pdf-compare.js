@@ -1,4 +1,4 @@
-/* pdf-compare.js -- __acad3dV424: two versions of a page in one picture. Adapted from MarkupCraft's compare.js (Apache-2.0, runtime/markupcraft-app):
+/* pdf-compare.js -- __acad3dV424: two versions of a page in one picture. Adapted from MarkupCraft's compare.js 0.16.0 (Apache-2.0, Copyright 2026 The Data Design Group, Inc.):
    what is on both is grey, what was only on the old one red, what is only on the new one blue. a, b, out: RGBA of the same size. */
 function bimCvMix(a,b,out){
   var i,p,q,c,x,y,r,g,l,gone=0,added=0,same=0;

@@ -7,8 +7,7 @@ import { hubCraftApi } from '../hub/hub.js';
    decision D5: each stays in the app that owns it (its data, its file, its rules); the panel only takes one there:
    - clash checks: the building's (BimCraft), the steel's (DetailCraft) and the parts' interference (PartCraft);
    - the office standard (CadCraft's OFFICESTANDARD) and Quick Kits (BimCraft's Library);
-   - site instructions, in the issue history (TakeoffCraft); BCF topics, with the markups (MarkupCraft); the client review
-     link (MarkupCraft).
+   - site instructions, in the issue history (TakeoffCraft).
    The app is opened (its tab) if it is not, then, once its page has the control, the control is pressed, a fold opened or
    its command run. The controls were read from the apps' own pages (0.12.1); one greyed out or folded away says what it needs. docs/research/research-studio-ui.md, rows
    F7, F8, F10 and H8. */
@@ -19,9 +18,7 @@ var BIM_WF_APPS=[
   {k:'interference',name:'Parts interference',app:'Parts',block:'partcraft',what:'The parts of an assembly checked for interference',press:'.pc-tools [data-cmd="asm-check"]'},
   {k:'office',name:'Office standard',app:'CAD',block:'cadcraft',what:'Text heights on paper, office layers and title block fields',run:'OFFICESTANDARD'},
   {k:'kits',name:'Quick Kits',app:'BIM',block:'bimcraft',what:'The Library\'s kits and project templates (its Kits source, when the Library is reachable)',press:'[data-lib-tool="library"]'},
-  {k:'instructions',name:'Site instructions',app:'Takeoff',block:'takeoffcraft',what:'Issues and revisions: site instructions and shop drawings against the issue they belong to',open:'details[data-issues-details]'},
-  {k:'bcf',name:'BCF topics',app:'Markup',block:'markupcraft',what:'The markups as issues, exchanged as BCF with other programs',press:'[data-tab="list"]'},
-  {k:'review',name:'Client review link',app:'Markup',block:'markupcraft',what:'A link for the client to review the marked-up sheets',press:'.mc-tools [data-act="client-review"]',need:'Markup offers it once a sheet is open in it'}
+  {k:'instructions',name:'Site instructions',app:'Takeoff',block:'takeoffcraft',what:'Issues and revisions: site instructions and shop drawings against the issue they belong to',open:'details[data-issues-details]'}
 ];
 var A3D_WFAPP={wait:0};
 

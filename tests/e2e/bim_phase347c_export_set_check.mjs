@@ -54,17 +54,14 @@ const off0 = Object.fromEntries(r0.map((r) => [r.id, r.off]));
 ck(off0['pdf-plan'] === '' && off0['dxf-plan'] === '' && off0['dwg-plan'] === '' && /no work in this project/.test(off0['xlsx-takeoff']) && /no building/.test(off0['ifc-building']) && /no solids/.test(off0['step-solids']),
   'at first, our plan can be written; Takeoff, the building and our solids say why not (' + JSON.stringify(off0) + ')');
 
-// 1. work in Detail (our members), Markup (our plan as a sheet) and Takeoff (our quantities), each tab then left
+// 1. work in Detail (our members), Takeoff (our quantities), each tab then left
 await tab('detail', '__a3dDetailCraft'); await page.waitForFunction(() => window.__a3dDetailCraft.state().sent, null, { timeout: 30000 });
-await tab('arch'); await page.waitForTimeout(300); await idle();
-await tab('markup', '__a3dMarkupCraft'); await page.waitForFunction(() => window.__a3dMarkupCraft.state().sent, null, { timeout: 30000 }).catch(() => {});
-await page.waitForFunction(() => { const f = document.querySelector('.a3d-mca iframe'); return f && f.contentWindow.markupcraft && f.contentWindow.markupcraft.files.length; }, null, { timeout: 30000 }).catch(() => {});
 await tab('arch'); await page.waitForTimeout(300); await idle();
 await tab('takeoff', '__a3dTakeoffCraft'); await page.waitForFunction(() => window.__a3dTakeoffCraft.state().sent, null, { timeout: 30000 }).catch(() => {});
 await tab('arch'); await page.waitForTimeout(300); await idle();
 const r1 = Object.fromEntries((await rows()).map((r) => [r.id, r.off]));
-ck(r1['ifc-steel'] === '' && r1['pdf-markup'] === '' && r1['bcf-markup'] === '' && r1['xlsx-takeoff'] === '' && /no work/.test(r1['dwg-cad']),
-  'with their work kept, Detail, Markup and Takeoff can write theirs; CAD, with none, says so (' + JSON.stringify(r1) + ')');
+ck(r1['ifc-steel'] === '' && /none in this project/.test(r1['pdf-markup']) && /no markups/.test(r1['bcf-markup']) && r1['xlsx-takeoff'] === '' && /no work/.test(r1['dwg-cad']),
+  'with their work kept, Detail and Takeoff can write theirs; CAD and the sheets, with none, say so (' + JSON.stringify(r1) + ')');
 
 // 2. the dialog lists every file, the ones that cannot be written greyed with why
 await page.evaluate(() => window.__a3dExportSet.ask());
@@ -81,8 +78,8 @@ const zpath = path.join(process.env.TMPDIR || '/tmp', 'v347c-set.zip');
 fs.writeFileSync(zpath, Buffer.from(out.zip));
 const by = Object.fromEntries(out.done.map((d) => [d.path.split('/')[0] + ':' + d.by, d.path]));
 console.log('  made in ' + secs + ' s: ' + out.done.map((d) => d.path + ' (' + d.by + ')').join(', ') + (out.left.length ? '; left: ' + JSON.stringify(out.left.filter((l) => l.why !== 'not chosen')) : ''));
-ck(by['PDF:app'] && by['DXF:app'] && by['DWG:app'] && by['IFC:detail'] && by['PDF:markup'] && by['XLSX:takeoff'] && out.left.some((l) => l.fmt === 'BCF' && /no issues/.test(l.why)),
-  'the zip holds our plan as PDF, DXF and DWG, Detail\'s IFC, Markup\'s sheet and Takeoff\'s XLSX; no BCF, as its review list has no issues (' + Object.keys(by).join(', ') + ')');
+ck(by['PDF:app'] && by['DXF:app'] && by['DWG:app'] && by['IFC:detail'] && by['XLSX:takeoff'] && out.left.some((l) => l.fmt === 'BCF' && /no markups/.test(l.why)),
+  'the zip holds our plan as PDF, DXF and DWG, Detail\'s IFC, and Takeoff\'s XLSX; no BCF, as the sheets have no markups (' + Object.keys(by).join(', ') + ')');
 const { execFileSync } = await import('node:child_process');
 const py = execFileSync('python3', ['-c', `import zipfile,sys
 z=zipfile.ZipFile(sys.argv[1]); bad=z.testzip(); n=z.namelist(); d={k:z.read(k) for k in n}

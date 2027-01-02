@@ -36,7 +36,7 @@ await boot();
 // 1. the page tabs, before the layout tabs, Model on
 const t1 = await page.evaluate(() => ({ ids: [...document.querySelectorAll('#a3d-pagetabs [data-pt]')].map((b) => b.getAttribute('data-pt')),
   before: document.getElementById('a3d-pagetabs').nextElementSibling.id }));
-ck(JSON.stringify(t1.ids) === JSON.stringify(['model', 'sheets', 'schedules', 'takeoff', 'markup']) && t1.before === 'a3d-laytabs', 'five page tabs before the layout tabs (' + t1.ids + ')');
+ck(JSON.stringify(t1.ids) === JSON.stringify(['model', 'sheets', 'schedules', 'takeoff']) && t1.before === 'a3d-laytabs', 'four page tabs before the layout tabs (' + t1.ids + ')');
 ck(await ptOn() === 'model', 'Model is on');
 
 // 2. Sheets opens a sheet; Schedules a schedule; Model the model again
