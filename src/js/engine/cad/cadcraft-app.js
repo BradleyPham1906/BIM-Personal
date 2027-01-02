@@ -322,7 +322,7 @@ function cadCraftAppTab(t,was){
 }
 function cadCraftAppCommand(){bimShellSetTab(A3D_KCA.open?(A3D_KCA.prev||'browser'):'cadcraft');}
 export {
-  A3D_KCA, cadCraftAppAct, cadCraftAppBase, cadCraftAppBring, cadCraftAppCad, cadCraftAppCmd,
+  A3D_KCA, CAD_CRAFT_APP, cadCraftAppAct, cadCraftAppBase, cadCraftAppBring, cadCraftAppCad, cadCraftAppCmd,
   cadCraftAppCommand, cadCraftAppDxf, cadCraftAppLoad, cadCraftAppModel, cadCraftAppPress, cadCraftAppSend,
   cadCraftAppTab, cadCraftAppUrl
 };

@@ -160,7 +160,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
     else if(kind==='ellipse'||kind==='poly'||kind==='star'){n.w=50;n.h=50;}
     else if(kind==='line'||kind==='arrow'){n.w=60;n.h=0;if(kind==='arrow')n.a1=true;}
     else if(kind==='text'){n.w=80;n.h=10;n.s='Text';}
-    else if(kind==='image'){n.w=100;n.h=75;}
+    else if(kind==='image'||kind==='pdf'){n.w=100;n.h=75;}   /* __acad3dV424: a PDF's page, its size in extra */
     else if(kind==='sched'||kind==='kpi'||kind==='rchart'){n.w=100;n.h=50;}   /* __acad3dV175b: their sizes come in extra */
     else if(kind==='map'){   /* __acad3dV174d: the first plan, at a scale that shows it whole */
       var srcs=bimBmapSources();

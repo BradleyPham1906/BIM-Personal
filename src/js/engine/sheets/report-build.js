@@ -9,7 +9,6 @@ import { bimLtMenuOpen } from './layout-tabs.js';
 import { bimBoardById, bimBoardPrintHtml, bimClbCss, bimPresData, bimPresSeq } from './boards.js';
 import { bimBrdKeep } from './board-figures.js';
 import { bimPgBoardPage } from './page-sizes.js';
-import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { bimLvFormat } from './live-text.js';
 import { bimLiveGet, bimLiveKey } from './live-sources.js';
 import { bimDvStudyValid } from './design-views.js';
@@ -17,6 +16,7 @@ import {
   BIM_RPT_DA, BIM_RPT_SA, bimCompDetach, bimCompResolve, bimCompSync, bimRptDatum, bimRptFromLive,
   bimRptIssue, bimRptManifest, bimRptPlan, bimRptStale, bimRptText
 } from './report-model.js';
+import { bimPageReady, bimPdfInline } from './pdf-page.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
   /* ================= __acad3dV178: the report on the boards (WO-13, WO-14) =================
@@ -229,7 +229,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     M=bimRptFreeze();
     w=window.open('','_blank');
     if(!w){a3dToast('The print window was blocked -- allow pop-ups for this page and try again');return false;}
-    bimBimgLoad(bimBimgUsed(),function(){
+    bimPageReady(function(){
       var body='',lost=[];
       R.boards.forEach(function(id,i){
         if(!bimBoardById(id)){lost.push(i+1);return;}
@@ -262,22 +262,22 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
   }
   /* one board as a PNG: the board's print markup through an SVG picture onto a canvas. A board whose picture taints the
      canvas (an image from elsewhere) cannot be read back: it is named, never skipped silently. done(ok, url|why) */
-  function bimRptBoardPng(id,done){
+  function bimRptBoardPng(id,done,o){   /* __acad3dV424: o, {k: how many times finer, h: a board with no page, 1488 wide with its margin, and as tall as this} */
     var B=bimBoardById(id),pg,wPx,hPx,svg,img;
     if(!B){done(false,'it is not in the set');return;}
     pg=B.objs?bimPgBoardPage(B):null;
-    wPx=Math.round((pg?pg.w:420)*96/25.4);hPx=Math.round((pg?pg.h:297)*96/25.4);
+    wPx=o&&o.h?1488:Math.round((pg?pg.w:420)*96/25.4);hPx=o&&o.h||Math.round((pg?pg.h:297)*96/25.4);
     try{
       svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+wPx+'" height="'+hPx+'"><foreignObject width="100%" height="100%">'+
-        '<div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:'+wPx+'px;height:'+hPx+'px;overflow:hidden"><style>'+bimClbCss()+'</style>'+
-        bimBoardPrintHtml(id).replace(/<br>/g,'<br/>')+'</div></foreignObject></svg>';
+        '<div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:'+wPx+'px;height:'+hPx+'px;overflow:hidden'+(o&&o.h?';padding:28px 32px;box-sizing:border-box':'')+'"><style>'+bimClbCss()+'</style>'+
+        bimPdfInline(bimBoardPrintHtml(id)).replace(/<br>/g,'<br/>').replace(/<svg(?![^>]*\sxmlns=)/g,'<svg xmlns="http://www.w3.org/2000/svg"')+'</div></foreignObject></svg>';
     }catch(eS){console.warn('[BIM] Report board '+id+' could not be put together',eS);done(false,'it could not be put together');return;}
     img=new Image();
     img.onload=function(){
       var cv=document.createElement('canvas'),cx;
-      cv.width=wPx;cv.height=hPx;cx=cv.getContext('2d');
-      cx.fillStyle='#fff';cx.fillRect(0,0,wPx,hPx);
-      try{cx.drawImage(img,0,0);done(true,cv.toDataURL('image/png'));}
+      cv.width=Math.round(wPx*(o&&o.k||1));cv.height=Math.round(hPx*(o&&o.k||1));cx=cv.getContext('2d');
+      cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+      try{cx.drawImage(img,0,0,cv.width,cv.height);done(true,cv.toDataURL('image/png'));}
       catch(eT){console.warn('[BIM] Report board '+id+': its canvas cannot be read',eT);done(false,'its canvas cannot be read (a picture from another site)');}
     };
     img.onerror=function(){done(false,'its picture could not be drawn');};

@@ -29,9 +29,9 @@ import {
   }
   function frLocal(n){var k=n.indexOf(':');return k>=0?n.slice(k+1):n;}
   /* a small XML reader for what BCF holds: elements, attributes and text, by local name (prefixes dropped); no DTDs */
-  function frXmlParse(src){
+  function frXmlParse(src,big){   /* __acad3dV424: big, a drawing of our own */
     var s=String(src||''),i=0,root={n:'#doc',a:{},c:[],t:''},stack=[root],count=0,m,top,nd,j,k,end,body,re,am,name,txt;
-    if(s.length>8*1024*1024)throw new Error('the XML is too large');
+    if(s.length>(big?128:8)*1024*1024)throw new Error('the XML is too large');
     if(s.charCodeAt(0)===0xFEFF)s=s.slice(1);
     while(i<s.length){
       j=s.indexOf('<',i);
@@ -56,7 +56,7 @@ import {
       nd={n:frLocal(m[1]),a:{},c:[],t:''};
       re=/([A-Za-z_][\w.\-:]*)\s*=\s*("([^"]*)"|'([^']*)')/g;
       while((am=re.exec(m[2])))nd.a[frLocal(am[1])]=frXmlEnt(am[3]!==undefined?am[3]:am[4]);
-      if(++count>200000)throw new Error('the XML has too many elements');
+      if(++count>(big?3000000:200000))throw new Error('the XML has too many elements');
       stack[stack.length-1].c.push(nd);
       if(m[3]!=='/'){stack.push(nd);if(stack.length>80)throw new Error('the XML is nested too deeply');}
       i=end+1;
@@ -289,4 +289,6 @@ import {
       return it;
     });
   }
-export { frBcfFiles, frBcfItems, frBcfRead, frToIfc };
+export {
+  FR_XMLHEAD, frBcfFiles, frBcfItems, frBcfProject, frBcfRead, frBcfVersion, frToIfc, frXmlEsc, frXmlParse
+};

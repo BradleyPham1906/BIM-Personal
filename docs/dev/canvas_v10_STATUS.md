@@ -18233,3 +18233,25 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - After anything that takes objects away, `bimFwMend(chains before)`, or a story ends where the frame was.
 - `W.set` on the work of `bimBdeWork()` changes the sheet's own fields in the same undo step.
 - `clipPath` ids are the whole document's: in a printed set each page's need their own.
+
+## Phase 424 (V424) - PDF pages in Present, and the set as one PDF (2026-12-28)
+
+- `docs/work-orders/v424/`. A page on a sheet is `{t:'pdf',src,p,...}`; the file is in the database under `pdf:<hash>` and in the project file as `pdfs`. Whatever prints or exports a page waits for `bimPageReady(done,boards)`, or its pictures are missing.
+- `bimPdDraw` takes the SVG a sheet prints as and gives PDF operators. It knows what our sheets use, not all of SVG: a new kind of mark on a sheet needs looking at in `pdf-draw.js`.
+- pdf-lib embeds a page with `PDFPageEmbedder.for(leaf)`: the page's `node`, not the page. Its annotations are drawn into the form first, as an embedded page has none.
+- `bimPdfWhole(id)`: a page that covers its sheet is not dragged or picked by a box until a click has picked it.
+- Markup inside a `foreignObject` is XML: an `<svg>` with no `xmlns` is not drawn, with no error. `bimRptBoardPng` adds it.
+- Text recognition runs from the MarkupCraft runtime folder: it must be moved before that folder can go.
+
+## Phase 425 (V425) - The Markup tab's work on the sheets, and a PDF page's scale (2027-01-02)
+
+- `docs/work-orders/v425/`. `markup-read.js` turns an annotation into ours and has no page or library in it; `markup-across.js` reads the PDF with pdf-lib, asks, and hands `bimPdfSheets` the pages and their marks as one undo step.
+- What goes on the sheet is a copy of the PDF without the marks that became ours, under its own hash: the original stays in `crafts.apps.markup`. Which files were answered for is `A3D.pres.mkx`.
+- MarkupCraft's record of a markup is trusted only while its `ar` still matches the annotation's `Rect`: another program may have moved it.
+- A page's scale is `rw`, the metres it reaches across, so it survives a page made larger. A length or area drawn on a page has `pp`, the page's id, and takes its scale at every `bimMkSync`.
+- `bimLdrTool()` keeps what the tool in hand has drawn. To put a tool down and keep nothing, empty `A3D_LDR.pts` first.
+- `bimBobPaint` draws by layer first: a PDF page that is first on its sheet is the ground, or a shape on a lower layer is hidden under it. A check that reads only the record does not see that; the picture did.
+- A timer that starts with the engine keeps Node's unit tests from ending if it asks for itself again: stop it when there is nothing to do.
+- **Browser checks from before V377** are written for the full screen and for metres. Run a Python one with `tests/e2e/run_all.py <the full path of canvas_v10.html> <name>` and a Node one with
+  `node --import ./tests/e2e/full_screen/full_screen.mjs`; on the clean screen they fail though nothing is wrong. Nine were said to fail on `main` for that reason: V175's four passed as they were;
+  V122, V162 and V174's two are brought up to date (new buttons, a print read too soon, a hand-started Edge); V116's is deleted, as every sheet now opens in the sheet window of V175c and V390.

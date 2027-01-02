@@ -1645,6 +1645,17 @@ body.a3d-tier-phone .a3d-ldr .a3d-ldr-pr{display:block}
 .a3d-pxnew{display:block;margin:0 8px 8px;min-height:32px;color:inherit}
 .a3d-fwb{display:flex;flex-wrap:wrap;gap:4px}
 @media(pointer:coarse){.a3d-pxrow,.a3d-pxnew{min-height:44px}}
+/* pdf-pages.css -- __acad3dV424: a PDF's pages on the sheets, and a word found in the set */
+.a3d-ldr-ov .found{fill:var(--m-care);fill-opacity:.3;stroke:none}
+.a3d-ldr-ov .found.at{fill-opacity:.45;stroke:var(--s2)}
+.a3d-pf{margin:0 8px 8px}
+.a3d-pf input{width:100%;box-sizing:border-box;min-height:32px;padding:4px 8px;border:1px solid var(--n-line);border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;font-size:var(--t-small)}
+.a3d-pfl{max-height:260px;overflow:auto;overscroll-behavior:contain}
+.a3d-pfgo{display:block;width:100%;min-height:32px;padding:4px 8px;border:0;border-radius:var(--r-field);background:none;color:inherit;font:inherit;font-size:var(--t-small);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.a3d-pfgo:hover,.a3d-pfgo.on{background:var(--m-soft);color:var(--m-onink)}
+.a3d-pdfold{color:var(--m-wrong)}
+.a3d-pdfnew{color:var(--m-onink)}
+@media(pointer:coarse){.a3d-pf input,.a3d-pfgo{min-height:44px}}
 /* the panel scrolls, not the list in it: the search stays at its top while the list goes under it */
 .a3d-analyze-wrap>.a3d-anz{overflow:visible}
 .a3d-anz>.a3d-anzsearch{position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px var(--n-1)}
@@ -22500,6 +22511,7 @@ function bimOpnToWall(rect, len, height) {
   function bimBuildProjectEnvelope(){
     var env={app:'acad3d-project',formatVersion:2,savedAt:new Date().toISOString(),appVersion:BIM_APP_VERSION.v,
       data:bimProjectRecord()},im=bimBimgForFile();
+    var pf=bimPdfForFile();if(pf)env.pdfs=pf;   /* __acad3dV424 */
     if(im)env.imgs=im;   /* __acad3dV174a: the boards' images, each once by its hash; an older version leaves the field */
     var fi=frImagesForFile(),fh;   /* __acad3dV363: the field report's photos and snapshots, in the same field */
     if(fi){env.imgs=env.imgs||{};for(fh in fi)if(fi.hasOwnProperty(fh))env.imgs[fh]=fi[fh];}
@@ -22517,7 +22529,7 @@ function bimOpnToWall(rect, len, height) {
     var warn=null;
     if(parsed.formatVersion>2)warn=   /* __acad3dV172g: version 2 is this build's */
       'this project file is from a newer version, some data may not load correctly';
-    return {data:parsed.data,warn:warn,imgs:parsed.imgs||null,crafts:parsed.crafts||null,hand:parsed.hand||null};
+    return {data:parsed.data,warn:warn,imgs:parsed.imgs||null,pdfs:parsed.pdfs||null,crafts:parsed.crafts||null,hand:parsed.hand||null};
   }
   /* __acad3dV115: with several projects open, "project.acad3d.json" and "plan.pdf" no longer say
      which project a file came from. Every download starts with the project's name, the way
@@ -22566,6 +22578,7 @@ function bimOpnToWall(rect, len, height) {
     if(res.error){a3dToast(filename+': '+res.error);return false;}
     if(bimProjWait(function(){bimImportProjectFile(text,filename);},filename))return false;
     if(res.imgs)bimBimgFromFile(res.imgs);   /* __acad3dV174a */
+    if(res.pdfs)bimPdfFromFile(res.pdfs);   /* __acad3dV424 */
     if(res.crafts)bimCraftDocsFromFile(res.crafts);   /* __acad3dV345 */
     if(res.hand)bimHcFromFile(res.hand);   /* __acad3dV362 */
     var id=bimDocsOpenData(res.data,filename);
@@ -22771,7 +22784,7 @@ function bimOpnToWall(rect, len, height) {
   }
   function bimFileBytes(type){
     /* __acad3dV374e: after a reload the photos are in the browser's database, not in memory: read first, or the file goes without them */
-    return new Promise(function(ok){bimBimgLoad(frImageHashes(frData()).concat(bimBimgUsed()),ok);}).then(function(){
+    return new Promise(function(ok){bimBimgLoad(frImageHashes(frData()).concat(bimBimgUsed()),ok);}).then(function(){return new Promise(function(ok){bimPdfLoad(bimPdfUsed(),ok);});}).then(function(){   /* __acad3dV424 */
       var json=bimBuildProjectEnvelope();
       if(type!=='gz')return new Blob([json],{type:'application/json'});
       return bimGzip(json).then(function(u8){return new Blob([u8],{type:'application/gzip'});});
@@ -28574,7 +28587,7 @@ function bimBldUseDrop(id){
   /* ================= __acad3dV142: the user guide, and versions =================
      The guide is in docs/ beside the app, on the same site (and in the repository, so it opens
      offline). Its command reference has a section per command, anchored by the command's id. */
-  var BIM_APP_VERSION={v:'V423',date:'2026-12-28'};   /* tests/unit/ten-bugs.test.mjs holds it to the newest phase in the engineering log */
+  var BIM_APP_VERSION={v:'V425',date:'2027-01-02'};   /* tests/unit/ten-bugs.test.mjs holds it to the newest phase in the engineering log */
   var BIM_DOCS_BASE='docs/';
   /* a command's anchor in the reference: cmd:LINE -> cmd-LINE, act:bim:wall -> act-bim-wall */
   function bimDocsAnchor(id){return String(id||'').replace(/[^A-Za-z0-9_-]+/g,'-');}
@@ -54894,6 +54907,7 @@ function bimRvtOpen(file){
 var BIM_ROUTE_KEY='a3d-route-v1';
 /* who reads what: the app's own import (io/import-entry.js), then each sister app's own Open (its page's file inputs) */
 var BIM_ROUTE_READS={
+  sheets:['pdf'],   /* __acad3dV424: its pages, sheets of the set */
   app:['stl','glb','gltf','skp','dxf','dwg','obj','ifc','xml','landxml','geojson','kml','kmz','cityjson','step','stp','iges','igs'],
   civil:['civilcraft','csv','txt','pnt','xyz','xml','landxml','ifc','dwg','dxf','geojson','kml','kmz','shp','zip','gpkg','tif','tiff','asc','las','laz','pdf'],
   cad:['dwg','dxf','ccsheets','pln','pla','tpl','bpn','las','laz','xyz','pts'],
@@ -54907,7 +54921,7 @@ var BIM_ROUTE_READS={
 /* a file only one app writes goes there without a question */
 var BIM_ROUTE_OWN={civilcraft:'civil',ccsheets:'cad',partcraft:'parts',sc:'parts',solidcraft:'parts',takeoffcraft:'takeoff',
   modelcraft:'model',detailcraft:'detail',rvt:'revit',rfa:'revit',rte:'revit',rft:'revit'};   /* __acad3dV400: Takeoff's Open lists .rvt and then refuses it */
-var BIM_ROUTE_NAMES={project:'Open as a project',app:'Our model (import)',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',
+var BIM_ROUTE_NAMES={sheets:'Present: its pages as sheets',project:'Open as a project',app:'Our model (import)',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',
   markup:'Markup',model:'Model',detail:'Detail',field:'Field report',revit:'Revit file'};
 /* the kind of a file, from its name and, for JSON, its first bytes: [kind, the extension that decides] */
 function bimRouteKind(name,head){
@@ -54946,6 +54960,7 @@ function bimRouteRemember(kind,target){
 function bimRouteGo(target,file){
   if(target==='project'){bimOpenProjectFileObj(file);return true;}
   if(target==='app'){bimHandleImportFile(file);return true;}
+  if(target==='sheets')return bimPdfOpen(file,'sheets');   /* __acad3dV424 */
   if(target==='revit')return bimRvtOpen(file);   /* __acad3dV400 */
   if(target==='field'){frPanelOpen();return frReceiveFile(file);}   /* __acad3dV363 */
   var E=bimCraftDocEntry(target),c=hubCraftOf(target),a=c&&hubCraftApi(c.block);
@@ -81408,6 +81423,7 @@ function bimDcUseLast(){
     /* __acad3dV122: the Presentation panel -- each driven by the V122 suite before it was claimed */
     {sel:'.a3d-railbtn[data-tab="presentation"]',why:'Presentation tab: the pages in order, to read, reorder, present and print'},
     {sel:'[data-prpact]',why:'Presentation panel action: present, a new page, print the set'},
+    {sel:'.a3d-pxnew',why:'makes a parent page'},{sel:'.a3d-tb-from',why:'a title block from a file'},   /* __acad3dV425: V422's and V423's, which the audit did not know */
     {sel:'[data-prpitem]',why:'a page: click to read it, double-click to edit its layout, drag to move it, right-click for its menu'},
     {sel:'[data-prpren]',why:'the name of a page being renamed'},
     {sel:'.a3d-railbtn[data-tab="assets"]',why:'Assets tab: the library of models, blocks and templates, dragged into the project'},
@@ -85393,9 +85409,9 @@ function bimDcUseLast(){
   }
   function frLocal(n){var k=n.indexOf(':');return k>=0?n.slice(k+1):n;}
   /* a small XML reader for what BCF holds: elements, attributes and text, by local name (prefixes dropped); no DTDs */
-  function frXmlParse(src){
+  function frXmlParse(src,big){   /* __acad3dV424: big, a drawing of our own */
     var s=String(src||''),i=0,root={n:'#doc',a:{},c:[],t:''},stack=[root],count=0,m,top,nd,j,k,end,body,re,am,name,txt;
-    if(s.length>8*1024*1024)throw new Error('the XML is too large');
+    if(s.length>(big?128:8)*1024*1024)throw new Error('the XML is too large');
     if(s.charCodeAt(0)===0xFEFF)s=s.slice(1);
     while(i<s.length){
       j=s.indexOf('<',i);
@@ -85420,7 +85436,7 @@ function bimDcUseLast(){
       nd={n:frLocal(m[1]),a:{},c:[],t:''};
       re=/([A-Za-z_][\w.\-:]*)\s*=\s*("([^"]*)"|'([^']*)')/g;
       while((am=re.exec(m[2])))nd.a[frLocal(am[1])]=frXmlEnt(am[3]!==undefined?am[3]:am[4]);
-      if(++count>200000)throw new Error('the XML has too many elements');
+      if(++count>(big?3000000:200000))throw new Error('the XML has too many elements');
       stack[stack.length-1].c.push(nd);
       if(m[3]!=='/'){stack.push(nd);if(stack.length>80)throw new Error('the XML is nested too deeply');}
       i=end+1;
@@ -93122,7 +93138,7 @@ function bimScCut(t,w,len){
     if(!bimPresSeq().length){a3dToast('There are no pages to print yet: every sheet is a page');return false;}   /* __acad3dV162: a board is one too */
     var r,w=window.open('','_blank');
     if(!w){a3dToast('The print window was blocked -- allow pop-ups for this page and try again');return false;}
-    bimBimgLoad(bimBimgUsed(),function(){   /* __acad3dV174a: the boards' images loaded before the set is written */
+    bimPageReady(function(){   /* __acad3dV174a: the boards' images loaded before the set is written */
     try{r=bimPrintSetHtml();}
     catch(eB){console.warn('[BIM] The set could not be put together for printing',eB);a3dToast('The set could not be printed -- see the console');try{w.close();}catch(eC){}return;}
     try{w.document.write(r.html);w.document.close();}
@@ -93742,7 +93758,7 @@ function bimLyDupNumbers(entries) {
     return ok;
   }
   /* the kinds the vector page draws */
-  var BIM_LO_VECTOR={border:1,tblock:1,map:1,sched:1,rect:1,ellipse:1,line:1,text:1,pline:1,dim:1,mk:1,revs:1,image:1,poly:1,star:1,north:1,sbar:1,legend:1};   /* __acad3dV423 */
+  var BIM_LO_VECTOR={border:1,tblock:1,map:1,sched:1,rect:1,ellipse:1,line:1,text:1,pline:1,dim:1,mk:1,revs:1,image:1,poly:1,star:1,north:1,sbar:1,legend:1,pdf:1};   /* __acad3dV424 */   /* __acad3dV423 */
   /* a drawing layout as the sheet the vector page is drawn from: its frames as viewports, its schedules as theirs */
   function bimLoAsSheet(B){
     var pg=bimPgBoardPage(B),vps=[],tb=null;
@@ -93784,7 +93800,8 @@ function bimLyDupNumbers(entries) {
     if(n.t==='line')return '<line x1="'+bimLmN(n.x)+'" y1="'+bimLmN(n.y)+'" x2="'+bimLmN(n.x+n.w)+'" y2="'+bimLmN(n.y+n.h)+'"'+st+'/>'+bimLoHeads(n);
     if(n.t==='pline')return bimLdrPlineSvg(n,0,0,false);   /* __acad3dV390 */
     if(n.t==='dim')return bimLdrDimSvg(n,bimEscXml(bimLdrDimText(n)),0,0,false);
-    if(n.t==='mk')return '<g'+(n.k==='hi'?' style="mix-blend-mode:multiply"':'')+'>'+bimMkSvg(n,0,0,false)+bimRvMark(n,B,0,0)+'</g>';
+    if(n.t==='mk')return '<g data-mk="'+n.id+'"'+(n.k==='hi'?' style="mix-blend-mode:multiply"':'')+'>'+bimMkSvg(n,0,0,false)+bimRvMark(n,B,0,0)+'</g>';
+    if(n.t==='pdf')return bimPdfSvg(n);   /* __acad3dV424 */
     if(n.t==='revs')return bimRvSvg(n,B,screen);   /* __acad3dV422 */   /* __acad3dV421 */
     if(n.t==='text')return bimTsPrint(n,B);   /* __acad3dV418: the lines the screen has; a wrapped text was one long line */
     if(n.t==='image'){   /* __acad3dV419: in a title block */
@@ -93810,7 +93827,7 @@ function bimLyDupNumbers(entries) {
     if(r.why){if(B&&B.drawing)a3dToast('Printed as a board prints: '+r.why);return false;}
     w=window.open('','_blank');
     if(!w){a3dToast('The print window was blocked -- allow pop-ups for this page and try again');return true;}
-    bimBimgLoad(bimBimgUsed(),function(){   /* __acad3dV423: with its pictures, and its bleed */
+    bimPageReady(function(){   /* __acad3dV423: with its pictures, and its bleed */
     r=bimLoLayoutSvg(B,A3D.presentMode?'presentation':'technical');r=bimPxBleedSvg(r.svg,r.w,r.h,bl);
     w.document.write('<html><head><title>'+bimEsc(bimLyLabel(B.num||'',B.name||''))+'</title><style>@page{size:'+r.w+'mm '+r.h+'mm;margin:0}'+
       'body{margin:0}body>svg{width:'+r.w+'mm;height:'+r.h+'mm;display:block}</style></head><body>'+r.svg+
@@ -93850,6 +93867,7 @@ function bimLyDupNumbers(entries) {
         if(!out.mp.length)delete out.mp;else if(out.mp.some(function(b){return b.id===p.mpd;}))out.mpd=p.mpd;
       }
       if(p.bl){var Bl=bimPxBleedKeep(p.bl);if(Bl)out.bl=Bl;}
+      if(p.mkx){var Mx=bimMrKept(p.mkx);if(Mx)out.mkx=Mx;}   /* __acad3dV425: the Markup tab's files that were brought, or not now */
       if(p.mkoff===true)out.mkoff=true;   /* __acad3dV421: markups left out of Present and print */
       if(p.report){var Rp=bimRptValid(p.report);if(Rp)out.report=Rp;}   /* __acad3dV178: the report, kept */
     }
@@ -93894,8 +93912,8 @@ function bimLyDupNumbers(entries) {
   }
   /* + Layout (D5): a drawing sheet, a blank board, or a site analysis board */
   function bimLayoutAddMenu(x,y){
-    bimLtMenuOpen(x,y,[['Drawing sheet','sheet'],['Board','new'],'-'].concat(bimBoards().map(function(k){return [k[1]+' board'+(bimBoardById('board-'+k[0])?' (in the set)':''),k[0]];})),
-      function(k){if(k==='sheet')bimLayoutNew();else if(k==='new')bimBrdNewUi();else bimBoardShow(k);});
+    bimLtMenuOpen(x,y,[['Drawing sheet','sheet'],['Pages of a PDF\u2026','pdf'],['Board','new']].concat(bimMaLeft().length?[['Work from the Markup tab','mktab']]:[],['-']).concat(bimBoards().map(function(k){return [k[1]+' board'+(bimBoardById('board-'+k[0])?' (in the set)':''),k[0]];})),
+      function(k){if(k==='sheet')bimLayoutNew();else if(k==='pdf')bimPdfPick('sheets');else if(k==='mktab')bimMaBring();else if(k==='new')bimBrdNewUi();else bimBoardShow(k);});
     return true;
   }
   function bimBoardById(id){var B=bimPxParentId(id)?bimPxParents():bimPresData().boards,i;for(i=0;i<B.length;i++)if(B[i].id===id)return B[i];return null;}
@@ -94062,7 +94080,7 @@ function bimLyDupNumbers(entries) {
     var bL=bimBoardById(kind);if(bL&&bL.drawing&&bimLoPrint(bL))return true;   /* __acad3dV175c: a drawing layout prints as one vector page */
     var w=window.open('','_blank');
     if(!w){a3dToast('The print window was blocked -- allow pop-ups for this page and try again');return false;}
-    bimBimgLoad(bimBimgUsed(),function(){   /* __acad3dV174a: its images loaded first */
+    bimPageReady(function(){   /* __acad3dV174a: its images loaded first */
     try{
       var bB=bimBoardById(kind)||bimBoardById('board-'+kind),bpg=bB&&bB.objs?bimPgBoardPage(bB):null;   /* __acad3dV174c: its own page size */
       w.document.write('<html><head><title>'+bimEsc(bimProjectLabel()+' - '+bimBoardKeyLabel(kind))+'</title><style>'+bimClbCss()+
@@ -95565,7 +95583,7 @@ function bimPxBleedSvg(svg,w,h,bl){
       ['tblock','Title block',0],['border','Sheet frame',0],   /* __acad3dV174c */
       ['map','Map frame',0],['legend','Legend',0],['north','North arrow',0],['sbar','Scale bar',0],   /* __acad3dV174d */
       ['sched','Schedule',0],['kpi','Indicator',0],['rchart','Result chart',0],
-      ['pline','Polyline',0],['dim','Dimension',0],['mk','Markup',0],['revs','Revision table',0]];   /* __acad3dV422 */   /* __acad3dV390 */   /* __acad3dV175b */
+      ['pline','Polyline',0],['dim','Dimension',0],['mk','Markup',0],['revs','Revision table',0],['pdf','PDF page',0]];   /* __acad3dV424 */   /* __acad3dV422 */   /* __acad3dV390 */   /* __acad3dV175b */
   }
   function bimBobKind(t){var L=bimBobKinds(),i;for(i=0;i<L.length;i++)if(L[i][0]===t)return L[i];return null;}
   function bimBobMaskTypes(){return [['alpha','Alpha'],['vector','Vector'],['lum','Luminance']];}
@@ -95646,6 +95664,7 @@ function bimPxBleedSvg(svg,w,h,bl){
       }
     }
     bimFwKeep(n,r);if(r.nx)r.fit='fixed';   /* __acad3dV423 */
+    if(n.t==='pdf'&&!bimPdfKeepOn(n,r))return null;   /* __acad3dV424 */
     if(n.t==='image'){
       r.src=typeof n.src==='string'&&/^h[0-9a-f]{16}$/.test(n.src)?n.src:'';
       r.fit=(n.fit==='fit'||n.fit==='tile')?n.fit:'fill';
@@ -95734,8 +95753,8 @@ function bimPxBleedSvg(svg,w,h,bl){
     return R;
   }
   function bimBobPaint(L){
-    var R=bimBobRank(),z=bimLayerZero(),zid=z?z.id:'';
-    return L.map(function(n,i){var ly=bimBobLayer(n),id=ly?ly.id:zid;return {n:n,i:i,ly:id,r:n.t==='mk'?1e6:R.hasOwnProperty(id)?R[id]:-1};})   /* __acad3dV421: a markup is over all of it, whatever its layer */
+    var R=bimBobRank(),z=bimLayerZero(),zid=z?z.id:'',own=L.filter(function(n){return !n.pm;})[0],gr=own&&own.t==='pdf'?own:null;   /* __acad3dV425: a PDF's page that is first on its sheet is the ground: nothing drawn on it is under it, whatever its layer */
+    return L.map(function(n,i){var ly=bimBobLayer(n),id=ly?ly.id:zid;return {n:n,i:i,ly:id,r:n===gr?-1e6:n.t==='mk'?1e6:R.hasOwnProperty(id)?R[id]:-1};})   /* __acad3dV421: a markup is over all of it, whatever its layer */
 
       .sort(function(a,b){return a.r-b.r||a.i-b.i;});
   }
@@ -96051,11 +96070,20 @@ function bimPxBleedSvg(svg,w,h,bl){
     return [['iso','ISO A','paper.iso216',['A0','A1','A2','A3','A4']],['ansi','ANSI','paper.ansi',['A','B','C','D','E']],
       ['arch','Architectural','paper.arch',['A','B','C','D','E1','E']]];
   }
+  /* __acad3dV424: a size of its own, 'mm-610x914', short side first: what a PDF's page has when no standard one fits */
+  function bimPgOwn(key){
+    var m=/^mm-(\d{1,4}(?:\.\d)?)x(\d{1,4}(?:\.\d)?)$/.exec(String(key||'')),s=m?+m[1]:0,l=m?+m[2]:0;
+    return s>=20&&l>=s&&l<=5000?{key:key,fam:'mm',name:m[1]+'x'+m[2],label:'Its own size,',s:s,l:l,topic:null}:null;
+  }
+  function bimPgCustom(w,h){
+    var s=Math.max(20,Math.min(5000,Math.round(Math.min(w,h)*10)/10)),l=Math.max(s,Math.min(5000,Math.round(Math.max(w,h)*10)/10));
+    return {key:'mm-'+s+'x'+l,o:h>w?'p':'l'};
+  }
   function bimPgFamily(f){var L=bimPgFamilies(),i;for(i=0;i<L.length;i++)if(L[i][0]===f)return L[i];return null;}
   /* {key, fam, name, label, s (short mm), l (long mm), topic} or null */
   function bimPgSize(key){
     var m=/^(iso|ansi|arch)-([A-Z0-9]{1,3})$/.exec(String(key||'')),F,v;
-    if(!m)return null;
+    if(!m)return bimPgOwn(key);
     F=bimPgFamily(m[1]);
     if(!F||F[3].indexOf(m[2])<0)return null;
     v=bimStd(F[2],m[2]);
@@ -96072,7 +96100,7 @@ function bimPxBleedSvg(svg,w,h,bl){
   function bimPgLabel(key,o){
     var P=bimPgSize(key);
     if(!P)return '';
-    var d=bimPgDims(key,o),inch=P.fam!=='iso';
+    var d=bimPgDims(key,o),inch=P.fam!=='iso'&&P.fam!=='mm';
     return P.label+(o==='p'?' portrait':' landscape')+' ('+(inch?bimPgInches(d.w)+' x '+bimPgInches(d.h)+' in':Math.round(d.w)+' x '+Math.round(d.h)+' mm')+')';
   }
   /* ISO 5457: A0 to A3 landscape, A4 portrait (D14) */
@@ -97897,7 +97925,7 @@ function bimRptPlan(families) {
     M=bimRptFreeze();
     w=window.open('','_blank');
     if(!w){a3dToast('The print window was blocked -- allow pop-ups for this page and try again');return false;}
-    bimBimgLoad(bimBimgUsed(),function(){
+    bimPageReady(function(){
       var body='',lost=[];
       R.boards.forEach(function(id,i){
         if(!bimBoardById(id)){lost.push(i+1);return;}
@@ -97930,22 +97958,22 @@ function bimRptPlan(families) {
   }
   /* one board as a PNG: the board's print markup through an SVG picture onto a canvas. A board whose picture taints the
      canvas (an image from elsewhere) cannot be read back: it is named, never skipped silently. done(ok, url|why) */
-  function bimRptBoardPng(id,done){
+  function bimRptBoardPng(id,done,o){   /* __acad3dV424: o, {k: how many times finer, h: a board with no page, 1488 wide with its margin, and as tall as this} */
     var B=bimBoardById(id),pg,wPx,hPx,svg,img;
     if(!B){done(false,'it is not in the set');return;}
     pg=B.objs?bimPgBoardPage(B):null;
-    wPx=Math.round((pg?pg.w:420)*96/25.4);hPx=Math.round((pg?pg.h:297)*96/25.4);
+    wPx=o&&o.h?1488:Math.round((pg?pg.w:420)*96/25.4);hPx=o&&o.h||Math.round((pg?pg.h:297)*96/25.4);
     try{
       svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+wPx+'" height="'+hPx+'"><foreignObject width="100%" height="100%">'+
-        '<div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:'+wPx+'px;height:'+hPx+'px;overflow:hidden"><style>'+bimClbCss()+'</style>'+
-        bimBoardPrintHtml(id).replace(/<br>/g,'<br/>')+'</div></foreignObject></svg>';
+        '<div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:'+wPx+'px;height:'+hPx+'px;overflow:hidden'+(o&&o.h?';padding:28px 32px;box-sizing:border-box':'')+'"><style>'+bimClbCss()+'</style>'+
+        bimPdfInline(bimBoardPrintHtml(id)).replace(/<br>/g,'<br/>').replace(/<svg(?![^>]*\sxmlns=)/g,'<svg xmlns="http://www.w3.org/2000/svg"')+'</div></foreignObject></svg>';
     }catch(eS){console.warn('[BIM] Report board '+id+' could not be put together',eS);done(false,'it could not be put together');return;}
     img=new Image();
     img.onload=function(){
       var cv=document.createElement('canvas'),cx;
-      cv.width=wPx;cv.height=hPx;cx=cv.getContext('2d');
-      cx.fillStyle='#fff';cx.fillRect(0,0,wPx,hPx);
-      try{cx.drawImage(img,0,0);done(true,cv.toDataURL('image/png'));}
+      cv.width=Math.round(wPx*(o&&o.k||1));cv.height=Math.round(hPx*(o&&o.k||1));cx=cv.getContext('2d');
+      cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+      try{cx.drawImage(img,0,0,cv.width,cv.height);done(true,cv.toDataURL('image/png'));}
       catch(eT){console.warn('[BIM] Report board '+id+': its canvas cannot be read',eT);done(false,'its canvas cannot be read (a picture from another site)');}
     };
     img.onerror=function(){done(false,'its picture could not be drawn');};
@@ -98489,6 +98517,7 @@ function bimTsSync(objs,B){
       Lv=n.bind?bimLiveShow(n,ctx.B||null,!!ctx.edit&&!A3D_PLOT.on):null;   /* __acad3dV175a: a live text's words, from the project now */
       return '<div'+bimBdsAttr(n,'a3d-clb-dtxt'+(n.fit==='auto-w'?' aw':'')+(Lv?' lv':''),ctx)+' style="'+h+(Lv&&Lv.hint?'font-size:'+bimBrdPx(Math.min(n.fs||14,9)*0.352778*bimBobPxMm())+'px;font-weight:400;font-style:italic;':'')+bimBdsComp(n,ctx)+'">'+bimClbE(Lv?Lv.s:n.s)+(Lv&&ctx.edit&&!A3D_PLOT.on&&!(ctx.B&&ctx.B.tbed)?bimLiveMarks(Lv):'')+'</div>';
     }
+    if(t==='pdf')return bimPdfHtml(n,ox,oy,ctx);   /* __acad3dV424 */
     if(t==='image'){
       u=n.src?bimBimgUrl(n.src):null;
       h=bimBdsPos(b,ox,oy)+bimBdsComp(n,ctx);
@@ -98897,7 +98926,7 @@ function bimTsSync(objs,B){
     else if(kind==='ellipse'||kind==='poly'||kind==='star'){n.w=50;n.h=50;}
     else if(kind==='line'||kind==='arrow'){n.w=60;n.h=0;if(kind==='arrow')n.a1=true;}
     else if(kind==='text'){n.w=80;n.h=10;n.s='Text';}
-    else if(kind==='image'){n.w=100;n.h=75;}
+    else if(kind==='image'||kind==='pdf'){n.w=100;n.h=75;}   /* __acad3dV424: a PDF's page, its size in extra */
     else if(kind==='sched'||kind==='kpi'||kind==='rchart'){n.w=100;n.h=50;}   /* __acad3dV175b: their sizes come in extra */
     else if(kind==='map'){   /* __acad3dV174d: the first plan, at a scale that shows it whole */
       var srcs=bimBmapSources();
@@ -99605,6 +99634,7 @@ function bimTsWire(body){
         g+=bimBdeNum('X (mm)','x',n.x,1)+bimBdeNum('Y (mm)','y',n.y,1)+
           bimBdeNum(n.t==='line'||n.t==='dim'?'Run (mm)':'Width (mm)','w',n.w,1,n.t==='line'?undefined:0.5)+bimBdeNum(n.t==='line'||n.t==='dim'?'Rise (mm)':'Height (mm)','h',n.h,1,n.t==='line'?undefined:0.5);
       }
+      if(n.t==='pdf')h+=bimPdfPropsHtml(n);   /* __acad3dV424 */
       h+=bimPropGroup('Dimensions',g);
       g='';
       if(n.t!=='fig')g+=bimPropRow('Name','<input type="text" data-bdf="nm" maxlength="80" value="'+bimEsc(n.nm||'')+'" placeholder="'+bimEsc(bimBdeName(n,W))+'">');
@@ -99695,6 +99725,7 @@ function bimTsWire(body){
     body.setAttribute('data-bdewired','1');
     bimFwListen(body);   /* __acad3dV423 */
     bimVlListen(body);   /* __acad3dV420 */
+    bimPdfListen(body);   /* __acad3dV424 */
     body.addEventListener('click',function(ev){
       var a=ev.target&&ev.target.closest?ev.target.closest('[data-bdact]'):null,v,r;
       if(!a||!bimBdeOwnsProps())return;
@@ -100273,7 +100304,7 @@ function bimLdrWheel(ev){
 function bimLdrMore(x,y){
   var L=bimLoDrawKinds(bimBdeDrawKinds(),true).filter(function(k){return k==='-'||!/^(rect|ellipse|line|arrow|text)$/.test(k[0]);}).map(function(k){return k==='-'?k:[k[1],k[0]];});
   while(L[0]==='-')L.shift();
-  L=[['Ellipse','ellipse']].concat(L,['-',['Add a figure\u2026','x:fig'],['Page size and title block\u2026','x:page'],['Title block words\u2026','x:tb'],['Page number','x:num'],'-',[(bimPxView().rul?'\u2713 ':'')+'Rulers','x:rul'],[(A3D_PXG.show?'\u2713 ':'')+'Margins and guides','x:show'],'-',['Export PNG','x:png'],['Export SVG','x:svg']]);
+  L=[['Ellipse','ellipse']].concat(L,['-',['Add a figure\u2026','x:fig'],['Page size and title block\u2026','x:page'],['Title block words\u2026','x:tb'],['Page number','x:num'],'-',[(bimPxView().rul?'\u2713 ':'')+'Rulers','x:rul'],[(A3D_PXG.show?'\u2713 ':'')+'Margins and guides','x:show'],'-',['A page of a PDF\u2026','x:pdfin'],['Export PDF','x:pdf'],['Export PNG','x:png'],['Export SVG','x:svg']]);
   bimLtMenuOpen(x,y,L,function(k){
     if(k==='x:fig')bimBrdCatalogue();
     else if(k==='x:page')bimBdePageDlg();
@@ -100282,12 +100313,14 @@ function bimLdrMore(x,y){
     else if(k==='x:rul'||k==='x:show')bimPxViewSet(k.slice(2));
     else if(k==='x:png')bimLdrExport(true);
     else if(k==='x:svg')bimLdrExport(false);
+    else if(k==='x:pdf')bimPsExport(true);   /* __acad3dV424 */
+    else if(k==='x:pdfin')bimPdfPick('here');
     else bimBdeDrawDo(k,x,y);
   });
   return true;
 }
 function bimLdrSave(url,name){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);a3dToast('Exported '+name);}
-function bimLdrExport(png){bimBimgLoad(bimBimgUsed(),function(){bimLdrExportNow(png);});return true;}   /* __acad3dV423: with its pictures */
+function bimLdrExport(png){bimPageReady(function(){bimLdrExportNow(png);});return true;}   /* __acad3dV423: with its pictures */
 function bimLdrExportNow(png){
   var B=bimBrdRec(),r=bimLoLayoutSvg(B,A3D.presentMode?'presentation':'technical'),nm=bimFileStem()+'-'+(B.num||'sheet'),url,im;
   if(r.why){a3dToast('Not exported: '+r.why);return false;}
@@ -100393,7 +100426,7 @@ function bimLdrTool(k,load){
   if((k==='dim'||k==='map'||bimMkIs(k))&&bimTbeOn()){P.word='';bimSyncStatusHint();a3dToast('A title block holds lines, shapes, text and pictures');return;}   /* __acad3dV419 */
   if(!bimLdrTool.busy){bimLdrTool.busy=true;try{bimLdrFinish();}finally{bimLdrTool.busy=false;}}
   if(k!=='select'){if(P.vp)bimLdrLeave();P.last=k;if(A3D_BDE.sel.length)bimBdeSelect([]);}
-  A3D_MK.add='';A3D_MK.ink=null;   /* __acad3dV421 */
+  A3D_MK.add='';A3D_MK.cal='';A3D_MK.ink=null;   /* __acad3dV421 */
   P.tool=k;P.pts=[];P.typed='';P.word='';P.say='';P.snap=null;
   b=bimClbEl();L=b?b.querySelectorAll('[data-ldr^="t:"]'):[];
   for(i=0;i<L.length;i++)L[i].setAttribute('aria-pressed',String(L[i].getAttribute('data-ldr')==='t:'+k));
@@ -100609,7 +100642,7 @@ function bimLdrObjAt(ev){
   return null;
 }
 function bimLdrDown(ev){
-  var P=A3D_LDR,t=ev.target,p,F,g,finger=ev.pointerType==='touch',from;
+  var P=A3D_LDR,t=ev.target,p,F,g,finger=ev.pointerType==='touch',from,pg;
   if(!bimLdrOn())return false;
   if(!t||!t.closest||!t.closest('.a3d-ldr-stage'))return !!(t&&t.closest&&t.closest('.a3d-ldr'));
   if(t.closest('textarea'))return true;
@@ -100637,10 +100670,11 @@ function bimLdrDown(ev){
   if((g=bimFwPortAt(ev,p))){ev.preventDefault();P.port=ev.pointerId;bimLdrCap(ev);bimFwPress(g);return true;}
   if((g=bimLdrGripAt(ev))){P.grip=g;g.pid=ev.pointerId;bimLdrCap(ev);ev.preventDefault();return true;}
   g=bimLdrTbSel();P.tbp=g&&!ev.shiftKey&&bimLdrObjAt(ev)===g.id?[ev.clientX,ev.clientY,g.id]:null;   /* __acad3dV419: a click on the title block already selected is for a value */
-  if((g=bimLdrObjAt(ev))&&t.closest('[data-bde]')&&bimBdePickable(bimBdeWork(),g))return false;
+  pg=bimPdfWhole(g=bimLdrObjAt(ev));   /* __acad3dV424: a PDF's page as large as the sheet is its ground: a drag over it draws a box, a click picks it */
+  if(g&&!pg&&t.closest('[data-bde]')&&bimBdePickable(bimBdeWork(),g))return false;
   if(bimPxDown(ev,p)){bimLdrCap(ev);ev.preventDefault();return true;}   /* __acad3dV423 */
-  if(finger){P.pan={id:ev.pointerId,x:ev.clientX,y:ev.clientY,x0:P.x,y0:P.y,tap:true};bimLdrCap(ev);return true;}
-  P.box={id:ev.pointerId,a:p,b:p,add:ev.shiftKey};bimLdrCap(ev);ev.preventDefault();
+  if(finger){P.pan={id:ev.pointerId,x:ev.clientX,y:ev.clientY,x0:P.x,y0:P.y,tap:true,pg:pg};bimLdrCap(ev);return true;}
+  P.box={id:ev.pointerId,a:p,b:p,add:ev.shiftKey,pg:pg};bimLdrCap(ev);ev.preventDefault();
   return true;
 }
 function bimLdrPinch(){var k=Object.keys(A3D_LDR.touch),a=A3D_LDR.touch[k[0]],b=A3D_LDR.touch[k[1]];return {d:Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1]))||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};}
@@ -100683,7 +100717,7 @@ function bimLdrUp(ev){
   if(P.port===ev.pointerId){P.port=null;return true;}
   if(P.tbp)setTimeout(function(){bimLdrTbClick(ev);},60);   /* a value kept by this press drew the sheet again, and then no click comes */
   if(P.pinch){if(!Object.keys(P.touch).length)P.pinch=null;return true;}
-  if(P.pan&&P.pan.id===ev.pointerId){D=P.pan;P.pan=null;if(D.tap&&!D.moved&&A3D_BDE.sel.length){bimBdeSelect([]);bimLdrOverlay();}return true;}
+  if(P.pan&&P.pan.id===ev.pointerId){D=P.pan;P.pan=null;if(D.tap&&!D.moved&&(A3D_BDE.sel.length||D.pg)){bimBdeSelect(D.pg?[D.pg]:[]);bimLdrOverlay();}return true;}
   if(P.drag&&P.drag.id===ev.pointerId){P.drag=null;bimLdrKeepView();return true;}
   if(A3D_MK.ink&&A3D_MK.ink.id===ev.pointerId){bimMkInkUp();return true;}   /* __acad3dV421 */
   if(P.grip&&P.grip.pid===ev.pointerId){
@@ -100693,7 +100727,7 @@ function bimLdrUp(ev){
   }
   if(P.box&&P.box.id===ev.pointerId){
     D=P.box;P.box=null;W=bimBdeWork();fb=bimBdeFigBox(W);
-    L=Math.abs(D.a[0]-D.b[0])+Math.abs(D.a[1]-D.b[1])<4*bimLdrPx()?[]:bimLdrBoxPick(W.objs.filter(function(n){return n.t!=='border'&&!bimTbWhole(n)&&bimBdePickable(W,n.id);}).map(function(n){return [n.id,bimBobBox(n,fb)];}).filter(function(q){return q[1];}),D.a,D.b);
+    L=Math.abs(D.a[0]-D.b[0])+Math.abs(D.a[1]-D.b[1])<4*bimLdrPx()?D.pg?[D.pg]:[]:bimLdrBoxPick(W.objs.filter(function(n){return n.t!=='border'&&!bimTbWhole(n)&&!bimPdfWhole(n.id)&&bimBdePickable(W,n.id);}).map(function(n){return [n.id,bimBobBox(n,fb)];}).filter(function(q){return q[1];}),D.a,D.b);
     if(D.add)A3D_BDE.sel.forEach(function(x){if(L.indexOf(x)<0)L.push(x);});
     if(L.length||A3D_BDE.sel.length)bimBdeSelect(L);
     bimLdrOverlay();return true;
@@ -100749,7 +100783,7 @@ function bimLdrOverlay(){
   o.setAttribute('viewBox','0 0 '+pg.w+' '+pg.h);
   function ln(a,b,c){h+='<line class="'+(c||'pv')+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke-width="'+1.5*u+'"/>';}
   function box(b,c,w){h+='<rect class="'+c+'" x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" stroke-width="'+(w||1.5)*u+'"'+(c==='cross'?' stroke-dasharray="'+5*u+' '+4*u+'"':'')+'/>';}
-  h=bimPxMarks(u);   /* __acad3dV423 */
+  h=bimPfMarks(u)+bimPxMarks(u);   /* __acad3dV424 */   /* __acad3dV423 */
   if(P.vp&&(F=bimLdrFrame(P.vp)))box(F,'vp',4);
   W=A3D_BDE.sel.length===1&&!P.vp?bimBdeWork():null;f=W&&bimBobFind(W.objs,A3D_BDE.sel[0]);
   if(P.grip&&P.grip.moved){
@@ -102854,6 +102888,7 @@ function bimMkKeep(n,r,pts){
   if(/^(cnt|len|area)$/.test(n.k)){
     r.den=bimMkNum(n.den,1,1e8,1);
     if(typeof n.ky==='number'&&n.ky>1&&n.ky<1.1)r.ky=n.ky;
+    if(n.k!=='cnt'&&!n.fr&&typeof n.pp==='string'&&/^e\d{1,6}$/.test(n.pp))r.pp=n.pp;   /* __acad3dV425: the page of a PDF it measures */
     ok=function(A,k){return Array.isArray(A)&&A.length===k&&A.every(function(v){return typeof v==='number'&&isFinite(v);});};
     if(typeof n.fr==='string'&&/^e\d{1,6}$/.test(n.fr)){
       r.fr=n.fr;
@@ -102946,7 +102981,7 @@ function bimMkCsv(rows){
 }
 /* page-markup-run.js -- __acad3dV421: markups on a page (docs/work-orders/v421/SPEC.md): drawn, the same on the screen, in Present, in print and in the
    exports; made by the tools of the sheet's Markup row; and kept on what they measure. page-markup.js has the record; page-markup-panel.js the comments. */
-var A3D_MK={row:false,tab:false,ink:null,add:'',only:false,st:''};
+var A3D_MK={cal:'',row:false,tab:false,ink:null,add:'',only:false,st:''};
 /* in Present and in print; kept with the set */
 function bimMkPrints(){return !(A3D.pres&&A3D.pres.mkoff);}
 function bimMkPts(n){return bimLdrPlinePts(n);}
@@ -103032,14 +103067,15 @@ function bimMkSvg(n,ox,oy,hit){
 /* ---- kept in order, with every change of a sheet: a callout as high as its words, and what was measured or counted through a view where it is in it ---- */
 function bimMkSync(objs){
   var F={};
-  objs.forEach(function(n){if(n.t==='map')F[n.id]=n;});
+  objs.forEach(function(n){if(n.t==='map'||n.t==='pdf')F[n.id]=n;});
   objs.forEach(function(n){
     var f,s,P,M,q,i;
     if(n.t!=='mk')return;
     if(n.k==='call'){s=bimMkHigh(n);if(n.h<s)n.h=bimLdrR(s);}
+    if(n.pp&&!n.fr){f=F[n.pp];if(f&&f.t==='pdf')n.den=bimPdfDen(f)||1;else delete n.pp;}   /* __acad3dV425: at the page's own scale, whenever that is set */
     if(!n.fr)return;
     f=F[n.fr];
-    if(!f||(n.fv&&n.fv!==f.src)){delete n.fr;delete n.fv;delete n.fs;delete n.m;return;}
+    if(!f||f.t!=='map'||(n.fv&&n.fv!==f.src)){delete n.fr;delete n.fv;delete n.fs;delete n.m;return;}
     s=[f.x,f.y,f.w,f.h,f.den,f.px||0,f.py||0];
     if(n.fs&&n.m&&n.m.length===n.pts.length*2&&s.some(function(v,k){return Math.abs(v-n.fs[k])>1e-6;})){
       P=[];for(i=0;i<n.m.length;i+=2)P.push(bimLdrToPaper(f,[n.m[i],n.m[i+1]]));
@@ -103088,22 +103124,23 @@ function bimMkMake(tool,pts,o){
   if(k==='cnt'||k==='len'||k==='area'){
     n.den=1;q=o.frame;
     if(q){n.fr=q.id;n.den=q.den;if(o.ky>1)n.ky=o.ky;}
+    else if(o.on&&k!=='cnt'){n.pp=o.on.id;n.den=bimPdfDen(o.on)||1;}
   }
   n.by=bimMkLine(frMe(),80);n.at=bimMkNow();
   if(!n.by)delete n.by;
   return n;
 }
 /* the view all of the points are in */
-function bimMkFrame(pts){
+function bimMkFrame(pts,t){
   var L=bimLdrCatchable().W.objs,i;
-  function has(F){return F.t==='map'&&pts.every(function(p){return bimLdrIn(F,p);});}
+  function has(F){return F.t===(t||'map')&&pts.every(function(p){return bimLdrIn(F,p);});}
   for(i=L.length-1;i>=0;i--)if(has(L[i]))return L[i];
   return null;
 }
 /* the scale the points are measured at: {frame, ky}; flat false: their view looks at an angle */
 function bimMkScale(tool,pts){
   var F=/^mk(cnt|len|area)$/.test(tool)?bimMkFrame(pts):null,S=F&&tool!=='mkcnt'?bimLdrCam(F):null,ky=S?bimLdrFlat(S.cam):null;
-  return {frame:F,ky:ky||1,flat:!F||tool==='mkcnt'||ky!==null};
+  return {frame:F,on:!F&&/^mk(len|area)$/.test(tool)?bimMkFrame(pts,'pdf'):null,ky:ky||1,flat:!F||tool==='mkcnt'||ky!==null};
 }
 /* the layer they are on, one for the project; made with the first of them, in the same step to undo */
 function bimMkLayer(){var i;for(i=0;i<A3D.layers.length;i++)if(/^markup$/i.test(A3D.layers[i].name))return A3D.layers[i];return null;}
@@ -103120,6 +103157,7 @@ function bimMkPut(n,say){
 /* a tool of the row has a point: true when that was dealt with here */
 function bimMkPoint(tool){
   var P=A3D_LDR,p=P.pts,T=bimLdrToolOf(tool),a,b;
+  if(A3D_MK.cal&&tool==='mklen'&&p.length>1){bimPdfCalAsk(p[0],p[1]);return true;}   /* __acad3dV425 */
   if(!T[3]||p.length<T[3]){bimLdrOverlay();bimSyncStatusHint();return true;}
   a=p[0];b=p[1];
   if(tool==='mkstamp'){bimMkStampAsk(a);return true;}
@@ -103154,7 +103192,7 @@ function bimMkEnd(){
   }
   S=bimMkScale(k,p);
   if(!S.flat){P.pts=[];a3dToast('This view looks at an angle, so it would read wrong: measure on a plan or an elevation');bimLdrOverlay();return true;}
-  n=bimMkMake(k,p,{frame:S.frame,ky:S.ky,objs:bimBdeWork().objs});
+  n=bimMkMake(k,p,{frame:S.frame,on:S.on,ky:S.ky,objs:bimBdeWork().objs});
   if(!n)return false;
   bimMkPut(n,k==='mkring'?'Cloud placed':n.k==='cnt'?n.pts.length+' counted':bimLdrToolOf(k)[1]+': '+bimMkValue(n));
   return true;
@@ -103190,7 +103228,7 @@ function bimMkInkUp(){
 function bimMkPreview(tool,pts){
   var S,n;
   if(A3D_MK.ink)return A3D_MK.ink.P.length>1?bimMkSvg(bimMkMake('mkpen',A3D_MK.ink.P,{objs:bimLdrCatchable().W.objs}),0,0,false):'';
-  S=bimMkScale(tool,pts);n=bimMkMake(tool,pts,{frame:S.flat?S.frame:null,ky:S.ky,objs:bimLdrCatchable().W.objs});
+  S=bimMkScale(tool,pts);n=bimMkMake(tool,pts,{frame:S.flat?S.frame:null,on:S.on,ky:S.ky,objs:bimLdrCatchable().W.objs});
   return n?bimMkSvg(n,0,0,false):'';
 }
 /* what the line at the foot says */
@@ -103202,6 +103240,7 @@ function bimMkSay(tool,n){
   if(tool==='mknote')return 'Note: click where it goes, then type';
   if(tool==='mkstamp')return 'Stamp: click where it goes';
   if(tool==='mkcnt')return n<1?'Count: click each thing'+(A3D_MK.add?' to add':''):n+' counted: click the next. Enter ends it, U takes one back';
+  if(tool==='mklen'&&A3D_MK.cal)return n<1?'Scale: click one end of something you know the length of':'Scale: click its other end';
   if(tool==='mklen')return n<1?'Length: click the first point; inside a view it measures the model':'Length: next point'+(n>1?'. Enter ends it, U takes a point back':'');
   return n<1?'Area: click its first corner; inside a view it measures the model':'Area: next corner'+(n>2?'. Enter closes it':'')+', U takes a point back';
 }
@@ -103255,7 +103294,7 @@ function bimMkSel(){
 /* at the top of Properties */
 function bimMkPropsHtml(n,S){
   if(S.length>1)return bimPropGroup('Comments',bimPropRow('Status','<select data-mkf="st" aria-label="Status of all of them"><option value="">\u2014</option>'+bimMkStats().map(function(q){return '<option value="'+q[0]+'">'+q[1]+'</option>';}).join('')+'</select>'));
-  return bimPropGroup('Comment','<div class="a3d-pnote">'+bimEsc(bimMkBy(n))+(bimMkValue(n)?' \u00b7 '+bimEsc(bimMkValue(n))+(n.k==='cnt'?' counted':n.fr||n.den>1?' at 1:'+n.den:' on the paper'):'')+'</div>'+bimMkThread(n));
+  return bimPropGroup('Comment','<div class="a3d-pnote">'+bimEsc(bimMkBy(n))+(bimMkValue(n)?' \u00b7 '+bimEsc(bimMkValue(n))+(n.k==='cnt'?' counted':n.fr||n.den>1?' at 1:'+(n.den>=100?Math.round(n.den):Math.round(n.den*10)/10):' on the paper'):'')+'</div>'+bimMkThread(n));
 }
 /* the marks of what a markup is drawn with, under Other */
 function bimMkLook(n,num,col){
@@ -103284,7 +103323,7 @@ function bimMkTabHtml(){
       (on?'<div class="a3d-mkth">'+bimMkThread(n)+'</div>':'')+'</div>';
   });
   if(!L.length)h+='<div class="a3d-pnote">None of them.</div>';
-  return h+'</div><div class="a3d-bdeacts">'+bimMkBtn('csv','Export the list','As a table for a spreadsheet (CSV)')+'</div>';
+  return h+'</div><div class="a3d-bdeacts">'+bimMkBtn('csv','Export the list','As a table for a spreadsheet (CSV)')+bimMkBtn('bcf','Export as issues','A BCF file: Revit, Navisworks, Solibri, BIMcollab and others open it')+'</div>';
 }
 /* ---- what they do ---- */
 /* to one of them: its sheet open, it selected and in sight */
@@ -103329,6 +103368,7 @@ function bimMkExport(){
 }
 function bimMkDo(a,t){
   var n=bimMkSel()[0];
+  if(a==='bcf')bimMbExport(bimMkAll());   /* __acad3dV424 */
   if(a==='csv')bimMkExport();
   else if(!n)return;
   else if(a==='answer')bimMkAnswer(t.parentNode.querySelector('textarea'));
@@ -104062,6 +104102,1576 @@ function bimFwListen(body){
 }
 window.__a3dFlow={of:function(b,id){var B=bimBoardById(b),f=B&&bimBobFind(B.objs||[],id),R=f&&bimFwOf(f.n,B);return R?{at:R.at,of:R.of,from:R.from,to:R.to,over:R.over,h:R.h,lines:R.lines.map(function(l){return {x:l.x,y:l.y,w:l.w,t:l.runs.map(function(r){return r.t;}).join('')};})}:null;},
   load:function(){return A3D_FW.load;},take:function(id){return bimFwTakeUp(id);},to:function(id){return bimFwJoinTo(id);},cut:function(id,b){return bimFwCut(id,b);},ports:function(id){var f=bimBobFind(bimBdeWork().objs,id);return f&&bimFwPorts(f.n,bimLdrPx());}};
+/* pdf-store.js -- __acad3dV424 (docs/work-orders/v424/SPEC.md): the PDF files whose pages are on the sheets, each kept once, as the boards' pictures are
+   (board-images.js): in this browser's database under 'pdf:<hash>', in the project file as "pdfs", never in a sheet's own record. A page on a
+   sheet is {t:'pdf', src: the hash, p: the page, fn: the file's name, was: {src, p, fn} the version before it, cv: shown with what changed,
+   dx, dy: how far the one before is moved, mm, rw: how many metres the page reaches across in life, when its scale is set}. */
+var A3D_PDF={rec:{},doc:{},miss:{},wait:{},pic:{},q:[],on:false,tick:0,inp:null,how:null,busy:'',quiet:false,say:null};
+function bimPdfMax(){return 60*1024*1024;}
+function bimPdfHashIs(h){return typeof h==='string'&&/^d[0-9a-f]{16}$/.test(h);}
+/* a name for a file's bytes: two 32-bit FNV-1a passes, as a picture's */
+function bimPdfHash(u){
+  var a=0x811c9dc5,b=0x01000193^u.length,i;
+  for(i=0;i<u.length;i++){a^=u[i];a=Math.imul(a,16777619);b^=u[i];b=Math.imul(b,2246822519|0);}
+  function hx(v){return ('0000000'+(v>>>0).toString(16)).slice(-8);}
+  return 'd'+hx(a)+hx(b);
+}
+function bimPdfIs(u){
+  var i,n;
+  if(!u||!(u.length>8)||u.length>bimPdfMax())return false;
+  n=Math.min(1024,u.length-4);
+  for(i=0;i<n;i++)if(u[i]===37&&u[i+1]===80&&u[i+2]===68&&u[i+3]===70&&u[i+4]===45)return true;   /* %PDF- in its first 1024 bytes */
+  return false;
+}
+/* one page on a sheet, as its record keeps it; false: not one */
+function bimPdfKeepOn(n,r){
+  function pg(q){return q&&bimPdfHashIs(q.src)&&q.p>=1&&q.p<=9999?{src:q.src,p:Math.round(q.p),fn:String(typeof q.fn==='string'?q.fn:'').replace(/\s+/g,' ').trim().slice(0,120)}:null;}
+  var a=pg(n),b=pg(n.was);
+  if(!a)return false;
+  r.src=a.src;r.p=a.p;r.fn=a.fn;
+  if(typeof n.rw==='number'&&n.rw>1e-4&&n.rw<1e7)r.rw=Math.round(n.rw*1e6)/1e6;   /* __acad3dV425: metres across */
+  if(b){
+    r.was=b;if(n.cv===true)r.cv=true;
+    ['dx','dy'].forEach(function(k){if(typeof n[k]==='number'&&isFinite(n[k])&&n[k])r[k]=Math.max(-2000,Math.min(2000,Math.round(n[k]*1000)/1000));});
+  }
+  return true;
+}
+/* "1-3, 7" of n pages, in the order typed; null when it is not that */
+function bimPdfPages(s,n){
+  var out=[],bad=false;
+  String(s||'').split(/[,;]/).forEach(function(q){
+    var m=/^\s*(\d+)\s*(?:[-\u2013]\s*(\d+)?\s*)?$/.exec(q),a,b,i;
+    if(!q.trim())return;
+    if(!m){bad=true;return;}
+    a=+m[1];b=m[2]?+m[2]:/[-\u2013]/.test(q)?n:a;
+    if(a<1||b>n||a>n||b<a){bad=true;return;}
+    for(i=a;i<=b;i++)if(out.indexOf(i)<0)out.push(i);
+  });
+  return bad||!out.length?null:out;
+}
+/* every page on the sheets: [{B, n}] */
+function bimPdfAll(){
+  var P=bimPresData(),out=[];
+  P.boards.concat(P.mp||[]).forEach(function(B){(B.objs||[]).forEach(function(n){if(n.t==='pdf')out.push({B:B,n:n});});});
+  return out;
+}
+function bimPdfUsed(){
+  var out=[];
+  if(!A3D.pres)return out;
+  bimPdfAll().forEach(function(q){[q.n.src,q.n.was&&q.n.was.src].forEach(function(h){if(h&&out.indexOf(h)<0)out.push(h);});});
+  return out;
+}
+function bimPdfPut(h){
+  var R=A3D_PDF.rec[h];
+  bimIdbPut('pdf:'+h,{u:R.u,name:R.name,n:R.n,txt:R.txt,saved:Date.now(),v:1},function(err){
+    if(err){console.warn('[BIM] A PDF could not be kept in the browser\'s database',err);a3dToast('The PDF is on the sheet, but the browser would not keep it: save the project as a file, or it is lost at the next reload');}
+  });
+}
+/* a file's bytes, kept; its hash */
+function bimPdfKeep(u,name,n){
+  var h=bimPdfHash(u);
+  if(!A3D_PDF.rec[h]){A3D_PDF.rec[h]={u:u,name:name,n:n,txt:{}};delete A3D_PDF.miss[h];bimPdfPut(h);}
+  return h;
+}
+/* the files, from the database when they are not in memory; done() when all are here or known not to be */
+function bimPdfLoad(hs,done){
+  var need=hs.filter(function(h){return h&&!A3D_PDF.rec[h]&&!A3D_PDF.miss[h];}),left=need.length;
+  if(!left){if(done)done();return;}
+  function fin(){left--;if(!left&&done)done();}
+  need.forEach(function(h){
+    if(A3D_PDF.wait[h]){A3D_PDF.wait[h].push(fin);return;}
+    A3D_PDF.wait[h]=[fin];
+    bimIdbGet('pdf:'+h,function(err,v){
+      var W=A3D_PDF.wait[h]||[];
+      delete A3D_PDF.wait[h];
+      if(!err&&v&&v.u&&bimPdfIs(v.u))A3D_PDF.rec[h]={u:v.u,name:v.name||'',n:v.n||1,txt:v.txt||{}};
+      else{A3D_PDF.miss[h]=1;console.warn('[BIM] A PDF is not in this browser\'s database: '+h,err||'');}
+      W.forEach(function(f){f();});
+    });
+  });
+}
+/* opened by pdf.js, once. -> a promise of the document */
+function bimPdfDoc(h){
+  if(!A3D_PDF.doc[h]){
+    A3D_PDF.doc[h]=new Promise(function(res,rej){
+      bimPdfLoad([h],function(){if(A3D_PDF.rec[h])bimPdfRead(A3D_PDF.rec[h].u).then(res,rej);else rej(new Error('it is not in this browser'));});
+    });
+    A3D_PDF.doc[h]['catch'](function(){delete A3D_PDF.doc[h];});
+  }
+  return A3D_PDF.doc[h];
+}
+function bimPdfRead(u){
+  return bimTfPdfLib().then(function(Q){
+    return Q.L.getDocument({data:u.slice(),isEvalSupported:false,enableScripting:false,wasmUrl:Q.at('wasm/'),cMapUrl:Q.at('cmaps/'),cMapPacked:true,standardFontDataUrl:Q.at('standard_fonts/')}).promise;
+  });
+}
+/* for the project file: each once, with the words read from its scans */
+function bimPdfForFile(){
+  var out={},lost=0,L=bimPdfUsed();
+  L.forEach(function(h){var R=A3D_PDF.rec[h];if(R)out[h]={name:R.name,n:R.n,txt:R.txt,data:frBytesB64(R.u)};else lost++;});
+  if(lost)a3dToast(lost+' PDF'+(lost===1?' is':'s are')+' not in this browser and not in the file');
+  return L.length?out:null;
+}
+function bimPdfFromFile(map){
+  var puts={},n=0,h,u,q;
+  if(!map||typeof map!=='object')return 0;
+  for(h in map)if(map.hasOwnProperty(h)&&bimPdfHashIs(h)&&map[h]&&typeof map[h].data==='string'){
+    q=map[h];
+    try{u=bimXsetB64(q.data);}catch(e){console.warn('[BIM] A PDF in the project file could not be read',e);continue;}
+    if(!bimPdfIs(u)||bimPdfHash(u)!==h)continue;
+    A3D_PDF.rec[h]={u:u,name:String(q.name||'').slice(0,120),n:Math.max(1,Math.round(+q.n)||1),txt:bimPdfTxtValid(q.txt)};delete A3D_PDF.miss[h];
+    puts['pdf:'+h]={u:u,name:A3D_PDF.rec[h].name,n:A3D_PDF.rec[h].n,txt:A3D_PDF.rec[h].txt,saved:Date.now(),v:1};n++;
+  }
+  if(n)bimIdbPutMany(puts,function(err){if(err)console.warn('[BIM] The project file\'s PDFs could not be kept in the browser\'s database',err);});
+  return n;
+}
+/* words read from a scan: {page: [[word, x, y, w, h]]}, parts of the page */
+function bimPdfTxtValid(t){
+  var out={},k;
+  if(t&&typeof t==='object')for(k in t)if(t.hasOwnProperty(k)&&/^\d{1,4}$/.test(k)&&Array.isArray(t[k]))out[k]=t[k].filter(function(q){
+    return Array.isArray(q)&&q.length===5&&typeof q[0]==='string'&&q[0].length<=1000&&q.slice(1).every(function(v){return typeof v==='number'&&isFinite(v);});}).slice(0,50000);
+  return out;
+}
+/* pdf-compare.js -- __acad3dV424: two versions of a page in one picture. Adapted from MarkupCraft's compare.js (Apache-2.0, runtime/markupcraft-app):
+   what is on both is grey, what was only on the old one red, what is only on the new one blue. a, b, out: RGBA of the same size. */
+function bimCvMix(a,b,out){
+  var i,p,q,c,x,y,r,g,l,gone=0,added=0,same=0;
+  for(i=0;i<out.length;i+=4){
+    p=(1-(a[i]*0.299+a[i+1]*0.587+a[i+2]*0.114)/255)*(a[i+3]/255);
+    q=(1-(b[i]*0.299+b[i+1]*0.587+b[i+2]*0.114)/255)*(b[i+3]/255);
+    c=Math.min(p,q);
+    x=Math.max(0,p-c-0.06)/0.94;y=Math.max(0,q-c-0.06)/0.94;   /* the soft edge of a line that did not change does not light up */
+    r=255+(120-255)*c;g=r;l=r;
+    r+=(208-r)*x;g+=(32-g)*x;l+=(32-l)*x;
+    r+=(20-r)*y;g+=(90-g)*y;l+=(220-l)*y;
+    out[i]=r;out[i+1]=g;out[i+2]=l;out[i+3]=255;
+    if(x>0.35)gone++;else if(y>0.35)added++;else if(c>0.35)same++;
+  }
+  return {gone:gone,added:added,same:same};
+}
+/* pdf-page.js -- __acad3dV424: a page of a PDF drawn on a sheet: a picture as fine as it is looked at, made one at a time by pdf.js and put in its place
+   when it is ready. In the exported PDF the page itself goes in, not its picture (pdf-set.js). */
+var BIM_PDF_PICS=80;
+function bimPdfKey(n,f){return [n.src,n.p,f].concat(n.cv&&n.was?[n.was.src,n.was.p,n.dx||0,n.dy||0,Math.round(n.w*10)]:[]).join('|');}
+/* the picture for a page looked at f times as large as the paper: that one, or the nearest there is while it is made. {k, u} */
+function bimPdfPic(n,f){
+  var k=bimPdfKey(n,f),q=A3D_PDF.pic[k],L=[4,2,1,0.5],i;
+  if(q){q.at=++A3D_PDF.tick;return {k:k,u:q.u,why:q.why};}
+  if(!A3D_PDF.q.some(function(x){return x.k===k;})){A3D_PDF.q.push({k:k,n:JSON.parse(JSON.stringify(n)),f:f});setTimeout(bimPdfNext,0);}
+  for(i=0;i<L.length;i++){q=A3D_PDF.pic[bimPdfKey(n,L[i])];if(q&&q.u)return {k:k,u:q.u};}
+  return {k:k,u:null};
+}
+function bimPdfFine(){var d=window.devicePixelRatio>1.4?2:1;return Math.min(4,(A3D_BMAP.f||1)*d);}
+function bimPdfNext(){
+  var q,P=A3D_PDF;
+  if(P.on||!P.q.length)return;
+  P.on=true;q=P.q[0];
+  bimPdfMake(q.n,q.f).then(function(r){return r;},function(e){
+    console.warn('[BIM] A page of a PDF could not be drawn',e);
+    return {u:null,why:/not in this browser/.test(e&&e.message)?'This PDF is not in this browser: open the project file it came in':'This page could not be drawn'};
+  }).then(function(r){
+    r.at=++P.tick;P.pic[q.k]=r;P.q.shift();P.on=false;
+    bimPdfShow(q.k,r);bimPdfTrim();
+    if(P.q.length)setTimeout(bimPdfNext,0);
+  });
+}
+/* the least lately shown ones let go */
+function bimPdfTrim(){
+  var L=Object.keys(A3D_PDF.pic),k;
+  if(L.length<=BIM_PDF_PICS)return;
+  L.sort(function(a,b){return A3D_PDF.pic[a].at-A3D_PDF.pic[b].at;});
+  while(L.length>BIM_PDF_PICS){k=L.shift();if(A3D_PDF.pic[k].u)URL.revokeObjectURL(A3D_PDF.pic[k].u);delete A3D_PDF.pic[k];}
+}
+/* in its place, wherever it is on show: nothing else is drawn again for it */
+function bimPdfShow(k,r){
+  var D=[document],hit=false;
+  [].forEach.call(document.querySelectorAll('iframe[data-prpbframe]'),function(f){try{if(f.contentDocument)D.push(f.contentDocument);}catch(e){}});
+  D.forEach(function(d,i){
+    [].forEach.call(d.querySelectorAll('[data-pdfk="'+k+'"]'),function(e){
+      if(r.u){if(e.tagName.toLowerCase()==='image')e.setAttribute('href',r.u);else{e.style.backgroundImage='url("'+r.u+'")';e.classList.remove('ph');e.textContent='';}}
+      else if(e.tagName.toLowerCase()!=='image'){e.classList.add('ph');e.textContent=r.why||'';}
+      if(i)hit=true;
+    });
+  });
+  if(hit){A3D_PRP.bthumbs={};bimPresThumbsQueue();}   /* what was kept of the small pages had the place empty */
+}
+/* one page on a canvas, f times the paper's 96 dots to the inch */
+function bimPdfCanvas(src,p,f){
+  return bimPdfDoc(src).then(function(doc){
+    if(p>doc.numPages)throw new Error('it has '+doc.numPages+' pages');
+    return doc.getPage(p);
+  }).then(function(pg){
+    var V=pg.getViewport({scale:1}),s=f*96/72,c=document.createElement('canvas');
+    s=Math.min(s,8000/Math.max(V.width,V.height),Math.sqrt(36e6/(V.width*V.height)));
+    V=pg.getViewport({scale:s});c.width=Math.max(1,Math.round(V.width));c.height=Math.max(1,Math.round(V.height));
+    return pg.render({canvas:c,viewport:V,background:'#ffffff'}).promise.then(function(){pg.cleanup();return c;});
+  });
+}
+function bimPdfMake(n,f){
+  var g=bimPdfCanvas(n.src,n.p,f);
+  if(n.cv&&n.was)g=Promise.all([g,bimPdfCanvas(n.was.src,n.was.p,f)]).then(function(R){
+    var b=R[0],a=document.createElement('canvas'),x,k,B,O,c;
+    a.width=b.width;a.height=b.height;x=a.getContext('2d',{willReadFrequently:true});x.fillStyle='#ffffff';x.fillRect(0,0,a.width,a.height);
+    k=b.width/n.w;x.drawImage(R[1],(n.dx||0)*k,(n.dy||0)*k,a.width,Math.round(a.width*R[1].height/R[1].width));
+    B=b.getContext('2d').getImageData(0,0,b.width,b.height);O=x.getImageData(0,0,a.width,a.height);
+    c=bimCvMix(O.data,B.data,B.data);x.putImageData(B,0,0);a.__c=c;
+    return a;
+  });
+  return g.then(function(c){return new Promise(function(res,rej){c.toBlob(function(b){if(b)res({u:URL.createObjectURL(b),b:b,c:c.__c});else rej(new Error('the browser did not make its picture'));},'image/png');});});
+}
+/* on the sheet on screen */
+function bimPdfHtml(n,ox,oy,ctx){
+  var q=bimPdfPic(n,ctx.edit?bimPdfFine():1);
+  return '<div'+bimBdsAttr(n,'a3d-clb-dimg pdf'+(q.u?'':' ph'),ctx)+' data-pdfk="'+q.k+'" role="img" aria-label="'+bimClbE((n.fn||'PDF')+', page '+n.p)+'" style="'+bimBdsPos(bimBobBox(n),ox,oy)+bimBdsComp(n,ctx)+
+    'background-size:contain;background-repeat:no-repeat;'+(q.u?'background-image:url(\''+q.u+'\');':'')+'">'+(q.u?'':'<span>'+bimClbE(q.why||'Opening the page')+'</span>')+'</div>';
+}
+/* in its SVG: for the small pages, Present, print, pictures and the exported PDF, which takes the page itself by data-pdfpage */
+function bimPdfSvg(n){
+  if(A3D_PDF.quiet)return '';   /* only its words are asked for (pdf-find.js) */
+  var q=bimPdfPic(n,A3D_LPR.small?0.5:2),r=A3D_PDF.pic[q.k];
+  return '<image'+(n.cv&&n.was?'':' data-pdfpage="'+n.src+'/'+n.p+'"')+' data-pdfk="'+q.k+'" href="'+(r&&r.d||q.u||'')+'" x="'+bimLmN(n.x)+'" y="'+bimLmN(n.y)+'" width="'+bimLmN(n.w)+'" height="'+bimLmN(n.h)+'" preserveAspectRatio="xMidYMid meet"/>';
+}
+/* before a sheet is printed or saved as a picture: its pictures, and its pages, whole and in memory. L: which pages, or all; skip: not the pages that go in as they are */
+function bimPageReady(done,L,skip){
+  bimBimgLoad(bimBimgUsed(),function(){
+    var W=(L||bimPdfAll().map(function(q){return q.n;})).filter(function(n){return !skip||(n.cv&&n.was);}),i=0;
+    (function next(){
+      var n=W[i++],k,r;
+      if(!n){done();return;}
+      k=bimPdfKey(n,2);r=A3D_PDF.pic[k];
+      if(r&&(r.d||r.why)){next();return;}
+      (r?Promise.resolve(r):bimPdfMake(n,2)).then(function(q){
+        return new Promise(function(res,rej){
+          var fr=new FileReader();
+          fr.onload=function(){q.d=fr.result;q.at=++A3D_PDF.tick;A3D_PDF.pic[k]=q;res();};fr.onerror=function(){rej(fr.error);};fr.readAsDataURL(q.b);
+        });
+      })['catch'](function(e){console.warn('[BIM] A page of a PDF could not be drawn for the print',e);a3dToast((n.fn||'A PDF')+', page '+n.p+', could not be drawn');}).then(next);
+    })();
+  });
+}
+/* a board's page with nothing in it that only this window can open */
+function bimPdfInline(h){
+  var M={},k;
+  for(k in A3D_BIMG.url)if(A3D_BIMG.data[k])M[A3D_BIMG.url[k]]=A3D_BIMG.data[k];
+  for(k in A3D_PDF.pic)if(A3D_PDF.pic[k].u&&A3D_PDF.pic[k].d)M[A3D_PDF.pic[k].u]=A3D_PDF.pic[k].d;
+  return h.replace(/blob:[^"')\s]+/g,function(u){return M[u]||u;});
+}
+/* pdf-words.js -- __acad3dV424: the words of a PDF's page, and where they stand: its own text, or for a scan what Tesseract reads in its picture. The
+   recogniser and its English are the ones with MarkupCraft; both run in this browser, and the page goes nowhere. */
+var A3D_PDW={kept:{},eng:null};
+/* pdf.js's piece of text as [words, x, y, w, h], parts of the page from its top left. t: its matrix on the page's picture, W x H */
+function bimPwItem(it,t,s,W,H){
+  var a=Math.atan2(t[1],t[0]),fs=Math.sqrt(t[2]*t[2]+t[3]*t[3])||1,w=it.width*s,c=Math.cos(a),d=Math.sin(a),X=[],Y=[];
+  [[0,0.22],[w,0.22],[0,-0.8],[w,-0.8]].forEach(function(q){var u=q[0],v=q[1]*fs;X.push(t[4]+c*u-d*v);Y.push(t[5]+d*u+c*v);});
+  function r(v){return Math.round(v*1e5)/1e5;}
+  a=Math.min.apply(null,X);d=Math.min.apply(null,Y);
+  return [it.str,r(a/W),r(d/H),r((Math.max.apply(null,X)-a)/W),r((Math.max.apply(null,Y)-d)/H)];
+}
+/* what Tesseract found, the same way */
+function bimPwBlocks(B,W,H){
+  var out=[];
+  function r(v){return Math.round(v*1e5)/1e5;}
+  (B||[]).forEach(function(b){(b.paragraphs||[]).forEach(function(p){(p.lines||[]).forEach(function(l){(l.words||[]).forEach(function(w){
+    var q=w.bbox;
+    if(/\S/.test(w.text||'')&&(w.confidence===undefined||w.confidence>=30))out.push([w.text,r(q.x0/W),r(q.y0/H),r((q.x1-q.x0)/W),r((q.y1-q.y0)/H)]);
+  });});});});
+  return out;
+}
+/* -> a promise of {w, h (mm), L: the words, scan: it has none of its own, ocr: these were read} */
+function bimPdfWords(src,p){
+  var k=src+'|'+p;
+  if(!A3D_PDW.kept[k]){
+    A3D_PDW.kept[k]=bimPdfDoc(src).then(function(doc){return doc.getPage(p);}).then(function(pg){
+      var V=pg.getViewport({scale:1}),m=V.transform,mm=25.4/72;
+      return pg.getTextContent().then(function(T){
+        var L=T.items.filter(function(i){return i.str&&/\S/.test(i.str);}).map(function(i){
+            var t=i.transform;
+            return bimPwItem(i,[m[0]*t[0]+m[2]*t[1],m[1]*t[0]+m[3]*t[1],m[0]*t[2]+m[2]*t[3],m[1]*t[2]+m[3]*t[3],m[0]*t[4]+m[2]*t[5]+m[4],m[1]*t[4]+m[3]*t[5]+m[5]],V.scale,V.width,V.height);
+          }),R=A3D_PDF.rec[src],o=R&&R.txt[p];
+        return {w:V.width*mm,h:V.height*mm,L:L.length?L:o||[],scan:!L.length,ocr:!L.length&&!!o};
+      });
+    });
+    A3D_PDW.kept[k]['catch'](function(){delete A3D_PDW.kept[k];});
+  }
+  return A3D_PDW.kept[k];
+}
+function bimPwEngine(){
+  if(!A3D_PDW.eng){
+    var at=function(f){return new URL(String(bimLbBase())+MARKUP_CRAFT_APP.dir+'assets/vendor/'+f,document.baseURI).href;};
+    A3D_PDW.eng=new Function('u','return import(u);')(at('tesseract/7.0.0/tesseract.esm.min.js')).then(function(M){
+      var T=M['default']||M;
+      return T.createWorker('eng',T.OEM.LSTM_ONLY,{workerPath:at('tesseract/7.0.0/worker.min.js'),corePath:at('tesseract/7.0.0/core/'),langPath:at('tessdata/4.1.0'),gzip:true,workerBlobURL:false,
+        cacheMethod:'write',cachePath:'markupcraft-tessdata-4.1.0',errorHandler:function(){}});
+    });
+    A3D_PDW.eng['catch'](function(){A3D_PDW.eng=null;});
+  }
+  return A3D_PDW.eng;
+}
+/* a scan read: its words kept with the file. -> a promise of how many */
+function bimPdfOcr(src,p){
+  return Promise.all([bimPwEngine(),bimPdfCanvas(src,p,300/96)]).then(function(Q){
+    var c=Q[1];
+    return Q[0].recognize(c,{},{blocks:true,text:false}).then(function(r){
+      var L=bimPwBlocks(r.data.blocks,c.width,c.height);
+      A3D_PDF.rec[src].txt[p]=L;delete A3D_PDW.kept[src+'|'+p];bimPdfPut(src);
+      return L.length;
+    });
+  });
+}
+/* the recogniser let go when no more is asked of it */
+function bimPdfOcrEnd(){var e=A3D_PDW.eng;A3D_PDW.eng=null;if(e)e.then(function(w){w.terminate();},function(){});}
+/* markup-read.js -- __acad3dV425 (docs/work-orders/v425/SPEC.md): the markups of a PDF as ours, the part that needs no page and no library. An
+   annotation comes in as markup-across.js reads it: {sub, rect, rec: MarkupCraft's own record of it or null, cloudy, col, w, s, by, at, ink, vert,
+   quads, off, rp: [{by, at, s, st}]}; points are the PDF's, in points from its corner. What comes out are objects of a sheet, in millimetres.
+   What has no kind of ours stays in the page as it looks, and its words go on a note beside it: nothing is lost without a word. */
+function bimMrNum(v){return typeof v==='number'&&isFinite(v);}
+function bimMrPts(P){return Array.isArray(P)&&P.length&&P.every(function(p){return Array.isArray(p)&&p.length===2&&bimMrNum(p[0])&&bimMrNum(p[1]);})?P:null;}
+function bimMrRect(r){return Array.isArray(r)&&r.length===4&&r.every(bimMrNum)?r:null;}
+function bimMrCol(c,d){return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():d;}
+function bimMrStat(s){return {Accepted:'acc',Rejected:'rej',Completed:'done',Open:'open',None:'open',Cancelled:'open'}[s]||'';}
+/* a date as we keep it, from ISO or from a PDF's D:20270102093000-05'00'; '' when it is neither */
+function bimMrWhen(v){
+  var m=/^D:(\d{4})(\d\d)?(\d\d)?(\d\d)?(\d\d)?(\d\d)?(?:([Z+-])(\d\d)?'?(\d\d)?)?/.exec(String(v||'')),t;
+  t=m?Date.UTC(+m[1],(m[2]||1)-1,+(m[3]||1),+(m[4]||0),+(m[5]||0),+(m[6]||0))-(m[7]==='-'?-1:m[7]==='+'?1:0)*((+(m[8]||0))*60+(+(m[9]||0)))*60000:Date.parse(String(v||''));
+  return isFinite(t)&&t>0&&t<253402300800000?new Date(t).toISOString().slice(0,19)+'Z':'';
+}
+/* MarkupCraft's record of a markup; null when it is not one, or another program has moved the markup since */
+function bimMrRec(json,rect){
+  var d;
+  try{d=JSON.parse(json);}catch(e){return null;}
+  if(!d||typeof d!=='object'||d.v!==1||typeof d.type!=='string')return null;
+  if((d.pts&&!bimMrPts(d.pts))||(d.rect&&!bimMrRect(d.rect)))return null;
+  if(bimMrRect(d.ar)&&bimMrRect(rect)&&d.ar.some(function(v,i){return Math.abs(v-rect[i])>0.75;}))return null;
+  return d;
+}
+/* what it carries that ours have no place for, in words */
+function bimMrMore(d){
+  var L=[],k,q;
+  function t(v){return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,400);}
+  function who(x){return (t(x.assignee&&x.assignee.name||x.assignee)?', for '+t(x.assignee.name||x.assignee):'')+(t(x.due)?', due '+t(x.due):'');}
+  q=d.punch;if(q&&typeof q==='object')L.push('Punch item '+t(q.n)+': '+(t(q.status)||'Open')+who(q));
+  q=d.task;if(q&&typeof q==='object')L.push('Task: '+(t(q.title)||'no title')+', '+(t(q.state)||'Open').toLowerCase()+who(q));
+  q=d.decision;if(q&&typeof q==='object'&&t(q.text))L.push('Decision: '+t(q.text)+(t(q.by)?' ('+t(q.by)+')':''));
+  if(t(d.link))L.push('Goes to sheet '+t(d.link));
+  if(d.voice)L.push('A spoken note: it is in the PDF kept from the Markup tab');
+  q=d.fields;if(q&&typeof q==='object')for(k in q)if(q.hasOwnProperty(k)&&t(q[k]))L.push(t(k)+': '+t(q[k]));
+  return L;
+}
+/* an arc through three points, as short lines */
+function bimMrArc(a,m,b){
+  var d=2*(a[0]*(m[1]-b[1])+m[0]*(b[1]-a[1])+b[0]*(a[1]-m[1])),q=function(p){return p[0]*p[0]+p[1]*p[1];},x,y,r,s,u,v,out=[],i,T=2*Math.PI;
+  if(Math.abs(d)<1e-6)return [a,b];
+  x=(q(a)*(m[1]-b[1])+q(m)*(b[1]-a[1])+q(b)*(a[1]-m[1]))/d;y=(q(a)*(b[0]-m[0])+q(m)*(a[0]-b[0])+q(b)*(m[0]-a[0]))/d;
+  r=Math.sqrt(Math.pow(a[0]-x,2)+Math.pow(a[1]-y,2));s=Math.atan2(a[1]-y,a[0]-x);
+  u=((Math.atan2(m[1]-y,m[0]-x)-s)%T+T)%T;v=((Math.atan2(b[1]-y,b[0]-x)-s)%T+T)%T;if(u>v)v-=T;
+  for(i=0;i<=24;i++)out.push([x+r*Math.cos(s+v*i/24),y+r*Math.sin(s+v*i/24)]);
+  return out;
+}
+/* one annotation. C: {T: the page's own turn and place, as pdf.js gives it; rot: how it is turned}. -> {L: objects, note: a note for its words or null,
+   stay: it keeps its look in the page}; null: nothing to do with it */
+function bimMrOne(a,C){
+  var K=25.4/72,T=C.T,d=a.rec,S=d&&d.style&&typeof d.style==='object'?d.style:{},ty=d?d.type:'',col=bimMrCol(d?S.color:a.col,''),w=(bimMrNum(d?S.width:a.w)?d?S.width:a.w:1)*K,
+    fs=bimMrNum(S.fontSize)?S.fontSize:9,by=String(d?d.author||'':a.by||''),at=bimMrWhen(d?d.created||d.modified:a.at),st=bimMrStat(d?d.status:a.st)||'open',
+    say=String(d?d.comment||'':a.s||'').trim(),rp=[],L=[],P,R,out={L:L,note:null,stay:false},full=d?bimMrPts(d.pts):null,n,r,x;
+  if(a.off)return null;
+  function p(q){return [(T[0]*q[0]+T[2]*q[1]+T[4])*K,(T[1]*q[0]+T[3]*q[1]+T[5])*K];}
+  function box(r){var u=p([r[0],r[1]]),v=p([r[2],r[3]]);return {x:Math.min(u[0],v[0]),y:Math.min(u[1],v[1]),w:Math.abs(u[0]-v[0]),h:Math.abs(u[1]-v[1])};}
+  function put(o){if(bimMrNum(S.opacity)&&S.opacity<0.995&&o.k!=='hi')o.tr=Math.round(Math.max(0,Math.min(90,(1-S.opacity)*100)));L.push(o);return o;}
+  function shape(o){if(col)o.stroke=col;o.sw=w;if(o.t!=='line'){o.fill=bimMrCol(S.fill,'none');o.fop=bimMrNum(S.fillOpacity)?S.fillOpacity:1;}return put(o);}
+  function poly(Q,cl){var o=bimLdrPline(Q,cl);o.stroke='#0b0b0b';return o;}
+  function mk(k,o,s){   /* one of ours, with all it says */
+    o.t='mk';o.k=k;if(col)o.col=col;if(k!=='hi')o.sw=w;o.ts=fs;
+    if(by)o.by=by;if(at)o.at=at;if(st!=='open')o.st=st;
+    if(s)o.s=s;if(rp.length)o.rp=rp;
+    return k==='note'&&o.beside?o:put(o);
+  }
+  function first(s){if(s)rp.unshift({by:by,at:at,s:s});}   /* said of it, and not drawn on the sheet: the first of its answers */
+  (d?bimMrMore(d):[]).forEach(function(s){rp.push({by:by,at:at,s:s});});
+  (a.rp||[]).forEach(function(q){
+    var o={by:String(q.by||''),at:bimMrWhen(q.at),s:String(q.s||'').trim()},t=q.st?bimMrStat(q.st):'';
+    if(t)o.st=t;
+    if(t&&/^(.{0,40}\b(Accepted|Rejected|Completed|Open)\b.{0,90})$/.test(o.s)&&o.s.indexOf('\n')<0)o.s='';   /* only says the status again */
+    if(!d&&t)st=t;
+    if(o.s||o.st)rp.push(o);
+  });
+  P=full&&full.map(p);R=d&&bimMrRect(d.rect)?box(d.rect):null;
+  if(d&&d.rot&&(+d.rot||0)!==(C.rot||0)&&/^(callout|stamp|text)$/.test(ty))ty='turned';
+  /* ---- kinds both have ---- */
+  if(ty==='cloudrect'&&R)mk('cloud',R,say);
+  else if(ty==='cloud'&&P&&P.length>2)mk('cloud',bimLdrPline(P,false),say);
+  else if(ty==='callout'&&R){n=P?P[0]:[R.x-10,R.y+10];R.tx=n[0]-R.x;R.ty=n[1]-R.y;x=bimMrCol(S.textColor,'');if(!col&&x)col=x;first(say);mk('call',R,String(d.text||'').trim());}
+  else if(ty==='pen'&&P&&P.length>1)mk('pen',bimLdrPline(bimMkThin(P,0.05),false),say);
+  else if(ty==='note'&&P)mk('note',{x:P[0][0],y:P[0][1],w:6.35,h:6.35},[String(d.text||'').trim(),say].filter(Boolean).join('\n'));
+  else if(ty==='stamp'&&R){first(say);x=mk('stamp',R,String(d.label||'Stamp'));x.sub=[by,at?at.slice(0,10):''].filter(Boolean).join(', ');if(!x.sub)delete x.sub;}
+  else if(ty==='count'&&P){first(say);r=bimLdrPline(P.length>1?P:[P[0],P[0]],false);r.pts=r.pts.slice(0,P.length);mk('cnt',r,String(d.label||'').trim());}
+  else if(ty==='measure'&&P&&P.length>1){first(say);x=mk('len',bimLdrPline(P,false),String(d.text||d.label||'').trim());x.pp='e1';x.den=1;}
+  else if((ty==='area'||ty==='space')&&P&&P.length>2&&!(d.holes&&d.holes.length)){first(say);x=mk('area',bimLdrPline(P,false),String((ty==='space'?d.label:d.text)||d.text||d.label||'').trim());x.pp='e1';x.den=1;}
+  else if(ty==='highlight'&&P&&P.length>1){   /* ours is a box: a stroke along the page or down it is one; another stays as it was drawn */
+    r=bimLdrPline(P,false);x=r.w>=r.h?'w':'h';n=x==='w'?'h':'w';
+    fs=P.map(function(q){return q[x==='w'?1:0];});fs=(Math.min.apply(null,fs)+Math.max.apply(null,fs))/2-w/2;   /* the middle of it, across */
+    if(r[n]<=Math.max(0.5,w*0.6)){r={x:x==='w'?r.x:fs,y:x==='w'?fs:r.y,w:x==='w'?r.w:w,h:x==='w'?w:r.h};mk('hi',r,say);}
+  }
+  /* ---- kinds that are shapes of the sheet ---- */
+  else if((ty==='rect'||ty==='ellipse')&&R){R.t=ty;shape(R);out.beside=true;}
+  else if((ty==='line'||ty==='arrow')&&P&&P.length>1){n={t:'line',x:P[0][0],y:P[0][1],w:P[1][0]-P[0][0],h:P[1][1]-P[0][1]};if(ty==='arrow')n.a1=true;shape(n);out.beside=true;}
+  else if((ty==='polyline'||ty==='polygon')&&P&&P.length>1){shape(poly(P,ty==='polygon'));out.beside=true;}
+  else if(ty==='arc'&&P&&P.length===3){shape(poly(bimMrArc(P[0],P[1],P[2]),false));out.beside=true;}
+  else if(ty==='text'&&R){
+    if(S.fill&&S.fill!=='paper'||w>0)shape({t:'rect',x:R.x,y:R.y,w:R.w,h:R.h});
+    put({t:'text',x:R.x+1.06,y:R.y+1.06,w:Math.max(1,R.w-2.12),h:Math.max(1,R.h-2.12),s:String(d.text||''),fs:fs,fw:S.bold?700:400,al:'left',col:bimMrCol(S.textColor,col||'#0b0b0b'),fit:'fixed'});out.beside=true;
+  }
+  /* ---- marks of another program ---- */
+  else if(!d&&a.sub==='Text'&&bimMrRect(a.rect)){r=box(a.rect);mk('note',{x:r.x,y:r.y,w:6.35,h:6.35},say);}
+  else if(!d&&a.cloudy&&a.sub==='Square'&&bimMrRect(a.rect))mk('cloud',box(a.rect),say);
+  else if(!d&&a.cloudy&&a.sub==='Polygon'&&bimMrPts(a.vert)&&a.vert.length>2)mk('cloud',bimLdrPline(a.vert.map(p),false),say);
+  else if(!d&&a.sub==='Highlight'&&a.quads&&a.quads.length)a.quads.forEach(function(q,i){if(bimMrPts(q)){x=bimLdrPline(q.map(p),false);mk('hi',{x:x.x,y:x.y,w:x.w,h:x.h},i?'':say);if(i)delete L[L.length-1].rp;}});
+  else if(!d&&a.sub==='Ink'&&a.ink&&a.ink.length)a.ink.forEach(function(q,i){if(bimMrPts(q)&&q.length>1){mk('pen',bimLdrPline(bimMkThin(q.map(p),0.05),false),i?'':say);if(i)delete L[L.length-1].rp;}});
+  /* ---- the rest: as it looks, where it is ---- */
+  if(!L.length)out.stay=true;
+  if(out.stay||out.beside){
+    r=P&&!R?bimLdrPline(P,false):R||(bimMrRect(a.rect)?box(a.rect):null);
+    if(out.stay&&d)say=[String(d.label||''),String(d.text||''),say].filter(function(s){return s.trim();}).join('\n');
+    if(out.stay&&!d&&a.sub==='FreeText')say='';   /* its words are on the page */
+    if(r&&(say||rp.length||st!=='open')){col='';w=0.25;out.note=mk('note',{x:r.x+r.w+1,y:Math.max(0,r.y-3),w:6.35,h:6.35,beside:true},say||({angle:'Angle',legend:'Legend',image:'Picture'}[ty]||'Markup'));delete out.note.beside;delete out.note.ts;}
+  }
+  delete out.beside;
+  return out;
+}
+/* marks of one count, made one by one, are one count: same name, colour, status and person, and nothing said of one alone */
+function bimMrCounts(L){
+  var G={},out=[];
+  L.forEach(function(n){
+    var k,g;
+    if(n.t!=='mk'||n.k!=='cnt'||n.rp){out.push(n);return;}
+    k=[n.s||'',n.col||'',n.st||'',n.by||'',n.tr||0].join('\n');g=G[k];
+    if(!g){G[k]={n:n,P:bimLdrPlinePts(n)};out.push(n);return;}
+    g.P=g.P.concat(bimLdrPlinePts(n));if(n.at&&(!g.n.at||n.at<g.n.at))g.n.at=n.at;
+  });
+  Object.keys(G).forEach(function(k){var g=G[k],q;if(g.P.length>1){q=bimLdrPline(g.P.slice(0,500),false);['x','y','w','h','pts'].forEach(function(f){g.n[f]=q[f];});}});
+  return out;
+}
+/* a page's annotations. C as above, with most: how many objects a sheet has room for. -> {objs, took: [the numbers of those to take out of the page],
+   stay: how many keep their look in the page, off: how many are on a layer that is off, full: how many found no room} */
+function bimMrPage(A,C){
+  var objs=[],took=[],stay=0,off=0,full=0,most=C.most||300,made=0;
+  A.forEach(function(a,i){
+    var r=bimMrOne(a,C),G;
+    if(a.off){off++;return;}
+    if(!r)return;
+    G=r.L.concat(r.note?[r.note]:[]);
+    if(objs.length+G.length>most){full++;return;}
+    G.forEach(function(n){objs.push(n);});
+    if(r.stay){stay++;if(r.note)took.push([i,true]);}   /* only its answers go: they are on the note */
+    else{took.push([i,false]);made++;}
+  });
+  return {objs:bimMrCounts(objs),took:took,made:made,stay:stay,off:off,full:full};
+}
+/* which of the Markup tab's files have been answered for: {hash: 1 brought, 0 not now} */
+function bimMrKept(q){
+  var out={},n=0,k;
+  if(q&&typeof q==='object')for(k in q)if(q.hasOwnProperty(k)&&/^h[0-9a-f]{16}$/.test(k)&&(q[k]===0||q[k]===1)&&n<200){out[k]=q[k];n++;}
+  return n?out:null;
+}
+/* pdf-place.js -- __acad3dV424: a PDF's pages as sheets of the set, or one of them on this sheet; a newer version in place of an older one, with what
+   changed in colour; the words of a scan read (docs/work-orders/v424/SPEC.md). */
+function bimPdfWhy(e){return e&&e.name==='PasswordException'?'It is locked with a password: save a copy without one, and add that':e&&e.message||String(e);}
+/* asked for from this device. how: 'sheets', 'here', or {newer: the object's id} */
+function bimPdfPick(how){
+  var i=A3D_PDF.inp;
+  if(A3D_PDF.busy){a3dToast(A3D_PDF.busy);return false;}
+  if(!i){
+    i=A3D_PDF.inp=document.createElement('input');i.type='file';i.accept='.pdf,application/pdf';i.style.display='none';i.setAttribute('data-pdffile','1');
+    i.addEventListener('change',function(){var f=i.files&&i.files[0];i.value='';if(f)bimPdfOpen(f,A3D_PDF.how);});
+    document.body.appendChild(i);
+  }
+  A3D_PDF.how=how;i.click();
+  return true;
+}
+function bimPdfOpen(file,how){
+  var fn=file.name.replace(/\s+/g,' ').slice(0,120),u;
+  if(file.size>bimPdfMax()){a3dToast(file.name+' is over 60 MB, the most one can be');return Promise.resolve(false);}
+  A3D_PDF.busy='Reading '+fn+'\u2026';a3dToast(A3D_PDF.busy);
+  return file.arrayBuffer().then(function(b){
+    u=new Uint8Array(b);
+    if(!bimPdfIs(u))throw new Error('it is not a PDF');
+    return bimPdfRead(u);
+  }).then(function(doc){
+    var h=bimPdfKeep(u,fn,doc.numPages);
+    if(!A3D_PDF.doc[h])A3D_PDF.doc[h]=Promise.resolve(doc);
+    A3D_PDF.busy='';
+    if(how&&how.newer)return bimPdfNewer(how.newer,h,fn,doc.numPages);
+    function put(L){   /* __acad3dV425: a page somebody marked up */
+      if(how==='here')return bimPdfPlace(h,L.slice(0,1),how);
+      return bimMaOffer(u,doc,L).then(function(R){return bimPdfPlace(R?bimPdfKeep(R.u,fn,doc.numPages):h,L,how,R&&R.M);});
+    }
+    if(doc.numPages===1)return put([1]);
+    return new Promise(function(res){
+      bimAskText(how==='here'?'Which page of '+fn+'? It has '+doc.numPages:'Which pages of '+fn+'? It has '+doc.numPages,how==='here'?'1':'1-'+doc.numPages,how==='here'?'Place it':'Add them as sheets',function(s){
+        var L=bimPdfPages(s,doc.numPages);
+        if(!L){a3dToast('Type pages from 1 to '+doc.numPages+', such as 1-3, 7');res(false);return;}
+        put(L).then(res,function(e){console.warn('[BIM] Pages of a PDF could not be added',e);a3dToast(fn+' could not be added: '+bimPdfWhy(e));res(false);});
+      });
+    });
+  })['catch'](function(e){A3D_PDF.busy='';console.warn('[BIM] A PDF could not be opened',e);a3dToast(fn+' could not be opened: '+bimPdfWhy(e));return false;});
+}
+function bimPdfLayer(){return (bimLayerById(A3D.activeLayer)||bimLayerZero()).id;}
+/* the pages of an open PDF, L or all of them: the names the file gives them, then how large each is, in mm */
+function bimPdfSizes(doc,L){
+  var i;
+  if(!L)for(L=[],i=1;i<=doc.numPages;i++)L.push(i);
+  return Promise.all([doc.getPageLabels()['catch'](function(){return null;})].concat(L.map(function(p){return doc.getPage(p).then(function(pg){var V=pg.getViewport({scale:1});return {p:p,w:V.width*25.4/72,h:V.height*25.4/72};});})));
+}
+/* -> a promise of the sheets' ids, or of the object's id. M: the markups that go on them (markup-across.js) */
+function bimPdfPlace(h,L,how,M){
+  var fn=A3D_PDF.rec[h].name;
+  return bimPdfDoc(h).then(function(doc){return bimPdfSizes(doc,L);}).then(function(R){
+    var B,pg,k;
+    if(how==='here'){   /* as large as it is, or as the sheet lets it be */
+      R.shift();B=bimBrdRec();pg=B&&bimPgBoardPage(B)||{w:400,h:280};k=Math.min(1,pg.w*0.9/R[0].w,pg.h*0.9/R[0].h);
+      return bimBdeAdd('pdf',{src:h,p:R[0].p,fn:fn,w:R[0].w*k,h:R[0].h*k,x:(pg.w-R[0].w*k)/2,y:(pg.h-R[0].h*k)/2});
+    }
+    k=bimPdfSheets([{h:h,fn:fn,Z:R,M:M||{}}]);
+    a3dToast(k.length===1?'The page is a sheet of the set':k.length+' pages are sheets of the set, one after the other');
+    return k;
+  });
+}
+/* sheets made of pages, as one step to undo. G: [{h: the file's hash, or u, n: its bytes and pages; fn; Z: bimPdfSizes' answer; M: {page: {objs, rw}}}]; also: done within the step */
+function bimPdfSheets(G,also){
+  var P=bimPresData(),n=0,order=bimPresSeq().map(function(e){return e.id;}),at=A3D_CLB.open&&A3D_CLB.board?order.indexOf(A3D_CLB.board)+1:0,ids=[],ly=bimPdfLayer(),my='',was=undoSuspend;
+  if(!at)at=order.length;
+  P.boards.forEach(function(b){var m=/^board-c(\d+)$/.exec(b.id);if(m&&+m[1]>n)n=+m[1];});
+  pushUndo();
+  if(G.some(function(g){return Object.keys(g.M).some(function(k){return g.M[k].objs.length;});})){
+    setUndoSuspend(true);
+    try{my=(bimMkLayer()||bimLayerNew({name:'Markup',color:'#d0021b'})||{id:ly}).id;}finally{setUndoSuspend(was);}
+  }
+  if(also)also();
+  G.forEach(function(g){
+    var names=g.Z.shift(),fn=g.fn,h=g.h||bimPdfKeep(g.u,fn,g.n);
+    g.Z.forEach(function(q){
+      var id='board-c'+(++n),nm=names&&names[q.p-1]&&!/^\d+$/.test(names[q.p-1])?names[q.p-1]:'',m=/^([A-Z]{1,3}[-. ]?\d[\w.-]{0,8})\s*(.*)$/i.exec(nm),
+        mk=g.M[q.p]||{objs:[]},page=bimLoPage(q)||bimPgCustom(q.w,q.h),r;
+      r=bimBrdKeep({id:id,kind:'custom'},{name:(m&&m[2]?m[2]:!m&&nm?nm:fn.replace(/\.pdf$/i,'')+(A3D_PDF.rec[h].n>1?', page '+q.p:'')),num:m?bimLyNumberValid(m[1]):'',figs:[],page:page,drawing:true,
+        objs:[{id:'e1',t:'pdf',layer:ly,x:0,y:0,w:q.w,h:q.h,src:h,p:q.p,fn:fn,rw:mk.rw||undefined}].concat(mk.objs.map(function(o,i){o=JSON.parse(JSON.stringify(o));o.id='e'+(i+2);o.layer=my;return o;}))});
+      if(r.objs)bimMkSync(r.objs);
+      P.boards.push(r);ids.push(id);
+    });
+  });
+  order.splice.apply(order,[at,0].concat(ids));P.order=order;
+  savePaper();refreshBrowser();bimPresPanelRefresh();bimRenderLayoutTabs();
+  bimShellSetTab('presentation');
+  if(bimPresOpenBoard(ids[0])){A3D_CLB.edit=true;bimClbOpen();}
+  return ids;
+}
+/* ---- a newer version ---- */
+function bimPdfSelf(){var B=bimBrdRec(),id=A3D_BDE.sel.length===1&&A3D_BDE.sel[0],L=(B&&B.objs||[]).filter(function(n){return n.id===id&&n.t==='pdf';});return L[0]||null;}
+function bimPdfNewer(id,h,fn,pages){
+  var B=bimBrdRec(),n=(B&&B.objs||[]).filter(function(q){return q.id===id&&q.t==='pdf';})[0],old,L;
+  if(!n)return false;
+  old=n.src;
+  if(old===h){a3dToast('That is the same file as the one on the sheet');return false;}
+  L=bimPdfAll().filter(function(q){return q.n.src===old&&q.n.p<=pages;}).map(function(q){return q.n;});
+  function go(M){
+    pushUndo();
+    M.forEach(function(q){q.was={src:q.src,p:q.p,fn:q.fn||''};q.src=h;q.fn=fn;q.p=Math.min(q.p,pages);q.cv=true;delete q.dx;delete q.dy;});
+    savePaper();bimBrdRedraw();bimPresPanelRefresh();refreshProps();
+    a3dToast('The newer version is in place'+(M.length>1?' on '+M.length+' sheets':'')+': red is gone, blue is new');
+    return true;
+  }
+  if(L.length<2||L.indexOf(n)<0)return go([n]);
+  return new Promise(function(res){
+    bimAskYes('Use it on every sheet?',L.length+' sheets show pages of '+(n.fn||'the old file')+'. Page 1 goes where page 1 was, and so on. What you drew on them stays.','On all '+L.length,function(){res(go(L));},function(){res(go([n]));});
+  });
+}
+/* ---- __acad3dV425: its scale. rw: how far the page reaches across in life, in metres, so that it stays true when the page is made larger ---- */
+function bimPdfDen(n){return n&&n.rw?Math.max(1,Math.round(n.rw*1e6/n.w)/1000):0;}
+function bimPdfDenSaid(d){return '1:'+(d>=100?Math.round(d):Math.round(d*10)/10);}
+function bimPdfScaleHtml(n){
+  var d=bimPdfDen(n),hit=false;
+  function opts(L){return L.map(function(s){var on=!hit&&d&&Math.abs(d/s[0]-1)<0.002;if(on)hit=true;return '<option value="'+s[0]+'"'+(on?' selected':'')+'>'+bimEsc(s[1])+'</option>';}).join('');}
+  var m=opts(SHEET_SCALES.map(function(s){return [s.denom,s.label];})),f=opts([[24,'1/2" = 1\'-0"'],[48,'1/4" = 1\'-0"'],[96,'1/8" = 1\'-0"'],[192,'1/16" = 1\'-0"'],[120,'1" = 10\''],[240,'1" = 20\''],[360,'1" = 30\''],[480,'1" = 40\''],[600,'1" = 50\''],[1200,'1" = 100\'']]);
+  return bimPropRow('Scale','<select data-pdff="den"><option value="">Not set</option>'+(d&&!hit?'<option value="own" selected>'+bimPdfDenSaid(d)+'</option>':'')+'<optgroup label="Metric">'+m+'</optgroup><optgroup label="Feet and inches">'+f+'</optgroup></select>')+
+    '<div class="a3d-bdeacts">'+bimPdfBtn('cal','Scale from two points\u2026','Click two points you know the distance between, then type it')+'</div>'+
+    '<div class="a3d-pnote">'+(d?'Lengths and areas drawn on this page read at its scale.':'Without a scale, lengths drawn on this page read the paper.')+'</div>';
+}
+function bimPdfCal(n){bimLdrTool('mklen');A3D_MK.cal=n.id;bimSyncStatusHint();a3dToast('Click two points on the page that you know the distance between');}
+/* both points are there */
+function bimPdfCalAsk(a,b){
+  var id=A3D_MK.cal,mm=Math.sqrt(Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2));
+  A3D_LDR.pts=[];bimLdrTool('select');bimBdeSelect([id]);   /* its points first: a tool put down keeps what it has */
+  if(mm<1){a3dToast('Those two points are too close together');return;}
+  bimAskText('How far apart are they really?','','Set the scale',function(s){
+    var m=bimUnRead(bimUnKeyed(s),A3D_UNITS.key),W=bimBdeWork(),f=W&&bimBobFind(W.objs,id);
+    if(!f)return;
+    if(!(m>0)){a3dToast('Type a distance, such as '+(/^ft/.test(A3D_UNITS.key)?"24' 6\"":'7.5 m'));return;}
+    if(m*1000/mm<1){a3dToast('That is less than it measures on the paper: a page is 1:1 or smaller');return;}
+    bimBdeSet([id],{rw:m/mm*f.n.w});
+    a3dToast('This page is at '+bimPdfDenSaid(m*1000/mm));
+  });
+}
+/* ---- in Properties ---- */
+/* a page that is the ground of its sheet: its id, or null */
+function bimPdfWhole(id){
+  var B=bimBrdRec(),pg=B&&bimPgBoardPage(B),n=pg&&(B.objs||[]).filter(function(q){return q.id===id&&q.t==='pdf';})[0];
+  return n&&A3D_BDE.sel.indexOf(id)<0&&n.w*n.h>=0.8*pg.w*pg.h?id:null;
+}
+function bimPdfBtn(a,label,title){return '<button type="button" class="a3d-pedit" data-pdfa="'+a+'"'+(title?' title="'+bimEsc(title)+'"':'')+'>'+bimEsc(label)+'</button>';}
+function bimPdfPropsHtml(n){
+  var R=A3D_PDF.rec[n.src],k=n.src+'|'+n.p,g,o,c,q=A3D_PDF.say;
+  g=bimPropText('File',n.fn||'PDF',true)+bimPropRow('Page','<input type="number" data-bdf="p" min="1" max="'+(R?R.n:9999)+'" step="1" value="'+n.p+'">'+(R?' of '+R.n:''));
+  g+=bimPdfScaleHtml(n);   /* __acad3dV425 */
+  o=bimPdfAll().filter(function(x){return x.n.src!==n.src||x.n.p!==n.p;}).slice(0,200);
+  g+='<div class="a3d-bdeacts">'+bimPdfBtn('newer','Newer version\u2026','The file they sent since: it takes this one\'s place, and what you drew stays')+'</div>';
+  if(o.length||n.was)g+=bimPropRow('Compare with','<select data-pdff="was"><option value="">Nothing</option>'+(n.was?'<option value="keep" selected>'+bimEsc((n.was.fn||'The one before')+', page '+n.was.p)+'</option>':'')+
+    o.map(function(x){return '<option value="'+x.n.src+'/'+x.n.p+'">'+bimEsc((x.B.num||x.B.name?bimLyLabel(x.B.num||'',x.B.name||'')+': ':'')+(x.n.fn||'PDF')+', page '+x.n.p)+'</option>';}).join('')+'</select>');
+  if(n.was){
+    g+='<label class="a3d-vlc"><input type="checkbox" data-pdff="cv"'+(n.cv?' checked':'')+'> <span class="nm">Show what changed</span></label>';
+    if(n.cv){
+      c=A3D_PDF.pic[bimPdfKey(n,2)]||A3D_PDF.pic[bimPdfKey(n,1)]||A3D_PDF.pic[bimPdfKey(n,4)];c=c&&c.c;
+      g+='<div class="a3d-pnote"><span class="a3d-pdfold">Red</span> is only on the old one, <span class="a3d-pdfnew">blue</span> only on the new one.'+(c&&!c.gone&&!c.added?' Nothing changed.':'')+'</div>'+
+        bimPropRow('Old one across','<input type="number" data-pdff="dx" step="0.5" value="'+(n.dx||0)+'">')+bimPropRow('Old one down','<input type="number" data-pdff="dy" step="0.5" value="'+(n.dy||0)+'">');
+    }
+  }
+  if(q&&q.k===k)g+='<div class="a3d-pnote" role="status">'+bimEsc(q.s)+'</div>'+(q.scan?'<div class="a3d-bdeacts">'+bimPdfBtn('read','Read its words','Finds the English words in the picture, here in your browser, so that they can be searched')+'</div>':'');
+  else bimPdfWords(n.src,n.p).then(function(w){A3D_PDF.say={k:k,s:w.ocr?w.L.length+' words read from this scan: they can be searched':w.scan?'A picture with no words in it: it cannot be searched yet':'Its words can be searched',scan:w.scan&&!w.ocr};refreshProps();},function(){});
+  return bimPropGroup('PDF page',g);
+}
+function bimPdfReadNow(n){
+  var k=n.src+'|'+n.p;
+  if(A3D_PDF.busy){a3dToast(A3D_PDF.busy);return;}
+  A3D_PDF.busy='Reading the words of page '+n.p+'\u2026';A3D_PDF.say={k:k,s:A3D_PDF.busy};refreshProps();
+  bimPdfOcr(n.src,n.p).then(function(c){a3dToast(c?c+' words read':'No words were found on this page');},function(e){console.warn('[BIM] The words of a page could not be read',e);a3dToast('The words could not be read: '+(e&&e.message||e));}).then(function(){
+    A3D_PDF.busy='';A3D_PDF.say=null;bimPdfOcrEnd();refreshProps();savePaper();
+  });
+}
+function bimPdfListen(body){
+  body.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('[data-pdfa]'):null,n=b&&bimPdfSelf();
+    if(!n)return;
+    if(b.getAttribute('data-pdfa')==='cal')bimPdfCal(n);
+    else if(b.getAttribute('data-pdfa')==='newer')bimPdfPick({newer:n.id});else bimPdfReadNow(n);
+  });
+  body.addEventListener('change',function(ev){
+    var t=ev.target,f=t&&t.getAttribute&&t.getAttribute('data-pdff'),n=f&&bimPdfSelf(),v,m;
+    if(!n)return;
+    if(f==='cv')bimBdeSet(null,{cv:t.checked?true:null});
+    else if(f==='den'){if(t.value!=='own')bimBdeSet(null,{rw:t.value?+t.value*n.w/1000:null});}   /* __acad3dV425 */
+    else if(f==='was'){
+      m=/^(d[0-9a-f]{16})\/(\d+)$/.exec(t.value);
+      if(!t.value)bimBdeSet(null,{was:null,cv:null,dx:null,dy:null});
+      else if(m)bimBdeSet(null,{was:{src:m[1],p:+m[2],fn:A3D_PDF.rec[m[1]]?A3D_PDF.rec[m[1]].name:''},cv:true,dx:null,dy:null});
+    }else{v=parseFloat(t.value);if(isFinite(v)){m={};m[f]=v||null;bimBdeSet(null,m);}}
+  },true);
+}
+/* markup-across.js -- __acad3dV425 (docs/work-orders/v425/SPEC.md): the Markup tab's marked-up PDFs brought onto the sheets, each page a sheet and its
+   markups ours to change; and the same for a PDF somebody else marked up. The PDF they came in is not touched: what goes on the sheet is a copy
+   without the marks that are now ours. markup-read.js says what each becomes. */
+var A3D_MA={lib:null,tries:0,doc:null};
+function bimMaLib(){
+  if(!A3D_MA.lib){
+    A3D_MA.lib=new Function('u','return import(u);')(new URL(String(bimLbBase())+bimPmFiles()[0],document.baseURI).href);
+    A3D_MA.lib['catch'](function(){A3D_MA.lib=null;});
+  }
+  return A3D_MA.lib;
+}
+/* the marks of a PDF, and the copy without them. doc: the same file open in pdf.js. -> {u: the copy, M: {page: {objs, rw}}, made, stay, off, full, sealed} */
+function bimMaRead(u,doc){
+  return bimMaLib().then(function(P){return P.PDFDocument.load(u,{updateMetadata:false}).then(function(D){return [P,D];});}).then(function(R){
+    var P=R[0],D=R[1],cx=D.context,out={u:null,M:{},made:0,stay:0,off:0,full:0,sealed:0},hid={},pages=D.getPages(),loose={};
+    function N(k){return P.PDFName.of(k);}
+    function raw(d,k){try{return cx.lookup(d.get(N(k)));}catch(e){return undefined;}}
+    function str(v){return v&&v.decodeText?v.decodeText():v&&v.asString?v.asString():'';}
+    function nums(v){return v instanceof P.PDFArray?v.asArray().map(function(q){q=cx.lookup(q);return q instanceof P.PDFNumber?q.asNumber():NaN;}):[];}
+    function two(L){var o=[],i;for(i=0;i+1<L.length;i+=2)o.push([L[i],L[i+1]]);return o;}
+    function name(v){return v instanceof P.PDFName?v.asString().slice(1):'';}
+    function json(s){try{return JSON.parse(s);}catch(e){return null;}}
+    function colour(v){
+      var c=nums(v);if(c.length===1)c=[c[0],c[0],c[0]];
+      if(c.length!==3||c.some(function(x){return !(x>=0&&x<=1);}))return '';
+      return '#'+c.map(function(x){return ('0'+Math.round(x*255).toString(16)).slice(-2);}).join('');
+    }
+    (function(){
+      var I=cx.trailerInfo.Info?cx.lookup(cx.trailerInfo.Info):null,L=I instanceof P.PDFDict?json(str(raw(I,'World BIM PlatformLayers'))):null,S;
+      if(Array.isArray(L))L.forEach(function(q){if(q&&q.hidden===true)hid[String(q.name).toLowerCase()]=1;});
+      S=raw(D.catalog,'World BIM PlatformNotes');
+      if(S&&P.decodePDFRawStream){
+        S=json(new TextDecoder().decode(P.decodePDFRawStream(S).decode()));
+        if(S&&Array.isArray(S.sealed))out.sealed=S.sealed.length;
+        if(S&&Array.isArray(S.notes))S.notes.forEach(function(d){   /* notes that never print: kept beside the pages */
+          var i=d&&d.sheet,r;
+          if(typeof i!=='number'||!pages[i])return;
+          r=JSON.parse(JSON.stringify(d));r.v=1;delete r.ar;r=bimMrRec(JSON.stringify(r),null);
+          if(r)(loose[i]=loose[i]||[]).push({sub:'',rec:r,rp:(Array.isArray(d.replies)?d.replies:[]).map(function(q){return {by:q&&q.author,at:q&&q.date,s:q&&q.text,st:q&&q.status};})});
+        });
+      }
+      D.catalog['delete'](N('World BIM PlatformNotes'));
+    })();
+    return Promise.all(pages.map(function(pg,i){return doc.getPage(i+1).then(function(q){return q.getViewport({scale:1});});})).then(function(V){
+      pages.forEach(function(pg,i){
+        var B=raw(pg.node,'Annots'),all=B instanceof P.PDFArray?B.asArray():[],A=[],at=[],by={},d,r,gone={},part={},c,k=V[i].width;
+        function tag(x){return x instanceof P.PDFRef?x.toString():'';}
+        function root(x){var n=0,q=cx.lookup(x),up;while(q instanceof P.PDFDict&&(up=q.get(N('IRT'))) instanceof P.PDFRef&&n++<50){x=up;q=cx.lookup(x);}return tag(x);}
+        all.forEach(function(x){
+          var d=cx.lookup(x),sub,a,bs,be,rec,F;
+          if(!(d instanceof P.PDFDict)||d.get(N('IRT')))return;
+          sub=name(raw(d,'Subtype'));
+          if(!sub||/^(Link|Popup|Widget|FileAttachment|Sound|Movie|Screen|PrinterMark|TrapNet|Watermark|3D|RichMedia)$/.test(sub))return;
+          F=raw(d,'F');if(F instanceof P.PDFNumber&&F.asNumber()&2)return;
+          rec=raw(d,'World BIM Platform');bs=raw(d,'BS');bs=bs instanceof P.PDFDict?raw(bs,'W'):null;be=raw(d,'BE');
+          a={sub:sub,rect:nums(raw(d,'Rect')),rec:rec?bimMrRec(str(rec),nums(raw(d,'Rect'))):null,cloudy:be instanceof P.PDFDict&&name(raw(be,'S'))==='C',col:colour(raw(d,'C')),
+            w:bs instanceof P.PDFNumber?bs.asNumber():1,s:str(raw(d,'Contents')),by:str(raw(d,'T')),at:str(raw(d,'CreationDate'))||str(raw(d,'M')),vert:two(nums(raw(d,'Vertices'))),rp:[]};
+          r=two(nums(raw(d,'QuadPoints')));if(r.length>=4){a.quads=[];for(F=0;F+3<r.length;F+=4)a.quads.push(r.slice(F,F+4));}
+          r=raw(d,'InkList');if(r instanceof P.PDFArray)a.ink=r.asArray().map(function(q){return two(nums(cx.lookup(q)));});
+          if(a.rec&&a.rec.layer&&hid[String(a.rec.layer).toLowerCase()])a.off=true;
+          if(tag(x))by[tag(x)]=a;
+          A.push(a);at.push(tag(x));
+        });
+        all.forEach(function(x){   /* what was answered */
+          var d=cx.lookup(x),a;
+          if(!(d instanceof P.PDFDict)||!d.get(N('IRT'))||name(raw(d,'RT'))==='Group'||name(raw(d,'Subtype'))!=='Text')return;
+          a=by[root(x)];if(!a)return;
+          r=str(raw(d,'State'));
+          a.rp.push({by:str(raw(d,'T')),at:str(raw(d,'CreationDate'))||str(raw(d,'M')),s:str(raw(d,'Contents')),st:r&&str(raw(d,'StateModel')).toLowerCase()!=='marked'?r:''});
+        });
+        A=A.concat(loose[i]||[]);
+        r=bimMrPage(A,{T:V[i].transform,rot:((V[i].rotation||0)%360+360)%360});
+        r.took.forEach(function(q){if(at[q[0]])(q[1]?part:gone)[at[q[0]]]=1;});
+        out.made+=r.made;out.stay+=r.stay;out.off+=r.off;out.full+=r.full;
+        c=json(str(raw(pg.node,'World BIM PlatformCal')));c=c&&c.mmPerPt>0&&c.mmPerPt<1e7?c.mmPerPt*k/1000:0;
+        if(r.objs.length||c)out.M[i+1]={objs:r.objs,rw:c};
+        d=all.filter(function(x){
+          var q=cx.lookup(x),up;
+          if(gone[tag(x)])return false;
+          if(!(q instanceof P.PDFDict))return true;
+          if(q.get(N('IRT'))){up=root(x);return !gone[up]&&!part[up];}
+          up=q.get(N('Parent'));
+          return !(name(raw(q,'Subtype'))==='Popup'&&up instanceof P.PDFRef&&(gone[tag(up)]||part[tag(up)]));
+        });
+        if(d.length<all.length)pg.node.set(N('Annots'),cx.obj(d));
+      });
+      return D.save({updateFieldAppearances:false});
+    }).then(function(u2){out.u=u2;return out;});
+  });
+}
+function bimMaMany(n,a,b){return n+' '+(n===1?a:b);}
+/* what was brought, in one line; more: what was not, and where it still is */
+function bimMaSaid(T){
+  var L=[];
+  if(T.stay)L.push(bimMaMany(T.stay,'mark keeps its look in the page, its words on a note','marks keep their look in the page, their words on notes'));
+  if(T.off)L.push(bimMaMany(T.off,'is','are')+' on a layer that was off');
+  if(T.full)L.push(bimMaMany(T.full,'found','found')+' no room on a sheet and stay in the page');
+  if(T.sealed)L.push(bimMaMany(T.sealed,'sealed private note','sealed private notes')+': only its writer can open one, in the PDF kept from the Markup tab');
+  return L;
+}
+/* ---- the project's own work in the Markup tab ---- */
+function bimMaFiles(){var c=A3D.crafts,a=c&&c.apps&&c.apps.markup;return a?a.files:[];}
+function bimMaLeft(){var K=A3D.pres&&A3D.pres.mkx||{};return bimMaFiles().filter(function(f){return K[f.h]!==1;});}
+function bimMaMark(L,v){var P=bimPresData();P.mkx=P.mkx||{};L.forEach(function(f){P.mkx[f.h]=v;});}
+function bimMaBring(){
+  var F=bimMaLeft(),doc=A3D_DOCS.active,bad=[],G=[],done=[],T={made:0,stay:0,off:0,full:0,sealed:0},i=0;
+  if(!F.length){a3dToast('The Markup tab\'s work is on your sheets already');return Promise.resolve(false);}
+  if(A3D_PDF.busy){a3dToast(A3D_PDF.busy);return Promise.resolve(false);}
+  A3D_PDF.busy='Bringing the Markup tab\'s work\u2026';a3dToast(A3D_PDF.busy);
+  function next(){
+    var f=F[i++],fn,u;
+    if(!f)return Promise.resolve();
+    fn=f.name.replace(/ \(marked up\)(?=\.pdf$)/i,'').replace(/\s+/g,' ').slice(0,120);
+    return bimCraftDocGet(f.h).then(function(b){
+      if(!b)throw new Error('it is not in this browser: open the project file it was saved in');
+      u=bimXsetB64(b);if(!bimPdfIs(u))throw new Error('it is not a PDF, or it is over 60 MB');
+      return bimPdfRead(u);
+    }).then(function(d){
+      return bimMaRead(u,d)['catch'](function(e){   /* locked, or not as pdf-lib likes it: its pages still come, marks and all */
+        console.warn('[BIM] The markups of a PDF could not be read one by one',e);bad.push(fn+' came with its markups as part of the page');return {u:u,M:{},made:0,stay:0,off:0,full:0,sealed:0};
+      }).then(function(R){return bimPdfSizes(d,null).then(function(Z){G.push({fn:fn,u:R.u,n:d.numPages,Z:Z,M:R.M});done.push(f);['made','stay','off','full','sealed'].forEach(function(k){T[k]+=R[k];});});});
+    })['catch'](function(e){console.warn('[BIM] A file of the Markup tab could not be brought over',e);bad.push(fn+' did not come: '+(e&&e.message||e));}).then(next);
+  }
+  return next().then(function(){
+    var ids;
+    A3D_PDF.busy='';
+    if(A3D_DOCS.active!==doc){a3dToast('Another project is open now: the Markup tab\'s work was not brought');return false;}
+    if(!G.length){bimFileAsk('The Markup tab\'s work did not come over',bad.join('. ')+'. It is still in the project, and in the Markup tab.',[{k:'cancel',label:'Close',pri:true}],function(){});return false;}
+    ids=bimPdfSheets(G,function(){bimMaMark(done,1);});
+    bad=bimMaSaid(T).concat(bad);
+    a3dToast(bimMaMany(ids.length,'sheet','sheets')+' with '+bimMaMany(T.made,'markup','markups')+' to change as you like');
+    if(bad.length)bimFileAsk('What came across, and what did not',bimMaMany(ids.length,'sheet','sheets')+' and '+bimMaMany(T.made,'markup','markups')+' came. '+bad.join('. ')+'. The PDFs are still in the project as they were.',[{k:'cancel',label:'Close',pri:true}],function(){});
+    return ids;
+  },function(e){A3D_PDF.busy='';console.warn('[BIM] The Markup tab\'s work could not be brought over',e);a3dToast('The Markup tab\'s work could not be brought over: '+(e&&e.message||e));return false;});
+}
+function bimMaAsk(){
+  var F=bimMaLeft(),doc=A3D_DOCS.active,n=F.length;
+  bimFileAsk('Bring your Markup work onto your sheets?','This project has '+bimMaMany(n,'marked-up PDF','marked-up PDFs')+' from the Markup tab: '+F.slice(0,3).map(function(f){return f.name;}).join(', ')+(n>3?' and '+(n-3)+' more':'')+
+    '. Each page becomes a sheet, with its markups ready to change. The PDFs stay in the project as they are. It is also under + Layout, whenever you like.',
+    [{k:'yes',label:'Bring it',pri:true},{k:'cancel',label:'Not now'}],function(k){
+      if(A3D_DOCS.active!==doc)return;
+      if(k==='yes')bimMaBring();else{bimMaMark(F,0);saveSoon();}
+    });
+}
+/* a project is on screen: asked once, when nothing else is being asked */
+function bimMaLook(){
+  var id=A3D_DOCS.active;
+  if(A3D_MA.doc!==id){A3D_MA.doc=id;A3D_MA.tries=0;}
+  clearTimeout(A3D_MA.t);
+  A3D_MA.t=setTimeout(function go(){
+    var busy=A3D_SPILL.loading||bimStartShowing()||document.getElementById('a3d-filedlg')||document.getElementById('a3d-startw');
+    if(A3D_DOCS.active!==id||A3D_TAB.readOnly||++A3D_MA.tries>600)return;
+    if(!A3D_SPILL.loading&&!bimMaFiles().length)return;
+    if(busy){A3D_MA.t=setTimeout(go,1000);return;}
+    if(!(A3D.pres&&A3D.pres.mkx))bimMaAsk();
+  },1200);
+}
+/* ---- a PDF somebody marked up, being added as sheets. -> a promise of its copy and markups, or null: as it is ---- */
+function bimMaOffer(u,doc,L){
+  return Promise.all(L.map(function(p){return doc.getPage(p).then(function(q){return q.getAnnotations();});})).then(function(A){
+    if(!A.some(function(q){return q.some(function(a){return !a.inReplyTo&&/^(Text|Square|Circle|Polygon|PolyLine|Line|Ink|Highlight|FreeText|Stamp)$/.test(a.subtype);});}))return null;
+    return bimMaRead(u,doc).then(function(R){
+      var n=0;L.forEach(function(p){n+=R.M[p]?R.M[p].objs.length:0;});
+      if(!n)return null;
+      return new Promise(function(res){
+        bimFileAsk('Make its markups yours to change?',bimMaMany(n,'mark on these pages','marks on these pages')+' can be moved, answered and changed here as your own are. The file itself stays as it is.',
+          [{k:'yes',label:'Make them mine to change',pri:true},{k:'cancel',label:'Leave them in the page'}],function(k){res(k==='yes'?R:null);});
+      });
+    });
+  })['catch'](function(e){console.warn('[BIM] The markups in a PDF could not be read one by one; they stay in its pages',e);return null;});
+}
+try{window.addEventListener('a3ddocs',bimMaLook);setTimeout(bimMaLook,0);}catch(eW){console.warn('[BIM] Work from the Markup tab will not be offered by itself',eW);}
+/* pdf-draw.js -- __acad3dV424 (docs/work-orders/v424/SPEC.md): a sheet's SVG as the marks of a PDF page, with no page of the browser in it: lines, areas
+   and words stay lines, areas and words. What the app's own SVG uses is read (paths, shapes, words, pictures, groups, clips, hatches), not all of SVG.
+   Every point is written where it stands on the paper, in points, y up; the words of the operators are ISO 32000-1's. */
+function bimPdMul(a,b){return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];}
+function bimPdPt(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];}
+function bimPdN(v){var x=Math.round(v*1000)/1000;return String(x===0?0:x);}
+function bimPdNums(s){return (String(s||'').match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi)||[]).map(Number);}
+/* a transform attribute */
+function bimPdTrans(s){
+  var m=[1,0,0,1,0,0],re=/(matrix|translate|scale|rotate)\s*\(([^)]*)\)/g,q,v,a,c,d;
+  while((q=re.exec(s||''))){
+    v=bimPdNums(q[2]);
+    if(q[1]==='matrix')m=bimPdMul(m,v);
+    else if(q[1]==='translate')m=bimPdMul(m,[1,0,0,1,v[0],v[1]||0]);
+    else if(q[1]==='scale')m=bimPdMul(m,[v[0],0,0,v.length>1?v[1]:v[0],0,0]);
+    else{
+      a=v[0]*Math.PI/180;c=Math.cos(a);d=Math.sin(a);
+      if(v.length>2)m=bimPdMul(m,[1,0,0,1,v[1],v[2]]);
+      m=bimPdMul(m,[c,d,-d,c,0,0]);
+      if(v.length>2)m=bimPdMul(m,[1,0,0,1,-v[1],-v[2]]);
+    }
+  }
+  return m;
+}
+/* a colour as three parts of one, or null for none */
+function bimPdCol(s){
+  var m,N={white:'#ffffff',black:'#000000',red:'#ff0000',gray:'#808080',grey:'#808080',currentcolor:'#000000'};
+  s=String(s||'').trim().toLowerCase();
+  if(!s||s==='none'||s==='transparent')return null;
+  s=N[s]||s;
+  if((m=/^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(s)))return [1,2,3].map(function(i){return parseInt(m[i]+m[i],16)/255;});
+  if((m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/.exec(s)))return [1,2,3].map(function(i){return parseInt(m[i],16)/255;});
+  if(/^rgba?\(/.test(s)){m=bimPdNums(s);if(m.length>3&&m[3]===0)return null;return m.slice(0,3).map(function(v){return v/255;});}
+  return [0,0,0];
+}
+/* an arc of an ellipse, as curves (SVG 1.1, appendix F.6) */
+function bimPdArc(x1,y1,rx,ry,rot,big,sw,x2,y2){
+  var f=rot*Math.PI/180,c=Math.cos(f),s=Math.sin(f),dx=(x1-x2)/2,dy=(y1-y2)/2,u=c*dx+s*dy,v=-s*dx+c*dy,k,cx,cy,X,Y,a,d,n,i,t,out=[],e,a0,a1,p;
+  rx=Math.abs(rx);ry=Math.abs(ry);
+  if(!rx||!ry||(x1===x2&&y1===y2))return [['L',x2,y2]];
+  k=u*u/(rx*rx)+v*v/(ry*ry);if(k>1){k=Math.sqrt(k);rx*=k;ry*=k;}
+  k=Math.sqrt(Math.max(0,(rx*rx*ry*ry-rx*rx*v*v-ry*ry*u*u)/(rx*rx*v*v+ry*ry*u*u)))*(big===sw?-1:1);
+  cx=k*rx*v/ry;cy=-k*ry*u/rx;X=c*cx-s*cy+(x1+x2)/2;Y=s*cx+c*cy+(y1+y2)/2;
+  a=Math.atan2((v-cy)/ry,(u-cx)/rx);d=Math.atan2((-v-cy)/ry,(-u-cx)/rx)-a;
+  if(sw&&d<0)d+=2*Math.PI;if(!sw&&d>0)d-=2*Math.PI;
+  n=Math.max(1,Math.ceil(Math.abs(d)/(Math.PI/2)-1e-9));t=d/n;e=4/3*Math.tan(t/4);
+  p=function(q,w){return [X+c*rx*q-s*ry*w,Y+s*rx*q+c*ry*w];};
+  for(i=0;i<n;i++){
+    a0=a+i*t;a1=a0+t;
+    out.push(['C'].concat(p(Math.cos(a0)-e*Math.sin(a0),Math.sin(a0)+e*Math.cos(a0)),p(Math.cos(a1)+e*Math.sin(a1),Math.sin(a1)-e*Math.cos(a1)),p(Math.cos(a1),Math.sin(a1))));
+  }
+  return out;
+}
+/* a path's d, as M, L, C and Z with whole coordinates */
+function bimPdPath(d){
+  var out=[],i=0,x=0,y=0,sx=0,sy=0,px=0,py=0,c='',last='',r,X,Y,a,b,g,h;
+  d=String(d||'');
+  function gap(){while(i<d.length&&/[\s,]/.test(d.charAt(i)))i++;}
+  function num(){var m;gap();m=/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/i.exec(d.substr(i,40));if(!m){i=d.length;return NaN;}i+=m[0].length;return +m[0];}
+  function flag(){gap();return d.charAt(i++)==='1';}
+  while(true){
+    gap();if(i>=d.length)break;
+    if(/[a-z]/i.test(d.charAt(i)))c=d.charAt(i++);
+    else if(!c||/z/i.test(c))break;
+    r=c===c.toLowerCase();X=r?x:0;Y=r?y:0;
+    switch(c.toUpperCase()){
+      case 'M':x=X+num();y=Y+num();sx=x;sy=y;out.push(['M',x,y]);c=r?'l':'L';last='M';continue;
+      case 'L':x=X+num();y=Y+num();out.push(['L',x,y]);break;
+      case 'H':x=X+num();out.push(['L',x,y]);break;
+      case 'V':y=Y+num();out.push(['L',x,y]);break;
+      case 'C':a=X+num();b=Y+num();px=X+num();py=Y+num();x=X+num();y=Y+num();out.push(['C',a,b,px,py,x,y]);break;
+      case 'S':a=/[CS]/.test(last)?2*x-px:x;b=/[CS]/.test(last)?2*y-py:y;px=X+num();py=Y+num();x=X+num();y=Y+num();out.push(['C',a,b,px,py,x,y]);break;
+      case 'Q':case 'T':
+        if(c.toUpperCase()==='Q'){a=X+num();b=Y+num();}else{a=/[QT]/.test(last)?2*x-px:x;b=/[QT]/.test(last)?2*y-py:y;}
+        g=X+num();h=Y+num();out.push(['C',x+2/3*(a-x),y+2/3*(b-y),g+2/3*(a-g),h+2/3*(b-h),g,h]);px=a;py=b;x=g;y=h;break;
+      case 'A':a=num();b=num();g=num();h=flag();last=flag();X+=num();Y+=num();out=out.concat(bimPdArc(x,y,a,b,g,h,last,X,Y));x=X;y=Y;break;
+      case 'Z':out.push(['Z']);x=sx;y=sy;break;
+      default:i=d.length;
+    }
+    last=c.toUpperCase();
+    if(isNaN(x)||isNaN(y)){while(out.length&&out[out.length-1].some(function(v){return v!==v;}))out.pop();break;}
+  }
+  return out;
+}
+function bimPdRound(x,y,w,h,rx,ry){
+  var k=0.5522848,a=rx*k,b=ry*k;
+  return [['M',x+rx,y],['L',x+w-rx,y],['C',x+w-rx+a,y,x+w,y+ry-b,x+w,y+ry],['L',x+w,y+h-ry],['C',x+w,y+h-ry+b,x+w-rx+a,y+h,x+w-rx,y+h],['L',x+rx,y+h],['C',x+rx-a,y+h,x,y+h-ry+b,x,y+h-ry],
+    ['L',x,y+ry],['C',x,y+ry-b,x+rx-a,y,x+rx,y],['Z']];
+}
+/* a shape as a path, or null */
+function bimPdShape(n){
+  var a=n.a,f=function(k){return parseFloat(a[k])||0;},P,r;
+  if(n.n==='path')return bimPdPath(a.d);
+  if(n.n==='rect'){
+    if(!(f('width')>0&&f('height')>0))return null;
+    r=Math.min(a.rx!==undefined?f('rx'):f('ry'),f('width')/2);P=Math.min(a.ry!==undefined?f('ry'):f('rx'),f('height')/2);
+    if(r>0&&P>0)return bimPdRound(f('x'),f('y'),f('width'),f('height'),r,P);
+    return [['M',f('x'),f('y')],['L',f('x')+f('width'),f('y')],['L',f('x')+f('width'),f('y')+f('height')],['L',f('x'),f('y')+f('height')],['Z']];
+  }
+  if(n.n==='circle'||n.n==='ellipse'){r=n.n==='circle'?f('r'):f('rx');P=n.n==='circle'?r:f('ry');return r>0&&P>0?bimPdRound(f('cx')-r,f('cy')-P,2*r,2*P,r,P):null;}
+  if(n.n==='line')return [['M',f('x1'),f('y1')],['L',f('x2'),f('y2')]];
+  if(n.n==='polygon'||n.n==='polyline'){
+    P=bimPdNums(a.points);r=[];
+    for(var i=0;i+1<P.length;i+=2)r.push([i?'L':'M',P[i],P[i+1]]);
+    if(n.n==='polygon'&&r.length)r.push(['Z']);
+    return r.length?r:null;
+  }
+  return null;
+}
+/* an SVG as a tree; the pictures' long addresses are taken out first and named "pic:0"... */
+function bimPdTree(svg){
+  var pics=[],at={},s=String(svg).replace(/(?:xlink:)?href="((?:data|blob):[^"]*)"/g,function(m,u){
+    if(at[u]===undefined){at[u]=pics.length;pics.push(u);}
+    return 'href="pic:'+at[u]+'"';
+  }).replace(/ xmlns(:\w+)?="[^"]*"/g,'');
+  return {root:frXmlParse(s,true).c[0],pics:pics};
+}
+var BIM_PD_KEEP=['fill','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','fill-opacity','stroke-opacity','fill-rule','font-family','font-size','font-weight','font-style',
+  'text-anchor','letter-spacing','word-spacing','paint-order'];
+/* its own settings: a style over an attribute */
+function bimPdOwn(n){
+  var o={},k,i;
+  for(k in n.a)if(n.a.hasOwnProperty(k))o[k]=n.a[k];
+  String(n.a.style||'').split(';').forEach(function(q){i=q.indexOf(':');if(i>0)o[q.slice(0,i).trim()]=q.slice(i+1).trim();});
+  return o;
+}
+/* where something w x h stands in a box, as preserveAspectRatio says: [x, y, across, down] in the box's own measure */
+function bimPdFit(par,w,h,W,H){
+  var m=/x(Min|Mid|Max)Y(Min|Mid|Max)/.exec(par||''),k,A={Min:0,Mid:0.5,Max:1};
+  if(/none/.test(par||''))return [0,0,W/w,H/h];
+  k=/slice/.test(par||'')?Math.max(W/w,H/h):Math.min(W/w,H/h);
+  return [(W-w*k)*(m?A[m[1]]:0.5),(H-h*k)*(m?A[m[2]]:0.5),k,k];
+}
+/* the page. T: the tree. w, h: its size, mm. X: what the page is given: font(style, text) -> [{res, hex, em, t}], wide(style, text) -> em,
+   pic(i) -> {res, w, h} or null, page(key) -> {res, w, h} or null (a page of another PDF, upright). ->
+   {ops, res: {gs, forms, tiles}, marks: [{id, ops, box}], words: [{s, x, y, w, h}]}; words in mm, y down */
+function bimPdDraw(T,w,h,X){
+  var K=72/25.4,ids={},R={gs:{},forms:[],tiles:[]},out=[],marks=[],words=[],box=null,vb=bimPdNums(T.root.a.viewBox),base,depth=0;
+  vb=vb.length===4?vb:[0,0,w,h];
+  base=[K*w/vb[2],0,0,-K*h/vb[3],-vb[0]*K*w/vb[2],(h+vb[1]*h/vb[3])*K];
+  (function find(n){if(n.a.id)ids[n.a.id]=n;n.c.forEach(find);})(T.root);
+  function see(p){if(!box)box=[p[0],p[1],p[0],p[1]];else{box[0]=Math.min(box[0],p[0]);box[1]=Math.min(box[1],p[1]);box[2]=Math.max(box[2],p[0]);box[3]=Math.max(box[3],p[1]);}}
+  function trace(P,m){
+    P.forEach(function(q){
+      var L=[],i,p;
+      if(q[0]==='Z'){out.push('h');return;}
+      for(i=1;i<q.length;i+=2){p=bimPdPt(m,q[i],q[i+1]);see(p);L.push(bimPdN(p[0]),bimPdN(p[1]));}
+      out.push(L.join(' ')+(q[0]==='M'?' m':q[0]==='L'?' l':' c'));
+    });
+  }
+  function gs(fo,so,bm){
+    var k='G'+Math.round(fo*1000)+'_'+Math.round(so*1000)+(bm||'');
+    R.gs[k]={ca:Math.round(fo*1000)/1000,CA:Math.round(so*1000)/1000,BM:bm||null};
+    return '/'+k+' gs';
+  }
+  function rgb(c,op){return c.map(bimPdN).join(' ')+' '+op;}
+  function num(s,k,d){var v=parseFloat(s[k]);return isFinite(v)?v:d;}
+  /* a hatch: its tile drawn once, laid by the page from where the drawing has it */
+  function tile(id,m){
+    var n=ids[id],o,k,key,was,wb,t;
+    if(!n||n.n!=='pattern')return null;
+    k=bimPdMul(m,bimPdTrans(n.a.patternTransform));k=bimPdMul(k,[1,0,0,1,num(n.a,'x',0),num(n.a,'y',0)]);
+    key=id+'|'+k.map(bimPdN).join(' ');
+    for(o=0;o<R.tiles.length;o++)if(R.tiles[o].key===key)return R.tiles[o].res;
+    t={key:key,res:'T'+R.tiles.length,m:k,w:num(n.a,'width',1),h:num(n.a,'height',1),ops:''};R.tiles.push(t);
+    was=out;wb=box;out=[];
+    n.c.forEach(function(q){node(q,{fill:'#000000'},[1,0,0,1,0,0]);});
+    t.ops=out.join('\n');out=was;box=wb;
+    return t.res;
+  }
+  function paint(P,s,m){
+    var fc=bimPdCol(/^url/.test(s.fill||'')?'none':s.fill===undefined?'#000000':s.fill),sc=bimPdCol(s.stroke),sw=num(s,'stroke-width',1)*Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2])),u=/^url\(#([^)]+)\)/.exec(s.fill||''),pt=u?tile(u[1],m):null,
+      fo=num(s,'fill-opacity',1),so=num(s,'stroke-opacity',1),L=[],k=Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]));
+    if(!(sw>0))sc=null;
+    if(!fc&&!pt&&!sc)return;
+    L.push('q');
+    if(fo<1||so<1)L.push(gs(fo,so));
+    if(pt)L.push('/Pattern cs /'+pt+' scn');else if(fc)L.push(rgb(fc,'rg'));
+    if(sc){
+      L.push(rgb(sc,'RG'),bimPdN(sw)+' w');
+      u=bimPdNums(s['stroke-dasharray']);if(u.length&&!/none/.test(s['stroke-dasharray'])&&u.some(function(v){return v>0;}))L.push('['+(u.length%2?u.concat(u):u).map(function(v){return bimPdN(v*k);}).join(' ')+'] 0 d');
+      if(/round|square/.test(s['stroke-linecap']||''))L.push(s['stroke-linecap']==='round'?'1 J':'2 J');
+      if(/round|bevel/.test(s['stroke-linejoin']||''))L.push(s['stroke-linejoin']==='round'?'1 j':'2 j');
+    }
+    out.push(L.join(' '));
+    trace(P,m);
+    u=/evenodd/.test(s['fill-rule']||'')?'*':'';
+    out.push((fc||pt?sc?'B'+u:'f'+u:'S')+' Q');
+  }
+  /* words: each stands where the screen has it, as wide as the screen has it, whatever the font of the page is */
+  function text(n,s,o,m){
+    var t=n.t,fs=num(s,'font-size',16),ls=num(s,'letter-spacing',0),ws=num(s,'word-spacing',0),x=num(o,'x',0),y=num(o,'y',0)+num(o,'dy',0),fc=bimPdCol(s.fill===undefined?'#000000':s.fill),sc=bimPdCol(s.stroke),W,at,x0,fo=num(s,'fill-opacity',1),p,sw,under=false,q;
+    if(o['xml:space']!=='preserve'&&o.space!=='preserve'&&!/pre/.test(o['white-space']||''))t=t.replace(/\s+/g,' ').replace(/^ | $/g,'');
+    if(!/\S/.test(t)||(!fc&&!sc)||!(fs>0))return;
+    function wide(a){return X.wide(s,a)*fs+a.length*ls+(a.split(' ').length-1)*ws;}
+    W=wide(t);x0=x-(s['text-anchor']==='middle'?W/2:s['text-anchor']==='end'?W:0);
+    if(/^(middle|central)$/.test(o['dominant-baseline']||''))y+=0.26*fs;else if(/hanging/.test(o['dominant-baseline']||''))y+=0.72*fs;
+    [[x0,y-0.75*fs],[x0+W,y-0.75*fs],[x0+W,y+0.22*fs],[x0,y+0.22*fs]].forEach(function(c){see(bimPdPt(m,c[0],c[1]));});
+    p=[[x0,y-0.75*fs],[x0+W,y+0.22*fs],[x0+W,y-0.75*fs],[x0,y+0.22*fs]].map(function(c){return bimPdPt(m,c[0],c[1]);});
+    q={s:t,x:Math.min(p[0][0],p[1][0],p[2][0],p[3][0])/K,y:h-Math.max(p[0][1],p[1][1],p[2][1],p[3][1])/K};
+    q.w=Math.max(p[0][0],p[1][0],p[2][0],p[3][0])/K-q.x;q.h=h-Math.min(p[0][1],p[1][1],p[2][1],p[3][1])/K-q.y;words.push(q);
+    if(!X.font)return;
+    sw=num(s,'stroke-width',1)*Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]));under=/^\s*stroke/.test(s['paint-order']||'');
+    function run(mode){
+      out.push('BT'+(mode?' '+mode+' Tr':''));at=0;
+      (t.match(/\s*\S+\s*/g)||[]).forEach(function(c){
+        var x1=x0+wide(t.slice(0,at)),L=X.font(s,c),em=0,to=X.wide(s,c),z;
+        at+=c.length;
+        L.forEach(function(r){em+=r.em;});
+        z=em>0&&to>0?Math.max(0.4,Math.min(2.5,to/em)):1;
+        L.forEach(function(r){
+          var k=bimPdMul(m,[1,0,0,-1,x1,y]);
+          out.push('/'+r.res+' '+bimPdN(fs)+' Tf '+bimPdN(z*100)+' Tz '+(ls?bimPdN(ls/z):'0')+' Tc '+k.map(function(v){return String(Math.round(v*1e5)/1e5);}).join(' ')+' Tm '+(r.ops||'<'+r.hex+'> Tj'));
+          x1+=r.em*z*fs+r.t.length*ls;
+        });
+      });
+      out.push('ET');
+    }
+    out.push('q'+(fo<1?' '+gs(fo,1):'')+(fc?' '+rgb(fc,'rg'):'')+(sc?' '+rgb(sc,'RG')+' '+bimPdN(sw)+' w 1 j':''));
+    if(sc&&under&&fc){run(1);run(0);}else run(sc?fc?2:1:0);
+    if(fc&&/underline/.test(o['text-decoration']||''))paint([['M',x0,y+0.12*fs],['L',x0+W,y+0.12*fs]],{fill:'none',stroke:s.fill||'#000000','stroke-width':0.06*fs},m);
+    out.push('Q');
+  }
+  function image(o,m){
+    var x=num(o,'x',0),y=num(o,'y',0),W=num(o,'width',0),H=num(o,'height',0),I=o['data-pdfpage']&&X.page?X.page(o['data-pdfpage']):null,F,k,ps=!!I,c=/^pic:(\d+)$/.exec(o.href||'');
+    if(!I&&c&&X.pic)I=X.pic(+c[1]);
+    if(!I||!(W>0&&H>0))return;
+    F=ps?bimPdFit('xMidYMid meet',I.w,I.h,W,H):bimPdFit(o.preserveAspectRatio,I.w,I.h,W,H);
+    out.push('q');trace([['M',x,y],['L',x+W,y],['L',x+W,y+H],['L',x,y+H],['Z']],m);out.push('W n');
+    k=bimPdMul(m,[I.w*F[2],0,0,-I.h*F[3],x+F[0],y+F[1]+I.h*F[3]]);
+    if(ps)k=bimPdMul(k,[1/I.w,0,0,1/I.h,0,0]);   /* a page is drawn in its own points, a picture as a square of one */
+    out.push(k.map(function(v){return String(Math.round(v*1e6)/1e6);}).join(' ')+' cm /'+I.res+' Do Q');
+  }
+  function kids(n,s,m){n.c.forEach(function(q){node(q,s,m);});}
+  function node(n,up,m){
+    var o,s={},P,op,bm,was,wb,f,c,v,F,cl;
+    if(/^(defs|clipPath|pattern|title|desc|style|metadata|foreignObject|script)$/.test(n.n)||++depth>60){if(depth>60)depth--;return;}
+    o=bimPdOwn(n);
+    if(o.display==='none'||o.visibility==='hidden'){depth--;return;}
+    BIM_PD_KEEP.forEach(function(k){if(up[k]!==undefined)s[k]=up[k];if(o[k]!==undefined&&o[k]!=='inherit')s[k]=o[k];});
+    if(o.transform)m=bimPdMul(m,bimPdTrans(o.transform));
+    op=Math.max(0,Math.min(1,num(o,'opacity',1)));
+    bm=o['mix-blend-mode']&&o['mix-blend-mode']!=='normal'?o['mix-blend-mode'].split('-').map(function(q){return q.charAt(0).toUpperCase()+q.slice(1);}).join(''):null;
+    if(op===0){depth--;return;}
+    f=op<1||bm||o['data-mk'];
+    if(f){was=out;wb=box;out=[];box=null;}
+    cl=/^url\(#([^)]+)\)/.exec(o['clip-path']||'');cl=cl&&ids[cl[1]];
+    if(cl){out.push('q');cl.c.forEach(function(q){P=bimPdShape(q);if(P)trace(P,q.a.transform?bimPdMul(m,bimPdTrans(q.a.transform)):m);});out.push('W n');}
+    if(n.n==='g'||n.n==='a')kids(n,s,m);
+    else if(n.n==='svg'){
+      if(n===T.root)kids(n,s,m);
+      else{
+        v=bimPdNums(o.viewBox);c=[num(o,'x',0),num(o,'y',0),num(o,'width',v[2]||0),num(o,'height',v[3]||0)];
+        if(c[2]>0&&c[3]>0){
+          if(o.overflow!=='visible'){out.push('q');trace([['M',c[0],c[1]],['L',c[0]+c[2],c[1]],['L',c[0]+c[2],c[1]+c[3]],['L',c[0],c[1]+c[3]],['Z']],m);out.push('W n');}
+          if(v.length===4&&v[2]>0&&v[3]>0){F=bimPdFit(o.preserveAspectRatio,v[2],v[3],c[2],c[3]);P=bimPdMul(m,[F[2],0,0,F[3],c[0]+F[0]-v[0]*F[2],c[1]+F[1]-v[1]*F[3]]);}
+          else P=bimPdMul(m,[1,0,0,1,c[0],c[1]]);
+          kids(n,s,P);
+          if(o.overflow!=='visible')out.push('Q');
+        }
+      }
+    }
+    else if(n.n==='text')text(n,s,o,m);
+    else if(n.n==='image')image(o,m);
+    else if((P=bimPdShape(n))){if(n.n==='line')s.fill='none';paint(P,s,m);}
+    if(cl)out.push('Q');
+    if(f){
+      c=out;v=box;out=was;box=wb;
+      if(v){
+        see([v[0],v[1]]);see([v[2],v[3]]);
+        F={res:'F'+R.forms.length,ops:c.join('\n')};
+        if(o['data-mk']){marks.push({id:o['data-mk'],ops:F.ops,box:[v[0]-2,v[1]-2,v[2]+2,v[3]+2],a:op,bm:bm});}
+        else{R.forms.push(F);out.push('q '+gs(op,op,bm)+' /'+F.res+' Do Q');}
+      }
+    }
+    depth--;
+  }
+  node(T.root,{},base);
+  return {ops:out.join('\n'),res:R,marks:marks,words:words};
+}
+/* pdf-make.js -- __acad3dV424 (docs/work-orders/v424/SPEC.md): pages of SVG as one PDF file, with pdf-lib (TakeoffCraft's own copy) for the file and
+   CadCraft's reader and cutter of fonts for the letters: lines are lines, words can be selected and searched, and a page of another PDF goes in as
+   the page it is, with the comments that were on it. Both load the first time a PDF is made. */
+var A3D_PDM={libs:null,cx:null};
+/* the files a PDF is made with, under runtime/: [pdf-lib, the font cutter, the four Liberation Sans, the full one]. An app's own folder has its version in it */
+function bimPmFiles(){
+  var v=TAKEOFF_CRAFT_APP.dir+'assets/vendor/',c=CAD_CRAFT_APP;
+  return [v+'pdf-lib/1.17.1/pdf-lib.esm.min.js',c.dir+'assets/apps/cadcraft/'+c.version.replace(/\.\d+$/,'')+'/report/pdf-font.js']
+    .concat(['Regular','Bold','Italic','BoldItalic'].map(function(k){return v+'pdfjs/6.3.289/standard_fonts/LiberationSans-'+k+'.ttf';}),[c.dir+'assets/vendor/liberation-sans/2.1.5/LiberationSans-Regular.ttf']);
+}
+function bimPmLibs(){
+  if(!A3D_PDM.libs){
+    var at=function(f){return new URL(String(bimLbBase())+f,document.baseURI).href;},im=new Function('u','return import(u);'),N=bimPmFiles(),
+      get=function(f){return fetch(at(f)).then(function(r){if(!r.ok)throw new Error('a font did not load');return r.arrayBuffer();}).then(function(b){return new Uint8Array(b);});};
+    A3D_PDM.libs=Promise.all([im(at(N[0])),im(at(N[1]))]).then(function(L){
+      return Promise.all(N.slice(2).map(get))
+        .then(function(F){return {P:L[0],F:L[1],ttf:F.map(function(b,i){return L[1].readTtf(b,{name:'LiberationSans'+(i===4?'-All':['','-Bold','-Italic','-BoldItalic'][i]),family:'Liberation Sans'});})};});
+    });
+    A3D_PDM.libs['catch'](function(){A3D_PDM.libs=null;});
+  }
+  return A3D_PDM.libs;
+}
+/* which of the page's own letters stand for a font on the screen: 0 to 3 of a plain one, or a serif's or a typewriter's name */
+function bimPmFace(s){
+  var ff=String(s['font-family']||'').toLowerCase(),w=String(s['font-weight']||''),b=/bold/.test(w)||parseInt(w,10)>=600,i=/italic|oblique/.test(s['font-style']||'');
+  if(/mono|courier|consolas/.test(ff))return ['Courier','Courier-Bold','Courier-Oblique','Courier-BoldOblique'][(b?1:0)+(i?2:0)];
+  if(/(^|[ ,'"])serif|georgia|times|garamond|palatino/.test(ff.replace(/sans-serif/g,'')))return ['Times-Roman','Times-Bold','Times-Italic','Times-BoldItalic'][(b?1:0)+(i?2:0)];
+  return (b?1:0)+(i?2:0);
+}
+/* as wide as the screen has it, for each unit of its size */
+function bimPmWide(s,t){
+  var c=A3D_PDM.cx||(A3D_PDM.cx=document.createElement('canvas').getContext('2d')),f=(s['font-style']||'normal')+' '+(s['font-weight']||'400')+' 100px '+(s['font-family']||'system-ui,sans-serif');
+  if(c.font!==f)c.font=f;
+  return c.measureText(t).width/100;
+}
+/* a data URL's bytes and what they are */
+function bimPmData(u){
+  var m=/^data:([a-z\/+-]+);base64,(.*)$/.exec(u),b,o,i;
+  if(!m)return null;
+  b=atob(m[2]);o=new Uint8Array(b.length);for(i=0;i<b.length;i++)o[i]=b.charCodeAt(i);
+  return {type:m[1],u:o};
+}
+/* any other picture, as a PNG */
+function bimPmPng(u){
+  return new Promise(function(res,rej){
+    var i=new Image();
+    i.onload=function(){
+      var c=document.createElement('canvas');c.width=i.naturalWidth||300;c.height=i.naturalHeight||150;
+      try{c.getContext('2d').drawImage(i,0,0);res(c.toDataURL('image/png'));}catch(e){rej(e);}
+    };
+    i.onerror=function(){rej(new Error('a picture could not be read'));};i.src=u;
+  });
+}
+function bimPmInv(m){var d=m[0]*m[3]-m[1]*m[2];return [m[3]/d,-m[1]/d,-m[2]/d,m[0]/d,(m[2]*m[5]-m[3]*m[4])/d,(m[1]*m[4]-m[0]*m[5])/d];}
+/* L: [{svg, w, h (mm), e: the paper around the sheet for its marks, bl: its bleed, title, num, id}]; o: {title, say(i), marks: {key: {s, by}}} -> a promise of {u: the bytes, note: []} */
+function bimPmMake(L,o){
+  var K=72/25.4,note={},lost={},Q,P,doc,cx,fonts,uses={},pics={},pages={},srcs={},n=0;
+  function N(k){return P.PDFName.of(k);}
+  function stream(ops,d){return cx.register(cx.flateStream(ops,d||{}));}
+  /* ---- letters ---- */
+  function use(k){
+    if(!uses[k]){
+      uses[k]={res:'L'+(++n),ref:cx.nextRef()};
+      if(typeof k==='number'||/^\d$/.test(k))uses[k].u=new Q.F.FontUse(Q.ttf[+k]);else uses[k].e=P.StandardFontEmbedder.for(k);
+      fonts.set(N(uses[k].res),uses[k].ref);
+    }
+    return uses[k];
+  }
+  function can(k,c){
+    var g;
+    if(/^\d$/.test(String(k))){g=Q.ttf[+k].glyph(c.codePointAt(0));return !!g||c===' ';}
+    return c.charCodeAt(0)<256&&!/[\u0080-\u009f]/.test(c)||/[\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac]/.test(c);
+  }
+  function font(s,t){
+    var face=bimPmFace(s),out=[],cur=null;
+    Array.from(t.normalize('NFC').replace(/[\n\r\t]/g,' ')).forEach(function(c){
+      var k=can(face,c)?face:can(0,c)?0:can(4,c)?4:null;
+      if(k===null&&/[\u2300\u2205]/.test(c)){c='\u00d8';k=face;}
+      if(k===null){lost[c]=1;k=0;c='?';}
+      if(!cur||cur.k!==k){cur={k:k,t:''};out.push(cur);}
+      cur.t+=c;
+    });
+    return out.map(function(r){
+      var U=use(r.k),q;
+      if(U.u){q=U.u.encode(r.t);return {res:U.res,hex:q.hex,ops:q.ops,em:q.width/1000,t:r.t};}
+      return {res:U.res,hex:U.e.encodeText(r.t).asString(),em:U.e.widthOfTextAtSize(r.t,1),t:r.t};
+    });
+  }
+  function putFonts(){
+    var W=[];
+    Object.keys(uses).forEach(function(k){
+      var U=uses[k],f,sub,r,nm,h=2166136261,tag='',i,cm;
+      if(U.e){W.push(U.e.embedIntoContext(cx,U.ref));return;}
+      f=U.u.font;sub=Q.F.subsetTtf(f,U.u.order);r=function(v){return Math.round(v*1000/f.unitsPerEm);};
+      U.u.order.forEach(function(g){h^=g;h=Math.imul(h,16777619)>>>0;});
+      for(i=0;i<6;i++){tag+=String.fromCharCode(65+h%26);h=Math.floor(h/26);}
+      nm=tag+'+'+f.psName;cm='';
+      for(i=0;i<U.u.chars.length;i+=100){
+        r.L=U.u.chars.slice(i,i+100);
+        cm+=r.L.length+' beginbfchar\n'+r.L.map(function(c,j){var x='',q;for(q=0;q<c.length;q++)x+=('000'+c.charCodeAt(q).toString(16)).slice(-4);return '<'+('000'+(i+j+1).toString(16)).slice(-4)+'> <'+x+'>';}).join('\n')+'\nendbfchar\n';
+      }
+      cx.assign(U.ref,cx.obj({Type:'Font',Subtype:'Type0',BaseFont:nm,Encoding:'Identity-H',
+        ToUnicode:stream('/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n'+cm+'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend'),
+        DescendantFonts:[cx.register(cx.obj({Type:'Font',Subtype:'CIDFontType2',BaseFont:nm,CIDSystemInfo:{Registry:P.PDFString.of('Adobe'),Ordering:P.PDFString.of('Identity'),Supplement:0},DW:r(f.advance(0)),
+          W:[1,U.u.order.map(function(g){return r(f.advance(g));})],CIDToGIDMap:'Identity',
+          FontDescriptor:cx.register(cx.obj({Type:'FontDescriptor',FontName:nm,Flags:32,FontBBox:f.bbox.map(r),ItalicAngle:f.italicAngle,Ascent:r(f.ascent),Descent:r(f.descent),CapHeight:r(f.capHeight),StemV:80,
+            FontFile2:cx.register(cx.flateStream(sub.bytes,{Length1:sub.bytes.length}))}))}))]}));
+    });
+    return Promise.all(W);
+  }
+  /* ---- pictures ---- */
+  function pic(u){
+    if(pics[u]===undefined)pics[u]=(function(){
+      var D=bimPmData(u),go=function(d){return d.type==='image/png'?doc.embedPng(d.u):doc.embedJpg(d.u);};
+      return (D&&/^image\/(png|jpe?g)$/.test(D.type)?go(D)['catch'](function(){return bimPmPng(u).then(function(v){return go(bimPmData(v));});}):bimPmPng(u).then(function(v){return go(bimPmData(v));}))
+        .then(function(e){return {ref:e.ref,w:e.width,h:e.height};})['catch'](function(e){console.warn('[BIM] A picture is not in the PDF',e);note['A picture could not be read']=1;return null;});
+    })();
+    return pics[u];
+  }
+  /* ---- a page of another PDF: itself, upright, with what was drawn on it as comments ---- */
+  function page(key){
+    var q=key.split('/'),h=q[0],p=+q[1];
+    if(pages[key])return pages[key];
+    if(!srcs[h])srcs[h]=A3D_PDF.rec[h]?P.PDFDocument.load(A3D_PDF.rec[h].u,{updateMetadata:false}):Promise.reject(new Error('it is not in this browser'));
+    pages[key]=srcs[h].then(function(S){return pageForm(S,S.getPage(p-1),h,p);})['catch'](function(e){
+      console.warn('[BIM] Page '+p+' of a PDF goes in as a picture',e);
+      return bimPdfCanvas(h,p,200/96).then(function(c){return pic(c.toDataURL('image/jpeg',0.92));}).then(function(r){
+        note[(A3D_PDF.rec[h].name||'A PDF')+', page '+p+', went in as a picture: '+(/encrypt/i.test(e&&e.message)?'it is locked against copying':'its file is not quite right')]=1;
+        return r?{ref:r.ref,w:r.w,h:r.h,pic:true}:null;
+      });
+    })['catch'](function(e){console.warn('[BIM] A page of a PDF is not in the set',e);note['Page '+p+' of '+((A3D_PDF.rec[h]||{}).name||'a PDF')+' could not be put in']=1;return null;});
+    return pages[key];
+  }
+  function pageForm(S,sp,h,p){
+    var c=sp.getCropBox(),m=sp.getMediaBox(),l=Math.max(c.x,m.x),b=Math.max(c.y,m.y),r=Math.min(c.x+c.width,m.x+m.width),t=Math.min(c.y+c.height,m.y+m.height),a=((sp.getRotation().angle%360)+360)%360,
+      M=a===90?[0,-1,1,0,-b,r]:a===180?[-1,0,0,-1,r,t]:a===270?[0,1,-1,0,t,-l]:[1,0,0,1,-l,-b],W=a%180?t-b:r-l,H=a%180?r-l:t-b,X={},ops='',R=A3D_PDF.rec[h],T=R&&R.txt[p],C=P.PDFObjectCopier.for(S.context,cx),An=sp.node.Annots(),i;
+    function num(q){return q&&q.asArray().map(function(v){return S.context.lookup(v).asNumber();});}
+    function annot(d,k){
+      var F=d.lookup(N('F')),AP=d.lookup(N('AP')),st,s,sub=String(d.lookup(N('Subtype'))),bx,mt,rc,q,x,y;
+      F=F?F.asNumber():0;
+      if(!AP||F&2||F&32||sub==='/Popup')return;
+      s=AP.lookup(N('N'));
+      if(s instanceof P.PDFDict&&!(s instanceof P.PDFRawStream)){st=d.lookup(N('AS'));s=st?s.lookup(st):null;}
+      if(!s||!s.dict)return;
+      bx=num(s.dict.lookup(N('BBox')));mt=num(s.dict.lookup(N('Matrix')))||[1,0,0,1,0,0];rc=num(d.lookup(N('Rect')));
+      if(!bx||!rc)return;
+      q=[[bx[0],bx[1]],[bx[2],bx[1]],[bx[2],bx[3]],[bx[0],bx[3]]].map(function(v){return [mt[0]*v[0]+mt[2]*v[1]+mt[4],mt[1]*v[0]+mt[3]*v[1]+mt[5]];});   /* ISO 32000-1, 12.5.5, algorithm 8.1 */
+      x=q.map(function(v){return v[0];});y=q.map(function(v){return v[1];});
+      q=[Math.min.apply(null,x),Math.min.apply(null,y),Math.max.apply(null,x),Math.max.apply(null,y)];
+      if(!(q[2]>q[0])||!(q[3]>q[1]))return;
+      x=(Math.abs(rc[2]-rc[0]))/(q[2]-q[0]);y=(Math.abs(rc[3]-rc[1]))/(q[3]-q[1]);
+      X['A'+k]=cx.register(C.copy(s));
+      ops+='\nq '+[x,0,0,y,Math.min(rc[0],rc[2])-q[0]*x,Math.min(rc[1],rc[3])-q[1]*y].map(bimPdN).join(' ')+' cm /A'+k+' Do Q';
+    }
+    i=sp.node.clone();['Annots','B','StructParents','Metadata','Thumb','AA'].forEach(function(k){i['delete'](N(k));});   /* only what the page draws */
+    return P.PDFPageEmbedder.for(C.copy(i),{left:l,bottom:b,right:r,top:t},[1,0,0,1,0,0]).then(function(E){
+      X.P=cx.nextRef();
+      return E.embedIntoContext(cx,X.P);
+    }).then(function(){
+      ops='q /P Do Q';
+      if(An)for(i=0;i<An.size();i++)try{annot(S.context.lookup(An.get(i)),i);}catch(e){console.warn('[BIM] A comment on a PDF is not in the set',e);note['A comment on '+(R.name||'a PDF')+', page '+p+', could not be read']=1;}
+      if(T&&T.length){   /* the words read from a scan: there to be found and copied, not seen (text rendering mode 3) */
+        ops+='\nq '+bimPmInv(M).map(function(v){return String(Math.round(v*1e6)/1e6);}).join(' ')+' cm BT 3 Tr';
+        T.forEach(function(w){
+          var L=font({},w[0]+' '),em=0,fs=Math.max(1,w[4]*H*0.95),x=w[1]*W,z;
+          L.forEach(function(q){em+=q.em;});z=em>0?Math.max(0.2,Math.min(4,(w[3]*W+fs*0.25)/(em*fs))):1;
+          L.forEach(function(q){ops+='\n/'+q.res+' '+bimPdN(fs)+' Tf '+bimPdN(z*100)+' Tz 1 0 0 1 '+bimPdN(x)+' '+bimPdN(H-(w[2]+w[4]*0.92)*H)+' Tm <'+q.hex+'> Tj';x+=q.em*fs*z;});
+        });
+        ops+='\nET Q';
+      }
+      return {ref:stream(ops,{Type:'XObject',Subtype:'Form',BBox:[l,b,r,t],Matrix:M,Resources:{XObject:X,Font:fontsRef}}),w:W,h:H};
+    });
+  }
+  /* ---- one page of the set ---- */
+  var fontsRef,refs=[];
+  function put(q){
+    var T=bimPdTree(q.svg),want=[],keys=[];
+    (function find(e){var k=e.a&&e.a['data-pdfpage'],m;if(k){if(keys.indexOf(k)<0)keys.push(k);}else if((m=/^pic:(\d+)$/.exec(e.n==='image'&&e.a.href||''))&&want.indexOf(+m[1])<0)want.push(+m[1]);e.c.forEach(find);})(T.root);
+    return Promise.all([Promise.all(want.map(function(i){return pic(T.pics[i]);})),Promise.all(keys.map(page))]).then(function(G){
+      var XO={},D,R,GS={},PT={},res,pg,k,at=(q.e||0)*K,W=q.w*K,H=q.h*K,bl=(q.bl||0)*K,An=[];
+      function give(g,nm){if(!g)return null;XO[nm]=g.ref;return {res:nm,w:g.w,h:g.h,pic:g.pic};}
+      D=bimPdDraw(T,q.w,q.h,{font:font,wide:bimPmWide,pic:function(i){return give(G[0][want.indexOf(i)],'I'+i);},page:function(key){return give(G[1][keys.indexOf(key)],'Q'+keys.indexOf(key));}});
+      R=D.res;
+      for(k in R.gs){GS[k]={Type:'ExtGState',ca:R.gs[k].ca,CA:R.gs[k].CA};if(R.gs[k].BM)GS[k].BM=R.gs[k].BM;}
+      res=cx.nextRef();
+      R.tiles.forEach(function(t){PT[t.res]=stream(t.ops,{Type:'Pattern',PatternType:1,PaintType:1,TilingType:1,BBox:[0,0,t.w,t.h],XStep:t.w,YStep:t.h,Matrix:t.m,Resources:res});});
+      R.forms.forEach(function(f){XO[f.res]=stream(f.ops,{Type:'XObject',Subtype:'Form',BBox:[0,0,W,H],Group:{Type:'Group',S:'Transparency'},Resources:res});});
+      D.marks.forEach(function(m){   /* each markup is a comment in the PDF too: its look, its words, who made it */
+        var c=o.marks&&o.marks[q.id+'/'+m.id]||{},x=m.box.map(function(v,i){return Math.max(0,Math.min(i%2?H:W,v));}),pre='';
+        if(m.bm){GS['M'+m.bm]={Type:'ExtGState',BM:m.bm};pre='/M'+m.bm+' gs ';}
+        An.push(cx.register(cx.obj({Type:'Annot',Subtype:'Stamp',Rect:x,F:4,NM:P.PDFHexString.fromText(m.id),Contents:P.PDFHexString.fromText(c.s||''),T:P.PDFHexString.fromText(c.by||''),
+          AP:{N:stream(pre+m.ops,{Type:'XObject',Subtype:'Form',BBox:x,Resources:res})}})));
+      });
+      cx.assign(res,cx.obj({ProcSet:['PDF','Text','ImageB','ImageC'],Font:fontsRef,XObject:XO,ExtGState:GS,Pattern:PT}));
+      pg=doc.addPage([W,H]);
+      pg.node.set(N('Contents'),stream(D.ops));pg.node.set(N('Resources'),res);
+      if(An.length)pg.node.set(N('Annots'),cx.obj(An));
+      if(at){pg.setTrimBox(at,at,W-2*at,H-2*at);pg.setBleedBox(at-bl,at-bl,W-2*(at-bl),H-2*(at-bl));}
+      refs.push(pg.ref);
+    });
+  }
+  /* the sheets by name at the side, and their numbers where a page's number is asked for */
+  function side(){
+    var top=cx.nextRef(),it=L.map(function(){return cx.nextRef();}),c=doc.catalog;
+    L.forEach(function(q,i){
+      var d={Title:P.PDFHexString.fromText(q.title),Parent:top,Dest:[refs[i],'Fit']};
+      if(i)d.Prev=it[i-1];if(i<it.length-1)d.Next=it[i+1];
+      cx.assign(it[i],cx.obj(d));
+    });
+    cx.assign(top,cx.obj({Type:'Outlines',First:it[0],Last:it[it.length-1],Count:it.length}));
+    c.set(N('Outlines'),top);if(it.length>1)c.set(N('PageMode'),N('UseOutlines'));
+    c.set(N('PageLabels'),cx.obj({Nums:[].concat.apply([],L.map(function(q,i){return [i,q.num?{P:P.PDFHexString.fromText(q.num)}:{S:'D',St:i+1}];}))}));
+  }
+  return bimPmLibs().then(function(z){Q=z;P=z.P;return P.PDFDocument.create();}).then(function(d){
+    doc=d;cx=d.context;fonts=cx.obj({});fontsRef=cx.register(fonts);
+    return L.reduce(function(w,q,i){return w.then(function(){if(o.say)o.say(i);return new Promise(function(res){setTimeout(res,0);});}).then(function(){return put(q);});},Promise.resolve());
+  }).then(putFonts).then(function(){
+    side();doc.setTitle(o.title,{showInWindowTitleBar:true});doc.setProducer('BIM-Personal, with pdf-lib');doc.setCreator('BIM-Personal');
+    if(Object.keys(lost).length)note['No letter for '+Object.keys(lost).slice(0,8).join(' ')+': a question mark stands there']=1;
+    return doc.save();
+  }).then(function(u){return {u:u,note:Object.keys(note)};});
+}
+/* pdf-set.js -- __acad3dV424: the whole set, or one sheet, as a PDF file, straight to the device: no print dialog. Sheets are drawn; a board that is a
+   web page goes in as a picture of itself, and the message says which. */
+var A3D_PDS={on:false};
+function bimPsTall(id){   /* a board with no page of its own is as long as it is */
+  var d=document.createElement('div'),h;
+  d.style.cssText='position:fixed;left:-20000px;top:0;width:1488px;padding:28px 32px;box-sizing:border-box;visibility:hidden';d.innerHTML=bimBoardPrintHtml(id);
+  document.body.appendChild(d);h=d.scrollHeight;document.body.removeChild(d);
+  return Math.max(1052,Math.min(12000,Math.ceil(h)));
+}
+function bimPsBoard(e){
+  return new Promise(function(res,rej){
+    var id=bimBoardKey(e.b),pg=e.b.objs?bimPgBoardPage(e.b):null,h=pg?null:bimPsTall(id);
+    bimRptBoardPng(e.id,function(ok,v){
+      var w=pg?pg.w:420,H=pg?pg.h:h*420/1488;
+      if(!ok){rej(new Error(v));return;}
+      res({svg:'<svg viewBox="0 0 '+w+' '+H+'"><image href="'+v+'" x="0" y="0" width="'+w+'" height="'+H+'" preserveAspectRatio="none"/></svg>',w:w,h:H,pic:true});
+    },{k:h&&h>4000?1.25:2,h:h});
+  });
+}
+function bimPsPage(e,mode){
+  var r,w,h,bl;
+  if(e.t==='sheet')return Promise.resolve({svg:bimBuildSheetSVG(e.s,mode),w:e.s.w,h:e.s.h});
+  r=e.b.drawing?bimLoLayoutSvg(e.b,mode):{why:'a board'};
+  if(!r.svg)return bimPsBoard(e);
+  bl=bimPxBleed();w=r.w;h=r.h;r=bimPxBleedSvg(r.svg,w,h,bl);
+  return Promise.resolve({svg:r.svg,w:r.w,h:r.h,e:(r.w-w)/2,bl:bl?bl.o:0});
+}
+/* the bytes. Q: the pages of the set asked for. -> a promise of {u, note} */
+function bimPsBytes(Q,title){
+  var mode=A3D.presentMode?'presentation':'technical',marks={},L=[],pics=[];
+  Q.forEach(function(e){if(e.t==='board')(e.b.objs||[]).forEach(function(n){if(n.t==='mk')marks[e.id+'/'+n.id]={s:n.s||'',by:n.by||''};});});
+  return new Promise(function(res){bimPageReady(function(){bimPdfLoad(bimPdfUsed(),res);},null,true);}).then(function(){
+    return Q.reduce(function(w,e){
+      return w.then(function(){return bimPsPage(e,mode);}).then(function(p){
+        p.id=e.id;p.num=e.t==='board'?e.b.num||'':String(e.s.number==null?'':e.s.number);
+        p.title=bimLyLabel(p.num,e.t==='board'?bimBoardLabel(e.b):String(e.s.name||''));
+        if(p.pic)pics.push(p.title);
+        L.push(p);
+      });
+    },Promise.resolve());
+  }).then(function(){
+    return bimPmMake(L,{title:title,marks:marks,say:function(i){if(L.length>3&&i%5===0)a3dToast('Making the PDF: page '+(i+1)+' of '+L.length);}});
+  }).then(function(r){if(pics.length)r.note.push(pics.length===1?pics[0]+' is a board, and went in as a picture':pics.length+' boards went in as pictures');return r;});
+}
+/* one: the sheet on screen; else every page */
+function bimPsExport(one){
+  var Q=bimPresSeq(),B=bimBrdRec(),nm=bimFileStem();
+  if(A3D_PDS.on){a3dToast('The PDF is being made already');return Promise.resolve(null);}
+  if(one){Q=Q.filter(function(e){return B&&e.id===B.id;});if(Q[0])nm+='-'+(Q[0].b.num||'sheet').replace(/[^\w.-]+/g,'_');}
+  if(!Q.length){a3dToast('There are no pages to export yet');return Promise.resolve(null);}
+  A3D_PDS.on=true;a3dToast('Making the PDF\u2026');
+  return bimPsBytes(Q,one?bimProjectLabel()+' - '+bimLyLabel(Q[0].b.num||'',bimBoardLabel(Q[0].b)):bimProjectLabel()).then(function(r){
+    var u=URL.createObjectURL(new Blob([r.u],{type:'application/pdf'})),a=document.createElement('a');
+    a.href=u;a.download=nm+'.pdf';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u);},20000);
+    a3dToast(nm+'.pdf, '+Q.length+' page'+(Q.length===1?'':'s')+(r.note.length?'. '+r.note.join('. '):''));
+    return r;
+  })['catch'](function(e){console.warn('[BIM] The PDF could not be made',e);a3dToast('The PDF could not be made: '+(window.location.protocol==='file:'?'open the app from the web, not from a file. Print set still works':e&&e.message||e));return null;})
+    .then(function(r){A3D_PDS.on=false;return r;});
+}
+/* pdf-find.js -- __acad3dV424: a word looked for in the whole set: in what is written on the sheets, in the views and title blocks on them, in the pages of
+   the PDFs placed there, and in the scans whose words were read. */
+var A3D_PF={q:'',L:[],n:0,scans:[],on:0,at:null,t:null,done:''};
+/* where q stands in a page's words. W: [{s, x, y, w, h}], in the order they are read -> [{t: with what is around it, b: [[x, y, w, h]]}] */
+function bimPfHits(W,q,wide){
+  var s='',S=[],out=[],i,j,a,b,p,l,r,n;
+  function part(t,k){return wide?wide({'font-family':'Arial,sans-serif'},t.slice(0,k)):k;}
+  q=String(q||'').toLowerCase().replace(/\s+/g,' ').trim();
+  if(!q)return out;
+  W.forEach(function(w,k){
+    p=W[k-1];
+    if(p&&!/\s$/.test(s)&&!(Math.abs(p.y-w.y)<0.5*w.h&&Math.abs(w.x-(p.x+p.w))<0.12*w.h))s+=' ';   /* a word a PDF has in two pieces is one */
+    S.push(s.length);s+=w.s.replace(/\s/g,' ');
+  });
+  l=s.toLowerCase();if(l.length!==s.length)l=s;
+  for(i=l.indexOf(q);i>=0&&out.length<500;i=l.indexOf(q,i+q.length)){
+    r=[];
+    for(j=0;j<W.length;j++){
+      a=Math.max(i,S[j]);b=Math.min(i+q.length,S[j]+W[j].s.length);
+      if(b>a){p=W[j];n=part(p.s,p.s.length)||1;r.push(p.h>p.w*1.5&&p.s.length>2?[p.x,p.y,p.w,p.h]:[p.x+p.w*part(p.s,a-S[j])/n,p.y,p.w*(part(p.s,b-S[j])-part(p.s,a-S[j]))/n,p.h]);}
+    }
+    a=Math.max(0,i-24);b=Math.min(s.length,i+q.length+40);
+    out.push({t:(a?'\u2026':'')+s.slice(a,b).trim()+(b<s.length?'\u2026':''),b:r});
+  }
+  return out;
+}
+/* one page's words. -> a promise of {W, scans: [[src, p]]} */
+function bimPfPage(e){
+  var r={W:[],scans:[]},svg=null,w,h;
+  if(e.t==='board'&&!e.b.drawing){
+    var d=document.createElement('div');d.innerHTML=bimBoardPrintHtml(bimBoardKey(e.b));[].forEach.call(d.querySelectorAll('style,script'),function(x){x.remove();});
+    r.W=[{s:(d.textContent||'').replace(/\s+/g,' '),x:0,y:0,w:0,h:0}];r.flat=true;
+    return Promise.resolve(r);
+  }
+  A3D_PDF.quiet=true;
+  try{
+    if(e.t==='sheet'){svg=bimBuildSheetSVG(e.s,'technical');w=e.s.w;h=e.s.h;}
+    else{svg=bimLoLayoutSvg(e.b,'technical');w=svg.w;h=svg.h;svg=svg.svg;}
+  }catch(x){console.warn('[BIM] A sheet could not be searched',x);svg=null;}
+  A3D_PDF.quiet=false;
+  if(svg)r.W=bimPdDraw(bimPdTree(svg),w,h,{font:null,wide:bimPmWide}).words;
+  return (e.t==='board'?bimPxObjs(e.b).filter(function(n){return n.t==='pdf';}):[]).reduce(function(q,n){
+    return q.then(function(){return bimPdfWords(n.src,n.p);}).then(function(T){
+      var z=Math.min(n.w/T.w,n.h/T.h),x=n.x+(n.w-T.w*z)/2,y=n.y+(n.h-T.h*z)/2;
+      if(T.scan&&!T.ocr)r.scans.push([n.src,n.p]);
+      T.L.forEach(function(t){r.W.push({s:t[0],x:x+t[1]*T.w*z,y:y+t[2]*T.h*z,w:t[3]*T.w*z,h:t[4]*T.h*z});});
+    },function(){});
+  },Promise.resolve()).then(function(){return r;});
+}
+function bimPfRun(q){
+  var me=++A3D_PF.on,Q=bimPresSeq(),L=[],n=0,scans=[];
+  A3D_PF.q=q=String(q||'').replace(/\s+/g,' ').trim().slice(0,80);A3D_PF.at=null;
+  if(q.length<2){A3D_PF.L=[];A3D_PF.n=0;A3D_PF.done='';A3D_PF.scans=[];A3D_PF.on++;bimPresPanelRefresh();if(bimLdrOn())bimLdrOverlay();return Promise.resolve([]);}
+  A3D_PF.done='';bimPresPanelRefresh();
+  return Q.reduce(function(w,e){
+    return w.then(function(){return new Promise(function(res){setTimeout(res,0);});}).then(function(){
+      if(me!==A3D_PF.on)return null;
+      return bimPfPage(e);
+    }).then(function(r){
+      if(!r)return;
+      var H=bimPfHits(r.W,q,bimPmWide);
+      n+=H.length;scans=scans.concat(r.scans);
+      if(H.length)L.push({id:e.id,t:e.t,ttl:bimLyLabel(e.t==='board'?e.b.num||'':String(e.s.number==null?'':e.s.number),e.t==='board'?bimBoardLabel(e.b):String(e.s.name||'')),H:H,flat:r.flat});
+    });
+  },Promise.resolve()).then(function(){
+    if(me!==A3D_PF.on)return null;
+    A3D_PF.L=L;A3D_PF.n=n;A3D_PF.scans=scans;A3D_PF.done=q;bimPresPanelRefresh();if(bimLdrOn())bimLdrOverlay();
+    return L;
+  });
+}
+/* above the pages, in the Presentation panel */
+function bimPfHtml(){
+  var P=A3D_PF,h,left=60,Q=bimPresSeq();
+  if(Q.length<1)return '';
+  h='<div class="a3d-pf"><input type="search" data-pfq="1" maxlength="80" placeholder="Find in the sheets" aria-label="Find a word in all the sheets" value="'+bimEsc(P.q)+'">';
+  if(P.q.length>1&&P.done!==P.q)h+='<div class="a3d-pnote" role="status">Looking\u2026</div>';
+  else if(P.done){
+    h+='<div class="a3d-pnote" role="status">'+(P.n?P.n+' found on '+P.L.length+' page'+(P.L.length===1?'':'s'):'Not found')+'</div>';
+    if(P.scans.length)h+='<div class="a3d-pnote">'+P.scans.length+(P.scans.length===1?' page is a scan':' pages are scans')+' with no words to search yet.</div><button type="button" class="a3d-pedit" data-pfread="1">Read the scans</button>';
+    if(P.n)h+='<div class="a3d-pfl">';
+    P.L.forEach(function(e,i){
+      if(left<=0)return;
+      h+='<div class="a3d-vlh">'+bimEsc(e.ttl)+'</div>';
+      e.H.slice(0,Math.max(1,Math.min(left,12))).forEach(function(q,j){left--;h+='<button type="button" class="a3d-pfgo'+(P.at&&P.at.id===e.id&&P.at.j===j?' on':'')+'" data-pfgo="'+i+'/'+j+'">'+bimPfBold(q.t,P.done)+'</button>';});
+      if(e.H.length>12)h+='<div class="a3d-pnote">and '+(e.H.length-12)+' more on this page</div>';
+    });
+    if(P.n)h+='</div>';
+  }
+  return h+'</div>';
+}
+function bimPfBold(t,q){var i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?bimEsc(t):bimEsc(t.slice(0,i))+'<b>'+bimEsc(t.slice(i,i+q.length))+'</b>'+bimEsc(t.slice(i+q.length));}
+/* to one of them: its page open, it in sight and marked */
+function bimPfGo(i,j){
+  var e=A3D_PF.L[i],q=e&&e.H[j],B=bimBrdRec(),b;
+  if(!q)return false;
+  A3D_PF.at={id:e.id,j:j};
+  if(e.t==='sheet')bimActivateView('sheet',e.id);
+  else if(!A3D_CLB.open||!B||B.id!==e.id){if(!bimLoGo(e.id))return false;if(!e.flat){A3D_CLB.edit=true;bimClbOpen();}}
+  if(bimLdrOn()&&q.b.length){b=q.b[0];bimLdrLook({x:b[0]-40,y:b[1]-28,w:b[2]+80,h:b[3]+56});}
+  bimPresPanelRefresh();
+  return true;
+}
+/* what was found on the sheet on screen, over it */
+function bimPfMarks(u){
+  var B=bimBrdRec(),h='';
+  if(B&&A3D_PF.done)A3D_PF.L.forEach(function(e){
+    if(e.id===B.id)e.H.forEach(function(q,j){q.b.forEach(function(b){h+='<rect class="found'+(A3D_PF.at&&A3D_PF.at.id===e.id&&A3D_PF.at.j===j?' at':'')+'" x="'+(b[0]-0.4)+'" y="'+(b[1]-0.4)+'" width="'+(b[2]+0.8)+'" height="'+(b[3]+0.8)+'" stroke-width="'+2*u+'"/>';});});
+  });
+  return h;
+}
+function bimPfReadAll(){
+  var L=[],seen={},n=0;
+  A3D_PF.scans.forEach(function(q){if(!seen[q.join('/')]){seen[q.join('/')]=1;L.push(q);}});
+  if(A3D_PDF.busy||!L.length){if(A3D_PDF.busy)a3dToast(A3D_PDF.busy);return Promise.resolve(0);}
+  return L.reduce(function(w,q,i){
+    return w.then(function(){A3D_PDF.busy='Reading scan '+(i+1)+' of '+L.length+'\u2026';a3dToast(A3D_PDF.busy);return bimPdfOcr(q[0],q[1]);}).then(function(c){n+=c;});
+  },Promise.resolve()).then(function(){a3dToast(n+' words read');},function(e){console.warn('[BIM] The scans could not be read',e);a3dToast('The scans could not be read: '+(e&&e.message||e));})
+    .then(function(){A3D_PDF.busy='';bimPdfOcrEnd();return bimPfRun(A3D_PF.q);}).then(function(){return n;});
+}
+/* the panel's own listeners, once */
+function bimPfListen(p){
+  p.addEventListener('input',function(ev){
+    var t=ev.target;
+    if(!t||!t.getAttribute||!t.getAttribute('data-pfq'))return;
+    clearTimeout(A3D_PF.t);A3D_PF.t=setTimeout(function(){bimPfRun(t.value);},350);
+  });
+  p.addEventListener('keydown',function(ev){
+    var t=ev.target,q;
+    if(!t||!t.getAttribute||!t.getAttribute('data-pfq'))return;
+    ev.stopPropagation();
+    if(ev.key==='Escape'){t.value='';clearTimeout(A3D_PF.t);bimPfRun('');}
+    else if(ev.key==='Enter'&&A3D_PF.n){   /* the next one, and round again */
+      ev.preventDefault();q=[];A3D_PF.L.forEach(function(e,i){e.H.forEach(function(x,j){q.push([i,j,e.id]);});});
+      var at=-1;q.forEach(function(x,k){if(A3D_PF.at&&A3D_PF.at.id===x[2]&&A3D_PF.at.j===x[1])at=k;});
+      at=q[(at+(ev.shiftKey?-1:1)+q.length)%q.length];bimPfGo(at[0],at[1]);
+    }
+  });
+  p.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('[data-pfgo],[data-pfread]'):null,m;
+    if(!b)return;
+    if(b.getAttribute('data-pfread')){bimPfReadAll();return;}
+    m=b.getAttribute('data-pfgo').split('/');bimPfGo(+m[0],+m[1]);
+  });
+}
+/* markup-bcf.js -- __acad3dV424: the markups on the sheets as issues other programs open (BCF 2.1, buildingSMART): one topic each, its words, its status, its
+   answers, and the sheet it is on. The same markup gives the same topic each time, so a second file updates the first. */
+function bimMbId(s){   /* always the same one for the same markup */
+  var h=bimPdfHash(bimUtf8(s)).slice(1)+bimPdfHash(bimUtf8(s+'#')).slice(1);
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-a'+h.slice(17,20)+'-'+h.slice(20,32);
+}
+/* one markup. q: {B, n}; k: its place; pid: the project's */
+function bimMbTopic(q,k,pid){
+  var n=q.n,sh=bimLyLabel(q.B.num||'',bimBoardLabel(q.B)),id=bimMbId(pid+'|'+q.B.id+'|'+n.id),at=n.at||new Date().toISOString(),s=(n.s||'').trim(),x,last=null;
+  (n.rp||[]).forEach(function(r){if(r.at)last=r;});
+  x=FR_XMLHEAD+'<Markup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="markup.xsd">\n  <Topic Guid="'+id+'" TopicType="Comment" TopicStatus="'+frXmlEsc(bimMkStat(n.st))+'">\n'+
+    '    <Title>'+frXmlEsc((sh+': '+(s.split('\n')[0]||bimMkKind(n.k)[1])).slice(0,200))+'</Title>\n    <Index>'+k+'</Index>\n    <Labels>'+frXmlEsc(q.B.num||bimBoardLabel(q.B))+'</Labels>\n'+
+    '    <CreationDate>'+frXmlEsc(at)+'</CreationDate>\n    <CreationAuthor>'+frXmlEsc(n.by||'unknown')+'</CreationAuthor>\n'+
+    (last?'    <ModifiedDate>'+frXmlEsc(last.at)+'</ModifiedDate>\n    <ModifiedAuthor>'+frXmlEsc(last.by||'unknown')+'</ModifiedAuthor>\n':'')+
+    '    <Description>'+frXmlEsc((s?s+'\n\n':'')+bimMkKind(n.k)[1]+' on sheet '+sh)+'</Description>\n  </Topic>\n';
+  (n.rp||[]).forEach(function(r,i){
+    var t=[r.st?bimMkStat(r.st):'',r.s||''].filter(Boolean).join(': ');
+    if(t)x+='  <Comment Guid="'+bimMbId(id+'|'+i)+'"><Date>'+frXmlEsc(r.at||at)+'</Date><Author>'+frXmlEsc(r.by||'unknown')+'</Author><Comment>'+frXmlEsc(t)+'</Comment></Comment>\n';
+  });
+  return {name:id+'/markup.bcf',text:x+'</Markup>\n'};
+}
+function bimMbFiles(L,name){
+  var pid=bimMbId(name+'|'+(bimPresData().boards[0]||{id:''}).id);
+  return [{name:'bcf.version',text:frBcfVersion()},{name:'project.bcfp',text:frBcfProject(pid,name)}].concat(L.map(function(q,i){return bimMbTopic(q,i+1,pid);}));
+}
+function bimMbExport(L){
+  if(!L.length){a3dToast('There are no markups to send');return null;}
+  var z=bimZipStore(bimMbFiles(L,bimProjectLabel()).map(function(f){return {name:f.name,bytes:bimUtf8(f.text)};})),nm=bimFileStem()+'-markups.bcf';
+  bimTriggerDownload(z,nm,'application/octet-stream');
+  a3dToast(nm+': '+L.length+' markup'+(L.length===1?'':'s')+' as issues');
+  return z;
+}
   /* ================= __acad3dV122: the Presentation panel =================
      The presentation's pages, the thumbnail column of a PDF reader. A thumbnail is the page as it
      plots, drawn by the renderer the pages and Present use, at twice its pixels and reduced. */
@@ -104087,8 +105697,9 @@ window.__a3dFlow={of:function(b,id){var B=bimBoardById(b),f=B&&bimBobFind(B.objs
       '<button type="button" class="a3d-prpbtn" data-prpact="layout" title="A new layout, the last page of the set: a drawing sheet, a board, or a board of the site analysis" aria-haspopup="menu">+ Layout</button>'+   /* __acad3dV175c (D5) */
       '<button type="button" class="a3d-prpbtn" data-prpact="print"'+(n?'':' disabled')+
         ' title="'+(n?'Print every page in one go -- Save as PDF in the print dialog makes a PDF':'No pages to print yet')+'">Print set</button>'+
+      '<button type="button" class="a3d-prpbtn" data-prpact="pdf"'+(n?'':' disabled')+' title="Every page as one PDF file: sharp lines, words that can be found, a list of the sheets at its side">Export PDF</button>'+   /* __acad3dV424 */
       '<button type="button" class="a3d-prpbtn" data-prpact="report" title="The site analysis report: its boards, synced headings, PDF and PNG export with a manifest" aria-haspopup="menu">Report</button>'+   /* __acad3dV178 */
-      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+bimVdHtml()+bimPxListHtml()+bimTbListHtml()+'<div class="a3d-prplist" data-prplist="1">';
+      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+bimVdHtml()+bimPxListHtml()+bimTbListHtml()+bimPfHtml()+'<div class="a3d-prplist" data-prplist="1">';
     if(!n)h+='<div class="a3d-prpempty">No layouts yet. Every drawing sheet and board is a layout, a page of the set; + Layout makes the first.</div>';
     for(i=0;i<n;i++){
       e=Q[i];
@@ -104218,6 +105829,7 @@ window.__a3dFlow={of:function(b,id){var B=bimBoardById(b),f=B&&bimBobFind(B.objs
     if(a==='new')return bimLayoutNew();
     if(a==='layout'){var r=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimLayoutAddMenu(r.left,r.bottom+4);}   /* __acad3dV175c */
     if(a==='print')return bimPrintSet();
+    if(a==='pdf'){bimPsExport(false);return true;}   /* __acad3dV424 */
     if(a==='report'){var rr=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimRptMenu(rr.left,rr.bottom+4);}   /* __acad3dV178 */
     return false;
   }
@@ -104250,6 +105862,7 @@ window.__a3dFlow={of:function(b,id){var B=bimBoardById(b),f=B&&bimBobFind(B.objs
     panel.setAttribute('data-prpwired','1');
     bimVdWire(panel);   /* __acad3dV394: the views, dragged onto a sheet */
     bimPxListWire(panel);   /* __acad3dV423 */
+    bimPfListen(panel);   /* __acad3dV424 */
     bimTbListWire(panel);   /* __acad3dV419 */
     function inPrp(t){return !!(t&&t.closest&&t.closest('.a3d-prp'));}
     panel.addEventListener('click',function(ev){
@@ -122621,6 +124234,8 @@ function bimSdkSnapshot(state, fields) {
   };
   window.__a3dBrdCapture=function(kind,narrow){var c=bimFigCapture(kind,!!narrow);return {order:c.order,notes:!!c.notes,cls:c.order.map(function(f){return c.figs[f].cls||null;})};};
   window.__a3dLayoutNew=function(){return bimLayoutNew();};
+  /* __acad3dV424 */
+  window.__a3dPdf={store:function(){return A3D_PDF;},open:bimPdfOpen,find:bimPfRun,found:function(){return A3D_PF;},bytes:function(){return bimPsBytes(bimPresSeq(),'Test');},bcf:function(){return bimMbFiles(bimMkAll(),'Test');},file:bimPdfForFile,words:bimPdfWords,read:bimPdfRead,parse:bimParseProjectEnvelope,env:bimBuildProjectEnvelope};
   window.__a3dLdr=function(){var P=A3D_LDR;return {on:bimLdrOn(),id:P.id,tool:P.tool,pts:P.pts.length,vp:P.vp,z:P.z,x:P.x,y:P.y,fit:P.fit,snap:P.snap?P.snap.kind:null,typed:P.typed,word:P.word,say:bimLdrOn()?bimLdrPrompt():'',sel:A3D_BDE.sel.slice()};};   /* __acad3dV390 */
   window.__a3dLdrCatch=function(){return bimLdrOn()?bimLdrCatchable().L.map(function(q){return q.slice();}):[];};
   window.__a3dBrdRecord=function(id){var b=bimBoardById(id);return b?JSON.parse(JSON.stringify(b)):null;};

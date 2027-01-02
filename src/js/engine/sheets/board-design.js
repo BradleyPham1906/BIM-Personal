@@ -29,6 +29,7 @@ import { bimMkKind } from './page-markup.js';
 import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
 import { bimPxObjs } from './page-parents.js';
 import { bimFwOf } from './type-flow-run.js';
+import { bimPdfHtml } from './pdf-page.js';
 
   /* ================= __acad3dV174a: a board's objects, drawn =================
      docs/research/research-presentation-boards.md, 5.1 (D1: HTML and SVG, as the boards are) and 11a (R1 to R4).
@@ -135,6 +136,7 @@ import { bimFwOf } from './type-flow-run.js';
       Lv=n.bind?bimLiveShow(n,ctx.B||null,!!ctx.edit&&!A3D_PLOT.on):null;   /* __acad3dV175a: a live text's words, from the project now */
       return '<div'+bimBdsAttr(n,'a3d-clb-dtxt'+(n.fit==='auto-w'?' aw':'')+(Lv?' lv':''),ctx)+' style="'+h+(Lv&&Lv.hint?'font-size:'+bimBrdPx(Math.min(n.fs||14,9)*0.352778*bimBobPxMm())+'px;font-weight:400;font-style:italic;':'')+bimBdsComp(n,ctx)+'">'+bimClbE(Lv?Lv.s:n.s)+(Lv&&ctx.edit&&!A3D_PLOT.on&&!(ctx.B&&ctx.B.tbed)?bimLiveMarks(Lv):'')+'</div>';
     }
+    if(t==='pdf')return bimPdfHtml(n,ox,oy,ctx);   /* __acad3dV424 */
     if(t==='image'){
       u=n.src?bimBimgUrl(n.src):null;
       h=bimBdsPos(b,ox,oy)+bimBdsComp(n,ctx);

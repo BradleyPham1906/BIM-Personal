@@ -12,7 +12,6 @@ import { bimBrdEditing, bimBrdRec } from './board-figures.js';
 import { bimBrdCatalogue } from './board-edit.js';
 import { bimBobFind } from './board-objects.js';
 import { bimPgBoardPage } from './page-sizes.js';
-import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { A3D_TS } from './type-draw.js';
 import { bimBdsHtml } from './board-design.js';
 import { A3D_BMAP } from './board-map.js';
@@ -29,6 +28,9 @@ import { bimMkRow, bimMkRowBtn, bimMkRowGo } from './page-markup-run.js';
 import { bimPxDone, bimPxIs } from './page-parents.js';
 import { A3D_PXG, bimPxAddNumber, bimPxRulers, bimPxView, bimPxViewSet } from './page-guides.js';
 import { A3D_FW } from './type-flow-run.js';
+import { bimPageReady } from './pdf-page.js';
+import { bimPdfPick } from './pdf-place.js';
+import { bimPsExport } from './pdf-set.js';
 import { bimRpGo } from '../ui/right-tabs-run.js';
 
 /* layout-view.js -- a sheet on the screen (docs/work-orders/v390/SPEC.md): the paper on a plain ground, its row of tools, zoom and pan of the
@@ -198,7 +200,7 @@ function bimLdrWheel(ev){
 function bimLdrMore(x,y){
   var L=bimLoDrawKinds(bimBdeDrawKinds(),true).filter(function(k){return k==='-'||!/^(rect|ellipse|line|arrow|text)$/.test(k[0]);}).map(function(k){return k==='-'?k:[k[1],k[0]];});
   while(L[0]==='-')L.shift();
-  L=[['Ellipse','ellipse']].concat(L,['-',['Add a figure\u2026','x:fig'],['Page size and title block\u2026','x:page'],['Title block words\u2026','x:tb'],['Page number','x:num'],'-',[(bimPxView().rul?'\u2713 ':'')+'Rulers','x:rul'],[(A3D_PXG.show?'\u2713 ':'')+'Margins and guides','x:show'],'-',['Export PNG','x:png'],['Export SVG','x:svg']]);
+  L=[['Ellipse','ellipse']].concat(L,['-',['Add a figure\u2026','x:fig'],['Page size and title block\u2026','x:page'],['Title block words\u2026','x:tb'],['Page number','x:num'],'-',[(bimPxView().rul?'\u2713 ':'')+'Rulers','x:rul'],[(A3D_PXG.show?'\u2713 ':'')+'Margins and guides','x:show'],'-',['A page of a PDF\u2026','x:pdfin'],['Export PDF','x:pdf'],['Export PNG','x:png'],['Export SVG','x:svg']]);
   bimLtMenuOpen(x,y,L,function(k){
     if(k==='x:fig')bimBrdCatalogue();
     else if(k==='x:page')bimBdePageDlg();
@@ -207,12 +209,14 @@ function bimLdrMore(x,y){
     else if(k==='x:rul'||k==='x:show')bimPxViewSet(k.slice(2));
     else if(k==='x:png')bimLdrExport(true);
     else if(k==='x:svg')bimLdrExport(false);
+    else if(k==='x:pdf')bimPsExport(true);   /* __acad3dV424 */
+    else if(k==='x:pdfin')bimPdfPick('here');
     else bimBdeDrawDo(k,x,y);
   });
   return true;
 }
 function bimLdrSave(url,name){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);a3dToast('Exported '+name);}
-function bimLdrExport(png){bimBimgLoad(bimBimgUsed(),function(){bimLdrExportNow(png);});return true;}   /* __acad3dV423: with its pictures */
+function bimLdrExport(png){bimPageReady(function(){bimLdrExportNow(png);});return true;}   /* __acad3dV423: with its pictures */
 function bimLdrExportNow(png){
   var B=bimBrdRec(),r=bimLoLayoutSvg(B,A3D.presentMode?'presentation':'technical'),nm=bimFileStem()+'-'+(B.num||'sheet'),url,im;
   if(r.why){a3dToast('Not exported: '+r.why);return false;}

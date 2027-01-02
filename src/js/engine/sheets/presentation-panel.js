@@ -79,6 +79,8 @@ import { bimRptHas, bimRptMenu, bimRptStatus } from './report-build.js';
 import { bimVdHtml, bimVdWire } from './views-panel-run.js';
 import { bimTbListHtml, bimTbListWire } from './title-block-list.js';
 import { bimPxListHtml, bimPxListWire } from './page-parents.js';
+import { bimPsExport } from './pdf-set.js';
+import { bimPfHtml, bimPfListen } from './pdf-find.js';
 import { groundPoint } from '../bim/csg-booleans.js';
 import { bimViewsBrowserHtml } from '../ui/view-tabs.js';
 import { bimSgModel } from '../ui/step-go.js';
@@ -110,8 +112,9 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
       '<button type="button" class="a3d-prpbtn" data-prpact="layout" title="A new layout, the last page of the set: a drawing sheet, a board, or a board of the site analysis" aria-haspopup="menu">+ Layout</button>'+   /* __acad3dV175c (D5) */
       '<button type="button" class="a3d-prpbtn" data-prpact="print"'+(n?'':' disabled')+
         ' title="'+(n?'Print every page in one go -- Save as PDF in the print dialog makes a PDF':'No pages to print yet')+'">Print set</button>'+
+      '<button type="button" class="a3d-prpbtn" data-prpact="pdf"'+(n?'':' disabled')+' title="Every page as one PDF file: sharp lines, words that can be found, a list of the sheets at its side">Export PDF</button>'+   /* __acad3dV424 */
       '<button type="button" class="a3d-prpbtn" data-prpact="report" title="The site analysis report: its boards, synced headings, PDF and PNG export with a manifest" aria-haspopup="menu">Report</button>'+   /* __acad3dV178 */
-      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+bimVdHtml()+bimPxListHtml()+bimTbListHtml()+'<div class="a3d-prplist" data-prplist="1">';
+      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+bimVdHtml()+bimPxListHtml()+bimTbListHtml()+bimPfHtml()+'<div class="a3d-prplist" data-prplist="1">';
     if(!n)h+='<div class="a3d-prpempty">No layouts yet. Every drawing sheet and board is a layout, a page of the set; + Layout makes the first.</div>';
     for(i=0;i<n;i++){
       e=Q[i];
@@ -241,6 +244,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     if(a==='new')return bimLayoutNew();
     if(a==='layout'){var r=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimLayoutAddMenu(r.left,r.bottom+4);}   /* __acad3dV175c */
     if(a==='print')return bimPrintSet();
+    if(a==='pdf'){bimPsExport(false);return true;}   /* __acad3dV424 */
     if(a==='report'){var rr=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimRptMenu(rr.left,rr.bottom+4);}   /* __acad3dV178 */
     return false;
   }
@@ -273,6 +277,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     panel.setAttribute('data-prpwired','1');
     bimVdWire(panel);   /* __acad3dV394: the views, dragged onto a sheet */
     bimPxListWire(panel);   /* __acad3dV423 */
+    bimPfListen(panel);   /* __acad3dV424 */
     bimTbListWire(panel);   /* __acad3dV419 */
     function inPrp(t){return !!(t&&t.closest&&t.closest('.a3d-prp'));}
     panel.addEventListener('click',function(ev){

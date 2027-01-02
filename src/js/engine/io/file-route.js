@@ -7,6 +7,7 @@ import { bimHandleImportFile } from './import-entry.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { frPanelOpen } from '../field/fr-panel.js';
 import { frReceiveFile } from '../field/fr-share.js';
+import { bimPdfOpen } from '../sheets/pdf-place.js';
 import { hubCraftApi } from '../hub/hub.js';
 import { hubCraftOf } from '../hub/craft-search.js';
 
@@ -17,6 +18,7 @@ import { hubCraftOf } from '../hub/craft-search.js';
 var BIM_ROUTE_KEY='a3d-route-v1';
 /* who reads what: the app's own import (io/import-entry.js), then each sister app's own Open (its page's file inputs) */
 var BIM_ROUTE_READS={
+  sheets:['pdf'],   /* __acad3dV424: its pages, sheets of the set */
   app:['stl','glb','gltf','skp','dxf','dwg','obj','ifc','xml','landxml','geojson','kml','kmz','cityjson','step','stp','iges','igs'],
   civil:['civilcraft','csv','txt','pnt','xyz','xml','landxml','ifc','dwg','dxf','geojson','kml','kmz','shp','zip','gpkg','tif','tiff','asc','las','laz','pdf'],
   cad:['dwg','dxf','ccsheets','pln','pla','tpl','bpn','las','laz','xyz','pts'],
@@ -30,7 +32,7 @@ var BIM_ROUTE_READS={
 /* a file only one app writes goes there without a question */
 var BIM_ROUTE_OWN={civilcraft:'civil',ccsheets:'cad',partcraft:'parts',sc:'parts',solidcraft:'parts',takeoffcraft:'takeoff',
   modelcraft:'model',detailcraft:'detail',rvt:'revit',rfa:'revit',rte:'revit',rft:'revit'};   /* __acad3dV400: Takeoff's Open lists .rvt and then refuses it */
-var BIM_ROUTE_NAMES={project:'Open as a project',app:'Our model (import)',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',
+var BIM_ROUTE_NAMES={sheets:'Present: its pages as sheets',project:'Open as a project',app:'Our model (import)',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',
   markup:'Markup',model:'Model',detail:'Detail',field:'Field report',revit:'Revit file'};
 /* the kind of a file, from its name and, for JSON, its first bytes: [kind, the extension that decides] */
 function bimRouteKind(name,head){
@@ -69,6 +71,7 @@ function bimRouteRemember(kind,target){
 function bimRouteGo(target,file){
   if(target==='project'){bimOpenProjectFileObj(file);return true;}
   if(target==='app'){bimHandleImportFile(file);return true;}
+  if(target==='sheets')return bimPdfOpen(file,'sheets');   /* __acad3dV424 */
   if(target==='revit')return bimRvtOpen(file);   /* __acad3dV400 */
   if(target==='field'){frPanelOpen();return frReceiveFile(file);}   /* __acad3dV363 */
   var E=bimCraftDocEntry(target),c=hubCraftOf(target),a=c&&hubCraftApi(c.block);

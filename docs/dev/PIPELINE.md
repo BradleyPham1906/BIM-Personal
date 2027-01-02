@@ -204,6 +204,10 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-28: V421 complete (`docs/work-orders/v421/`): markup on the pages, first at the owner's word: clouds, callouts, highlights, pen, notes, stamps, counts, lengths and areas at each view's scale, and a Comments tab. Next: V422 title blocks from a file and the revision table, V423 parent pages and linked frames, V424 PDF.
 
+2027-01-02: V425 complete (`docs/work-orders/v425/`): the Markup tab's marked-up PDFs brought onto the sheets as markups to change, the same for other people's PDFs, and a scale for a PDF page. Next: V426, the Markup tab taken out, when the owner says so.
+
+2026-12-28: V424 complete (`docs/work-orders/v424/`): PDF pages placed as sheets, compared, searched, scans read, and the set exported as one PDF. Next: the owner decides when the Markup tab goes.
+
 2026-12-28: V423 complete (`docs/work-orders/v423/`): parent pages, page numbers, margins, columns, guides and rulers, bleed and crop marks, text that goes on in another frame and round pictures. Next: V424 PDF, then the Markup tab goes.
 
 2026-12-28: V422 complete (`docs/work-orders/v422/`): a title block from a DWG, DXF, PDF or picture, a whole page of one, and the revision table with its clouds. Next: V423 parent pages and linked frames, V424 PDF.

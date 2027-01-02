@@ -31,6 +31,7 @@ import {
   A3D_GLAB, bimGlMeasure, bimGlPathAct, bimGlPaths, bimGlSetOpen, bimGlSuggest
 } from '../bim/program-lab-panel.js';
 import { A3D_PLY, bimLyDraw, bimLyPlace, bimLySetKey } from '../bim/program-layout-panel.js';
+import { bimBuildProjectEnvelope, bimParseProjectEnvelope } from '../io/project-file.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { A3D_SIM, bimSimStamp } from '../analysis/simulation.js';
 import { bimResLayers } from '../analysis/results-layers.js';
@@ -92,7 +93,7 @@ import { bimSaveCurrentView } from '../views/saved-views.js';
 import { A3D_XV, bimXvCommand, bimXvDy, bimXvPos, bimXvSet, bimXvState } from '../views/explode-view.js';
 import { bimLayoutNew, bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoLayoutSvg } from '../sheets/layout-open.js';
-import { bimBoardById, bimBoardHtmlFor } from '../sheets/boards.js';
+import { bimBoardById, bimBoardHtmlFor, bimPresSeq } from '../sheets/boards.js';
 import {
   bimBrdBands, bimBrdFigsValid, bimBrdMeasureDefault, bimBrdNatH, bimBrdRec, bimFigCapture, bimFigCat,
   bimFigSrc
@@ -123,6 +124,13 @@ import { bimLdrCatchable, bimLdrPrompt } from '../sheets/layout-draw-run.js';
 import {
   bimLvAct, bimLvAddNumber, bimLvInsertField, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvTextPatch
 } from '../sheets/live-edit.js';
+import { bimMkAll } from '../sheets/page-markup-panel.js';
+import { A3D_PDF, bimPdfForFile, bimPdfRead } from '../sheets/pdf-store.js';
+import { bimPdfWords } from '../sheets/pdf-words.js';
+import { bimPdfOpen } from '../sheets/pdf-place.js';
+import { bimPsBytes } from '../sheets/pdf-set.js';
+import { A3D_PF, bimPfRun } from '../sheets/pdf-find.js';
+import { bimMbFiles } from '../sheets/markup-bcf.js';
 import { bimWsChoose, bimWsCur } from '../ui/workspaces.js';
 import { A3D_LNK, bimLnkMake, bimLnkOpen } from '../io/look-link-run.js';
 import { bimClAnswer, bimClPlan, bimClRead, bimClRings } from '../ai/claude-tools.js';
@@ -144,6 +152,8 @@ import {
   };
   window.__a3dBrdCapture=function(kind,narrow){var c=bimFigCapture(kind,!!narrow);return {order:c.order,notes:!!c.notes,cls:c.order.map(function(f){return c.figs[f].cls||null;})};};
   window.__a3dLayoutNew=function(){return bimLayoutNew();};
+  /* __acad3dV424 */
+  window.__a3dPdf={store:function(){return A3D_PDF;},open:bimPdfOpen,find:bimPfRun,found:function(){return A3D_PF;},bytes:function(){return bimPsBytes(bimPresSeq(),'Test');},bcf:function(){return bimMbFiles(bimMkAll(),'Test');},file:bimPdfForFile,words:bimPdfWords,read:bimPdfRead,parse:bimParseProjectEnvelope,env:bimBuildProjectEnvelope};
   window.__a3dLdr=function(){var P=A3D_LDR;return {on:bimLdrOn(),id:P.id,tool:P.tool,pts:P.pts.length,vp:P.vp,z:P.z,x:P.x,y:P.y,fit:P.fit,snap:P.snap?P.snap.kind:null,typed:P.typed,word:P.word,say:bimLdrOn()?bimLdrPrompt():'',sel:A3D_BDE.sel.slice()};};   /* __acad3dV390 */
   window.__a3dLdrCatch=function(){return bimLdrOn()?bimLdrCatchable().L.map(function(q){return q.slice();}):[];};
   window.__a3dBrdRecord=function(id){var b=bimBoardById(id);return b?JSON.parse(JSON.stringify(b)):null;};

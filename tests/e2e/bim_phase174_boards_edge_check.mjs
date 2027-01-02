@@ -1,9 +1,7 @@
 /* bim_phase174_boards_edge_check.mjs -- V174's browser check (a to d), run 2026-11-08: 27 of 27.
 
-   It drives Edge (or any Chromium) through the DevTools protocol with Node's own WebSocket, no dependencies, for a
-   PC where the Playwright plugin's Chrome and Python's Playwright are not installed. To run it:
+   It drives a Chromium of its own (helpers/cdp.mjs) through the DevTools protocol with Node's own WebSocket. To run it:
      python -m http.server 8765 --bind 127.0.0.1                        (from the repository's root)
-     msedge --headless=new --remote-debugging-port=9333 --user-data-dir=<a NEW empty folder> about:blank
      node tests/e2e/bim_phase174_boards_edge_check.mjs <a folder for the screenshots and the PDF>
    A fresh profile each run: the project is kept in the browser's database, and a second run finds the first's layers.
    It checks: a board's objects on the one layer table (paint order by the Layers list, ByLayer Blend and Transparency
@@ -11,7 +9,8 @@
    distribute and a stack, an A3 page with its ISO frame and title block, a map frame (not blank, centred), its north
    arrow, scale bar and legend, Print set to PDF (the page size, Multiply kept), New Sheet's gallery, and the console. */
 import fs from 'node:fs';
-const PORT = 9333, APP = 'http://127.0.0.1:8765/canvas_v10.html', OUT = process.argv[2] || '.';
+import { PORT, asWritten } from './helpers/cdp.mjs';
+const APP = 'http://127.0.0.1:8765/canvas_v10.html', OUT = process.argv[2] || '.';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function target() {
   for (let i = 0; i < 40; i++) {
@@ -39,6 +38,7 @@ function ck(ok, msg) { if (ok) pass++; else fail++; console.log((ok ? 'PASS ' : 
 async function shot(name) { const r = await C.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${OUT}/${name}.png`, Buffer.from(r.result.data, 'base64')); }
 const W8 = 'await new Promise(r=>setTimeout(r,200));';
 
+await asWritten(C.send.bind(C));
 await C.send('Page.navigate', { url: APP });
 await sleep(4500);
 let r = await ev(`window.__a3dEnter&&window.__a3dEnter();

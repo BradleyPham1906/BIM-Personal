@@ -25,10 +25,11 @@ import {
   BIM_MK_TOOLS, bimMkArc, bimMkCloud, bimMkEdge, bimMkHalf, bimMkInk, bimMkIs, bimMkKind, bimMkLine,
   bimMkLong, bimMkMid, bimMkRing, bimMkStamps, bimMkThin, bimMkWide
 } from './page-markup.js';
+import { bimPdfCalAsk, bimPdfDen } from './pdf-place.js';
 
 /* page-markup-run.js -- __acad3dV421: markups on a page (docs/work-orders/v421/SPEC.md): drawn, the same on the screen, in Present, in print and in the
    exports; made by the tools of the sheet's Markup row; and kept on what they measure. page-markup.js has the record; page-markup-panel.js the comments. */
-var A3D_MK={row:false,tab:false,ink:null,add:'',only:false,st:''};
+var A3D_MK={cal:'',row:false,tab:false,ink:null,add:'',only:false,st:''};
 /* in Present and in print; kept with the set */
 function bimMkPrints(){return !(A3D.pres&&A3D.pres.mkoff);}
 function bimMkPts(n){return bimLdrPlinePts(n);}
@@ -114,14 +115,15 @@ function bimMkSvg(n,ox,oy,hit){
 /* ---- kept in order, with every change of a sheet: a callout as high as its words, and what was measured or counted through a view where it is in it ---- */
 function bimMkSync(objs){
   var F={};
-  objs.forEach(function(n){if(n.t==='map')F[n.id]=n;});
+  objs.forEach(function(n){if(n.t==='map'||n.t==='pdf')F[n.id]=n;});
   objs.forEach(function(n){
     var f,s,P,M,q,i;
     if(n.t!=='mk')return;
     if(n.k==='call'){s=bimMkHigh(n);if(n.h<s)n.h=bimLdrR(s);}
+    if(n.pp&&!n.fr){f=F[n.pp];if(f&&f.t==='pdf')n.den=bimPdfDen(f)||1;else delete n.pp;}   /* __acad3dV425: at the page's own scale, whenever that is set */
     if(!n.fr)return;
     f=F[n.fr];
-    if(!f||(n.fv&&n.fv!==f.src)){delete n.fr;delete n.fv;delete n.fs;delete n.m;return;}
+    if(!f||f.t!=='map'||(n.fv&&n.fv!==f.src)){delete n.fr;delete n.fv;delete n.fs;delete n.m;return;}
     s=[f.x,f.y,f.w,f.h,f.den,f.px||0,f.py||0];
     if(n.fs&&n.m&&n.m.length===n.pts.length*2&&s.some(function(v,k){return Math.abs(v-n.fs[k])>1e-6;})){
       P=[];for(i=0;i<n.m.length;i+=2)P.push(bimLdrToPaper(f,[n.m[i],n.m[i+1]]));
@@ -170,22 +172,23 @@ function bimMkMake(tool,pts,o){
   if(k==='cnt'||k==='len'||k==='area'){
     n.den=1;q=o.frame;
     if(q){n.fr=q.id;n.den=q.den;if(o.ky>1)n.ky=o.ky;}
+    else if(o.on&&k!=='cnt'){n.pp=o.on.id;n.den=bimPdfDen(o.on)||1;}
   }
   n.by=bimMkLine(frMe(),80);n.at=bimMkNow();
   if(!n.by)delete n.by;
   return n;
 }
 /* the view all of the points are in */
-function bimMkFrame(pts){
+function bimMkFrame(pts,t){
   var L=bimLdrCatchable().W.objs,i;
-  function has(F){return F.t==='map'&&pts.every(function(p){return bimLdrIn(F,p);});}
+  function has(F){return F.t===(t||'map')&&pts.every(function(p){return bimLdrIn(F,p);});}
   for(i=L.length-1;i>=0;i--)if(has(L[i]))return L[i];
   return null;
 }
 /* the scale the points are measured at: {frame, ky}; flat false: their view looks at an angle */
 function bimMkScale(tool,pts){
   var F=/^mk(cnt|len|area)$/.test(tool)?bimMkFrame(pts):null,S=F&&tool!=='mkcnt'?bimLdrCam(F):null,ky=S?bimLdrFlat(S.cam):null;
-  return {frame:F,ky:ky||1,flat:!F||tool==='mkcnt'||ky!==null};
+  return {frame:F,on:!F&&/^mk(len|area)$/.test(tool)?bimMkFrame(pts,'pdf'):null,ky:ky||1,flat:!F||tool==='mkcnt'||ky!==null};
 }
 /* the layer they are on, one for the project; made with the first of them, in the same step to undo */
 function bimMkLayer(){var i;for(i=0;i<A3D.layers.length;i++)if(/^markup$/i.test(A3D.layers[i].name))return A3D.layers[i];return null;}
@@ -202,6 +205,7 @@ function bimMkPut(n,say){
 /* a tool of the row has a point: true when that was dealt with here */
 function bimMkPoint(tool){
   var P=A3D_LDR,p=P.pts,T=bimLdrToolOf(tool),a,b;
+  if(A3D_MK.cal&&tool==='mklen'&&p.length>1){bimPdfCalAsk(p[0],p[1]);return true;}   /* __acad3dV425 */
   if(!T[3]||p.length<T[3]){bimLdrOverlay();bimSyncStatusHint();return true;}
   a=p[0];b=p[1];
   if(tool==='mkstamp'){bimMkStampAsk(a);return true;}
@@ -236,7 +240,7 @@ function bimMkEnd(){
   }
   S=bimMkScale(k,p);
   if(!S.flat){P.pts=[];a3dToast('This view looks at an angle, so it would read wrong: measure on a plan or an elevation');bimLdrOverlay();return true;}
-  n=bimMkMake(k,p,{frame:S.frame,ky:S.ky,objs:bimBdeWork().objs});
+  n=bimMkMake(k,p,{frame:S.frame,on:S.on,ky:S.ky,objs:bimBdeWork().objs});
   if(!n)return false;
   bimMkPut(n,k==='mkring'?'Cloud placed':n.k==='cnt'?n.pts.length+' counted':bimLdrToolOf(k)[1]+': '+bimMkValue(n));
   return true;
@@ -272,7 +276,7 @@ function bimMkInkUp(){
 function bimMkPreview(tool,pts){
   var S,n;
   if(A3D_MK.ink)return A3D_MK.ink.P.length>1?bimMkSvg(bimMkMake('mkpen',A3D_MK.ink.P,{objs:bimLdrCatchable().W.objs}),0,0,false):'';
-  S=bimMkScale(tool,pts);n=bimMkMake(tool,pts,{frame:S.flat?S.frame:null,ky:S.ky,objs:bimLdrCatchable().W.objs});
+  S=bimMkScale(tool,pts);n=bimMkMake(tool,pts,{frame:S.flat?S.frame:null,on:S.on,ky:S.ky,objs:bimLdrCatchable().W.objs});
   return n?bimMkSvg(n,0,0,false):'';
 }
 /* what the line at the foot says */
@@ -284,6 +288,7 @@ function bimMkSay(tool,n){
   if(tool==='mknote')return 'Note: click where it goes, then type';
   if(tool==='mkstamp')return 'Stamp: click where it goes';
   if(tool==='mkcnt')return n<1?'Count: click each thing'+(A3D_MK.add?' to add':''):n+' counted: click the next. Enter ends it, U takes one back';
+  if(tool==='mklen'&&A3D_MK.cal)return n<1?'Scale: click one end of something you know the length of':'Scale: click its other end';
   if(tool==='mklen')return n<1?'Length: click the first point; inside a view it measures the model':'Length: next point'+(n>1?'. Enter ends it, U takes a point back':'');
   return n<1?'Area: click its first corner; inside a view it measures the model':'Area: next corner'+(n>2?'. Enter closes it':'')+', U takes a point back';
 }

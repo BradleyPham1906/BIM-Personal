@@ -20,7 +20,7 @@ import { bimBrdKeep } from './board-figures.js';
 import { bimPxBleedSvg } from './page-setup.js';
 import { bimBobKind } from './board-objects.js';
 import { bimPgBoardPage, bimPgDims, bimPgFamilies, bimPgSize } from './page-sizes.js';
-import { A3D_BIMG, bimBimgLoad, bimBimgUrl, bimBimgUsed } from './board-images.js';
+import { A3D_BIMG, bimBimgUrl } from './board-images.js';
 import { bimTsPrint } from './type-draw.js';
 import { bimBdsComp, bimBdsPres, bimBdsPts } from './board-design.js';
 import { bimBmapFit } from './board-map.js';
@@ -33,6 +33,7 @@ import { bimVlOf } from './view-layers-run.js';
 import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
 import { bimPxObjs } from './page-parents.js';
 import { bimPxBleed } from './page-guides.js';
+import { bimPageReady, bimPdfSvg } from './pdf-page.js';
 import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV175c WO-18: one editor, one print, in the app =================
@@ -137,7 +138,7 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     return ok;
   }
   /* the kinds the vector page draws */
-  var BIM_LO_VECTOR={border:1,tblock:1,map:1,sched:1,rect:1,ellipse:1,line:1,text:1,pline:1,dim:1,mk:1,revs:1,image:1,poly:1,star:1,north:1,sbar:1,legend:1};   /* __acad3dV423 */
+  var BIM_LO_VECTOR={border:1,tblock:1,map:1,sched:1,rect:1,ellipse:1,line:1,text:1,pline:1,dim:1,mk:1,revs:1,image:1,poly:1,star:1,north:1,sbar:1,legend:1,pdf:1};   /* __acad3dV424 */   /* __acad3dV423 */
   /* a drawing layout as the sheet the vector page is drawn from: its frames as viewports, its schedules as theirs */
   function bimLoAsSheet(B){
     var pg=bimPgBoardPage(B),vps=[],tb=null;
@@ -179,7 +180,8 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     if(n.t==='line')return '<line x1="'+bimLmN(n.x)+'" y1="'+bimLmN(n.y)+'" x2="'+bimLmN(n.x+n.w)+'" y2="'+bimLmN(n.y+n.h)+'"'+st+'/>'+bimLoHeads(n);
     if(n.t==='pline')return bimLdrPlineSvg(n,0,0,false);   /* __acad3dV390 */
     if(n.t==='dim')return bimLdrDimSvg(n,bimEscXml(bimLdrDimText(n)),0,0,false);
-    if(n.t==='mk')return '<g'+(n.k==='hi'?' style="mix-blend-mode:multiply"':'')+'>'+bimMkSvg(n,0,0,false)+bimRvMark(n,B,0,0)+'</g>';
+    if(n.t==='mk')return '<g data-mk="'+n.id+'"'+(n.k==='hi'?' style="mix-blend-mode:multiply"':'')+'>'+bimMkSvg(n,0,0,false)+bimRvMark(n,B,0,0)+'</g>';
+    if(n.t==='pdf')return bimPdfSvg(n);   /* __acad3dV424 */
     if(n.t==='revs')return bimRvSvg(n,B,screen);   /* __acad3dV422 */   /* __acad3dV421 */
     if(n.t==='text')return bimTsPrint(n,B);   /* __acad3dV418: the lines the screen has; a wrapped text was one long line */
     if(n.t==='image'){   /* __acad3dV419: in a title block */
@@ -205,7 +207,7 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     if(r.why){if(B&&B.drawing)a3dToast('Printed as a board prints: '+r.why);return false;}
     w=window.open('','_blank');
     if(!w){a3dToast('The print window was blocked -- allow pop-ups for this page and try again');return true;}
-    bimBimgLoad(bimBimgUsed(),function(){   /* __acad3dV423: with its pictures, and its bleed */
+    bimPageReady(function(){   /* __acad3dV423: with its pictures, and its bleed */
     r=bimLoLayoutSvg(B,A3D.presentMode?'presentation':'technical');r=bimPxBleedSvg(r.svg,r.w,r.h,bl);
     w.document.write('<html><head><title>'+bimEsc(bimLyLabel(B.num||'',B.name||''))+'</title><style>@page{size:'+r.w+'mm '+r.h+'mm;margin:0}'+
       'body{margin:0}body>svg{width:'+r.w+'mm;height:'+r.h+'mm;display:block}</style></head><body>'+r.svg+
@@ -215,4 +217,6 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     a3dToast('Printing '+bimLyLabel(B.num||'',B.name||'')+' as one vector page'+((B.objs||[]).some(function(n){return n.t==='mk';})?(bimMkPrints()?', with its markups':', without its markups')+' (Comments changes that)':'')+' -- Save as PDF in the print dialog makes a PDF');
     return true;
   }
-export { bimLoDrawKinds, bimLoGo, bimLoLayoutSvg, bimLoOpenSheet, bimLoPrint, bimLoShapeSvg, bimLoWorkIn };
+export {
+  bimLoDrawKinds, bimLoGo, bimLoLayoutSvg, bimLoOpenSheet, bimLoPage, bimLoPrint, bimLoShapeSvg, bimLoWorkIn
+};
