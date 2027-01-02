@@ -118,7 +118,7 @@ function bimLdrTool(k,load){
   if((k==='dim'||k==='map'||bimMkIs(k))&&bimTbeOn()){P.word='';bimSyncStatusHint();a3dToast('A title block holds lines, shapes, text and pictures');return;}   /* __acad3dV419 */
   if(!bimLdrTool.busy){bimLdrTool.busy=true;try{bimLdrFinish();}finally{bimLdrTool.busy=false;}}
   if(k!=='select'){if(P.vp)bimLdrLeave();P.last=k;if(A3D_BDE.sel.length)bimBdeSelect([]);}
-  A3D_MK.add='';A3D_MK.ink=null;   /* __acad3dV421 */
+  A3D_MK.add='';A3D_MK.cal='';A3D_MK.ink=null;   /* __acad3dV421 */
   P.tool=k;P.pts=[];P.typed='';P.word='';P.say='';P.snap=null;
   b=bimClbEl();L=b?b.querySelectorAll('[data-ldr^="t:"]'):[];
   for(i=0;i<L.length;i++)L[i].setAttribute('aria-pressed',String(L[i].getAttribute('data-ldr')==='t:'+k));

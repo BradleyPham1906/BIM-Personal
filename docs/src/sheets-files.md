@@ -90,6 +90,12 @@ The layers are the project's own, shared by the model and every sheet. Turned of
   gone, blue is new. Clear **Show what changed** to see the new page alone. If the two do not line up, move the old one across or down.
 - **Find words:** type in **Find in the sheets**, in the Presentation panel, and press a result to go to it. A scan is a picture, so press
   **Read the scans** first. It is read on your device, in English.
+- **Its scale:** click the page and choose a **Scale** in **Properties**, or press **Scale from two points...**, click two points and type
+  the distance between them. Lengths and areas drawn on the page then read at that scale.
+- **Somebody else's markups:** when a PDF has notes, clouds, highlights or pen marks on it, you are asked whether to make them yours to
+  change. Other marks stay in the page as they look, with their words on a note beside them.
+- **Your work from the Markup tab:** a project that has some asks once whether to bring it onto your sheets. It is also under **+ Layout**,
+  as **Work from the Markup tab**. The PDFs themselves stay in the project.
 - **Export PDF** makes one file of the whole set, with lines and words that can be searched. For one sheet, open it and use **Export PDF** under
   **More**. Your markups go in as comments other PDF programs list. Boards that are not sheets go in as pictures.
 

@@ -9,7 +9,7 @@ import { bimTfPdfLib } from './title-block-file-run.js';
 /* pdf-store.js -- __acad3dV424 (docs/work-orders/v424/SPEC.md): the PDF files whose pages are on the sheets, each kept once, as the boards' pictures are
    (board-images.js): in this browser's database under 'pdf:<hash>', in the project file as "pdfs", never in a sheet's own record. A page on a
    sheet is {t:'pdf', src: the hash, p: the page, fn: the file's name, was: {src, p, fn} the version before it, cv: shown with what changed,
-   dx, dy: how far the one before is moved, mm}. */
+   dx, dy: how far the one before is moved, mm, rw: how many metres the page reaches across in life, when its scale is set}. */
 var A3D_PDF={rec:{},doc:{},miss:{},wait:{},pic:{},q:[],on:false,tick:0,inp:null,how:null,busy:'',quiet:false,say:null};
 function bimPdfMax(){return 60*1024*1024;}
 function bimPdfHashIs(h){return typeof h==='string'&&/^d[0-9a-f]{16}$/.test(h);}
@@ -33,6 +33,7 @@ function bimPdfKeepOn(n,r){
   var a=pg(n),b=pg(n.was);
   if(!a)return false;
   r.src=a.src;r.p=a.p;r.fn=a.fn;
+  if(typeof n.rw==='number'&&n.rw>1e-4&&n.rw<1e7)r.rw=Math.round(n.rw*1e6)/1e6;   /* __acad3dV425: metres across */
   if(b){
     r.was=b;if(n.cv===true)r.cv=true;
     ['dx','dy'].forEach(function(k){if(typeof n[k]==='number'&&isFinite(n[k])&&n[k])r[k]=Math.max(-2000,Math.min(2000,Math.round(n[k]*1000)/1000));});

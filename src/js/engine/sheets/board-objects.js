@@ -211,8 +211,8 @@ import { bimPdfKeepOn } from './pdf-store.js';
     return R;
   }
   function bimBobPaint(L){
-    var R=bimBobRank(),z=bimLayerZero(),zid=z?z.id:'';
-    return L.map(function(n,i){var ly=bimBobLayer(n),id=ly?ly.id:zid;return {n:n,i:i,ly:id,r:n.t==='mk'?1e6:R.hasOwnProperty(id)?R[id]:-1};})   /* __acad3dV421: a markup is over all of it, whatever its layer */
+    var R=bimBobRank(),z=bimLayerZero(),zid=z?z.id:'',own=L.filter(function(n){return !n.pm;})[0],gr=own&&own.t==='pdf'?own:null;   /* __acad3dV425: a PDF's page that is first on its sheet is the ground: nothing drawn on it is under it, whatever its layer */
+    return L.map(function(n,i){var ly=bimBobLayer(n),id=ly?ly.id:zid;return {n:n,i:i,ly:id,r:n===gr?-1e6:n.t==='mk'?1e6:R.hasOwnProperty(id)?R[id]:-1};})   /* __acad3dV421: a markup is over all of it, whatever its layer */
 
       .sort(function(a,b){return a.r-b.r||a.i-b.i;});
   }

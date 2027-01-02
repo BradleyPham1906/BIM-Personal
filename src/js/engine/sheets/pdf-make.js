@@ -227,4 +227,4 @@ function bimPmMake(L,o){
     return doc.save();
   }).then(function(u){return {u:u,note:Object.keys(note)};});
 }
-export { bimPmMake, bimPmWide };
+export { bimPmFiles, bimPmMake, bimPmWide };

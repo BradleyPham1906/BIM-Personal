@@ -1,6 +1,6 @@
 # V425 and V426 plan: the Markup tab goes, and no one loses work
 
-The owner, 2027-01-02, yes to: "plan the removal of the Markup tab, keeping old projects' work safe". This is the plan; nothing is built until the owner approves it. Two steps, each merged on its own, so that
+The owner, 2027-01-02, yes to: "plan the removal of the Markup tab, keeping old projects' work safe". The owner, the same day: "yes, start V425". V425 is built; V426 waits for the owner. Two steps, each merged on its own, so that
 there is a version in which the old tab and the new way both work:
 
 - **V425** brings old work onto the sheets and closes the one gap that matters. The tab stays.
@@ -26,8 +26,10 @@ there is a version in which the old tab and the new way both work:
 | Markup's | Becomes |
 |---|---|
 | Both clouds, callout, highlight, pen, note, stamp, count, length, area | The same, in Present. A count's marks are one count |
-| Line, arrow, arc, rectangle, ellipse, polyline, polygon, text, picture | The sheet's own shapes on the Markup layer; the comment goes on a note beside it when there is one |
-| Angle, legend, a hole in an area, a task or punch item, own columns | Its look stays in the page; its words go into a note, so nothing is lost silently |
+| Line, arrow, arc, rectangle, ellipse, polyline, polygon, text | The sheet's own shapes on the Markup layer; its comment, author and answers go on a note beside it when something was said. Without a comment, a shape does not keep who drew it |
+| Angle, legend, picture, an area with a hole, a highlight drawn at a slant, words turned another way than the page | Its look stays in the page; its words go on a note |
+| Punch item, task, decision, own columns, a link to a sheet | The first of the markup's answers, in words |
+| Marks on a layer that was off | Stay in the old PDF; the app says how many |
 | Sealed private notes | Stay in the old PDF: only their writer can open them. The app says so |
 
 - A PDF marked up in another program gets the same: its plain notes, clouds and highlights can be made editable.
@@ -54,8 +56,12 @@ Each can be built later if it is missed. In Markup now, and lost with the tab:
 
 ## Not checked
 
-- A real project of the owner's with Markup work in it. The first task of V425 is a test file made by the Markup tab itself, in the browser.
-- Work that was never saved because the browser closed while the tab was open is in MarkupCraft's own recovery store, not in the project. V425 looks there once, before the tab goes.
+- A real project of the owner's with Markup work in it. The browser check marks up a PDF in the Markup tab itself and brings that.
+- Work that was never saved because the browser closed while the tab was open is in MarkupCraft's own recovery store, not in the project. V425 does not look there, as the tab still offers it: V426 has to, before the tab goes.
+
+## Found while building
+
+- On a sheet made of a PDF page, a thing on a lower layer than the page's was drawn under the page and could not be seen (since V424). A page that is first on its sheet is now under all that is drawn on it.
 
 ## The owner decides
 

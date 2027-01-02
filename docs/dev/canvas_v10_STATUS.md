@@ -18242,3 +18242,13 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimPdfWhole(id)`: a page that covers its sheet is not dragged or picked by a box until a click has picked it.
 - Markup inside a `foreignObject` is XML: an `<svg>` with no `xmlns` is not drawn, with no error. `bimRptBoardPng` adds it.
 - Text recognition runs from the MarkupCraft runtime folder: it must be moved before that folder can go.
+
+## Phase 425 (V425) - The Markup tab's work on the sheets, and a PDF page's scale (2027-01-02)
+
+- `docs/work-orders/v425/`. `markup-read.js` turns an annotation into ours and has no page or library in it; `markup-across.js` reads the PDF with pdf-lib, asks, and hands `bimPdfSheets` the pages and their marks as one undo step.
+- What goes on the sheet is a copy of the PDF without the marks that became ours, under its own hash: the original stays in `crafts.apps.markup`. Which files were answered for is `A3D.pres.mkx`.
+- MarkupCraft's record of a markup is trusted only while its `ar` still matches the annotation's `Rect`: another program may have moved it.
+- A page's scale is `rw`, the metres it reaches across, so it survives a page made larger. A length or area drawn on a page has `pp`, the page's id, and takes its scale at every `bimMkSync`.
+- `bimLdrTool()` keeps what the tool in hand has drawn. To put a tool down and keep nothing, empty `A3D_LDR.pts` first.
+- `bimBobPaint` draws by layer first: a PDF page that is first on its sheet is the ground, or a shape on a lower layer is hidden under it. A check that reads only the record does not see that; the picture did.
+- A timer that starts with the engine keeps Node's unit tests from ending if it asks for itself again: stop it when there is nothing to do.
