@@ -154,12 +154,12 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
     project's. In feet and inches a bare number is inches; the length it will be is shown under the field as you type.
   - Lot lines are in decimal feet, areas in square feet and acres, volumes in cubic feet, earthwork in cubic yards, mass in pounds. The schedules follow, on screen, on a sheet and as CSV.
   - In feet, storeys start at round heights: 10 feet for homes, 12 for offices, 15 for shops.
-  - BIM, Civil, Model, Takeoff and Markup open in the same unit, and BIM changes with it while open. Close and open the
+  - BIM, Civil, Model and Takeoff open in the same unit, and BIM changes with it while open. Close and open the
     others again. Parts and Detail keep their own.
   - Volumes, ground elevations, text heights and the analysis boards stay metric, and say so.
 - **On a phone or a tablet.** The drawing gets the screen:
   - **A phone held upright:** the rail is a bar of tabs along the bottom: Layers, Present,
-    Browser, Assets, Analyze, then BIM, Civil, CAD, Parts, Takeoff, Markup, Model and Detail.
+    Browser, Assets, Analyze, then BIM, Civil, CAD, Parts, Takeoff, Model and Detail.
     Slide the bar sideways for the ones past the edge. BIM to Detail open their app over the
     whole drawing; tap the same tab again for its panel. Any other tab opens its panel as a drawer over the drawing; tap the same
     tab, tap beside the drawer or press **Esc** to close it. **More** holds the rail's tools: zoom,

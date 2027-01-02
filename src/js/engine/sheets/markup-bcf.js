@@ -35,11 +35,12 @@ function bimMbFiles(L,name){
   var pid=bimMbId(name+'|'+(bimPresData().boards[0]||{id:''}).id);
   return [{name:'bcf.version',text:frBcfVersion()},{name:'project.bcfp',text:frBcfProject(pid,name)}].concat(L.map(function(q,i){return bimMbTopic(q,i+1,pid);}));
 }
+function bimMbZip(L){return bimZipStore(bimMbFiles(L,bimProjectLabel()).map(function(f){return {name:f.name,bytes:bimUtf8(f.text)};}));}
 function bimMbExport(L){
   if(!L.length){a3dToast('There are no markups to send');return null;}
-  var z=bimZipStore(bimMbFiles(L,bimProjectLabel()).map(function(f){return {name:f.name,bytes:bimUtf8(f.text)};})),nm=bimFileStem()+'-markups.bcf';
+  var z=bimMbZip(L),nm=bimFileStem()+'-markups.bcf';
   bimTriggerDownload(z,nm,'application/octet-stream');
   a3dToast(nm+': '+L.length+' markup'+(L.length===1?'':'s')+' as issues');
   return z;
 }
-export { bimMbExport, bimMbFiles };
+export { bimMbExport, bimMbFiles, bimMbZip };

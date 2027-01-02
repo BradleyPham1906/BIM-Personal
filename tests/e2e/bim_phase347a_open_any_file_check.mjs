@@ -1,6 +1,6 @@
 /* bim_phase347a_open_any_file_check.mjs -- V347a's browser check: open any file (io/file-route.js). A file dropped on
    the app goes to the app that reads it: a project file opens as a project; a sister app's own file goes to its tab; a
-   DWG, read by several, asks which, and the choice is offered first next time; a PDF goes to Markup when chosen.
+   DWG, read by several, asks which, and the choice is offered first next time; a PDF is offered to Present first.
      node tests/e2e/bim_phase347a_open_any_file_check.mjs
    Uses the Playwright and Chromium preinstalled in the container (/opt/node-tools, /opt/pw-browsers). */
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
@@ -68,14 +68,12 @@ const ask2 = await dlg();
 ck(ask2 && ask2[0] === 'cad', 'the next DWG offers CAD first (' + JSON.stringify(ask2) + ')');
 await page.click('#a3d-filedlg [data-a3dfd="cancel"]');
 
-// 4. a PDF to Markup
-await drop('sheet.pdf', b64('runtime/markupcraft-app/0.16.0/assets/apps/markupcraft/0.16/samples/markupcraft-sample.pdf'));
+// 4. a PDF: Present first (V424); Markup is gone (V426)
+await drop('sheet.pdf', b64('tests/fixtures/markup/plans-marked.pdf'));
 await page.waitForTimeout(300);
 const ask3 = await dlg();
-await page.click('#a3d-filedlg [data-a3dfd="markup"]');
-await page.waitForFunction(() => { const f = document.querySelector('.a3d-mca iframe'); return f && f.contentWindow.markupcraft && f.contentWindow.markupcraft.files.some((x) => x.name === 'sheet.pdf'); }, null, { timeout: 90000 }).catch(() => {});
-const mk = await frame('markupcraft').evaluate(() => window.markupcraft.files.map((f) => f.name));
-ck(JSON.stringify(ask3) === JSON.stringify(['civil', 'takeoff', 'markup', 'cancel']) && mk.includes('sheet.pdf'), 'a PDF asks Civil, Takeoff or Markup; Markup chosen, it is a sheet there (' + JSON.stringify({ ask3, mk }) + ')');
+ck(JSON.stringify(ask3) === JSON.stringify(['sheets', 'civil', 'takeoff', 'cancel']), 'a PDF asks Present, Civil or Takeoff (' + JSON.stringify(ask3) + ')');
+await page.click('#a3d-filedlg [data-a3dfd="cancel"]');
 
 // 5. a sister app's own file goes to its tab without a question
 const kind = await page.evaluate(() => window.__a3dRoute.targets(window.__a3dRoute.kind('Frame.detailcraft', '')));

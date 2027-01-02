@@ -48,7 +48,7 @@ const tabs = await page.$$eval('#a3d-ribbon [data-ribtab]', (b) => b.map((x) => 
 // BIM's own tabs and Add-Ins; the others are the sister apps' (V337c), each of which leaves BIM when chosen, so none is pressed here
 const bimTabs = [...await fr().evaluate(() => [...document.querySelectorAll('.ws-ribbon-tabs [role=tab][data-ws-tab]')].map((t) => t.getAttribute('data-ws-tab'))), 'add-ins'];
 const others = tabs.filter((t) => !bimTabs.includes(t));
-ck(bimTabs.every((t) => tabs.includes(t)) && JSON.stringify(others) === JSON.stringify(['civil', 'cad', 'parts', 'takeoff', 'markup', 'model', 'detail']), 'the tabs are BimCraft\'s, Add-Ins and the seven sister apps\' (' + others.join(', ') + ')');
+ck(bimTabs.every((t) => tabs.includes(t)) && JSON.stringify(others) === JSON.stringify(['civil', 'cad', 'parts', 'takeoff', 'model', 'detail']), 'the tabs are BimCraft\'s, Add-Ins and the six sister apps\' (' + others.join(', ') + ')');
 for (const t of bimTabs) { await page.click('#a3d-ribbon [data-ribtab="' + t + '"]'); await page.waitForTimeout(500);
   (await page.$$eval('#a3d-ribbon [data-ribbim]', (b) => b.map((x) => x.getAttribute('data-ribbim')))).forEach((v) => ours.add(v)); }
 const lostRib = ribAll.filter((c) => !ours.has(c)), lostX = theirs.x.filter((s) => !ours.has('x:' + s));

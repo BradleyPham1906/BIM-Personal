@@ -7,7 +7,6 @@ import {
 } from '../cad/cadcraft-app.js';
 import { A3D_PCA, partCraftAppLoad, partCraftAppPartStl, partCraftAppSig } from '../parts/partcraft-app.js';
 import { A3D_TCA, takeoffCraftAppLoad } from '../takeoff/takeoffcraft-app.js';
-import { A3D_MCA, markupCraftAppLoad } from '../markup/markupcraft-app.js';
 import { A3D_MDC, modelCraftAppLoad } from '../model/modelcraft-app.js';
 import { A3D_DTC, detailCraftAppLoad } from '../detail/detailcraft-app.js';
 import { save3d } from '../core/objects-save.js';
@@ -21,6 +20,7 @@ import { bimBimgHash } from '../sheets/board-images.js';
    through the app's own Open. docs/research/research-one-project-file.md. */
 var A3D_CRAFTDOC={data:{},missing:{},loaded:{},busy:{}};
 /* the seven apps: their ribbon id, page global, state, what their own Save is, and the links kept with the project */
+var CRAFT_GONE={open:false,ready:false};
 var CRAFT_DOCS=[
   {id:'civil',app:'civilcraft',st:function(){return A3D_CCA;},save:'civil',links:['groundSig','sent'],load:function(){civilCraftAppLoad();},
     rebase:function(){var D=A3D_CCA;return civilCraftAppXml().then(function(x){D.civSig=civilCraftAppSig(x);},function(){return null;});}},
@@ -29,7 +29,7 @@ var CRAFT_DOCS=[
   {id:'parts',app:'partcraft',st:function(){return A3D_PCA;},save:'keys',links:['sentIds','selSig','sent'],load:function(){partCraftAppLoad();},
     rebase:function(){A3D_PCA.partSig=partCraftAppSig(partCraftAppPartStl());return Promise.resolve(null);}},
   {id:'takeoff',app:'takeoffcraft',st:function(){return A3D_TCA;},save:'takeoff',links:['sent','project'],load:function(){takeoffCraftAppLoad();},rebase:null},
-  {id:'markup',app:'markupcraft',st:function(){return A3D_MCA;},save:'markup',links:['sent'],load:function(){markupCraftAppLoad();},rebase:null},
+  {id:'markup',app:'',gone:true,st:function(){return CRAFT_GONE;},save:'',links:['sent'],load:function(){},rebase:null},   /* __acad3dV426: the Markup tab went; an old project's PDFs from it are kept, and brought by sheets/markup-across.js */
   {id:'model',app:'modelcraft',st:function(){return A3D_MDC;},save:'keys',links:['sentIds','selSig','modelSig','sent'],load:function(){modelCraftAppLoad();},rebase:null},
   {id:'detail',app:'detailcraft',st:function(){return A3D_DTC;},save:'keys',links:['map','sent'],load:function(){detailCraftAppLoad();},rebase:null}
 ];
@@ -119,7 +119,7 @@ function bimCraftDocsFromFile(map){
 function bimCraftDocWin(E){var D=E&&E.st(),w=null;try{w=D&&D.ready&&D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w||null;}
 /* each edition's core folder, where its host.js is: named by the edition (0.12.1 by its version, 0.13.0 by major.minor),
    so not worked out from the page's address; tools/upstream_update.py keeps these paths current */
-var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.17/',cadcraft:'apps/cadcraft/0.17/',partcraft:'apps/partcraft/0.16/',takeoffcraft:'apps/takeoffcraft/0.16/',markupcraft:'apps/markupcraft/0.16/',modelcraft:'apps/modelcraft/0.16/',detailcraft:'apps/detailcraft/0.16/'};
+var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.17/',cadcraft:'apps/cadcraft/0.17/',partcraft:'apps/partcraft/0.16/',takeoffcraft:'apps/takeoffcraft/0.16/',modelcraft:'apps/modelcraft/0.16/',detailcraft:'apps/detailcraft/0.16/'};
 function bimCraftDocHost(w,app){
   var core=A3D_CRAFT_CORE[app],url,imp;
   if(!core)return Promise.reject(new Error('the app\'s core folder is not known'));
@@ -157,15 +157,13 @@ function bimCraftDocCapture(id,start){
       try{
         if(start)start(w,doc,p);
         else if(E.save==='civil')got.push({data:JSON.stringify(p.project.toJSON()),name:(bimFileStem()||'site')+'.civilcraft.json'});
-        else if(E.save==='markup'){if(p.files&&p.files.length)p.saveFiles('all');}
         else{
           if(E.save==='takeoff')(p.files||[]).forEach(function(f){if(f&&f.bytes&&f.name)got.push({data:f.bytes,name:f.name});});
           doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'s',code:'KeyS',ctrlKey:true,bubbles:true,cancelable:true}));
         }
       }catch(eS){console.warn('[BIM] '+id+': its own Save could not be started',eS);}
-      if(!start&&E.save==='markup'&&!(p.files&&p.files.length)){res();return;}
       go=function(){
-        var want=start?1:E.save==='takeoff'?(p.files||[]).length+1:E.save==='markup'?p.files.length:1;
+        var want=start?1:E.save==='takeoff'?(p.files||[]).length+1:1;
         if(got.length+pend.length>=want||Date.now()-t0>12000)setTimeout(res,250);else setTimeout(go,100);
       };
       go();

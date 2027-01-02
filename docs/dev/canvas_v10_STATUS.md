@@ -18255,3 +18255,12 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - **Browser checks from before V377** are written for the full screen and for metres. Run a Python one with `tests/e2e/run_all.py <the full path of canvas_v10.html> <name>` and a Node one with
   `node --import ./tests/e2e/full_screen/full_screen.mjs`; on the clean screen they fail though nothing is wrong. Nine were said to fail on `main` for that reason: V175's four passed as they were;
   V122, V162 and V174's two are brought up to date (new buttons, a print read too soon, a hand-started Edge); V116's is deleted, as every sheet now opens in the sheet window of V175c and V390.
+
+## Phase 426 (V426) - The Markup tab taken out (2027-01-02)
+
+- `docs/work-orders/v426/`. An app that goes leaves its entry in `craft-docs.js` with `gone:true`, or an old project's `crafts` record is not valid and the project's other apps' work is refused with it.
+- `cadcraft-autosave` is one database for every sister app. Read only the rows of the app that is gone, and never make the database where there is none: look with `indexedDB.databases()` first.
+- MarkupCraft's copy is a base of chunks and the changes since, in order: `bimMlJoin`. Its marks are not in the PDF there, so `bimMlOwn` gives them as the annotations it would have written.
+- What was brought is in the project (`pres.mkx`), so undo gives back the offer too; the browser only remembers which project answered.
+- `tests/fixtures/markup/` was made by MarkupCraft 0.16.0 before it went: with the app gone, nothing else can make those files.
+- `window.__a3dOldMarkup(way)` presses the old rail button, ribbon tab and view, which have no button now.

@@ -24,7 +24,6 @@ var BIM_ROUTE_READS={
   cad:['dwg','dxf','ccsheets','pln','pla','tpl','bpn','las','laz','xyz','pts'],
   parts:['partcraft','step','stp','stl','obj','3mf','3dm','kicad_pcb','dxf','fcstd','sldprt','sldasm','sc','solidcraft'],
   takeoff:['takeoffcraft','pdf','dwg','dxf','ifc','rvt'],
-  markup:['pdf','bcf','bcfzip'],
   model:['modelcraft','usd','usda','usdc','usdz','skp','dae','obj','glb','gltf','dwg','dxf','ply','stl','abc','fbx','step','stp','3dm'],
   detail:['detailcraft','ifc'],
   field:['bcf','bcfzip']   /* __acad3dV363: the Field report reads any BCF file and merges it */
@@ -33,7 +32,7 @@ var BIM_ROUTE_READS={
 var BIM_ROUTE_OWN={civilcraft:'civil',ccsheets:'cad',partcraft:'parts',sc:'parts',solidcraft:'parts',takeoffcraft:'takeoff',
   modelcraft:'model',detailcraft:'detail',rvt:'revit',rfa:'revit',rte:'revit',rft:'revit'};   /* __acad3dV400: Takeoff's Open lists .rvt and then refuses it */
 var BIM_ROUTE_NAMES={sheets:'Present: its pages as sheets',project:'Open as a project',app:'Our model (import)',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',
-  markup:'Markup',model:'Model',detail:'Detail',field:'Field report',revit:'Revit file'};
+  model:'Model',detail:'Detail',field:'Field report',revit:'Revit file'};
 /* the kind of a file, from its name and, for JSON, its first bytes: [kind, the extension that decides] */
 function bimRouteKind(name,head){
   var n=String(name||'').toLowerCase(),h=String(head||'').slice(0,600),m;

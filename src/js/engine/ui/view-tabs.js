@@ -3,7 +3,6 @@ import { A3D_CCA } from '../civil/civilcraft-app.js';
 import { A3D_KCA } from '../cad/cadcraft-app.js';
 import { A3D_PCA } from '../parts/partcraft-app.js';
 import { A3D_TCA } from '../takeoff/takeoffcraft-app.js';
-import { A3D_MCA } from '../markup/markupcraft-app.js';
 import { A3D_MDC } from '../model/modelcraft-app.js';
 import { A3D_DTC } from '../detail/detailcraft-app.js';
 import { bimSplatStart } from '../render/splat-layer.js';
@@ -12,12 +11,12 @@ import { bimShellSetTab } from './tool-palette.js';
 import { A3D_BROWSER_OPEN, bimBrowserGroup, bimBrowserLeaf } from './project-browser.js';
 import { A3D_RIB, bimRibRender, bimRibTab, bimRibWorkspace } from './ribbon.js';
 import { BIM_WORKSPACES, bimWsCur, bimWsModel, bimWsOf } from './workspaces.js';
-import { bimPageTabsDraw, bimSplitRow, bimSplitToggle } from './view-split.js';
+import { bimPageTabGo, bimPageTabsDraw, bimSplitRow, bimSplitToggle } from './view-split.js';
 import { bimPbStart } from './path-bar.js';
 import { bimSbarDraw, bimSbarStart } from './studio-bar.js';
 
 /* __acad3dV349b: views, not apps. The owner, 2026-12-06, decision D2: tabs and the project browser name the view, by what
-   it shows (Site, 2D drawing, Building, 3D model, Sheets and markup, Quantities), as the reference studio does, not the
+   it shows (Site, 2D drawing, Building, 3D model, Quantities; sheets and their markup are Present's since V426), as the reference studio does, not the
    app that draws it. A row under the ribbon holds the workspace's name and its views; the one on screen is marked,
    and "Starting up..." shows while its app loads. The project browser lists every workspace with its views.
    docs/research/research-studio-ui.md, rows W1, W8 and D2. */
@@ -31,8 +30,7 @@ var BIM_VIEWS=[
   {id:'model3d',name:'3D model',tab:'model'},
   {id:'parts',name:'Parts',tab:'parts'},
   {id:'steel',name:'Steel',tab:'detail'},
-  {id:'quantities',name:'Quantities',tab:'takeoff'},
-  {id:'sheets',name:'Sheets and markup',tab:'markup'}
+  {id:'quantities',name:'Quantities',tab:'takeoff'}
 ];
 var A3D_VIEWS={last:''};
 /* the browser's Workspaces group and each workspace in it start open */
@@ -68,7 +66,7 @@ function bimViewsRowHtml(ids,cur,wsName,note,extra){
 
 /* ---- live ---- */
 var BIM_VIEW_ST={site:function(){return A3D_CCA;},drawing:function(){return A3D_KCA;},model3d:function(){return A3D_MDC;},parts:function(){return A3D_PCA;},
-  steel:function(){return A3D_DTC;},quantities:function(){return A3D_TCA;},sheets:function(){return A3D_MCA;},building:function(){return A3D_BCA;}};
+  steel:function(){return A3D_DTC;},quantities:function(){return A3D_TCA;},building:function(){return A3D_BCA;}};
 function bimViewCur(){return bimViewOfTab(A3D_RIB.tab,!!(A3D_BCA&&A3D_BCA.open));}
 /* "Starting up..." while the view's app is loading */
 function bimViewNote(id){var f=BIM_VIEW_ST[id],D=f&&f();return D&&D.el&&!D.ready?'Starting up...':'';}
@@ -82,6 +80,7 @@ function bimViewsRow(){
 function bimViewGo(id){
   var v=bimViewById(id),i,t=null,m;
   if(id==='split'){bimSplitToggle();bimRibRender();return true;}   /* __acad3dV349e */
+  if(id==='sheets')return bimPageTabGo('markup');   /* __acad3dV426: an old way to the Markup tab: a sheet's own tools */
   if(!v)return false;
   if(v.rail){bimShellSetTab(v.rail);return true;}
   if(A3D_BCA&&A3D_BCA.open)bimShellSetTab(A3D_BCA.prev&&A3D_BCA.prev!=='bimcraft'?A3D_BCA.prev:'browser');

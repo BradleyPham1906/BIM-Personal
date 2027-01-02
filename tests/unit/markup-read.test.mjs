@@ -1,6 +1,7 @@
 /* V425: a PDF's markups read as ours, what stays in the page, what was answered, a page's scale. docs/work-orders/v425/SPEC.md. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadEngine } from './helpers/engine.mjs';
 const E = loadEngine(), plain = (o) => JSON.parse(JSON.stringify(o)), K = 25.4 / 72;
 const C = { T: [1, 0, 0, -1, 0, 792], rot: 0 };   /* a page 612 by 792 points, as pdf.js turns it */
@@ -72,4 +73,26 @@ test('a page that is first on its sheet is under all that is drawn on it, whatev
     const pg = { id: 'e1', t: 'pdf', layer: 'top' }, r = { id: 'e2', t: 'rect', layer: 'low' }, m = { id: 'e3', t: 'mk', layer: 'low' }, ids = (L) => plain(E.bimBobPaint(L).map((q) => q.n.id));
     assert.deepEqual(ids([pg, r, m]), ['e1', 'e2', 'e3']); assert.deepEqual(ids([{ id: 'p1', t: 'rect', layer: 'low', pm: 1 }, pg, r]), ['e1', 'p1', 'e2']); assert.deepEqual(ids([r, pg]), ['e2', 'e1'], 'one put over other things stays there');
   } finally { E.A3D.layers = was; }
+});
+/* ---- V426: what the browser kept and no project has ---- */
+const LOST = JSON.parse(readFileSync(new URL('../fixtures/markup/plans-never-saved.json', import.meta.url), 'utf8'));
+test('V426: a copy MarkupCraft kept itself is read whole: its marks, their page and the scale', () => {
+  const J = plain(E.bimMlJoin(LOST.data[0][1], [])), O = plain(E.bimMlOwn(J.state));
+  assert.ok(J.pdf.$blob.startsWith('JVBERi0'), 'its PDF'); assert.equal(O.marks[0].length, 13); near(O.cal[0], 33.8667);
+  const c = JSON.parse(O.marks[0][0].json); assert.equal(c.type, 'cloudrect'); assert.equal(c.comment, 'Check the corner'); assert.equal(O.marks[0][0].rp[0].s, 'It is right');
+  assert.ok(E.bimMrRec(O.marks[0][0].json, null), 'a record as the file would have it');
+});
+test('V426: the changes written since are put in, in their order, and what was taken out is out', () => {
+  const B = LOST.data[0][1], ids = JSON.parse(B.chunks.find((q) => q[0] === 'o:markups')[1]), k = 'e:markups:' + ids[1], m = JSON.parse(B.chunks.find((q) => q[0] === k)[1]);
+  const S = plain(E.bimMlJoin(B, [{ kind: 'chunks-delta', set: [[k, JSON.stringify({ ...m, text: 'first' })]], del: [] }, { kind: 'chunks-delta', set: [[k, JSON.stringify({ ...m, text: 'then' })], ['o:markups', JSON.stringify(ids.slice(1))]], del: ['e:markups:' + ids[0]] }])).state;
+  assert.equal(S.markups.length, 12); assert.equal(S.markups[0].text, 'then');
+});
+test('V426: an older whole copy is read; what is not one is not', () => {
+  assert.deepEqual(plain(E.bimMlJoin({ pdf: 'P', state: { v: 1, markups: [] } })), { pdf: 'P', state: { v: 1, markups: [] } });
+  for (const q of [null, {}, { kind: 'chunks' }, { kind: 'chunks', chunks: [['#keys', '{']] }, { kind: 'chunks', chunks: [['#keys', '["v"]'], ['k:v', '1']] }]) assert.equal(E.bimMlJoin(q, []), null);
+});
+test('V426: a layer that was off, a mark of another program, and the marks of the file that were taken over', () => {
+  const O = plain(E.bimMlOwn({ v: 1, layers: [{ name: 'Old', hidden: true }], markups: [{ type: 'rect', sheet: 0, layer: 'old' }, { type: 'foreign', sheet: 0, src: { ref: '9R' } }, { type: 'rect', sheet: 2, src: { ref: '12R' } }] }));
+  assert.deepEqual(Object.keys(O.marks), ['0', '2']); assert.equal(O.marks[0].length, 1); assert.equal(O.marks[0][0].off, true); assert.deepEqual(O.refs, { '2|12 0': 1 });
+  assert.equal(E.bimMlRef('12 0 R'), E.bimMlRef('12R')); assert.equal(E.bimMlRef('12R3'), '12 3'); assert.equal(E.bimMlRef(''), '');
 });

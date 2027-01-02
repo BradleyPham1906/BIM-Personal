@@ -9,7 +9,6 @@ import { civilCraftAppTab } from '../civil/civilcraft-app.js';
 import { cadCraftAppTab } from '../cad/cadcraft-app.js';
 import { partCraftAppTab } from '../parts/partcraft-app.js';
 import { takeoffCraftAppTab } from '../takeoff/takeoffcraft-app.js';
-import { markupCraftAppTab } from '../markup/markupcraft-app.js';
 import { modelCraftAppTab } from '../model/modelcraft-app.js';
 import { detailCraftAppTab } from '../detail/detailcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
@@ -26,6 +25,7 @@ import { saveSoon } from '../core/objects-save.js';
 import { bimLlOn } from './left-list-run.js';
 import { bimWirePresPanel } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from './discipline-tabs.js';
+import { bimViewGo } from './view-tabs.js';
 import { bimCsClean, bimCsLeft, bimCsRun, bimCsView } from './clean-screen.js';
 import { bimRunAct } from './dock-tooltips.js';
 
@@ -311,6 +311,7 @@ import { bimRunAct } from './dock-tooltips.js';
   function bimShellSetTab(t){
     var sh=document.getElementById('a3d-shell'),was;
     if(!sh)return false;
+    if(t==='markupcraft')return bimViewGo('sheets');   /* __acad3dV426: the Markup tab is gone; a sheet has its tools */
     was=sh.getAttribute('data-tab');
     sh.classList.toggle('collapsed',bimShellClears(t,was,bimShellOverlay()));   /* __acad3dV374a */
     sh.setAttribute('data-tab',t);
@@ -327,7 +328,6 @@ import { bimRunAct } from './dock-tooltips.js';
     cadCraftAppTab(t,was);   /* __acad3dV338: and CadCraft */
     partCraftAppTab(t,was);   /* __acad3dV339: and PartCraft */
     takeoffCraftAppTab(t,was);   /* __acad3dV341: and TakeoffCraft */
-    markupCraftAppTab(t,was);   /* __acad3dV342: and MarkupCraft */
     modelCraftAppTab(t,was);   /* __acad3dV343: and ModelCraft */
     detailCraftAppTab(t,was);   /* __acad3dV344: and DetailCraft */
     bimCsView(t);   /* __acad3dV377 */
@@ -361,8 +361,6 @@ import { bimRunAct } from './dock-tooltips.js';
       bimRailIcon('partcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="takeoffcraft" data-short="Takeoff" title="Takeoff: quantities from PDF and DWG plans and from our model, counts, prices and the estimate" aria-label="Takeoff">'+   /* __acad3dV341 */
       bimRailIcon('takeoffcraft')+'</button>'+
-      '<button type="button" class="a3d-railbtn" data-tab="markupcraft" data-short="Markup" title="Markup: review sheets and PDFs (clouds, callouts, stamps, measures, compare revisions, OCR, BCF issues)" aria-label="Markup">'+   /* __acad3dV342 */
-      bimRailIcon('markupcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="modelcraft" data-short="Model" title="Model: free-form 3D modelling (push/pull, follow me, components, solid tools) beside the app\'s own" aria-label="Model">'+   /* __acad3dV343 */
       bimRailIcon('modelcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="detailcraft" data-short="Detail" title="Detail: steel detailing (connections, plates, bolts and welds, shop drawings, NC1 files)" aria-label="Detail">'+   /* __acad3dV344 */

@@ -18,7 +18,7 @@ async function swipe(p, dx, dy) { const c = await p.context().newCDPSession(p), 
 async function press(p, t, down) { for (let i = 0; i < 7; i++) { const b = await box(p, tab(t)); if (b && b.hit) { await p.touchscreen.tap(b.x, b.y); return b; } await swipe(p, down ? 0 : -150, down ? -120 : 0); } return null; }
 async function opened(p, t) { for (let i = 0; i < 40; i++) { if (await seen(p, t) >= 0) break; await w(250); } await w(2500); return seen(p, t); }
 /* V404: an app is a view of the project, listed in Project; its own tab left the rail */
-const VIEW = { bimcraft: 'view:building', civilcraft: 'view:site', cadcraft: 'view:drawing', partcraft: 'view:parts', takeoffcraft: 'view:quantities', markupcraft: 'view:sheets', modelcraft: 'view:model3d', detailcraft: 'view:steel' };
+const VIEW = { bimcraft: 'view:building', civilcraft: 'view:site', cadcraft: 'view:drawing', partcraft: 'view:parts', takeoffcraft: 'view:quantities', modelcraft: 'view:model3d', detailcraft: 'view:steel' };
 for (const t in VIEW) part(t, phone, async (p, ok) => {
   await go(p, VIEW[t]); const s = await opened(p, t); ok(s >= 0.95, 'its page is uncovered', Math.round(s * 100) + ' %'); ok(await shut(p), 'the drawer is shut');
   const b = await box(p, '#a3d-cbar .a3d-cback'); ok(!!b && b.hit && b.h >= 40, 'the way back is in view, a finger high', b); await p.locator('#a3d-cbar .a3d-cback').tap(); await w(500); ok(await seen(p, t) <= 0, 'and leads back to the model');
@@ -29,7 +29,7 @@ part('home', phone, async (p, ok, shot) => {
   const r = await p.evaluate(() => { const m = document.querySelector('.hm'); return { wide: Math.round(Math.max(...[...m.querySelectorAll('.hm-main *')].map((e) => e.getBoundingClientRect().right))), small: [...m.querySelectorAll('button,a,input:not([type=checkbox])')].filter((e) => e.getClientRects().length && (e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)).map((e) => e.className || e.tagName) }; });
   ok(r.wide <= 390, 'Home is no wider than the screen', r.wide); ok(!r.small.length, 'and everything to press is 44 px', r.small);
 });
-for (const [k, t] of [['price', 'takeoffcraft'], ['issue', 'markupcraft'], ['model', 'modelcraft']]) part('card-' + k, phone, async (p, ok) => { await p.locator('#a3d-cbar [data-cs="menu"]').tap(); await w(300); await p.locator('#a3d-cmenu [data-csm="cs:home"]').tap(); await w(900); await p.locator('[data-home="fold"][data-k="ws"]').tap(); await w(300); await p.locator('.hm-wscard[data-k="' + k + '"]').tap(); const s = await opened(p, t); ok(s >= 0.95, 'Home\'s card opens its app, uncovered', Math.round(s * 100) + ' %'); });
+for (const [k, t] of [['price', 'takeoffcraft'], ['model', 'modelcraft']]) part('card-' + k, phone, async (p, ok) => { await p.locator('#a3d-cbar [data-cs="menu"]').tap(); await w(300); await p.locator('#a3d-cmenu [data-csm="cs:home"]').tap(); await w(900); await p.locator('[data-home="fold"][data-k="ws"]').tap(); await w(300); await p.locator('.hm-wscard[data-k="' + k + '"]').tap(); const s = await opened(p, t); ok(s >= 0.95, 'Home\'s card opens its app, uncovered', Math.round(s * 100) + ' %'); });
 part('bar', phone, async (p, ok, shot) => {
   await shot('bar'); const m = '#a3d-cset'; ok(await p.evaluate(() => [...document.querySelectorAll('#a3d-rail button')].filter((x) => x.getClientRects().length).every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; })), 'V404: five panels and Settings, all in view'); let b = await box(p, m); ok(!!b && b.hit && b.w >= 44, 'Settings is on the screen before any sliding', b);
   await p.touchscreen.tap(b.x, b.y); await w(400); await shot('more'); ok(await p.evaluate(() => { const u = document.getElementById('a3d-cmenu'), r = u.getBoundingClientRect(); return r.width > 40 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), 'and opens its list'); await p.touchscreen.tap(b.x, b.y); await w(300);
@@ -99,7 +99,7 @@ part('units-type', desk, async (p, ok, shot) => {
 });
 const E02 = fs.readFileSync(path.join(root, 'docs/research/experiments/v374-work-by-role/e02-units.mjs'), 'utf8').split('\n'), shown = E02.slice(E02.findIndex((x) => x.startsWith('const seen')), E02.findIndex((x) => x.startsWith('async function run'))).join('\n').replace('const seen =', '').replace(/;\s*$/, '');
 /* our unit first, then the app: it opens in it */
-const says = { bimcraft: [/model-units=ftin/, /model-units=m"/], civilcraft: [/units=ft/, /units=m"/], modelcraft: [/ft-in|ftin/i, /=m"|:m"/], takeoffcraft: [/^"ft-in"$/, /^"m"$/], markupcraft: [/ft/i, /=m"|:m"/i] };
+const says = { bimcraft: [/model-units=ftin/, /model-units=m"/], civilcraft: [/units=ft/, /units=m"/], modelcraft: [/ft-in|ftin/i, /=m"|:m"/], takeoffcraft: [/^"ft-in"$/, /^"m"$/] };
 for (const a of Object.keys(says)) for (const k of [0, 1]) part('units-' + a + (k ? '-m' : '-ft'), desk, async (p, ok) => {
   if (a === 'bimcraft') await p.evaluate(() => localStorage.setItem('bimcraft.model.units', 'mm'));   /* a unit once chosen in BIM's own bar */
   await setUnit(p, 'm'); if (!k) await setUnit(p, 'ft-in'); await p.evaluate((q) => document.querySelector(q).click(), tab(a)); await opened(p, a); const f = p.frames().find((x) => x.url().includes(a + '-app')); let t = 'no page';

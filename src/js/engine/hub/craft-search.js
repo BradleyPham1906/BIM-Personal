@@ -10,7 +10,7 @@ import { HUB_BIM_TOOLS } from './bim-tools.js';
    CAD fillet as it finds WALL. A tool runs as its ribbon button does: its app's tab is opened if it is not, and the tool
    is pressed in its page once that is ready. When it cannot run now, the search says why. docs/research/
    research-one-search.md. */
-var HUB_CRAFT_BAR={civil:'cv',cad:'cc',parts:'pc',takeoff:'tc',markup:'mc',model:'mc',detail:'dc'};
+var HUB_CRAFT_BAR={civil:'cv',cad:'cc',parts:'pc',takeoff:'tc',model:'mc',detail:'dc'};
 var A3D_CRAFTSEARCH={items:null,bim:null};
 function hubCraftOf(tab){
   var i;for(i=0;i<HUB_CRAFTS.length;i++)if(HUB_CRAFTS[i].id===tab)return HUB_CRAFTS[i];

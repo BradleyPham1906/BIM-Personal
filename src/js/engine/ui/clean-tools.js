@@ -7,7 +7,7 @@ import { BIM_TG_MOST, BIM_TG_ROLES, BIM_TG_STEPS, bimTgFlat, bimTgGroups, bimTgR
 /* __acad3dV405: the tools are tool-groups.js's; here as rows [name, id, the drawing tool it lights for], step by step */
 var BIM_CS_STEPS=(function(){var o={},k;for(k in BIM_TG_STEPS)o[k]=bimTgFlat(BIM_TG_STEPS[k]);return o;})(),BIM_CS_ROLES=BIM_TG_ROLES;
 /* the views each step works in, named in its card */
-var BIM_CS_VIEWS={site:['site'],mass:['model3d'],building:['building','steel','parts'],analyze:[],present:['drawing','sheets','quantities']};
+var BIM_CS_VIEWS={site:['site'],mass:['model3d'],building:['building','steel','parts'],analyze:[],present:['drawing','quantities']};
 /* the Menu: the project, and what is sent of it. The projects open are a list of their own; everything else has its own zone (places.js, V404) */
 var BIM_CS_MENU=[
   ['Project',[['Home','cs:home'],['New project','cmd:NEW'],['Open a file','cmd:OPEN'],['Save','cmd:SAVE'],['Save as','cmd:SAVEAS'],['Versions','cmd:HISTORY'],['Close this project','cmd:CLOSE']]],
@@ -20,7 +20,7 @@ var BIM_CS_SET=[
 ];
 /* the left: its panels, and the views listed in Project */
 var BIM_CS_LEFT=[['Project','tab:browser'],['Layers','tab:layers'],['Library','tab:assets'],['Analyze','tab:analyze'],['Present','tab:presentation'],['Project model','view:own'],['Building','view:building'],['Civil','view:site'],['2D drawing','view:drawing'],
-  ['3D model','view:model3d'],['Parts','view:parts'],['Steel','view:steel'],['Quantities','view:quantities'],['Sheets and markup','view:sheets'],['Schedules','page:schedules']];
+  ['3D model','view:model3d'],['Parts','view:parts'],['Steel','view:steel'],['Quantities','view:quantities'],['Schedules','page:schedules']];
 /* what the drawing shows, under Display of the view buttons */
 var BIM_CS_SHOW=[['Storeys apart','cmd:EXPLODEVIEW'],['Side lengths','act:v:lengths']];
 function bimCsKind(id){var i=String(id).indexOf(':');return [id.slice(0,i),id.slice(i+1)];}

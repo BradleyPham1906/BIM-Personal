@@ -1,6 +1,6 @@
 {
  "version": {
-  "v": "V425",
+  "v": "V426",
   "date": "2027-01-02"
  },
  "commands": [
@@ -899,18 +899,6 @@
    "anchor": "craft-cad-cmd-DIMANGULAR"
   },
   {
-   "id": "craft:markup:tool:angle",
-   "name": "Angle",
-   "aliases": [],
-   "desc": "Measure an angle (X): click one arm's end, the corner, then the other arm's end",
-   "kind": "craft",
-   "where": [
-    "Markup › Measure"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-angle"
-  },
-  {
    "id": "craft:parts:cmd:dr-dimangle",
    "name": "Angle dimension",
    "aliases": [],
@@ -981,18 +969,6 @@
    ],
    "keys": null,
    "anchor": "craft-civil-cmd-dw-arc"
-  },
-  {
-   "id": "craft:markup:tool:arc",
-   "name": "Arc",
-   "aliases": [],
-   "desc": "Arc (O): ten ways to draw one; pick the method in the box over the page",
-   "kind": "craft",
-   "where": [
-    "Markup › Draw"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-arc"
   },
   {
    "id": "craft:model:tool:arc",
@@ -1391,18 +1367,6 @@
    "anchor": "craft-cad-cmd-AREA"
   },
   {
-   "id": "craft:markup:tool:area",
-   "name": "Area",
-   "aliases": [],
-   "desc": "Measure an area and its perimeter (Q): click the corners, double-click or Enter to finish",
-   "kind": "craft",
-   "where": [
-    "Markup › Measure"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-area"
-  },
-  {
    "id": "craft:takeoff:tool:area",
    "name": "Area",
    "aliases": [],
@@ -1425,18 +1389,6 @@
    ],
    "keys": null,
    "anchor": "craft-bim-areaboundary"
-  },
-  {
-   "id": "craft:markup:tool:areanote",
-   "name": "Area note",
-   "aliases": [],
-   "desc": "Area note: press on the point, drag to where the text goes, and type an area you know instead of measuring it",
-   "kind": "craft",
-   "where": [
-    "Markup › Measure"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-areanote"
   },
   {
    "id": "craft:bim:array",
@@ -1509,18 +1461,6 @@
    ],
    "keys": null,
    "anchor": "craft-cad-cmd-ARRAYASSOCIATIVITY"
-  },
-  {
-   "id": "craft:markup:tool:arrow",
-   "name": "Arrow",
-   "aliases": [],
-   "desc": "Arrow (A). Shift keeps it to 45°",
-   "kind": "craft",
-   "where": [
-    "Markup › Draw"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-arrow"
   },
   {
    "id": "craft:civil:cmd:asbuilt",
@@ -2103,18 +2043,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-dr-dimbaseline"
-  },
-  {
-   "id": "craft:markup:act:batch-links",
-   "name": "Batch links…",
-   "aliases": [],
-   "desc": "Batch links…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-batch-links"
   },
   {
    "id": "craft:detail:act:tool:beam",
@@ -3190,18 +3118,6 @@
    "anchor": "craft-parts-cmd-import-frd"
   },
   {
-   "id": "craft:markup:tool:calibrate",
-   "name": "Calibrate",
-   "aliases": [],
-   "desc": "Calibrate this sheet: pick two points a known distance apart, or choose a scale",
-   "kind": "craft",
-   "where": [
-    "Markup › Measure"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-calibrate"
-  },
-  {
    "id": "craft:takeoff:tool:calibrate",
    "name": "Calibrate",
    "aliases": [],
@@ -3224,18 +3140,6 @@
    ],
    "keys": null,
    "anchor": "craft-bim-callout"
-  },
-  {
-   "id": "craft:markup:tool:callout",
-   "name": "Callout",
-   "aliases": [],
-   "desc": "Callout (K): press on the point, drag to where the text goes",
-   "kind": "craft",
-   "where": [
-    "Markup › Annotate"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-callout"
   },
   {
    "id": "craft:parts:cmd:dr-autocallouts",
@@ -4004,18 +3908,6 @@
    "anchor": "craft-cad-cmd-SKETCHFIX"
   },
   {
-   "id": "craft:markup:act:clean-pen",
-   "name": "Clean up pen strokes",
-   "aliases": [],
-   "desc": "Clean up pen strokes",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-clean-pen"
-  },
-  {
    "id": "craft:cad:cmd:SELNONE",
    "name": "Clear the selection",
    "aliases": [],
@@ -4038,18 +3930,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-asm-clearance"
-  },
-  {
-   "id": "craft:markup:act:client-review",
-   "name": "Client review link…",
-   "aliases": [],
-   "desc": "Client review link…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-client-review"
   },
   {
    "id": "craft:cad:cmd:VPCLIP",
@@ -4098,18 +3978,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-close"
-  },
-  {
-   "id": "craft:markup:act:close",
-   "name": "Close",
-   "aliases": [],
-   "desc": "Close the set",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-close"
   },
   {
    "id": "craft:model:act:close",
@@ -4182,18 +4050,6 @@
    ],
    "keys": null,
    "anchor": "craft-cad-cmd-ARRAYCLOSE"
-  },
-  {
-   "id": "craft:markup:tool:cloudrect",
-   "name": "Cloud",
-   "aliases": [],
-   "desc": "Revision cloud: drag a box (C)",
-   "kind": "craft",
-   "where": [
-    "Markup › Revise"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-cloudrect"
   },
   {
    "id": "craft:parts:cmd:code-view",
@@ -4484,18 +4340,6 @@
    "anchor": "craft-parts-cmd-asm-contact"
   },
   {
-   "id": "craft:markup:tool:content",
-   "name": "Content",
-   "aliases": [],
-   "desc": "Page content: select and change the page's own lines, pictures and text, not markups (B)",
-   "kind": "craft",
-   "where": [
-    "Markup › Select"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-content"
-  },
-  {
    "id": "craft:cad:cmd:CONTENT",
    "name": "Content from a drawing",
    "aliases": [],
@@ -4688,18 +4532,6 @@
    "anchor": "craft-detail-act-copy"
   },
   {
-   "id": "craft:markup:act:copy",
-   "name": "Copy",
-   "aliases": [],
-   "desc": "Copy the selected markups (Ctrl+C)",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-copy"
-  },
-  {
    "id": "craft:model:act:copy",
    "name": "Copy",
    "aliases": [],
@@ -4746,18 +4578,6 @@
    ],
    "keys": null,
    "anchor": "craft-takeoff-act-copy"
-  },
-  {
-   "id": "craft:markup:act:copy-area",
-   "name": "Copy an area of the page…",
-   "aliases": [],
-   "desc": "Copy an area of the page…",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-copy-area"
   },
   {
    "id": "craft:cad:cmd:NCOPY",
@@ -4902,18 +4722,6 @@
    ],
    "keys": null,
    "anchor": "craft-civil-cmd-corridors"
-  },
-  {
-   "id": "craft:markup:tool:count",
-   "name": "Count",
-   "aliases": [],
-   "desc": "Count items (U): click each one; the marks are numbered with a running total",
-   "kind": "craft",
-   "where": [
-    "Markup › Measure"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-count"
   },
   {
    "id": "craft:takeoff:tool:count",
@@ -5118,18 +4926,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-cut"
-  },
-  {
-   "id": "craft:markup:act:cut",
-   "name": "Cut",
-   "aliases": [],
-   "desc": "Cut",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-cut"
   },
   {
    "id": "craft:model:act:cut",
@@ -5899,18 +5695,6 @@
    "anchor": "craft-detail-act-delete"
   },
   {
-   "id": "craft:markup:act:delete",
-   "name": "Delete",
-   "aliases": [],
-   "desc": "Delete",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-delete"
-  },
-  {
    "id": "craft:model:act:delete",
    "name": "Delete",
    "aliases": [],
@@ -6005,18 +5789,6 @@
    ],
    "keys": null,
    "anchor": "craft-model-act-del-guides"
-  },
-  {
-   "id": "craft:markup:act:page-delete",
-   "name": "Delete pages…",
-   "aliases": [],
-   "desc": "Delete pages…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-page-delete"
   },
   {
    "id": "craft:cad:cmd:WALLDELSEG",
@@ -6605,18 +6377,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-duplicate"
-  },
-  {
-   "id": "craft:markup:act:duplicate",
-   "name": "Duplicate",
-   "aliases": [],
-   "desc": "Duplicate",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-duplicate"
   },
   {
    "id": "craft:parts:cmd:dr-duplicate",
@@ -7210,18 +6970,6 @@
    "anchor": "craft-cad-cmd-ELLIPSE"
   },
   {
-   "id": "craft:markup:tool:ellipse",
-   "name": "Ellipse",
-   "aliases": [],
-   "desc": "Ellipse (E). Shift makes a circle",
-   "kind": "craft",
-   "where": [
-    "Markup › Draw"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-ellipse"
-  },
-  {
    "id": "craft:parts:cmd:tool-ellipse",
    "name": "Ellipse",
    "aliases": [],
@@ -7666,18 +7414,6 @@
    "anchor": "craft-civil-cmd-extract-boundary"
   },
   {
-   "id": "craft:markup:act:page-extract",
-   "name": "Extract pages…",
-   "aliases": [],
-   "desc": "Extract pages…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-page-extract"
-  },
-  {
    "id": "craft:parts:cmd:extrude",
    "name": "Extrude",
    "aliases": [],
@@ -8072,18 +7808,6 @@
    ],
    "keys": null,
    "anchor": "craft-cad-cmd-SHAPEFILL"
-  },
-  {
-   "id": "craft:markup:tool:fill",
-   "name": "Fill form",
-   "aliases": [],
-   "desc": "Fill in the PDF's form: type in its fields, tick its boxes, pick from its lists (F). The values are saved into the form",
-   "kind": "craft",
-   "where": [
-    "Markup › Select"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-fill"
   },
   {
    "id": "craft:cad:cmd:FILL",
@@ -8648,18 +8372,6 @@
    ],
    "keys": null,
    "anchor": "craft-bim-framing"
-  },
-  {
-   "id": "craft:markup:tool:cloud",
-   "name": "Free cloud",
-   "aliases": [],
-   "desc": "Freeform revision cloud (Shift+C): click points, double-click or Enter to finish",
-   "kind": "craft",
-   "where": [
-    "Markup › Revise"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-cloud"
   },
   {
    "id": "craft:cad:cmd:DIMDISASSOCIATE",
@@ -9545,18 +9257,6 @@
    "anchor": "craft-parts-cmd-sk-hide-relations"
   },
   {
-   "id": "craft:markup:tool:highlight",
-   "name": "Highlight",
-   "aliases": [],
-   "desc": "Highlighter (I)",
-   "kind": "craft",
-   "where": [
-    "Markup › Draw"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-highlight"
-  },
-  {
    "id": "craft:parts:cmd:hardware-hinge",
    "name": "Hinge",
    "aliases": [],
@@ -9997,30 +9697,6 @@
    "anchor": "craft-parts-cmd-asm-insert-file"
   },
   {
-   "id": "craft:markup:act:page-insert-blank",
-   "name": "Insert a blank page",
-   "aliases": [],
-   "desc": "Insert a blank page",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-page-insert-blank"
-  },
-  {
-   "id": "craft:markup:act:insert-picture",
-   "name": "Insert a picture from a file…",
-   "aliases": [],
-   "desc": "Insert a picture from a file…",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-insert-picture"
-  },
-  {
    "id": "craft:bim:edit.insert-model",
    "name": "Insert from a model file…",
    "aliases": [],
@@ -10043,18 +9719,6 @@
    ],
    "keys": null,
    "anchor": "craft-cad-cmd-MINSERT"
-  },
-  {
-   "id": "craft:markup:act:page-insert-pdf",
-   "name": "Insert pages from a PDF…",
-   "aliases": [],
-   "desc": "Insert pages from a PDF…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-page-insert-pdf"
   },
   {
    "id": "craft:bim:draft.insertviews",
@@ -11109,30 +10773,6 @@
    "anchor": "craft-cad-cmd-LEGEND"
   },
   {
-   "id": "craft:markup:tool:measure",
-   "name": "Length",
-   "aliases": [],
-   "desc": "Measure a length (M): two clicks. Without a scale it reads in sheet points, not to scale",
-   "kind": "craft",
-   "where": [
-    "Markup › Measure"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-measure"
-  },
-  {
-   "id": "craft:markup:tool:lengthnote",
-   "name": "Length note",
-   "aliases": [],
-   "desc": "Length note: press on the point, drag to where the text goes, and type a length you know instead of measuring it",
-   "kind": "craft",
-   "where": [
-    "Markup › Measure"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-lengthnote"
-  },
-  {
    "id": "craft:cad:cmd:LENGTHEN",
    "name": "Lengthen",
    "aliases": [],
@@ -11263,18 +10903,6 @@
    "anchor": "craft-civil-cmd-dw-line"
   },
   {
-   "id": "craft:markup:tool:line",
-   "name": "Line",
-   "aliases": [],
-   "desc": "Line (L). Shift keeps it to 45°",
-   "kind": "craft",
-   "where": [
-    "Markup › Draw"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-line"
-  },
-  {
    "id": "craft:model:tool:line",
    "name": "Line",
    "aliases": [],
@@ -11333,18 +10961,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-tool-surface-line"
-  },
-  {
-   "id": "craft:markup:act:line-up",
-   "name": "Line up a picture with two points",
-   "aliases": [],
-   "desc": "Line up a picture with two points",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-line-up"
   },
   {
    "id": "craft:cad:cmd:DIMLINEAR",
@@ -11727,7 +11343,7 @@
     "MARKUPCRAFT",
     "REVIEWPDF"
    ],
-   "desc": "Markup mode: review sheets and PDFs with clouds, callouts, stamps and measures, compare revisions, read text (OCR), issues as BCF; our plan comes in as a sheet",
+   "desc": "Mark up a sheet or a PDF page in Present: clouds, callouts, notes, stamps, counts and measures, each with its status and answers",
    "kind": "cmd",
    "where": [],
    "keys": null,
@@ -12690,30 +12306,6 @@
    "anchor": "craft-parts-cmd-moveface"
   },
   {
-   "id": "craft:markup:act:page-move-up",
-   "name": "Move page earlier",
-   "aliases": [],
-   "desc": "Move page earlier",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-page-move-up"
-  },
-  {
-   "id": "craft:markup:act:page-move-down",
-   "name": "Move page later",
-   "aliases": [],
-   "desc": "Move page later",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-page-move-down"
-  },
-  {
    "id": "craft:bim:mullion",
    "name": "Mullion",
    "aliases": [],
@@ -12784,18 +12376,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-my-objects"
-  },
-  {
-   "id": "craft:markup:act:my-objects",
-   "name": "My objects",
-   "aliases": [],
-   "desc": "My objects",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-my-objects"
   },
   {
    "id": "craft:model:act:my-objects",
@@ -12990,18 +12570,6 @@
    "anchor": "craft-detail-act-new"
   },
   {
-   "id": "craft:markup:act:new",
-   "name": "New",
-   "aliases": [],
-   "desc": "Blank pages to mark up, without opening a PDF (Ctrl+N)",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-new"
-  },
-  {
    "id": "craft:model:act:new",
    "name": "New",
    "aliases": [],
@@ -13108,18 +12676,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-view-normal"
-  },
-  {
-   "id": "craft:markup:tool:note",
-   "name": "Note",
-   "aliases": [],
-   "desc": "Sticky note (N)",
-   "kind": "craft",
-   "where": [
-    "Markup › Annotate"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-note"
   },
   {
    "id": "craft:parts:cmd:dr-note",
@@ -13539,18 +13095,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-open"
-  },
-  {
-   "id": "craft:markup:act:open",
-   "name": "Open",
-   "aliases": [],
-   "desc": "Open PDFs: one file or a whole set (Ctrl+O). They stay on this computer.",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-open"
   },
   {
    "id": "craft:model:act:open",
@@ -14313,18 +13857,6 @@
    "anchor": "craft-model-act-grow-palm"
   },
   {
-   "id": "craft:markup:tool:pan",
-   "name": "Pan",
-   "aliases": [],
-   "desc": "Pan the sheet (H, or hold Space, or drag with the wheel)",
-   "kind": "craft",
-   "where": [
-    "Markup › Select"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-pan"
-  },
-  {
    "id": "craft:model:tool:pan",
    "name": "Pan",
    "aliases": [],
@@ -14527,18 +14059,6 @@
    "anchor": "craft-detail-act-paste"
   },
   {
-   "id": "craft:markup:act:paste",
-   "name": "Paste",
-   "aliases": [],
-   "desc": "Paste the copied markups (Ctrl+V). With the pointer on the sheet, Ctrl+V pastes where it points",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-paste"
-  },
-  {
    "id": "craft:model:act:paste",
    "name": "Paste",
    "aliases": [],
@@ -14597,18 +14117,6 @@
    ],
    "keys": null,
    "anchor": "craft-cad-cmd-PASTEAREA"
-  },
-  {
-   "id": "craft:markup:act:paste-picture",
-   "name": "Paste a picture",
-   "aliases": [],
-   "desc": "Paste a picture",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-paste-picture"
   },
   {
    "id": "craft:cad:cmd:PASTEBLOCK",
@@ -14681,18 +14189,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-paste-in-place"
-  },
-  {
-   "id": "craft:markup:act:paste-in-place",
-   "name": "Paste in place",
-   "aliases": [],
-   "desc": "Paste in place",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-paste-in-place"
   },
   {
    "id": "craft:model:act:paste-in-place",
@@ -14813,18 +14309,6 @@
    ],
    "keys": null,
    "anchor": "craft-bim-build-paving"
-  },
-  {
-   "id": "craft:markup:tool:pen",
-   "name": "Pen",
-   "aliases": [],
-   "desc": "Pen: draw freehand (P)",
-   "kind": "craft",
-   "where": [
-    "Markup › Draw"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-pen"
   },
   {
    "id": "craft:bim:model.pens",
@@ -15317,18 +14801,6 @@
    "anchor": "craft-cad-cmd-POLYGON"
   },
   {
-   "id": "craft:markup:tool:polygon",
-   "name": "Polygon",
-   "aliases": [],
-   "desc": "Polygon (G): click points, double-click or Enter to finish",
-   "kind": "craft",
-   "where": [
-    "Markup › Draw"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-polygon"
-  },
-  {
    "id": "craft:model:tool:polygon",
    "name": "Polygon",
    "aliases": [],
@@ -15411,18 +14883,6 @@
    ],
    "keys": null,
    "anchor": "craft-civil-cmd-dw-polyline"
-  },
-  {
-   "id": "craft:markup:tool:polyline",
-   "name": "Polyline",
-   "aliases": [],
-   "desc": "Polyline (Y): click points, double-click or Enter to finish",
-   "kind": "craft",
-   "where": [
-    "Markup › Draw"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-polyline"
   },
   {
    "id": "craft:civil:cmd:powerlines",
@@ -15541,18 +15001,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-hardware-spring"
-  },
-  {
-   "id": "craft:markup:act:print-pages",
-   "name": "Print…",
-   "aliases": [],
-   "desc": "Print…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-print-pages"
   },
   {
    "id": "craft:civil:cmd:profile",
@@ -16159,18 +15607,6 @@
    "anchor": "craft-cad-cmd-RAY"
   },
   {
-   "id": "craft:markup:act:ocr",
-   "name": "Read text (OCR)…",
-   "aliases": [],
-   "desc": "Read text (OCR)…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-ocr"
-  },
-  {
    "id": "craft:parts:cmd:dr-readable",
    "name": "Readable annotations",
    "aliases": [],
@@ -16289,18 +15725,6 @@
    "anchor": "craft-civil-cmd-dw-rect"
   },
   {
-   "id": "craft:markup:tool:rect",
-   "name": "Rectangle",
-   "aliases": [],
-   "desc": "Rectangle (R). Shift makes a square",
-   "kind": "craft",
-   "where": [
-    "Markup › Draw"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-rect"
-  },
-  {
    "id": "craft:model:tool:rect",
    "name": "Rectangle",
    "aliases": [],
@@ -16407,18 +15831,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-redo"
-  },
-  {
-   "id": "craft:markup:act:redo",
-   "name": "Redo",
-   "aliases": [],
-   "desc": "Redo (Ctrl+Y)",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-redo"
   },
   {
    "id": "craft:model:act:redo",
@@ -16719,18 +16131,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-dr-replacemodel"
-  },
-  {
-   "id": "craft:markup:act:page-replace",
-   "name": "Replace pages from a PDF…",
-   "aliases": [],
-   "desc": "Replace pages from a PDF…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-page-replace"
   },
   {
    "id": "craft:parts:cmd:sketch-replace",
@@ -17211,30 +16611,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-tool-sk-rotate"
-  },
-  {
-   "id": "craft:markup:act:page-rotate-cw",
-   "name": "Rotate page clockwise",
-   "aliases": [],
-   "desc": "Rotate page clockwise",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-page-rotate-cw"
-  },
-  {
-   "id": "craft:markup:act:page-rotate-ccw",
-   "name": "Rotate page counterclockwise",
-   "aliases": [],
-   "desc": "Rotate page counterclockwise",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-page-rotate-ccw"
   },
   {
    "id": "craft:cad:cmd:WALLROT",
@@ -18145,18 +17521,6 @@
    "anchor": "craft-detail-act-save"
   },
   {
-   "id": "craft:markup:act:save",
-   "name": "Save",
-   "aliases": [],
-   "desc": "Save a marked-up copy of the PDF (Ctrl+S)",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-save"
-  },
-  {
    "id": "craft:model:act:save",
    "name": "Save",
    "aliases": [],
@@ -18179,30 +17543,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-save"
-  },
-  {
-   "id": "craft:markup:act:save-clean",
-   "name": "Save a clean copy…",
-   "aliases": [],
-   "desc": "Save a clean copy…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-save-clean"
-  },
-  {
-   "id": "craft:markup:act:save-flat",
-   "name": "Save a flattened copy…",
-   "aliases": [],
-   "desc": "Save a flattened copy…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-save-flat"
   },
   {
    "id": "craft:parts:cmd:save-package",
@@ -18335,18 +17675,6 @@
    ],
    "keys": null,
    "anchor": "craft-takeoff-act-save-older"
-  },
-  {
-   "id": "craft:markup:act:save-stamp",
-   "name": "Save selection as a stamp…",
-   "aliases": [],
-   "desc": "Save selection as a stamp…",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-save-stamp"
   },
   {
    "id": "craft:takeoff:act:save-project",
@@ -18721,18 +18049,6 @@
    "anchor": "craft-detail-act-tool-select"
   },
   {
-   "id": "craft:markup:tool:select",
-   "name": "Select",
-   "aliases": [],
-   "desc": "Select, move and resize markups (V)",
-   "kind": "craft",
-   "where": [
-    "Markup › Select"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-select"
-  },
-  {
    "id": "craft:model:tool:select",
    "name": "Select",
    "aliases": [],
@@ -18791,18 +18107,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-select-all"
-  },
-  {
-   "id": "craft:markup:act:select-all",
-   "name": "Select all",
-   "aliases": [],
-   "desc": "Select all",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-select-all"
   },
   {
    "id": "craft:model:act:select-all",
@@ -19117,18 +18421,6 @@
    "anchor": "craft-detail-act-select-none"
   },
   {
-   "id": "craft:markup:act:select-none",
-   "name": "Select none",
-   "aliases": [],
-   "desc": "Select none",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-select-none"
-  },
-  {
    "id": "craft:model:act:select-none",
    "name": "Select none",
    "aliases": [],
@@ -19247,18 +18539,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-select-tangent"
-  },
-  {
-   "id": "craft:markup:act:seltext",
-   "name": "Select text to copy",
-   "aliases": [],
-   "desc": "Select text to copy",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-seltext"
   },
   {
    "id": "craft:cad:cmd:SELDUP",
@@ -19487,16 +18767,6 @@
    ],
    "keys": null,
    "anchor": "craft-bim-sheet"
-  },
-  {
-   "id": "view:sheets",
-   "name": "Sheets and markup view",
-   "aliases": [],
-   "desc": "review of sheets and PDFs",
-   "kind": "place",
-   "where": [],
-   "keys": null,
-   "anchor": "view-sheets"
   },
   {
    "id": "craft:parts:cmd:shell",
@@ -19821,18 +19091,6 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-slidepocket"
-  },
-  {
-   "id": "craft:markup:act:slip-sheet",
-   "name": "Slip-sheet a revised set…",
-   "aliases": [],
-   "desc": "Slip-sheet a revised set…",
-   "kind": "craft",
-   "where": [
-    "Markup › File"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-slip-sheet"
   },
   {
    "id": "craft:civil:cmd:fl-slope",
@@ -20311,18 +19569,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-tool-stair"
-  },
-  {
-   "id": "craft:markup:tool:stamp",
-   "name": "Stamp",
-   "aliases": [],
-   "desc": "Stamp (S): choose the stamp in the panel, then click or drag on the sheet",
-   "kind": "craft",
-   "where": [
-    "Markup › Annotate"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-stamp"
   },
   {
    "id": "craft:parts:cmd:std-part",
@@ -21212,18 +20458,6 @@
    "anchor": "craft-cad-cmd-TEXT"
   },
   {
-   "id": "craft:markup:tool:text",
-   "name": "Text",
-   "aliases": [],
-   "desc": "Text box (T): click, or drag a box",
-   "kind": "craft",
-   "where": [
-    "Markup › Annotate"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-tool-text"
-  },
-  {
    "id": "craft:parts:cmd:tool-text",
    "name": "Text",
    "aliases": [],
@@ -21912,18 +21146,6 @@
    ],
    "keys": null,
    "anchor": "craft-detail-act-undo"
-  },
-  {
-   "id": "craft:markup:act:undo",
-   "name": "Undo",
-   "aliases": [],
-   "desc": "Undo (Ctrl+Z)",
-   "kind": "craft",
-   "where": [
-    "Markup › Edit"
-   ],
-   "keys": null,
-   "anchor": "craft-markup-act-undo"
   },
   {
    "id": "craft:model:act:undo",

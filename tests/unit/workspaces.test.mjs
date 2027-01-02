@@ -21,7 +21,7 @@ test('every tab of the ribbon is in at least one stage', () => {
 test('the ribbon shows the workspace\'s tabs in its own order, keeps the tab on screen, and All is every tab', () => {
   const M = full(), site = E.bimWsTabs(E.bimWsParse(null), 'site');
   assert.deepEqual(E.bimWsFilter(M, site, 'a3dmassing').map((t) => t.id), M.map((t) => t.id).filter((id) => site.includes(id)));
-  assert.ok(E.bimWsFilter(M, site, 'markup').some((t) => t.id === 'markup'));
+  assert.ok(E.bimWsFilter(M, site, 'takeoff').some((t) => t.id === 'takeoff'));
   assert.ok(!E.bimWsFilter(M, site, 'arch').some((t) => t.id === 'arch'));
   assert.equal(E.bimWsFilter(M, null, 'arch'), M);
   assert.equal(E.bimWsFilter(M, [], 'nothing'), M);

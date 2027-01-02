@@ -60,22 +60,18 @@ const r1 = await rec(page);
 ck(plate === 1 && r1 && r1.apps.detail && /\.detailcraft$/.test(r1.apps.detail.files[0].name) && Object.keys(r1.links.detail.map || {}).length === 3,
   'left, Detail\'s own Save is kept with the project, with its member map (' + JSON.stringify({ plate, r1 }) + ')');
 
-// 2. Model and Markup: two other ways their own Save leaves them (the host, a download link)
+// 2. Model: another way its own Save leaves it (the host)
 await tab(page, 'model', '__a3dModelCraft');
 await page.click('#a3d-ribbon [data-ribtab="arch"]'); await page.waitForTimeout(300); await idle(page);
-await tab(page, 'markup', '__a3dMarkupCraft');
-await page.waitForFunction(() => window.__a3dMarkupCraft.state().sent, null, { timeout: 30000 }).catch(() => {});
-await page.waitForFunction(() => { const f = document.querySelector('.a3d-mca iframe'); return f && f.contentWindow.markupcraft && f.contentWindow.markupcraft.files.length; }, null, { timeout: 30000 }).catch(() => {});
-await page.click('#a3d-ribbon [data-ribtab="arch"]'); await page.waitForTimeout(300); await idle(page);
 const r2 = await rec(page);
-ck(r2.apps.model && /\.modelcraft$/.test(r2.apps.model.files[0].name) && r2.apps.markup && /\.pdf$/i.test(r2.apps.markup.files[0].name),
-  'Model\'s Save (through its host) and Markup\'s (a download link) are kept too (' + JSON.stringify({ model: r2.apps.model, markup: r2.apps.markup }) + ')');
+ck(r2.apps.model && /\.modelcraft$/.test(r2.apps.model.files[0].name),
+  'Model\'s Save (through its host) is kept too (' + JSON.stringify(r2.apps.model) + ')');
 
 // 3. the project file carries each document once
 const env = JSON.parse(await page.evaluate(() => window.__a3dProjectEnvelope()));
 const hs = Object.keys(env.crafts || {});
-ck(env.data.crafts && hs.length === 3 && hs.includes(r2.apps.detail.files[0].h) && env.data.crafts.links.detail,
-  'the project file carries the record and the three documents by hash (' + hs.join(',') + ', ' + Math.round(JSON.stringify(env).length / 1024) + ' KB)');
+ck(env.data.crafts && hs.length === 2 && hs.includes(r2.apps.detail.files[0].h) && env.data.crafts.links.detail,
+  'the project file carries the record and the two documents by hash (' + hs.join(',') + ', ' + Math.round(JSON.stringify(env).length / 1024) + ' KB)');
 
 // 4. a reload: Detail has the project's model again, with the plate, and our members are not added twice
 await page.reload();
@@ -97,11 +93,6 @@ await p2.waitForTimeout(500);
 await tab(p2, 'detail', '__a3dDetailCraft'); await idle(p2); await p2.waitForTimeout(800);
 const fresh = await fr(p2, 'detailcraft').evaluate(() => ({ members: window.detailcraft.model.state.members.length, conns: window.detailcraft.model.state.connections.length }));
 ck(fresh.members === 3 && fresh.conns === 1, 'in a fresh browser, the project file brings Detail\'s model with it (' + JSON.stringify(fresh) + ')');
-await tab(p2, 'markup', '__a3dMarkupCraft'); await idle(p2);
-await p2.waitForFunction(() => { const f = document.querySelector('.a3d-mca iframe'); return f && f.contentWindow.markupcraft && f.contentWindow.markupcraft.files.length; }, null, { timeout: 30000 }).catch(() => {});
-const mk = await fr(p2, 'markupcraft').evaluate(() => window.markupcraft.files.map((f) => f.name));
-ck(mk.length === 1, 'and Markup\'s sheet, once (' + mk.join(', ') + ')');
-
 ck(away.length === 0, 'nothing left the site (' + away.slice(0, 3).join(' | ') + ')');
 ck(errs.length === 0, 'no page errors (' + errs.slice(0, 3).join(' | ') + ')');
 console.log(pass + ' of ' + (pass + fail));

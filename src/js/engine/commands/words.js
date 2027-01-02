@@ -4,11 +4,11 @@
    Every id is proven to exist (tests/unit/work-by-role.test.mjs). */
 var BIM_WORDS_NONE='No tool here works this out. The nearest:';
 var BIM_WORDS=[
-  [['punch list','punch item','snag','snag list','defect','deficiency'],['cmd:FIELDREPORT','cmd:MARKUP','cmd:WFAPPS'],'Punch items are pinned to the model in the Field report; on a sheet, in Markup:'],
-  [['daily log','daily report','site diary','site report'],['cmd:FIELDREPORT','cmd:MARKUP'],'Daily reports are kept in the Field report; on a sheet, in Markup:'],
+  [['punch list','punch item','snag','snag list','defect','deficiency'],['cmd:FIELDREPORT','cmd:MARKUP','cmd:WFAPPS'],'Punch items are pinned to the model in the Field report; on a sheet, as markups in Present:'],
+  [['daily log','daily report','site diary','site report'],['cmd:FIELDREPORT'],'Daily reports are kept in the Field report:'],
   [['photo','progress photo','site photo'],['cmd:FIELDREPORT','cmd:FIELD','cmd:FACADE']],
   [['checklist','safety','inspection'],['cmd:FIELD']],
-  [['rfi','submittal'],['cmd:MARKUP','cmd:WFAPPS'],'RFIs and submittals are kept in Markup, on an open sheet:'],
+  [['rfi','submittal'],['cmd:FIELDREPORT','cmd:WORKFLOW'],BIM_WORDS_NONE],
   [['shop drawing'],['craft:detail:act:shop','cmd:WFAPPS']],
   [['task','to do','deadline','meeting','calendar'],['cmd:WORKFLOW']],
   [['transmittal','issue drawings'],['cmd:ISSUESET']],
@@ -16,7 +16,7 @@ var BIM_WORDS=[
   [['door schedule','window schedule','room schedule'],['craft:bim:schedule']],
   [['gantt','programme','construction schedule'],['cmd:WORKFLOW']],
   [['price','cost','estimate','budget'],['craft:takeoff:act:prices','cmd:TAKEOFF']],
-  [['compare revisions','revision','slip sheet'],['craft:markup:act:slip-sheet','cmd:REVCLOUD','cmd:HISTORY','cmd:MARKUP']],
+  [['compare revisions','revision','slip sheet'],['cmd:REVCLOUD','cmd:HISTORY','cmd:MARKUP']],
   [['civil 3d','landxml'],['cmd:LANDXMLOUT','cmd:LANDXMLIN']],
   [['clash','clash detection','coordination'],['craft:bim:clash','cmd:WFAPPS']],
   [['duct','hvac','ductwork'],['craft:bim:duct','craft:bim:mep.equipment']],

@@ -30,7 +30,7 @@ const boot = async () => {
 const tabs = () => page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.getAttribute('data-ribtab')));
 // in a workspace: the tabs whose tools it holds, in the ribbon's order. A sister app's tools name their tab; one of ours is known by its tools,
 // read from its own tab in All tools first (OWN: tab -> its tools)
-const OWN = {}, CRAFTS = ['civil', 'cad', 'parts', 'takeoff', 'markup', 'model', 'detail'], WS = ['ws:site', 'ws:build', 'ws:model', 'ws:price', 'ws:issue', 'ws:final'];
+const OWN = {}, CRAFTS = ['civil', 'cad', 'parts', 'takeoff', 'model', 'detail'], WS = ['ws:site', 'ws:build', 'ws:model', 'ws:price', 'ws:issue', 'ws:final'];
 const acts = () => page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon .a3d-rib-panels [data-ribact]')].map((b) => b.getAttribute('data-ribact')));
 const crafts = () => page.evaluate(() => [...new Set([...document.querySelectorAll('#a3d-ribbon .a3d-rib-panels [data-ribcraft]')].map((b) => b.getAttribute('data-ribcraft').split('|')[0]))]);
 // the workspace holds exactly these tabs' tools: every tool of each of ours, none that only another tab has, and these sister apps'
@@ -46,7 +46,7 @@ await boot();
 
 // 1. All tools by default: every tab, as before
 const all = await tabs();
-ck((await label()).startsWith('All tools') && all.length >= 16, 'All tools at first: every tab (' + all.length + ')');
+ck((await label()).startsWith('All tools') && all.length >= 15, 'All tools at first: every tab (' + all.length + ')');
 for (const t of all.filter((x) => !CRAFTS.includes(x))) { await page.click('#a3d-ribbon [data-ribtab="' + t + '"]'); await page.waitForTimeout(150); OWN[t] = await acts(); }
 
 // 2. the menu lists the stages

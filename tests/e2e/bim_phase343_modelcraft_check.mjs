@@ -1,5 +1,5 @@
 /* bim_phase343_modelcraft_check.mjs -- V343's browser check: the Model mode (model/modelcraft-app.js) holds ModelCraft's
-   browser edition (runtime/modelcraft-app/<version>/) as a tab of the app's ribbon after Markup, beside the app's own
+   browser edition (runtime/modelcraft-app/<version>/) as a tab of the app's ribbon after Takeoff, beside the app's own
    modeller; the selected solids go to it by themselves, and what is modelled there comes back in their place on leaving.
      node tests/e2e/bim_phase343_modelcraft_check.mjs [shots-dir]
    Uses the Playwright and Chromium preinstalled in the container (/opt/node-tools, /opt/pw-browsers). */
@@ -43,7 +43,7 @@ const tris = () => page.evaluate(async () => { const b = await window.__a3dModel
 const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.getAttribute('data-ribtab')));
 const tabLabel = await page.evaluate(() => (document.querySelector('#a3d-ribbon [data-ribtab="model"]') || {}).textContent);
 const rail = await page.evaluate(() => getComputedStyle(document.querySelector('#a3d-rail .a3d-railbtn[data-tab="modelcraft"]')).display);
-ck(tabs0.indexOf('model') > tabs0.indexOf('markup') && tabs0.indexOf('markup') > 0 && tabLabel === '3D model' && rail === 'none', '3D model is a tab of the ribbon (model, V349c) after markup, not a rail button (' + tabs0.join(', ') + ')');
+ck(tabs0.indexOf('model') > tabs0.indexOf('takeoff') && tabs0.indexOf('takeoff') > 0 && tabLabel === '3D model' && rail === 'none', '3D model is a tab of the ribbon (model, V349c) after takeoff, not a rail button (' + tabs0.join(', ') + ')');
 const t0 = Date.now();
 await page.click('#a3d-ribbon [data-ribtab="model"]');
 await page.waitForFunction(() => window.__a3dModelCraft.state().ready, null, { timeout: 90000 });

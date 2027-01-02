@@ -41,7 +41,7 @@ var BIM_HOME_WS_TEXT={
   final:'Write out what goes to the client, the authority or the builder: every app\'s exports in one place, and the export set.'
 };
 /* the name each tab gives the work it draws on (D3: plain chips); the app's own tabs are the building */
-var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',markup:'Markup',
+var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',
   model:'Model',detail:'Detail'};
 /* what each workflow card opens */
 var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note',people:'New contact',records:'Issue a set'};

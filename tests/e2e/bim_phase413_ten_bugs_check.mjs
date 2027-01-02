@@ -44,11 +44,6 @@ const PARTS = {
     await sel(p, [id]); await p.evaluate(() => document.getElementById('a3d-right').classList.remove('open')); await w(400); const s0 = await see(); await p.locator('#a3d-cbar [data-cs="props"]').first().click(); await w(700); const s = await see(); await shot('tablet');
     ok(s.left !== null, 'the panel lies over the drawing', s); ok(!s.over.length, 'every button of the bar can be pressed', s.over); ok(s.all && s0.all, 'All tools with them'); await p.evaluate(() => document.getElementById('a3d-right').classList.remove('open')); await w(500); ok(!(await see()).over.length, 'and when it is shut');
   } },
-  /* the review link, from a page just started and with its sheet still on the way */
-  review: { async f(p, ok) {
-    await town(p, [[0, 0, 20, 12, 9]]); await p.evaluate(() => window.__a3dWorkflow('apps')); await w(400); await p.locator('#a3d-wf [data-wfapp="review"]').click();
-    const there = await p.waitForFunction(() => [...document.querySelectorAll('iframe')].some((f) => { try { return [...f.contentDocument.querySelectorAll('dialog[open]')].some((d) => /client review link/i.test(d.textContent)); } catch (e) { return false; } }), null, { timeout: 40000, polling: 300 }).then(() => true, () => false); ok(there, 'it opens Markup\'s review link window', await toast(p));
-  } },
   /* Clear empty projects: an untouched one goes, one with a building stays */
   empty: { async f(p, ok) {
     const make = async (work) => { const id = await p.evaluate(() => { window.__a3dDocs.create(); return window.__a3dDocs.active(); }); await w(700); if (work) { await town(p, [[0, 0, 20, 12, 9]]); await w(700); } return id; }, a = await make(false), b = await make(true); await make(false); for (const i of [a, b]) { await p.evaluate((x) => window.__a3dDocs.close(x), i); await w(700); }

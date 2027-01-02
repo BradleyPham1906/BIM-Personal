@@ -9,13 +9,12 @@ test('V349e: the page tab that is on follows the view, a sheet and a schedule', 
   assert.equal(E.bimPageTabOf('own', true, true), 'sheets');
   assert.equal(E.bimPageTabOf('own', false, true), 'schedules');
   assert.equal(E.bimPageTabOf('quantities', false, false), 'takeoff');
-  assert.equal(E.bimPageTabOf('sheets', true, false), 'markup');
   assert.equal(E.bimPageTabOf('drawing', false, false), '');
 });
 
 test('V349e: five page tabs, the current one marked', () => {
   const h = E.bimPageTabsHtml('schedules');
-  assert.deepEqual([...h.matchAll(/data-pt="([a-z]+)"/g)].map((m) => m[1]), ['model', 'sheets', 'schedules', 'takeoff', 'markup']);
+  assert.deepEqual([...h.matchAll(/data-pt="([a-z]+)"/g)].map((m) => m[1]), ['model', 'sheets', 'schedules', 'takeoff']);
   assert.match(h, /class="a3d-pt on"[^>]*data-pt="schedules"/);
   assert.equal((h.match(/ on"/g) || []).length, 1);
 });

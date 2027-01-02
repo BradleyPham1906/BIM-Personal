@@ -27,15 +27,15 @@ await page.waitForFunction(() => window.__acad3dV350c && window.__a3dWorkflow &&
 await page.evaluate(() => window.__a3dEnter());
 await page.waitForSelector('#acad-qat [data-acad-ui="workflow"]', { timeout: 20000 });
 
-// 1. the WFAPPS command opens the Apps tab: eight items, each with Open
+// 1. the WFAPPS command opens the Apps tab: six items, each with Open
 await page.evaluate(() => window.__a3dRunCmd('wfapps'));
 await page.waitForSelector('#a3d-wf [data-wfapp]');
 const items = await page.evaluate(() => [...document.querySelectorAll('#a3d-wf [data-wfapp]')].map((b) => b.getAttribute('data-wfapp') + (b.disabled ? '-off' : '')));
-ck(items.join() === 'clash,steelclash,interference,office,kits,instructions,bcf,review', 'the Apps tab lists the eight items, each can open (' + items + ')');
+ck(items.join() === 'clash,steelclash,interference,office,kits,instructions', 'the Apps tab lists the six items, each can open (' + items + ')');
 if (probe) await page.screenshot({ path: process.env.SHOT || '/tmp/350c.png' });
 
 // each item: Open, then wait until its app shows it (its frame's document answers the test)
-const frameOf = { bimcraft: '__a3dBimCraft', detailcraft: '__a3dDetailCraft', partcraft: '__a3dPartCraft', cadcraft: '__a3dCadCraft', takeoffcraft: '__a3dTakeoffCraft', markupcraft: '__a3dMarkupCraft' };
+const frameOf = { bimcraft: '__a3dBimCraft', detailcraft: '__a3dDetailCraft', partcraft: '__a3dPartCraft', cadcraft: '__a3dCadCraft', takeoffcraft: '__a3dTakeoffCraft' };
 const open = async (k, hook, test, label) => {
   await page.evaluate(() => { if (!document.getElementById('a3d-wf')) window.__a3dWorkflow('apps'); });
   await page.click('#a3d-wf [data-wfapp="' + k + '"]');
@@ -45,18 +45,7 @@ const open = async (k, hook, test, label) => {
 };
 await open('steelclash', frameOf.detailcraft, "d.querySelector('[data-tab=\"clashes\"]').getAttribute('aria-selected')==='true'", 'Steel clashes opens Detail on its Clashes report');
 await open('instructions', frameOf.takeoffcraft, "d.querySelector('details[data-issues-details]').open", 'Site instructions opens Takeoff with its issue history unfolded');
-await open('bcf', frameOf.markupcraft, "!d.getElementById('mc-pane-list').hidden", 'BCF topics opens Markup on its markups list, where BCF goes in and out');
 const toast = () => page.evaluate(() => [...document.querySelectorAll('#a3d-toast')].map((t) => t.textContent).join(' | '));
-await page.evaluate(() => { if (!document.getElementById('a3d-wf')) window.__a3dWorkflow('apps'); });
-await page.click('#a3d-wf [data-wfapp="review"]');
-const saidSheet = await page.waitForFunction(() => /Client review link: Markup offers it once a sheet is open/.test([...document.querySelectorAll('#a3d-toast')].map((t) => t.textContent).join(' | ')), null, { timeout: 30000 }).then(() => true, () => false);
-ck(saidSheet, 'Client review link with no sheet in Markup says it needs one (' + (await toast()).slice(0, 120) + ')');
-/* V373: a project with nothing drawn has no plan to send, so something is drawn first */
-await page.evaluate(() => window.__a3dColumnAt([0, 0]));
-await page.evaluate(() => window.__a3dMarkupCraft.send());
-await page.waitForFunction(() => { const f = window.__a3dMarkupCraft.state().frame; return f && f.contentWindow.markupcraft && f.contentWindow.markupcraft.files.length; }, null, { timeout: 60000 }).catch(() => {});
-await open('review', frameOf.markupcraft, "[...d.querySelectorAll('dialog[open]')].some((x)=>/client review link/i.test(x.textContent))", 'Client review link opens Markup\'s review link dialog');
-await page.keyboard.press('Escape');
 await open('office', frameOf.cadcraft, "/office standard/i.test(d.body.innerText)", 'Office standard runs CAD\'s OFFICESTANDARD');
 await page.keyboard.press('Escape');
 await page.evaluate(() => { if (!document.getElementById('a3d-wf')) window.__a3dWorkflow('apps'); });

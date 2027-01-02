@@ -15,7 +15,7 @@ automatic. Every day `.github/workflows/upstream.yml`:
 
 1. **Watches.** `python3 tools/upstream_update.py --list` names each upstream that is behind (`tools/upstream_check.py`
    is the same comparison, as a report).
-2. **Takes each update.** `python3 tools/upstream_update.py <id>` (`thatopen`, `bimcraft-edition`, `bimcraft-core`, `civilcraft-edition`, `cadcraft-edition`, `partcraft-edition`, `takeoffcraft-edition`, `markupcraft-edition`, `modelcraft-edition`, `detailcraft-edition`)
+2. **Takes each update.** `python3 tools/upstream_update.py <id>` (`thatopen`, `bimcraft-edition`, `bimcraft-core`, `civilcraft-edition`, `cadcraft-edition`, `partcraft-edition`, `takeoffcraft-edition`, `modelcraft-edition`, `detailcraft-edition`)
    does the steps below on the branch `upstream/<id>`: pins, rebuild, the loaders' paths and SRIs, the old folder
    removed, the licences read again, BimCraft's commands and add-ons compared.
 3. **Proves it.** The checks below, browser suites included, run in the same job.
@@ -52,7 +52,6 @@ the workflow runs the same checks itself, and more.
 | CadCraft browser edition (V338) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/cadcraft/copy_edition.py` | the CAD mode |
 | PartCraft browser edition (V339) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/partcraft/copy_edition.py` | the Parts mode |
 | TakeoffCraft browser edition (V341) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/takeoffcraft/copy_edition.py` | the Takeoff mode |
-| MarkupCraft browser edition (V342) | `TAG`, `ZIP_SHA256`, `VERSION`, `OCR_KEEP` in `tools/markupcraft/copy_edition.py` | the Markup mode |
 | ModelCraft browser edition (V343) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/modelcraft/copy_edition.py` | the Model mode |
 | DetailCraft browser edition (V344) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/detailcraft/copy_edition.py` | the Detail mode |
 
@@ -95,12 +94,6 @@ The same again, with `tools/takeoffcraft/copy_edition.py`, the folder `runtime/t
 `TAKEOFF_CRAFT_APP` in `src/js/engine/takeoff/takeoffcraft-app.js`. Check `fixedqty.js` still reads the
 `cadcraft-quantities` file at version 1 and `units.js` still lists the units the model's quantities use (the unit test does).
 
-**MarkupCraft browser edition (V342, a new release)**
-
-The same again, with `tools/markupcraft/copy_edition.py`, the folder `runtime/markupcraft-app/<version>/` and
-`MARKUP_CRAFT_APP` in `src/js/engine/markup/markupcraft-app.js`. The copy keeps English OCR data only (`OCR_KEEP`);
-check `window.markupcraft` still has `openFiles`, `files`, `sheets` and `store` (the browser check does).
-
 **ModelCraft browser edition (V343, a new release)**
 
 The same again, with `tools/modelcraft/copy_edition.py`, the folder `runtime/modelcraft-app/<version>/` and
@@ -126,13 +119,13 @@ members through the new `model.js` and checks our profiles with the new `profile
 - The browser suites of what the upstream runs, each started on the full screen since V377 (`node --import ./tests/e2e/full_screen/full_screen.mjs <file>`): That Open: `tests/e2e/bim_phase334_ifc_check.mjs` (Import IFC; V334 removed Review's check); BimCraft:
   `bim_phase309_bimcraft_check.mjs`, `bim_phase327_handoff_check.mjs`, `bim_phase329_fixes_check.mjs`,
   `bim_phase331_building_tools_check.mjs`, `bim_phase332_design_gone_check.mjs`; CivilCraft: `bim_phase337_civilcraft_check.mjs`; CadCraft:
-  `bim_phase338_cadcraft_check.mjs`; PartCraft: `bim_phase339_partcraft_check.mjs`; TakeoffCraft: `bim_phase341_takeoffcraft_check.mjs`; MarkupCraft: `bim_phase342_markupcraft_check.mjs`; ModelCraft: `bim_phase343_modelcraft_check.mjs`; DetailCraft: `bim_phase344_detailcraft_check.mjs`.
+  `bim_phase338_cadcraft_check.mjs`; PartCraft: `bim_phase339_partcraft_check.mjs`; TakeoffCraft: `bim_phase341_takeoffcraft_check.mjs`; ModelCraft: `bim_phase343_modelcraft_check.mjs`; DetailCraft: `bim_phase344_detailcraft_check.mjs`.
 - When a BimCraft suite fails on a panel or ribbon, the likely cause is a renamed selector in its AutoRev markup
   (`.ws-ribbon`, `.ws-tool[data-ws-command]`, `aside.bc-panel`): fix `ribbon.js`, `bim-mirror.js` or `brand.css`, never
   BimCraft's files.
 - When the CivilCraft suite fails on the ribbon's Civil tab, the likely cause is a renamed selector in its toolbar
   (`.cv-tools`, `.cv-tool-group`, `.cv-tool-row`, `[data-cmd]`): fix `civil/civilcraft-app.js`, never CivilCraft's files.
-  CadCraft's is the same with `.cc-tools` (`cad/cadcraft-app.js`), PartCraft's with `.pc-tools` (`parts/partcraft-app.js`), TakeoffCraft's with `.tc-tools` and `data-act` or `data-tool` (`takeoff/takeoffcraft-app.js`), MarkupCraft's with `.mc-tools` the same way (`markup/markupcraft-app.js`), ModelCraft's with `.mc-tools` and `data-export` too (`model/modelcraft-app.js`), and DetailCraft's with `.dc-tools` and `data-act` (`detail/detailcraft-app.js`).
+  CadCraft's is the same with `.cc-tools` (`cad/cadcraft-app.js`), PartCraft's with `.pc-tools` (`parts/partcraft-app.js`), TakeoffCraft's with `.tc-tools` and `data-act` or `data-tool` (`takeoff/takeoffcraft-app.js`), ModelCraft's with `.mc-tools` and `data-export` too (`model/modelcraft-app.js`), and DetailCraft's with `.dc-tools` and `data-act` (`detail/detailcraft-app.js`).
 - The licence of each upstream is read again. A changed LICENSE file, or a licence the library rule does not allow
   (`LIC_OK` in `tools/upstream_update.py`, CLAUDE.md's list), stops the update until the owner decides. A new licence
   the rule already allows is listed in the report and does not stop it (2026-12-06: 0BSD, BSD-2-Clause and PSF-2.0
@@ -145,3 +138,4 @@ members through the new `model.js` and checks our profiles with the new `profile
   change that breaks them opens the issue "Upstream checks failing on main" the day it lands, not at the next release.
   A phase that renames a ribbon tab or moves a panel updates these checks with it; they find a tab by its
   `data-ribtab` id, not its label.
+- MarkupCraft's edition was taken out in V426: marking up is done on the sheets. Its Tesseract 7.0.0 and English data stay, in `runtime/tesseract/`, pinned in `MANIFEST.json` and not updated by the weekly check.

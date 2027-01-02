@@ -90,9 +90,6 @@ import {
   A3D_TCA, takeoffCraftAppAct, takeoffCraftAppRows, takeoffCraftAppSend
 } from '../takeoff/takeoffcraft-app.js';
 import {
-  A3D_MCA, markupCraftAppAct, markupCraftAppInfo, markupCraftAppSend
-} from '../markup/markupcraft-app.js';
-import {
   A3D_MDC, modelCraftAppAct, modelCraftAppBring, modelCraftAppModelStl, modelCraftAppSend
 } from '../model/modelcraft-app.js';
 import {
@@ -187,6 +184,7 @@ import {
   bimChamferPolylines, bimFilletCorner, bimPolyLength, bimProjectOntoPolyline, bimScalePoint,
   bimScaleSelection, bimWallIsCurved
 } from '../editing/modify-toolbox.js';
+import { bimShellSetTab } from '../ui/tool-palette.js';
 import {
   bimClipMeshToPlane, bimComputeSectionCuts, bimEnterSection, bimExitSection, bimFlipSection
 } from '../views/section-tool.js';
@@ -210,7 +208,9 @@ import { bimPrdNeeds, bimPrdStudySet, bimPresentDesign } from '../sheets/design-
 import { bimRptExportPdf, bimRptFill, bimRptGet } from '../sheets/report-build.js';
 import { drag, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimTouchDist, bimTouchFakeEvent, bimTouchMid } from '../ui/touch-input.js';
+import { bimRibTab } from '../ui/ribbon.js';
 import { bimHomeAct, bimHomePage } from '../ui/home.js';
+import { bimViewGo } from '../ui/view-tabs.js';
 import { A3D_CDOCK } from '../ui/craft-docks.js';
 import { A3D_SPLIT } from '../ui/view-split.js';
 import { A3D_PA, bimPbAct, bimPbDraw, bimPbFacts } from '../ui/path-bar.js';
@@ -530,9 +530,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV341: TakeoffCraft whole (takeoff/takeoffcraft-app.js) */
   window.__acad3dV341='takeoffcraft,edition,quantities';
   window.__a3dTakeoffCraft={state:function(){return A3D_TCA;},send:takeoffCraftAppSend,rows:takeoffCraftAppRows,act:takeoffCraftAppAct};
-  /* __acad3dV342: MarkupCraft whole (markup/markupcraft-app.js) */
-  window.__acad3dV342='markupcraft,edition,sheet';
-  window.__a3dMarkupCraft={state:function(){return A3D_MCA;},send:markupCraftAppSend,info:markupCraftAppInfo,act:markupCraftAppAct};
+  window.__acad3dV426='markup in Present only,tesseract on its own,unsaved markup found';
+  window.__a3dOldMarkup=function(k){return k==='rail'?bimShellSetTab('markupcraft'):k==='ribbon'?bimRibTab('markup'):bimViewGo('sheets');};   /* the old ways to the tab */
   /* __acad3dV343: ModelCraft whole (model/modelcraft-app.js) */
   window.__acad3dV343='modelcraft,edition,solids';
   window.__a3dModelCraft={state:function(){return A3D_MDC;},send:modelCraftAppSend,bring:modelCraftAppBring,stl:modelCraftAppModelStl,act:modelCraftAppAct};

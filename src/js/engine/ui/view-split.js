@@ -5,14 +5,16 @@ import { SCHEDULE_DEFS, refreshSchedule } from '../structure/analysis-properties
 import { bimSheetOnScreen, bimShowModel } from '../sheets/present.js';
 import { bimLayoutNew } from '../sheets/layout-tabs.js';
 import { bimLoGo } from '../sheets/layout-open.js';
+import { bimBrdRec } from '../sheets/board-figures.js';
+import { bimMkRowGo } from '../sheets/page-markup-run.js';
 import { refreshBrowser } from '../sheets/presentation-panel.js';
 import { bimViewCur, bimViewGo } from './view-tabs.js';
 
 /* __acad3dV349e: split view and page tabs. The owner, 2026-12-06, the reference studio's frame:
    - Split (W10): a sister app's view shares the drawing area with the project model, the model on the left half, the
      app on the right, each working; "Split" in the views row turns it on and off, and the model view ends it.
-   - Page tabs (W12): under the drawing, beside the layout tabs, Model, Sheets, Schedules, Takeoff and Markup, each the
-     same project in another kind of view: the model, its sheets, its schedules, Quantities and Sheets and markup.
+   - Page tabs (W12): under the drawing, beside the layout tabs, Model, Sheets, Schedules and Takeoff, each the
+     same project in another kind of view: the model, its sheets, its schedules and Quantities.
    docs/research/research-studio-ui.md, rows W10 and W12. */
 
 var A3D_SPLIT={on:false,ro:null};
@@ -21,15 +23,13 @@ var BIM_PAGE_TABS=[
   {id:'model',name:'Model',title:'The project model'},
   {id:'sheets',name:'Sheets',title:'The project\'s sheets'},
   {id:'schedules',name:'Schedules',title:'The project\'s schedules'},
-  {id:'takeoff',name:'Takeoff',title:'Quantities: the takeoff of the project'},
-  {id:'markup',name:'Markup',title:'Sheets and markup'}
+  {id:'takeoff',name:'Takeoff',title:'Quantities: the takeoff of the project'}
 ];
 
 /* ---- pure (tests/unit/view-split.test.mjs) ---- */
 /* the page tab that is on: from the view on screen, whether a sheet is on screen, and whether a schedule is open */
 function bimPageTabOf(view,onSheet,onSched){
   if(view==='quantities')return 'takeoff';
-  if(view==='sheets')return 'markup';
   if(view!=='own')return '';
   if(onSheet)return 'sheets';
   if(onSched)return 'schedules';
@@ -105,7 +105,11 @@ function bimPageTabOwn(run){
 }
 function bimPageTabGo(id){
   if(id==='takeoff'){bimViewGo('quantities');return true;}
-  if(id==='markup'){bimViewGo('sheets');return true;}
+  if(id==='markup'){bimPageTabOwn(function(){   /* __acad3dV426: the tools that mark up a sheet, on the one on screen or the first */
+    var B=bimBrdRec();
+    if(!(B&&B.drawing)&&!bimLoGo())bimLayoutNew();
+    setTimeout(function(){bimMkRowGo(true);},60);
+  });return true;}
   if(id==='model'){bimPageTabOwn(function(){if(el.schedwrap)el.schedwrap.classList.remove('open');if(bimSheetOnScreen()||A3D_CLB.open)bimShowModel();});return true;}
   if(id==='sheets'){bimPageTabOwn(function(){
     if(!bimLoGo())bimLayoutNew();   /* __acad3dV390 */

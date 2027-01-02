@@ -8,7 +8,7 @@ const h = (s) => E.bimBimgHash(s);
 
 test('the seven sister apps each have their document and their links', () => {
   assert.deepStrictEqual(E.CRAFT_DOCS.map((c) => c.id), ['civil', 'cad', 'parts', 'takeoff', 'markup', 'model', 'detail']);
-  assert.deepStrictEqual(E.CRAFT_DOCS.map((c) => c.app), ['civilcraft', 'cadcraft', 'partcraft', 'takeoffcraft', 'markupcraft', 'modelcraft', 'detailcraft']);
+  assert.deepStrictEqual(E.CRAFT_DOCS.map((c) => c.app), ['civilcraft', 'cadcraft', 'partcraft', 'takeoffcraft', '', 'modelcraft', 'detailcraft']);
   assert.ok(E.bimCraftDocEntry('detail').links.includes('map'), 'Detail\'s member map is kept: members are not added twice');
   assert.ok(E.bimCraftDocEntry('parts').links.includes('sentIds'));
   assert.strictEqual(E.bimCraftDocEntry('bim'), null);
@@ -55,4 +55,11 @@ test('the project file carries each document once by its hash, and a wrong hash 
   assert.deepStrictEqual(back.crafts, { [k]: doc });
   st.crafts = null;
   assert.strictEqual(E.bimCraftDocsForFile(), null);
+});
+test('V426: a project with work from the Markup tab, which is gone, opens whole and keeps it', () => {
+  const c = { v: 1, apps: { markup: { files: [{ h: 'h0123456789abcdef', name: 'plans (marked up).pdf', n: 9 }], at: '2026-12-02T10:00:00Z' } }, links: { markup: { sent: 1 } } };
+  assert.ok(E.bimCraftsValid(c));
+  const d = E.bimCraftsPut(c, 'civil', [{ h: 'hfedcba9876543210', name: 'site.json', n: 2 }], {}, '2027-01-02T00:00:00Z');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(d.apps.markup)), c.apps.markup);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(E.bimCraftsHashes(d))), ['h0123456789abcdef', 'hfedcba9876543210']);
 });

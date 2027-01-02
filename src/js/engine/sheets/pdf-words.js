@@ -1,10 +1,9 @@
 import { bimLbBase } from '../ladybug/runtime.js';
-import { MARKUP_CRAFT_APP } from '../markup/markupcraft-app.js';
 import { A3D_PDF, bimPdfDoc, bimPdfPut } from './pdf-store.js';
 import { bimPdfCanvas } from './pdf-page.js';
 
 /* pdf-words.js -- __acad3dV424: the words of a PDF's page, and where they stand: its own text, or for a scan what Tesseract reads in its picture. The
-   recogniser and its English are the ones with MarkupCraft; both run in this browser, and the page goes nowhere. */
+   recogniser and its English are in runtime/tesseract (V426); both run in this browser, and the page goes nowhere. */
 var A3D_PDW={kept:{},eng:null};
 /* pdf.js's piece of text as [words, x, y, w, h], parts of the page from its top left. t: its matrix on the page's picture, W x H */
 function bimPwItem(it,t,s,W,H){
@@ -44,10 +43,10 @@ function bimPdfWords(src,p){
 }
 function bimPwEngine(){
   if(!A3D_PDW.eng){
-    var at=function(f){return new URL(String(bimLbBase())+MARKUP_CRAFT_APP.dir+'assets/vendor/'+f,document.baseURI).href;};
-    A3D_PDW.eng=new Function('u','return import(u);')(at('tesseract/7.0.0/tesseract.esm.min.js')).then(function(M){
+    var at=function(f){return new URL(String(bimLbBase())+'tesseract/'+f,document.baseURI).href;};
+    A3D_PDW.eng=new Function('u','return import(u);')(at('7.0.0/tesseract.esm.min.js')).then(function(M){
       var T=M['default']||M;
-      return T.createWorker('eng',T.OEM.LSTM_ONLY,{workerPath:at('tesseract/7.0.0/worker.min.js'),corePath:at('tesseract/7.0.0/core/'),langPath:at('tessdata/4.1.0'),gzip:true,workerBlobURL:false,
+      return T.createWorker('eng',T.OEM.LSTM_ONLY,{workerPath:at('7.0.0/worker.min.js'),corePath:at('7.0.0/core/'),langPath:at('tessdata/4.1.0'),gzip:true,workerBlobURL:false,
         cacheMethod:'write',cachePath:'markupcraft-tessdata-4.1.0',errorHandler:function(){}});
     });
     A3D_PDW.eng['catch'](function(){A3D_PDW.eng=null;});

@@ -46,7 +46,6 @@
     {sel:'.a3d-railbtn[data-tab="cadcraft"]',why:'CAD mode: DWG and DXF drafting beside the rail; another tab leaves it, its session kept'},   /* __acad3dV338 */
     {sel:'.a3d-railbtn[data-tab="partcraft"]',why:'Parts mode: parts and assemblies beside the rail; another tab leaves it, its session kept'},   /* __acad3dV339 */
     {sel:'.a3d-railbtn[data-tab="takeoffcraft"]',why:'Takeoff mode: quantities and the estimate, our model\'s quantities linked; another tab leaves it, its session kept'},   /* __acad3dV341 */
-    {sel:'.a3d-railbtn[data-tab="markupcraft"]',why:'Markup mode: review sheets and PDFs, our plan sent as a sheet; another tab leaves it, its session kept'},   /* __acad3dV342 */
     {sel:'.a3d-railbtn[data-tab="modelcraft"]',why:'Model mode: free-form 3D modelling, selected solids there and back; another tab leaves it, its session kept'},   /* __acad3dV343 */
     {sel:'.a3d-railbtn[data-tab="detailcraft"]',why:'Detail mode: steel connections, shop drawings and NC1, our steel members linked; another tab leaves it, its session kept'},   /* __acad3dV344 */
     {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},

@@ -26,7 +26,7 @@ test('a slip of the keys in one of our names is offered, though an app\'s tool h
 });
 
 test('a sister app\'s tool is still found by its own name', () => {
-  assert.ok(E.bimCmdSearch('slip sheet', 8).some((r) => /slip/i.test(r.name)));
+  assert.ok(E.bimCmdSearch('sheet metal', 8).some((r) => /metal/i.test(r.name)));
 });
 
 test('DONUT is listed once', () => {

@@ -200,6 +200,8 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-28: V419 complete (`docs/work-orders/v419/`): title blocks filled in and edited on the sheet, with fields of one's own, a list to drag from and the library. Next: V420 title blocks from a file and the revision table, V421 parent pages and linked frames, V422 markup on the pages, V423 PDF.
 
+2027-01-02: V426 complete (`docs/work-orders/v426/`): the Markup tab taken out. Marking up is done on the sheets; old projects keep their PDFs, and work never saved in the tab is found and offered. Next: what only the tab had, brought into Present one at a time, as the owner decides.
+
 2026-12-28: V420 complete (`docs/work-orders/v420/`): the layers one view on a sheet shows, kept under a name and copied to other views, without changing the model. Next: V421 title blocks from a file and the revision table, V422 parent pages and linked frames, V423 markup on the pages, V424 PDF.
 
 2026-12-28: V421 complete (`docs/work-orders/v421/`): markup on the pages, first at the owner's word: clouds, callouts, highlights, pen, notes, stamps, counts, lengths and areas at each view's scale, and a Comments tab. Next: V422 title blocks from a file and the revision table, V423 parent pages and linked frames, V424 PDF.

@@ -1,9 +1,10 @@
-/* bim_phase425_markup_across_check.mjs -- V425 (docs/work-orders/v425/SPEC.md): work done in the real Markup tab, kept with the project, asked about when the project opens, and on the sheets as
+/* bim_phase425_markup_across_check.mjs -- V425 (docs/work-orders/v425/SPEC.md): work done in the Markup tab, which MarkupCraft saved itself (tests/fixtures/markup), kept with the project, asked about when the project opens, and on the sheets as
    markups to change; a PDF marked up in another program; a page's scale.
      node tests/e2e/bim_phase425_markup_across_check.mjs [part ...]      SHOTS=dir keeps the pictures. It makes its own PDFs. */
 import { w } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { go } from './helpers/places.mjs';
 import { town, runParts } from './helpers/masses.mjs';
+import { oldProject } from './helpers/old-markup.mjs';
 const L = await import(new URL('../../runtime/takeoffcraft-app/0.16.0/assets/vendor/pdf-lib/1.17.1/pdf-lib.esm.min.js', import.meta.url));
 const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx }; }, K = 25.4 / 72;
 const ldr = (p) => p.evaluate(() => window.__a3dLdr()), rec = (p, i) => p.evaluate((i) => window.__a3dBrdRecord(i || window.__a3dLdr().id), i), undo = (p) => p.evaluate(() => window.__a3dUndoDepth());
@@ -24,30 +25,8 @@ async function plan(marks) {
   }
   return { name: marks ? 'from the engineer.pdf' : 'plans.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await d.save()) };
 }
-const MARKS = [
-  ['cloudrect', { rect: [200, 300, 600, 600], comment: 'Check the corner', status: 'Accepted', replies: [{ id: 'r1', author: 'Bo', date: '2026-12-02T10:00:00Z', text: 'It is right' }] }], ['callout', { rect: [700, 500, 900, 540], pts: [[600, 450], [680, 520]], text: 'Move this wall' }],
-  ['pen', { pts: [[700, 700], [750, 740], [800, 700], [850, 740]] }], ['note', { pts: [[1000, 700]], comment: 'Ask the client' }], ['stamp', { rect: [950, 80, 1200, 160], label: 'Approved' }], ['highlight', { pts: [[90, 100], [260, 100]] }],
-  ['measure', { pts: [[200, 280], [600, 280]] }], ['area', { pts: [[200, 300], [600, 300], [600, 600], [200, 600]] }], ['count', { pts: [[300, 650]], label: 'Trees' }], ['count', { pts: [[400, 650]], label: 'Trees' }], ['rect', { rect: [650, 200, 760, 260], comment: 'New shed' }], ['arrow', { pts: [[900, 300], [800, 250]] }], ['angle', { pts: [[1000, 300], [1000, 200], [1100, 200]], comment: 'Square?' }],
-];
-
 part('tab', async (p, ok, shot) => {
-  await town(p, [[0, 0, 24, 16, 12]]); await p.evaluate(() => window.__a3dCommandRun('act:markupcraft')); await p.evaluate(() => { const b = document.querySelector('[data-tab="markupcraft"]'); if (b && !window.__a3dMarkupCraft.state().open) b.click(); }); await p.waitForFunction(() => window.__a3dMarkupCraft.state().ready, null, { timeout: 25000 });
-  await p.waitForFunction(() => { const m = document.querySelector('.a3d-mca iframe').contentWindow.markupcraft; return m && m.files; }, null, { timeout: 30000 }); await w(1500);
-  const fr = p.frames().find((x) => /markupcraft-app\/[0-9.]+\//.test(x.url())), f = await plan(false);
-  const n = await fr.evaluate(async ({ b64, M }) => {
-    const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-    const core = new URL('assets/apps/markupcraft/0.16/', location.href), { getHost } = await import(new URL('host.js', core)), { makeMarkup } = await import(new URL('model.js', core)), H = getHost({ app: 'markupcraft' });
-    const file = new File([u], 'plans.pdf', { type: 'application/pdf' }), hf = { id: 't1', name: 'plans.pdf', size: u.length, lastModified: Date.now(), type: '', path: null, handle: null, writable: false, file: async () => file, bytes: async () => u };
-    for (const fn of H.openHandlers) await fn([hf]);
-    const m = window.markupcraft; for (let i = 0; i < 100 && !m.files.some((x) => x.name === 'plans.pdf'); i++) await new Promise((r) => setTimeout(r, 100));
-    const F = m.files.find((x) => x.name === 'plans.pdf'), key = m.sheets.find((x) => x.file === F).page.key;
-    m.store.calibrations.set(key, { mmPerPt: 25.4 / 72 * 96, unit: 'ft-in', label: '1/8' });
-    m.store.change('test', (t) => { for (const [type, o] of M) { const mk = makeMarkup({ type, sheet: key, author: 'Ann', ...o }); (t.add || t.put || t.set).call(t, mk); } });
-    return m.store.onSheet(key).length;
-  }, { b64: f.buffer.toString('base64'), M: MARKS });
-  ok(n === MARKS.length, 'marked up in the Markup tab itself', n);
-  await go(p, 'tab:presentation'); const kept = await until(p, () => { const r = window.__a3dCraftDocs.record(); return r && r.apps.markup && r.apps.markup.files.map((x) => x.name); }); ok(kept && kept.some((x) => /plans/.test(x)), 'kept with the project', kept);
-  ok(!await dlg(p).count(), 'nothing is asked while it is being worked on'); await w(3000); await p.reload(); await p.waitForFunction(() => window.__a3dBrdRecord && window.__a3dEnter, null, { timeout: 30000 }); await p.evaluate(() => window.__a3dEnter());
+  await town(p, [[0, 0, 24, 16, 12]]); await oldProject(p);   /* V426: the tab is gone; the PDF is one it saved */
   const t = await said(p, /marked-up PDF/); ok(t, 'asked when the project opens', t); await shot('ask'); const u0 = await undo(p);
   await dlg(p).locator('button', { hasText: 'Bring it' }).click(); const a = await said(p, /What came across/); ok(a && /1 mark keeps its look/.test(a), 'it says what stayed in the page', a); await shot('account'); await dlg(p).locator('button').click(); await w(500); await drawn(p); await w(600);
   const B = (await Promise.all((await list(p)).map((i) => rec(p, i)))).filter((b) => b && (b.objs || []).some((o) => /plans/.test(o.fn || ''))), b = B[0], O = b.objs, k = (x) => O.filter((o) => o.k === x);

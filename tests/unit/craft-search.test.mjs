@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { loadEngine } from './helpers/engine.mjs';
 const E = loadEngine();
 const page = (app) => { const d = new URL('../../runtime/' + app + '-app/', import.meta.url); const v = fs.readdirSync(d).filter((x) => /^\d/.test(x)).sort().pop(); return fs.readFileSync(new URL(v + '/index.html', d), 'utf8'); };
-const APP = { civil: 'civilcraft', cad: 'cadcraft', parts: 'partcraft', takeoff: 'takeoffcraft', markup: 'markupcraft', model: 'modelcraft', detail: 'detailcraft' };
+const APP = { civil: 'civilcraft', cad: 'cadcraft', parts: 'partcraft', takeoff: 'takeoffcraft', model: 'modelcraft', detail: 'detailcraft' };
 
 test('every sister app\'s toolbar is in the index, each tool a control of its own page', () => {
   const by = {};
@@ -28,7 +28,7 @@ test('every sister app\'s toolbar is in the index, each tool a control of its ow
 test('a tool is pressed by the same control as its ribbon button', () => {
   assert.strictEqual(E.hubCraftToolSel('detail', 'act:tool:beam'), E.detailCraftAppSel('act:tool:beam'));
   assert.strictEqual(E.hubCraftToolSel('model', 'export:stl'), E.modelCraftAppSel('export:stl'));
-  assert.strictEqual(E.hubCraftToolSel('markup', 'tool:cloud'), '.mc-tools [data-tool="cloud"]');
+  assert.strictEqual(E.hubCraftToolSel('markup', 'tool:cloud'), null, 'V426: gone');
   assert.strictEqual(E.hubCraftToolSel('cad', 'cmd:FILLET'), '.cc-tools [data-cmd="FILLET"]');
   assert.strictEqual(E.hubCraftToolSel('cad', 'other:x'), null);
   assert.strictEqual(E.hubCraftToolSel('bim', 'act:x'), null);
