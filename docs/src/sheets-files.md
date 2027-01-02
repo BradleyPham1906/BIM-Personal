@@ -145,9 +145,19 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - Export the sheets as a PDF as always. Each markup in it is a comment of its own kind (cloud, callout, highlight, length and so on), with its words,
   who made it and when, its answers and its status. It can still be moved, answered and changed there.
 - The markups are on a layer, which can be turned off in the other program. A punch number, a name and a due day have no place of their own in a PDF, so they are the last line of the comment.
-- When such a PDF comes back, add it with **+ Page**, **Pages of a PDF** and choose **Make them mine to change**: your own markups are as they were, with the new answers, and the others' are beside them.
+- When such a PDF comes back, bring it in from **Comments**: see below.
 - **PDF summary**, under the list in **Comments**, makes pages with a picture of each markup. It follows the list: filter it or sort it by person first to get that person's.
   **Summary and sheets** puts the sheets after it, and a picture clicked goes to its place.
+
+### A marked-up PDF that comes back
+
+In **Comments**, press **Bring in a marked-up PDF** and choose the file, or several. It can be marked up in this app, Bluebeam, Acrobat or another program. You are
+told what came back, from whom and for which sheets. New markups go onto their sheets, and answers go under what they answer. **Ctrl+Z** takes them off.
+
+- Something of yours that was moved, reworded or taken off in the PDF is not changed for you. The list at the top of Comments shows each one: **Take theirs** or **Keep ours**.
+- **Previous** and **Next** step through what is new.
+- The same file a second time brings nothing twice, and a markup you deleted stays away.
+- If the PDF was flattened, its markups are part of the page and cannot be read: ask for the file as it was before.
 
 ## PDF pages
 

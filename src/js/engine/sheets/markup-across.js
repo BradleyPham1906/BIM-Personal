@@ -12,6 +12,7 @@ import { bimStartShowing } from '../ui/project-tabs.js';
 import { A3D_TAB } from '../core/tab-lock.js';
 import { bimPresData } from './boards.js';
 import { A3D_PDF, bimPdfIs, bimPdfRead } from './pdf-store.js';
+import { bimBkPage } from './markup-back.js';
 import { bimMrPage, bimMrRec } from './markup-read.js';
 import { bimPdfSheets, bimPdfSizes } from './pdf-place.js';
 import { bimMlAnswer, bimMlAnswers, bimMlFind, bimMlRef } from './markup-lost.js';
@@ -29,10 +30,10 @@ function bimMaLib(){
   return A3D_MA.lib;
 }
 /* the marks of a PDF, and the copy without them. doc: the same file open in pdf.js. -> {u: the copy, M: {page: {objs, rw}}, made, stay, off, full, sealed}.
-   own: markup that never went into the file (markup-lost.js); it stands in for what the file has */
-function bimMaRead(u,doc,own){
+   apart: each markup on its own, for the sheet it came from (V435): {E: {page: {key, w, h, A}}}, and no copy. own: markup that never went into the file (markup-lost.js); it stands in for what the file has */
+function bimMaRead(u,doc,own,apart){
   return bimMaLib().then(function(P){return P.PDFDocument.load(u,{updateMetadata:false}).then(function(D){return [P,D];});}).then(function(R){
-    var P=R[0],D=R[1],cx=D.context,out={u:null,M:{},made:0,stay:0,off:0,full:0,sealed:0,words:0},hid={},pages=D.getPages(),loose={};
+    var P=R[0],D=R[1],cx=D.context,out={u:null,M:{},E:{},made:0,stay:0,off:0,full:0,sealed:0,words:0},hid={},pages=D.getPages(),loose={};
     function N(k){return P.PDFName.of(k);}
     function raw(d,k){try{return cx.lookup(d.get(N(k)));}catch(e){return undefined;}}
     function str(v){return v&&v.decodeText?v.decodeText():v&&v.asString?v.asString():'';}
@@ -61,7 +62,7 @@ function bimMaRead(u,doc,own){
       }
       D.catalog['delete'](N('World BIM PlatformNotes'));
     })();
-    return Promise.all(pages.map(function(pg,i){return doc.getPage(i+1).then(function(q){return q.getViewport({scale:1});});})).then(function(V){
+    return Promise.all(pages.map(function(pg,i){return doc.getPage(i+1).then(function(q){return q.getViewport(apart&&raw(pg.node,'BIMPage')?{scale:1,rotation:0}:{scale:1});});})).then(function(V){
       pages.forEach(function(pg,i){
         var B=raw(pg.node,'Annots'),all=B instanceof P.PDFArray?B.asArray():[],A=[],at=[],by={},d,r,gone={},part={},c,k=V[i].width;
         function tag(x){return x instanceof P.PDFRef?x.toString():'';}
@@ -78,6 +79,10 @@ function bimMaRead(u,doc,own){
           r=two(nums(raw(d,'QuadPoints')));if(r.length>=4){a.quads=[];for(F=0;F+3<r.length;F+=4)a.quads.push(r.slice(F,F+4));}
           r=raw(d,'InkList');if(r instanceof P.PDFArray)a.ink=r.asArray().map(function(q){return two(nums(cx.lookup(q)));});
           if(a.rec&&a.rec.layer&&hid[String(a.rec.layer).toLowerCase()])a.off=true;
+          if(apart){   /* __acad3dV435 */
+            a.nm=str(raw(d,'NM')).slice(0,80);a.subj=str(raw(d,'Subj'));a.lin=two(nums(raw(d,'L')));a.cl=two(nums(raw(d,'CL')));a.rd=nums(raw(d,'RD'));
+            r=raw(d,'LE');a.le=r instanceof P.PDFArray?r.asArray().map(function(q){return name(cx.lookup(q));}):[name(r)];
+          }
           if(tag(x))by[tag(x)]=a;
           A.push(a);at.push(tag(x));
         });
@@ -94,7 +99,8 @@ function bimMaRead(u,doc,own){
           (own.marks[i]||[]).forEach(function(q){var c=bimMrRec(q.json,null);if(c)A.push({sub:'',rec:c,rp:q.rp,off:q.off});});
         }else A=A.concat(loose[i]||[]);
         d=at.length;
-        r=bimMrPage(A,{T:V[i].transform,rot:((V[i].rotation||0)%360+360)%360});
+        r=bimMrPage(A,{T:V[i].transform,rot:((V[i].rotation||0)%360+360)%360,apart:apart,most:apart?2000:0});
+        if(apart){out.E[i+1]={key:bimBkPage(str(raw(pg.node,'BIMPage'))),w:k*25.4/72,h:V[i].height*25.4/72,A:r.each};out.full+=r.full;out.off+=r.off;return;}
         r.took.forEach(function(q){if(at[q[0]])(q[1]?part:gone)[at[q[0]]]=1;});
         out.made+=r.made;c=own?r.took.filter(function(q){return q[1]&&q[0]>=d;}).length:0;out.words+=c;out.stay+=r.stay-c;out.off+=r.off;out.full+=r.full;
         c=json(str(raw(pg.node,'World BIM PlatformCal')));c=c&&c.mmPerPt>0&&c.mmPerPt<1e7?c.mmPerPt*k/1000:0;
@@ -110,7 +116,7 @@ function bimMaRead(u,doc,own){
         });
         if(d.length<all.length)pg.node.set(N('Annots'),cx.obj(d));
       });
-      return D.save({updateFieldAppearances:false});
+      return apart?null:D.save({updateFieldAppearances:false});
     }).then(function(u2){out.u=u2;return out;});
   });
 }
@@ -223,4 +229,4 @@ function bimMaOffer(u,doc,L){
   })['catch'](function(e){console.warn('[BIM] The markups in a PDF could not be read one by one; they stay in its pages',e);return null;});
 }
 try{window.addEventListener('a3ddocs',bimMaLook);setTimeout(bimMaLook,0);}catch(eW){console.warn('[BIM] Work from the Markup tab will not be offered by itself',eW);}
-export { bimMaBring, bimMaLeft, bimMaOffer };
+export { bimMaBring, bimMaLeft, bimMaOffer, bimMaRead };

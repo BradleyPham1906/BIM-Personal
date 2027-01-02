@@ -32,6 +32,7 @@ import { bimPuNames } from './page-punch-run.js';
 import { bimMkAll, bimMkGo, bimMkSaid, bimMkSubjects } from './page-markup-panel.js';
 import { bimMlMenu, bimMlMenuShut } from './markup-table-menu.js';
 import { bimMeRoom, bimMeRoomName } from './measure-run.js';
+import { bimBkGone } from './markup-back.js';
 
 /* markup-table-run.js -- __acad3dV429 (docs/work-orders/v429/SPEC.md): every markup of the set as a table along the bottom of the sheet: sorted, filtered, grouped and
    added up, changed in place, one or several at once. It stands beside the sheet, not in it, so that a sheet drawn again leaves it as it is.
@@ -235,7 +236,8 @@ function bimMlPut(keys,fn,also){
   if(!k&&!also)return 0;
   pushUndo();
   Object.keys(T).forEach(function(id){
-    var B=T[id],L=B.objs.map(function(n){var c=H[id+'/'+n.id];return c===undefined?n:c;}).filter(Boolean);
+    var B=T[id],L=B.objs.map(function(n){var c=H[id+'/'+n.id];return c===undefined?n:c;}).filter(Boolean),gone=bimBkGone(B.objs,L,B.mx);   /* __acad3dV435 */
+    if(gone)B.mx=gone;
     B.objs=bimBobValid(L,B.figs||[])||[];
   });
   if(also)also();

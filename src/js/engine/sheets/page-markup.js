@@ -72,6 +72,7 @@ function bimMkKeep(n,r,pts){
   if((s=bimMkWhen(n.at)))r.at=s;
   if(n.st!=='open'&&(bimMoIs(n.st)||bimMkStats().some(function(x){return x[0]===n.st;})))r.st=n.st;   /* __acad3dV429: a project's own is read before its list is */
   if((s=bimMoVals(n.cv)))r.cv=s;
+  if((s=bimMkLine(n.fk,80)))r.fk=s;   /* __acad3dV435: its name in the PDF it came in */
   if(n.k==='cloud'&&bimRvIs(n.rv))r.rv=n.rv;   /* __acad3dV422: the revision it is about */
   L=bimMkAnswers(n.rp);if(L.length)r.rp=L;
   if((s=bimMkLine(n.to,80)))r.to=s;   /* __acad3dV427: who it is for, when it is due, its number on the punch list */

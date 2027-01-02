@@ -124,4 +124,4 @@ function bimAnMine(a,C,rp){
   }
   return o;
 }
-export { bimAnMine, bimAnOf };
+export { bimAnDo, bimAnMine, bimAnOf };

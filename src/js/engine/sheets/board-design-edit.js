@@ -44,6 +44,7 @@ import { bimMgSync } from './markup-legend-run.js';
 import { bimMlSoon } from './markup-table-run.js';
 import { bimPxCatchable } from './page-guides.js';
 import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.js';
+import { bimBkGone } from './markup-back.js';
 import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV174a: drawing on a board, in Edit =================
@@ -82,6 +83,7 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     if(W.B.tbed)return bimTbePut(T||[],msg,sel);   /* __acad3dV419: a title block's design, not the sheet's own objects */
     pushUndo();
     var was=bimFwNow(),k;   /* __acad3dV423 */
+    k=bimBkGone(W.B.objs,T,W.B.mx);if(k)W.B.mx=k;   /* __acad3dV435 */
     W.B.figs=F;W.B.objs=T||[];
     bimFwPutBack(W);
     for(k in W.set||{})if(W.set[k]===null)delete W.B[k];else W.B[k]=W.set[k];
