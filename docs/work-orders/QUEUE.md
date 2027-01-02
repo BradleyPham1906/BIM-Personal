@@ -42,6 +42,8 @@ come first, so the later parts have new numbers. Claude builds them.
 | v422 | A title block from a DWG, DXF, PDF or picture; the revision table | complete |
 | v423 | Parent pages, page numbers, margins, guides, bleed, linked frames, text around pictures | complete |
 | v424 | PDF: placed as pages, search, OCR, compare, the set exported as one. The Markup tab goes when the owner says so | complete |
+| v425 | Markup's old work brought onto the sheets; a scale for a PDF page | planned, waiting for the owner |
+| v426 | The Markup tab taken out | planned, after v425 |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 
