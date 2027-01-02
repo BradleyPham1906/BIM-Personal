@@ -37,6 +37,7 @@ import { bimTbBox } from './title-block-run.js';
 import { bimTbeAt, bimTbePut } from './title-block-edit.js';
 import { bimMkSync } from './page-markup-run.js';
 import { bimPuTake } from './page-punch-run.js';
+import { bimShGuard, bimShKey } from './sheet-menu.js';
 import { bimMkTitle } from './page-markup-panel.js';
 import { bimPxCatchable } from './page-guides.js';
 import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.js';
@@ -65,6 +66,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
   /* one undo step: the board's figures and objects as W has them */
   function bimBdeCommit(W,msg,sel){
     var F,T,Ly;
+    bimShGuard(W);   /* __acad3dV428: what is locked stays where it is */
     bimBobLayApply(W,bimBdeFigBox(W),bimBdeMoveFig(W),false);   /* __acad3dV174b: the stacks laid out again */
     bimTsSync(W.objs,W.B);   /* __acad3dV418 */
     bimMkSync(W.objs);   /* __acad3dV421 */
@@ -239,7 +241,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
       S.forEach(function(x){
         var f=bimBobFind(W.objs,x),c;
         if(!f||f.n.t==='fig')return;
-        c=bimFwAlone(JSON.parse(JSON.stringify(f.n)),f.n,W.B);delete c.po;c.id=bimBobNewId(W.objs);bimBobShift(c,5,5,null);
+        c=bimFwAlone(JSON.parse(JSON.stringify(f.n)),f.n,W.B);delete c.po;delete c.fx;c.id=bimBobNewId(W.objs);bimBobShift(c,5,5,null);
         if(c.no)c.no=bimPuTake(W);   /* __acad3dV427 */
         W.objs.splice(f.i+1,0,c);sel.push(c.id);changed=true;
       });
@@ -301,7 +303,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
     var held=bimLdrOn()&&A3D_BDE.sel.indexOf(id)>=0;   /* __acad3dV390: on a sheet a finger moves what is selected */
     if(A3D_BDE.sel.indexOf(id)<0)bimBdeSelect([id]);
     if(ev.pointerType==='touch'&&!held&&!t.closest('[data-brdgrip]'))return;   /* a finger scrolls the board; Properties places it */
-    S=bimBdeSel(W).filter(function(x){return bimBdePickable(W,x);});
+    S=bimBdeSel(W).filter(function(x){return bimBdePickable(W,x)&&!bimBobFind(W.objs,x).n.fx;});
     if(!S.length)return;
     b=null;S.forEach(function(x){var q=bimBobBox(bimBobFind(W.objs,x).n,bimBdeFigBox(W));if(q)b=b?bimBobUnion(b,q):q;});
     bimBdeDragStart(ev,d,W,'move',S,b);
@@ -377,12 +379,13 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
   function bimBdeWantsKey(ev){
     var a=document.activeElement;
     if(!bimBrdEditing()||!a||!a.closest||!a.closest('.a3d-clb-dsn'))return false;
-    return (ev.ctrlKey||ev.metaKey)&&/^(d|D|\[|\]|\{|\})$/.test(ev.key);
+    return (ev.ctrlKey||ev.metaKey)&&/^(d|D|\[|\]|\{|\}|c|C|x|X|v|V)$/.test(ev.key);
   }
   function bimBdeKey(ev){
     var t=ev.target,k=ev.key,c=ev.ctrlKey||ev.metaKey,W,S,m;
     if(!bimBrdEditing()||!t||!t.closest||!t.closest('.a3d-clb-dsn'))return;
     if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+    if(c&&/^[cxv]$/i.test(k)&&bimShKey(k.toLowerCase(),ev.shiftKey)){ev.preventDefault();ev.stopPropagation();return;}   /* __acad3dV428 */
     if(!A3D_BDE.sel.length)return;
     if(c&&(k==='d'||k==='D'))bimBdeDo('dup');
     else if(c&&(k===']'||k==='}'))bimBdeDo(ev.shiftKey?'front':'forward');
@@ -464,5 +467,5 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
 export {
   A3D_BDE, bimBdeAdd, bimBdeAddImage, bimBdeAfterDraw, bimBdeCommit, bimBdeDo, bimBdeDragOff, bimBdeDrawDo,
   bimBdeDrawKinds, bimBdeDrawMenu, bimBdeEsc, bimBdeFigBox, bimBdeMoveFig, bimBdeName, bimBdeOwnsProps,
-  bimBdePickable, bimBdeSel, bimBdeSelect, bimBdeSet, bimBdeWantsKey, bimBdeWire, bimBdeWork
+  bimBdePickable, bimBdeSel, bimBdeSelect, bimBdeSet, bimBdeSync, bimBdeWantsKey, bimBdeWire, bimBdeWork
 };

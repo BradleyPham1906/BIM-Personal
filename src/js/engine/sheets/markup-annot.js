@@ -1,7 +1,8 @@
 import { bimBobOne } from './board-objects.js';
 import { bimLdrPlinePts } from './layout-draw.js';
 import { bimPuDayText } from './page-punch.js';
-import { bimMkEdge, bimMkKind } from './page-markup.js';
+import { bimMkArc3, bimMkCallBox, bimMkDash, bimMkEdge, bimMkName, bimMkReach } from './page-markup.js';
+import { bimMsName } from './mark-symbols.js';
 
 /* markup-annot.js -- __acad3dV430 (docs/work-orders/v430/SPEC.md): a markup of ours as a PDF says it, the part that needs no page and no library: its kind,
    subject, words, who and when, its answers and its status, as ISO 32000-1, 12.5.6 has them, so that Bluebeam and Acrobat list it as they list their own.
@@ -20,6 +21,7 @@ function bimAnSays(n,v,rv){
   var s=String(n.s||'').trim(),d=bimAnDo(n,rv);
   if(n.k==='call')return s;   /* drawn in its box again when somebody changes it: nothing else is in it */
   if(/^(cnt|len|area)$/.test(n.k))s=(s||(n.k==='cnt'?'Count':''))+(s||n.k==='cnt'?': ':'')+v;
+  if(n.k==='sym')s=s||bimMsName(n.sy);
   if(n.k==='stamp')s=[s||'Stamp',n.sub||''].filter(Boolean).join('\n');
   return [s,d].filter(Boolean).join('\n');
 }
@@ -50,10 +52,12 @@ function bimAnThread(n,say){
 /* n: a markup; o: {h: its page's height, e: the paper round the sheet, both mm; v: its value; rv: its revision; imp: feet; key: its name in the file}
    -> {d: the entries of its annotation but where it is and how it looks, box: what is drawn, without its line, thread, rec: ours} */
 function bimAnOf(n,o){
-  var K=BIM_AN_K,e=o.e||0,P=n.pts?bimLdrPlinePts(n).map(pt):null,a=pt([n.x,n.y+n.h]),b=pt([n.x+n.w,n.y]),box=[a[0],a[1],b[0],b[1]],kind=bimMkKind(n.k)[1],says=bimAnSays(n,o.v||'',o.rv),col=bimAnCol(n.col),late=n.at||'',
+  var K=BIM_AN_K,e=o.e||0,P=n.pts?bimLdrPlinePts(n).map(pt):null,a=pt([n.x,n.y+n.h]),b=pt([n.x+n.w,n.y]),box=[a[0],a[1],b[0],b[1]],kind=bimMkName(n),B=bimMkReach(n,n.pts?bimLdrPlinePts(n):null),dash=bimMkDash(n),says=bimAnSays(n,o.v||'',o.rv),col=bimAnCol(n.col),late=n.at||'',
     d={Type:'Annot',F:4,NM:{t:o.key||n.id},T:{t:n.by||''},Subj:{t:kind},Contents:{t:says},C:col,BS:{Type:'Border',W:bimAnR(n.sw*K),S:'S'}},q,L,own,k;
   function pt(p){return [bimAnR((p[0]+e)*K),bimAnR((o.h-p[1]-e)*K)];}
   function flat(L){return [].concat.apply([],L);}
+  if(n.k!=='call'){a=pt([B.x,B.y+B.h]);b=pt([B.x+B.w,B.y]);box=[a[0],a[1],b[0],b[1]];}   /* __acad3dV428: an arc is more than its points */
+  if(dash){d.BS.S='D';d.BS.D=dash.map(function(v){return bimAnR(Math.max(v*K,0.1));});}
   (n.rp||[]).forEach(function(r){if(r.at&&r.at>late)late=r.at;});
   if(n.at)d.CreationDate={d:n.at};
   if(late)d.M={d:late};
@@ -65,9 +69,14 @@ function bimAnOf(n,o){
   else if(n.k==='note'){d.Subtype='Text';d.Name='Comment';d.Open=false;delete d.BS;}
   else if(n.k==='call'){
     q=[n.x+n.tx,n.y+n.ty];
-    d.Subtype='FreeText';d.IT='FreeTextCallout';d.CL=pt(q).concat(pt(bimMkEdge(n,q)));d.LE='ClosedArrow';d.Q=0;
+    if(n.cw)q=bimMkEdge(bimMkCallBox(n),[n.x+n.w/2,n.y+n.h/2]);
+    d.Subtype='FreeText';d.IT='FreeTextCallout';d.CL=pt(q).concat(pt(bimMkEdge(n,q)));d.LE=n.cw?'None':'ClosedArrow';d.Q=0;
     d.DA={l:'/Helv '+bimAnR(n.ts)+' Tf 0.043 g'};d.DS={l:'font: Helvetica,sans-serif '+bimAnR(n.ts)+'pt; color: #0b0b0b'};
-  }else if(n.k==='len'){
+  }else if(n.k==='box'||n.k==='ell')d.Subtype=n.k==='box'?'Square':'Circle';   /* __acad3dV428 */
+  else if(n.k==='pgn'){d.Subtype='Polygon';d.Vertices=flat(P);}
+  else if(n.k==='line'&&P.length===2){d.Subtype='Line';d.L=flat(P);d.LE=['None',n.ar?'ClosedArrow':'None'];}
+  else if(n.k==='line'||n.k==='arc'){d.Subtype='PolyLine';d.Vertices=flat(n.k==='arc'?bimMkArc3(P[0],P[1],P[2]):P);d.LE=['None',n.ar?'ClosedArrow':'None'];}
+  else if(n.k==='len'){
     if(P.length===2){d.Subtype='Line';d.IT='LineDimension';d.L=flat(P);d.LE=['Butt','Butt'];}
     else{d.Subtype='PolyLine';d.IT='PolyLineDimension';d.Vertices=flat(P);}
   }else if(n.k==='area'){d.Subtype='Polygon';d.IT='PolygonDimension';d.Vertices=flat(P);}
@@ -79,7 +88,7 @@ function bimAnOf(n,o){
     d.Name=n.k==='punch'?'PunchItem':{approved:'Approved',rejected:'NotApproved'}[String(n.s||'').toLowerCase()]||'Stamp';
   }
   if(/^(len|area)$/.test(n.k)&&!n.ky)d.Measure=bimAnScale(n.den||1,o.imp);
-  own={};for(k in n)if(!/^(id|layer|fr|fv|fs|m|pp|rv|rp|st|nm|lw|lh|la|mask)$/.test(k))own[k]=n[k];   /* a view's, a layer's and a revision's names are this project's */
+  own={};for(k in n)if(!/^(id|layer|fr|fv|fs|m|pp|rv|rp|st|nm|lw|lh|la|mask|fx)$/.test(k))own[k]=n[k];   /* a view's, a layer's and a revision's names are this project's */
   own.x=bimAnR(n.x+e);own.y=bimAnR(n.y+e);
   L=bimAnThread(n,n.k==='call'?bimAnDo(n,o.rv):'');
   return {d:d,box:box,thread:L,rec:{v:1,h:bimAnR(o.h),c:says,o:own}};

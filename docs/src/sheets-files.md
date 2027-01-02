@@ -68,7 +68,7 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 
 ## Mark up a sheet
 
-1. On a sheet, press **Markup** in the row of tools. A second row opens: **Cloud**, **Cloud by points**, **Callout**, **Highlight**, **Pen**, **Note**, **Punch item**, **Stamp**, **Count**, **Length** and **Area**.
+1. On a sheet, press **Markup** in the row of tools. A second row opens: **Cloud**, **Cloud by points**, **Callout**, **Highlight**, **Pen**, **Note**, **Punch item**, **Stamp**, **Count**, **Length**, **Area**, **Cloud and words**, **Shapes** and **Tools**.
 2. Draw it. The new markup is selected, so type its comment in **Properties** at once.
 3. Press **Comments**, the last button of the row, for every markup of the set, sheet by sheet.
 
@@ -85,6 +85,23 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - Clear **In Present, print and exports** to print the set clean. **Show them on the sheets** hides them while you draw.
 - **Export the list** saves the comments as a table (CSV).
 - They are on a layer named Markup. **Export as issues** saves them as BCF, for other BIM programs.
+
+- **Shapes** has a line, an arrow, an arc, a rectangle, an ellipse and a polygon. **Cloud and words** is a cloud and its callout in one: drag the cloud, then click where the words go.
+- **Subject**, in **Properties**, says what a markup is about. The list can be sorted by it. **Line style** and **Fill** are further down, under how it looks.
+
+### Tools kept ready
+
+- Press **Tools**, in the Markup row or beside the sheet. Press a tool, then draw or click on the sheet. Esc puts it down.
+- To keep one of your own, right-click a markup (or hold a finger on it) and choose **Add to my tools**. *Draw another like it* keeps how it looks; *an exact copy* puts the same thing down again.
+- The first nine of **My tools** have the keys 1 to 9. They stay in this browser. **This project** goes with the project file, to everybody who opens it.
+- **Export** and **Import** move a set to another computer or a colleague as a file.
+- There are three sets to start from: **Review**, **Punch list by trade** and **Symbols**. Press **More** beside a tool to take it into your own.
+
+### The right-click menu, and copying
+
+- Right-click anything on a sheet to set a markup's status, copy, bring to front, lock or delete it. On a phone or tablet, hold a finger on it.
+- Ctrl+C and Ctrl+V copy, on one sheet or from one to another. **Paste in the same place** is Ctrl+Shift+V. **Paste on every other sheet** puts it on all of them at once; Ctrl+Z takes them all off.
+- **Lock where it is** keeps something from being moved or deleted. It can still be answered.
 
 ### Markups for people who use Bluebeam or Acrobat
 

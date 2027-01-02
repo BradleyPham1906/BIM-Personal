@@ -233,8 +233,9 @@ function bimLdrZoom(z,f,fit){return Math.max(Math.min(0.25,fit),Math.min(12,z*f)
 function bimLdrGrips(n){
   var D;
   if(n.t==='fig'||(n.t==='text'&&(n.fit==='auto-w'||!(n.fit==='fixed'||bimTsIs(n)))))return [];   /* __acad3dV418: a text frame has corners */
-  if(n.t==='mk'&&(n.k==='pen'||n.k==='note'||n.k==='punch'))return [];   /* __acad3dV421 */
-  if(n.t==='mk'&&n.k==='call')return [[n.x,n.y],[n.x+n.w,n.y],[n.x+n.w,n.y+n.h],[n.x,n.y+n.h],[n.x+n.tx,n.y+n.ty]];
+  if(n.t==='mk'&&(n.k==='pen'||n.k==='note'||n.k==='punch'))return [];
+  if(n.fx)return [];   /* __acad3dV428: locked */   /* __acad3dV421 */
+  if(n.t==='mk'&&n.k==='call')return [[n.x,n.y],[n.x+n.w,n.y],[n.x+n.w,n.y+n.h],[n.x,n.y+n.h],[n.x+n.tx,n.y+n.ty]].concat(n.cw?[[n.x+n.tx+n.cw/2,n.y+n.ty+n.ch/2]]:[]);
   if(n.t==='line')return [[n.x,n.y],[n.x+n.w,n.y+n.h]];
   if(n.t==='pline'||(n.t==='mk'&&n.pts))return bimLdrPlinePts(n);
   if(n.t==='dim'){D=bimLdrDimLine(n);return [D.a,D.b,[(D.c[0]+D.d[0])/2,(D.c[1]+D.d[1])/2]];}
@@ -253,6 +254,7 @@ function bimLdrGripTo(n,i,p){
     c.off=bimLdrR(n.dk==='h'?p[1]-n.y:n.dk==='v'?p[0]-n.x:(-(p[0]-n.x)*n.h+(p[1]-n.y)*n.w)/L);
     return c;
   }
+  if(n.t==='mk'&&n.k==='call'&&i===5){c.cw=bimLdrR(Math.max(2,2*Math.abs(p[0]-n.x-n.tx)));c.ch=bimLdrR(Math.max(2,2*Math.abs(p[1]-n.y-n.ty)));return c;}   /* __acad3dV428: its cloud's size */
   if(n.t==='mk'&&n.k==='call'&&i===4){c.tx=bimLdrR(p[0]-n.x);c.ty=bimLdrR(p[1]-n.y);return c;}
   if(n.t==='pline'||(n.t==='mk'&&n.pts)){
     P=bimLdrPlinePts(n);P[i]=p;q=bimLdrPline(P,n.cl);

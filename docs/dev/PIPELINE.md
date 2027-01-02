@@ -200,7 +200,9 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-28: V419 complete (`docs/work-orders/v419/`): title blocks filled in and edited on the sheet, with fields of one's own, a list to drag from and the library. Next: V420 title blocks from a file and the revision table, V421 parent pages and linked frames, V422 markup on the pages, V423 PDF.
 
-2027-01-02: V430 complete (`docs/work-orders/v430/`), before V428 and V429 because the owner's consultants work in Bluebeam: a sheet's markups are comments of their own kinds in its PDF, and the Comments list is a PDF with a picture of each. Next: V428.
+2027-01-02: V428 complete (`docs/work-orders/v428/`): markup tools kept ready in a Tools tab, symbols of our own, new shapes, line styles and fills, and a right-click menu and copying between sheets. Next: V429.
+
+2027-01-02: V430 complete (`docs/work-orders/v430/`), before V428 and V429 because the owner's consultants work in Bluebeam: a sheet's markups are comments of their own kinds in its PDF, and the Comments list is a PDF with a picture of each.
 
 2027-01-02: V427 complete (`docs/work-orders/v427/`): punch items on the sheets, and who a markup is for and when it is due. Bluebeam Revu is researched for Present (`docs/research/research-bluebeam-present.md`): V428 to V432 are proposed and wait for the owner's decisions.
 

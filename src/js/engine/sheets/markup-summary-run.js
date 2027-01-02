@@ -14,7 +14,7 @@ import { bimLdrImp } from './layout-draw-run.js';
 import { bimTbFit, bimTbPlace, bimTbStart } from './title-block.js';
 import { bimTbAll, bimTbDesign, bimTbFilled, bimTbOf, bimTbSheets } from './title-block-run.js';
 import { bimPuCol, bimPuDayText, bimPuLate, bimPuToday } from './page-punch.js';
-import { bimMkKind, bimMkStat } from './page-markup.js';
+import { bimMkName, bimMkStat } from './page-markup.js';
 import { A3D_MK, bimMkDay, bimMkValue } from './page-markup-run.js';
 import { bimPuHead } from './page-punch-run.js';
 import { bimMkBy, bimMkListed } from './page-markup-panel.js';
@@ -44,7 +44,7 @@ function bimMuRows(L,Q){
     var n=q.n,p=Q[q.B.id],name=bimLyLabel(q.B.num||'',bimBoardLabel(q.B)),b=bimMuBox(n),v=bimMkValue(n),e=p.e||0,rest;
     rest=[n.to?'For '+n.to:'',n.due?(bimPuLate(n,bimPuToday())?'late, ':'')+'due '+bimPuDayText(n.due):''].filter(Boolean).join(', ');
     b.x+=e;b.y+=e;
-    return {hd:bimPuHead(n,name),t:bimMkKind(n.k)[1]+(n.no?(n.k==='punch'?' ':', punch item ')+n.no:'')+(v?': '+v:''),st:bimMkStat(n.st),stc:bimPuCol(n),s:(n.s||'').trim(),
+    return {hd:bimPuHead(n,name),t:bimMkName(n)+(n.no?(n.k==='punch'?' ':', punch item ')+n.no:'')+(v?': '+v:''),st:bimMkStat(n.st),stc:bimPuCol(n),s:(n.s||'').trim(),
       L:[A3D_MK.sort?name:'',rest.charAt(0).toUpperCase()+rest.slice(1),bimMkBy(n)].filter(Boolean),
       A:(n.rp||[]).map(function(r){return {w:bimMkBy(r)+(r.st?' \u00b7 '+bimMkStat(r.st):''),s:r.s||''};}),key:q.B.id,W:p.w,H:p.h,at:bimMuCrop(b,p.w,p.h)};
   });

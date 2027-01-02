@@ -18278,3 +18278,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `data-sheet="id"` on an `<image>` draws a page of the set as a form, when `bimPmMake` was given it in `sheets`. `A3D_MK.all` draws the markups though print leaves them out, while a summary is made.
 - `bimLiveGet` keeps a value by the board's id: a made-up board for each page needs an id of its own, or each page shows the first one's number.
 - `tests/e2e/helpers/read_annots.py` reads a PDF's comments with pypdf: a second program, not the library that wrote them.
+
+## Phase 428 (V428) - Tools kept ready, and the right-click (2027-01-02)
+
+- `docs/work-orders/v428/`. A tool is objects with their corner at 0, 0 (`bimMtOf`): `look` draws one anew, `copy` puts the very thing down. `bimMtBare` names what is never kept in one; a new field that names a person, a view or a layer belongs in that list.
+- A markup's new fields: `sj` subject, `ls` line style, `fi` fill, `fx` locked, `cw`/`ch` the cloud a callout points at, `ar` arrow, `sy` symbol. `bimMkReach` is where all of a markup is; its box alone is not, for an arc or a callout.
+- `bimShGuard`, in `bimBdeCommit`, puts back what is locked, so every way of moving or deleting it is covered by one place.
+- `A3D_MK.like` is the look of a kept tool in hand: `bimMkAgain` keeps it for the next one drawn, `bimLdrTool` clears it.
+- A menu opened by a finger still on the glass gets a click when the finger lifts: it is swallowed (`bimShLift`). A board takes Escape in the capture phase before a menu over it hears it: `bimClbKey` lets `.a3d-shmenu` have its keys.

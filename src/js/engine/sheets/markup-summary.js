@@ -1,4 +1,6 @@
 import { bimEscXml } from '../io/export-mappings.js';
+import { bimLdrPlinePts } from './layout-draw.js';
+import { bimMkReach } from './page-markup.js';
 
 /* markup-summary.js -- __acad3dV430 (docs/work-orders/v430/SPEC.md): the markups of a set as pages to read and to print, each with a picture of its place:
    where everything stands, page by page. Millimetres. Pure: markup-summary-run.js gives it the markups and the width of a text. */
@@ -12,11 +14,7 @@ function bimMuCrop(b,W,H){
   return {x:x,y:y,w:w,h:h};
 }
 /* where a markup and all that belongs to it is: a callout's line too */
-function bimMuBox(n){
-  var x0=Math.min(n.x,n.x+n.w),y0=Math.min(n.y,n.y+n.h),x1=Math.max(n.x,n.x+n.w),y1=Math.max(n.y,n.y+n.h);
-  if(n.k==='call'){x0=Math.min(x0,n.x+n.tx);x1=Math.max(x1,n.x+n.tx);y0=Math.min(y0,n.y+n.ty);y1=Math.max(y1,n.y+n.ty);}
-  return {x:x0,y:y0,w:x1-x0,h:y1-y0};
-}
+function bimMuBox(n){return bimMkReach(n,n.pts?bimLdrPlinePts(n):null);}   /* __acad3dV428 */
 /* a text in lines no wider than w. wide(text, pt, bold) -> mm */
 function bimMuWrap(t,w,pt,b,wide){
   var out=[];

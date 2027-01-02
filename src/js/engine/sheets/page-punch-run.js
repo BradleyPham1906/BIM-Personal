@@ -9,7 +9,7 @@ import { bimBdeCommit, bimBdeSel, bimBdeSet, bimBdeWork } from './board-design-e
 import {
   bimPuDay, bimPuDayText, bimPuLate, bimPuNext, bimPuPeople, bimPuRenumber, bimPuToday
 } from './page-punch.js';
-import { bimMkLine } from './page-markup.js';
+import { bimMkLine, bimMkName } from './page-markup.js';
 import { A3D_MK } from './page-markup-run.js';
 
 /* page-punch-run.js -- __acad3dV427 (docs/work-orders/v427/SPEC.md): numbers given in the set, and who and when beside a markup's comment and over the list. */
@@ -65,11 +65,11 @@ function bimPuFilters(L){
   if(A3D_MK.who&&A3D_MK.who!=='-'&&!P.some(function(s){return s.toLowerCase()===A3D_MK.who.toLowerCase();}))A3D_MK.who='';   /* nobody has that name now */
   if(!pun)A3D_MK.pun=false;if(!late)A3D_MK.late=false;
   return (P.length?bimPuSelect('fwho','For',A3D_MK.who,[['','Everyone']].concat(P.map(function(s){return [s,s];}),[['-','Nobody yet']])):'')+
-    bimPuSelect('fsort','Sort by',A3D_MK.sort,[['','Sheet'],['who','Who it is for'],['due','Due date'],['no','Punch number']])+
+    bimPuSelect('fsort','Sort by',A3D_MK.sort,[['','Sheet'],['who','Who it is for'],['due','Due date'],['no','Punch number'],['sj','Subject']])+
     (pun?bimPuTick('fpun',A3D_MK.pun,'Punch items only ('+pun+')'):'')+(late?bimPuTick('flate',A3D_MK.late,'Late only ('+late+')'):'');
 }
 /* the heading a markup of the list stands under. sheet: its sheet's name */
-function bimPuHead(n,sheet){return A3D_MK.sort==='who'?n.to||'For nobody yet':A3D_MK.sort==='due'?(n.due?bimPuDayText(n.due):'No due date'):A3D_MK.sort==='no'?(n.no?'Punch list':'Not on the punch list'):sheet;}
+function bimPuHead(n,sheet){return A3D_MK.sort==='who'?n.to||'For nobody yet':A3D_MK.sort==='due'?(n.due?bimPuDayText(n.due):'No due date'):A3D_MK.sort==='no'?(n.no?'Punch list':'Not on the punch list'):A3D_MK.sort==='sj'?bimMkName(n):sheet;}
 /* for whom and when, under its name; late said in words */
 function bimPuLine(n){
   var late=bimPuLate(n,bimPuToday()),s=[n.to?'For '+n.to:'',n.due?(late?'late, due ':'due ')+bimPuDayText(n.due):''].filter(Boolean).join(', ');

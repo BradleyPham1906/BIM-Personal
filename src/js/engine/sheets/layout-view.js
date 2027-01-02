@@ -24,7 +24,7 @@ import { bimLdrTool } from './layout-draw-run.js';
 import { bimLdrOverlay } from './layout-point.js';
 import { bimVd3d } from './views-panel.js';
 import { A3D_TBE, bimTbeBar, bimTbeCheck, bimTbeOn } from './title-block-edit.js';
-import { bimMkRow, bimMkRowBtn, bimMkRowGo } from './page-markup-run.js';
+import { bimMkRow, bimMkRowBtn, bimMkRowGo, bimMkShapes } from './page-markup-run.js';
 import { bimPxDone, bimPxIs } from './page-parents.js';
 import { A3D_PXG, bimPxAddNumber, bimPxRulers, bimPxView, bimPxViewSet } from './page-guides.js';
 import { A3D_FW } from './type-flow-run.js';
@@ -241,6 +241,8 @@ function bimLdrClick(ev){
   if(k==='pxdone'){bimPxDone();return true;}   /* __acad3dV423 */
   if(k==='mkrow'){bimMkRowGo();return true;}   /* __acad3dV421 */
   if(k==='mklist'){bimRpGo('comments');return true;}
+  if(k==='mktools'){bimRpGo('tools');return true;}   /* __acad3dV428 */
+  if(k==='mkshape'){bimMkShapes(b);return true;}
   if(k.indexOf('t:')===0)bimLdrTool(k.slice(2));
   else if(k==='fit')bimLdrFitNow();
   else if(k==='in'||k==='out')bimLdrZoomAt(k==='in'?1.25:0.8);
@@ -248,7 +250,7 @@ function bimLdrClick(ev){
   return true;
 }
 export {
-  A3D_LDR, bimLdrAfter, bimLdrClick, bimLdrEnter, bimLdrFrame, bimLdrHtml, bimLdrK, bimLdrKeepView,
-  bimLdrLeave, bimLdrLook, bimLdrMm, bimLdrMore, bimLdrOn, bimLdrPage, bimLdrPaper, bimLdrPlace, bimLdrPx,
-  bimLdrResize, bimLdrStage, bimLdrViewNow, bimLdrViewShow, bimLdrWheel, bimLdrZoomAt
+  A3D_LDR, bimLdrAfter, bimLdrClick, bimLdrEnter, bimLdrFitNow, bimLdrFrame, bimLdrHtml, bimLdrK,
+  bimLdrKeepView, bimLdrLeave, bimLdrLook, bimLdrMm, bimLdrMore, bimLdrOn, bimLdrPage, bimLdrPaper,
+  bimLdrPlace, bimLdrPx, bimLdrResize, bimLdrStage, bimLdrViewNow, bimLdrViewShow, bimLdrWheel, bimLdrZoomAt
 };

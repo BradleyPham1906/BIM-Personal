@@ -89,6 +89,7 @@ import { bimPdfKeepOn } from './pdf-store.js';
     if(n.lw==='fill'&&n.t!=='fig')r.lw='fill';
     if(n.lh==='fill'&&n.t!=='fig')r.lh='fill';
     if(n.la===true)r.la=true;
+    if(n.fx===true&&n.t!=='fig')r.fx=true;   /* __acad3dV428: locked where it is */
     if(n.t==='fig'){
       if(typeof n.k!=='string'||!/^f\d{1,6}$/.test(n.k))return null;
       r.k=n.k;

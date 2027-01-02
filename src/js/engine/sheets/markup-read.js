@@ -1,6 +1,6 @@
 import { bimLdrPline, bimLdrPlinePts } from './layout-draw.js';
 import { bimPuDay, bimPuNo } from './page-punch.js';
-import { bimMkThin } from './page-markup.js';
+import { bimMkArc3, bimMkThin } from './page-markup.js';
 import { bimAnMine } from './markup-annot.js';
 
 /* markup-read.js -- __acad3dV425 (docs/work-orders/v425/SPEC.md): the markups of a PDF as ours, the part that needs no page and no library. An
@@ -49,16 +49,6 @@ function bimMrMore(d){
   if(d.voice)L.push('A spoken note: it is in the PDF kept from the Markup tab');
   q=d.fields;if(q&&typeof q==='object')for(k in q)if(q.hasOwnProperty(k)&&t(q[k]))L.push(t(k)+': '+t(q[k]));
   return L;
-}
-/* an arc through three points, as short lines */
-function bimMrArc(a,m,b){
-  var d=2*(a[0]*(m[1]-b[1])+m[0]*(b[1]-a[1])+b[0]*(a[1]-m[1])),q=function(p){return p[0]*p[0]+p[1]*p[1];},x,y,r,s,u,v,out=[],i,T=2*Math.PI;
-  if(Math.abs(d)<1e-6)return [a,b];
-  x=(q(a)*(m[1]-b[1])+q(m)*(b[1]-a[1])+q(b)*(a[1]-m[1]))/d;y=(q(a)*(b[0]-m[0])+q(m)*(a[0]-b[0])+q(b)*(m[0]-a[0]))/d;
-  r=Math.sqrt(Math.pow(a[0]-x,2)+Math.pow(a[1]-y,2));s=Math.atan2(a[1]-y,a[0]-x);
-  u=((Math.atan2(m[1]-y,m[0]-x)-s)%T+T)%T;v=((Math.atan2(b[1]-y,b[0]-x)-s)%T+T)%T;if(u>v)v-=T;
-  for(i=0;i<=24;i++)out.push([x+r*Math.cos(s+v*i/24),y+r*Math.sin(s+v*i/24)]);
-  return out;
 }
 /* one annotation. C: {T: the page's own turn and place, as pdf.js gives it; rot: how it is turned}. -> {L: objects, note: a note for its words or null,
    stay: it keeps its look in the page}; null: nothing to do with it */
@@ -115,7 +105,7 @@ function bimMrOne(a,C){
   else if((ty==='rect'||ty==='ellipse')&&R){R.t=ty;shape(R);out.beside=true;}
   else if((ty==='line'||ty==='arrow')&&P&&P.length>1){n={t:'line',x:P[0][0],y:P[0][1],w:P[1][0]-P[0][0],h:P[1][1]-P[0][1]};if(ty==='arrow')n.a1=true;shape(n);out.beside=true;}
   else if((ty==='polyline'||ty==='polygon')&&P&&P.length>1){shape(poly(P,ty==='polygon'));out.beside=true;}
-  else if(ty==='arc'&&P&&P.length===3){shape(poly(bimMrArc(P[0],P[1],P[2]),false));out.beside=true;}
+  else if(ty==='arc'&&P&&P.length===3){shape(poly(bimMkArc3(P[0],P[1],P[2]),false));out.beside=true;}
   else if(ty==='text'&&R){
     if(S.fill&&S.fill!=='paper'||w>0)shape({t:'rect',x:R.x,y:R.y,w:R.w,h:R.h});
     put({t:'text',x:R.x+1.06,y:R.y+1.06,w:Math.max(1,R.w-2.12),h:Math.max(1,R.h-2.12),s:String(d.text||''),fs:fs,fw:S.bold?700:400,al:'left',col:bimMrCol(S.textColor,col||'#0b0b0b'),fit:'fixed'});out.beside=true;

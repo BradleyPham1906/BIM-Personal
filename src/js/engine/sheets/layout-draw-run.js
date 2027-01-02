@@ -37,7 +37,8 @@ import { bimTbAll } from './title-block-run.js';
 import { bimTbeEnd, bimTbeOn } from './title-block-edit.js';
 import { bimVlIn } from './view-layers-run.js';
 import { bimMkIs } from './page-markup.js';
-import { A3D_MK, bimMkEnd, bimMkPoint } from './page-markup-run.js';
+import { A3D_MK, bimMkAgain, bimMkEnd, bimMkPoint } from './page-markup-run.js';
+import { bimMtKey } from './markup-tools-run.js';
 import { A3D_PXG, bimPxTake } from './page-guides.js';
 import {
   A3D_FW, bimFwHead, bimFwIn, bimFwJoinTo, bimFwOf, bimFwPlace, bimFwPut, bimFwUnder
@@ -118,6 +119,7 @@ function bimLdrTool(k,load){
   if((k==='dim'||k==='map'||bimMkIs(k))&&bimTbeOn()){P.word='';bimSyncStatusHint();a3dToast('A title block holds lines, shapes, text and pictures');return;}   /* __acad3dV419 */
   if(!bimLdrTool.busy){bimLdrTool.busy=true;try{bimLdrFinish();}finally{bimLdrTool.busy=false;}}
   if(k!=='select'){if(P.vp)bimLdrLeave();P.last=k;if(A3D_BDE.sel.length)bimBdeSelect([]);}
+  if(k!=='select'&&!A3D_MK.keep)A3D_MK.like=null;   /* __acad3dV428 */
   A3D_MK.add='';A3D_MK.cal='';A3D_MK.ink=null;   /* __acad3dV421 */
   P.tool=k;P.pts=[];P.typed='';P.word='';P.say='';P.snap=null;
   b=bimClbEl();L=b?b.querySelectorAll('[data-ldr^="t:"]'):[];
@@ -273,14 +275,15 @@ function bimLdrKey(ev){
     }
     if(P.pts.length>(t==='mkcnt'?0:1)&&bimLdrMany(t)&&(bimLdrFinish()||!bimMkIs(t)))return true;
     if(on){bimLdrTool('select');return true;}
-    if(P.last&&!P.vp){bimLdrTool(P.last);return true;}
+    if(P.last&&!P.vp){if(bimMkIs(P.last))bimMkAgain(P.last);else bimLdrTool(P.last);return true;}
     return false;
   }
   if(k==='Backspace'&&(P.word||P.typed)){if(P.word)P.word=P.word.slice(0,-1);else P.typed=P.typed.slice(0,-1);bimLdrOverlay();bimSyncStatusHint();return true;}
   if(k.length!==1)return false;
   if(bimLdrMany(t)&&!P.typed&&/^c$/i.test(k)&&P.pts.length>2){bimLdrFinish(true);return true;}
   if(bimLdrMany(t)&&!P.typed&&/^u$/i.test(k)&&P.pts.length){P.pts.pop();bimLdrOverlay();bimSyncStatusHint();return true;}
-  if(P.pts.length&&t!=='dim'&&t!=='mkcall'&&t!=='mkcnt'&&(/[\d.,<@"'\-]/.test(k)||(P.typed&&/[xcmint]/i.test(k)))){P.typed+=k;bimLdrOverlay();bimSyncStatusHint();return true;}
+  if(P.pts.length&&t!=='dim'&&t!=='mkcall'&&t!=='mkcnt'&&t!=='mkplus'&&t!=='mkarc'&&(/[\d.,<@"'\-]/.test(k)||(P.typed&&/[xcmint]/i.test(k)))){P.typed+=k;bimLdrOverlay();bimSyncStatusHint();return true;}
+  if(t==='select'&&!P.word&&/^[1-9]$/.test(k)&&bimMtKey(+k))return true;   /* __acad3dV428 */
   if(!P.pts.length&&/[a-z]/i.test(k)&&P.word.length<12){P.word+=k;bimSyncStatusHint();return true;}
   return true;
 }

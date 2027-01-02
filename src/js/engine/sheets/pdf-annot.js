@@ -27,7 +27,7 @@ function bimPnWriter(P,cx){
       d.Rect=r;d.P=o.page;d.AP={N:o.look};
       if(o.op<1)d.CA=o.op;
       if(o.layer)d.OC=layer(o.layer);
-      if(/^(Square|FreeText)$/.test(d.Subtype))d.RD=[b[0]-r[0],b[1]-r[1],r[2]-b[2],r[3]-b[3]].map(function(v){return Math.max(0,Math.round(v*1000)/1000);});
+      if(/^(Square|Circle|FreeText)$/.test(d.Subtype))d.RD=[b[0]-r[0],b[1]-r[1],r[2]-b[2],r[3]-b[3]].map(function(v){return Math.max(0,Math.round(v*1000)/1000);});
       if(q.rec){q.rec.r=r.map(function(v){return Math.round(v*1000)/1000;});q.rec.k='#'+q.d.C.map(function(v){return ('0'+Math.round(v*255).toString(16)).slice(-2);}).join('');d[BIM_PN_KEY]={t:JSON.stringify(q.rec)};}
       root=reg(d);
       if(!none)none=cx.register(cx.flateStream('',{Type:'XObject',Subtype:'Form',BBox:[0,0,1,1]}));   /* an answer leaves no mark on the sheet */
