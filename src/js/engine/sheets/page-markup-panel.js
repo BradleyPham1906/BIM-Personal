@@ -36,6 +36,8 @@ import {
 } from './page-punch-run.js';
 import { bimMtKeep, bimMtSubjects } from './markup-tools-run.js';
 import { bimMlField, bimMlFields } from './markup-table-menu.js';
+import { bimMeField, bimMeProps } from './measure-run.js';
+import { bimMgField } from './markup-legend-run.js';
 import { bimMlPut, bimMlTable } from './markup-table-run.js';
 import { bimMbExport } from './markup-bcf.js';
 import { bimMuAsk } from './markup-summary-run.js';
@@ -92,7 +94,7 @@ function bimMkLook(n,num,col){
   if(n.k==='punch')return '<div class="a3d-pnote">Red is to do, orange is completed, green is accepted.</div>';   /* __acad3dV427 */
   return col('Colour','col',n.col,false)+(n.k==='hi'?'':num('Line (mm)','sw',n.sw,0.05,0,10))+(bimMkLined(n.k)?bimMkPick('ls','Line style',n.ls,bimMkDashes()):'')+(bimMkFilled(n)?bimMkPick('fi','Fill',n.fi,bimMkFills().map(function(q){return q[0]||n.k!=='area'?q:['','Light'];})):'')+
     (n.k==='line'?'<label class="a3d-vlc"><input type="checkbox" data-mkf="ar"'+(n.ar?' checked':'')+'> <span class="nm">Arrow at its end</span></label>':'')+   /* __acad3dV428 */
-    (/^(call|cnt|len|area)$/.test(n.k)?num('Text (pt)','ts',n.ts,1,3,200):'');
+    bimMeProps(n)+(/^(call|cnt|len|area|ang|rad)$/.test(n.k)?num('Text (pt)','ts',n.ts,1,3,200):'');
 }
 /* ---- the tab ---- */
 function bimMkListed(){
@@ -175,12 +177,15 @@ function bimMkDo(a,t){
   else if(a==='answer')bimMkAnswer(t.parentNode.querySelector('textarea'));
   else if(a==='del')bimBdeDo('del');
   else if(a==='keep')bimMtKeep('look');   /* __acad3dV428 */
+  else if(a==='nocut')bimBdeSet(null,{ho:null});   /* __acad3dV431 */
   else if(a==='more'){bimLdrTool('mkcnt');A3D_MK.add=n.id;bimSyncStatusHint();}
 }
 function bimMkField(t){
   var f=t.getAttribute('data-mkf'),v=t.value,ly;
   if(bimPuField(f,t))return;   /* __acad3dV427 */
   if(f.indexOf('cv:')===0){ly=bimMlField(f,t);if(ly)bimMlPut(bimMkSel().map(function(n){return bimBrdRec().id+'/'+n.id;}),ly);else refreshProps();return;}   /* __acad3dV429 */
+  if(f.indexOf('mg:')===0){bimMgField(f.slice(3),t);return;}   /* __acad3dV431 */
+  if(bimMeField(f,v))return;
   if(f==='s'){bimBdeSet(null,{s:v.trim()?v:null});return;}
   if(f==='st'){if(v)bimMkSay2({st:v});return;}
   if(f==='sj'||f==='ls'||f==='fi'){bimBdeSet(null,f==='sj'?{sj:bimMkLine(v,60)||null}:f==='ls'?{ls:v||null}:{fi:v||null});return;}   /* __acad3dV428 */

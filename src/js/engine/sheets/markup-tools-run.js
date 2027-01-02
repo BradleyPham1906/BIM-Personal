@@ -28,6 +28,7 @@ import {
 } from './markup-tools.js';
 import { A3D_MK, bimMkAgain, bimMkNow, bimMkPut } from './page-markup-run.js';
 import { bimPuTake } from './page-punch-run.js';
+import { bimMgTake } from './markup-legend-run.js';
 
 /* markup-tools-run.js -- __acad3dV428 (docs/work-orders/v428/SPEC.md): the Tools tab beside a sheet: what was used last, one's own tools on this computer
    (keys 1 to 9), the project's, and sets to start from. A press takes one in hand. markup-tools.js has the record. */
@@ -128,7 +129,7 @@ function bimMtPic(t){
   if(t.m==='look'){
     if(!n.pts&&!/^(call|note|punch)$/.test(n.k)){o[0].w=Math.min(n.w,30);o[0].h=Math.min(n.h,18);}
     if(n.k==='call'){delete o[0].s;o[0].w=n.cw?26:24;o[0].h=7;o[0].tx=n.cw?-14:-12;o[0].ty=n.cw?16:14;if(n.cw){o[0].cw=22;o[0].ch=12;}}
-    if(n.k==='len'||n.k==='area'){delete o[0].s;o[0].fr='';}
+    if(/^(len|area|ang|rad)$/.test(n.k)){delete o[0].s;o[0].bare=true;}   /* __acad3dV431 */
   }
   b=null;o.forEach(function(q){var r=q.t==='mk'?bimMkReach(q,q.pts?bimLdrPlinePts(q):null):bimBobBox(q,null);b=b?bimBobUnion(b,r):r;});
   w=Math.max(b.w,7);h=Math.max(b.h,5);z=Math.max(w/30,h/20);x=b.x+b.w/2-17*z;y=b.y+b.h/2-12*z;
@@ -149,10 +150,11 @@ function bimMtTabHtml(){
   var G=bimMtGot(),P=bimMtSetOf('project'),h='';
   if(A3D_BDE.sel.length)h+='<div class="a3d-bdeacts">'+bimMtBtn('keep:mine','Add what is selected','To My tools')+'</div>';
   if(G.last.length)h+=bimMtGroup('last','Used last',G.last,'','');
+  function leg(w){return bimMtBtn('leg:'+w,'Legend','A legend on the sheet that counts what was drawn with these');}   /* __acad3dV431 */
   h+=bimMtGroup('mine','My tools',G.mine,'Right-click a markup, or hold a finger on it, and choose <b>Add to my tools</b>, or press <b>More</b> beside a tool below. The first nine have the keys 1 to 9.',
-    (G.mine.length?bimMtBtn('out:mine','Export','My tools as a file, for another computer or a colleague'):'')+bimMtBtn('in:mine','Import','A file of tools into My tools'));
-  h+=bimMtGroup('project','This project',P,'Tools kept in the project go with it to everybody who opens it.',(P.length?bimMtBtn('out:project','Export','The project\u2019s tools as a file'):'')+bimMtBtn('in:project','Import','A file of tools into the project'));
-  bimMtStart().forEach(function(S){h+=bimMtGroup(S.k,S.nm,S.L,'','');});
+    (G.mine.length?leg('mine')+bimMtBtn('out:mine','Export','My tools as a file, for another computer or a colleague'):'')+bimMtBtn('in:mine','Import','A file of tools into My tools'));
+  h+=bimMtGroup('project','This project',P,'Tools kept in the project go with it to everybody who opens it.',(P.length?leg('project')+bimMtBtn('out:project','Export','The project\u2019s tools as a file'):'')+bimMtBtn('in:project','Import','A file of tools into the project'));
+  bimMtStart().forEach(function(S){h+=bimMtGroup(S.k,S.nm,S.L,'',leg(S.k));});
   return h;
 }
 /* ---- what is pressed ---- */
@@ -194,6 +196,14 @@ function bimMtTake(w,text){
   a3dToast(add.length+' tool'+(add.length===1?'':'s')+' added'+(add.length<d.of?', '+(d.of-add.length)+' left out: there already, no room, or not readable':''));
   return add.length;
 }
+/* __acad3dV431: the names a set draws under, as a legend in hand */
+function bimMtLeg(w){
+  var N=[];
+  if(!bimLdrOn()){a3dToast('Open a sheet to put it on');return;}
+  bimMtSetOf(w).forEach(function(t){t.o.forEach(function(n){var s=n.t==='mk'?bimMkName(n):'';if(s&&N.indexOf(s)<0)N.push(s);});});
+  if(!N.length){a3dToast('None of these are markups');return;}
+  bimMgTake('leg',N);if(!bimRightDesktop())bimMtShut();
+}
 function bimMtIn(w){
   var f=A3D_MT.file;
   if(!f){
@@ -220,7 +230,7 @@ function bimMtListen(body){
     ev.stopPropagation();
     if(t.hasAttribute('data-mtu')){f=bimMtFind(t.getAttribute('data-mtu'));if(f)bimMtUse(f.t);}
     else if(t.hasAttribute('data-mtm')){r=t.getBoundingClientRect();bimMtMenu(t.getAttribute('data-mtm'),r.left,r.bottom+2);}
-    else{a=t.getAttribute('data-mta').split(':');if(a[0]==='keep')bimMtKeep('look',a[1]);else if(a[0]==='out')bimMtOut(a[1]);else bimMtIn(a[1]);}
+    else{a=t.getAttribute('data-mta').split(':');if(a[0]==='keep')bimMtKeep('look',a[1]);else if(a[0]==='leg')bimMtLeg(a[1]);else if(a[0]==='out')bimMtOut(a[1]);else bimMtIn(a[1]);}
   });
   body.addEventListener('contextmenu',function(ev){
     var t=ev.target&&ev.target.closest?ev.target.closest('.a3d-mti'):null,m=t&&t.querySelector('[data-mtm]');

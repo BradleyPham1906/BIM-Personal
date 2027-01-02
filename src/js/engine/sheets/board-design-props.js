@@ -26,6 +26,7 @@ import { bimTbAll, bimTbPropsHtml } from './title-block-run.js';
 import { bimRvProps } from './revisions-run.js';
 import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
 import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
+import { bimMgProps } from './markup-legend-run.js';
 import { bimFwHead, bimFwIn, bimFwListen, bimFwWrapHtml } from './type-flow-run.js';
 import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
 
@@ -113,6 +114,7 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
       if(n.r!==undefined)g+=bimBdeNum('Corner (mm)','r',n.r,0.5,0);
       if(n.t==='text'&&(n.ro||W.B.drawing))g+=bimPropRow('Turned','<select data-bdf="ro">'+bimBdeOpt('0','Not turned',n.ro||0)+bimBdeOpt('90','Read upwards',n.ro||0)+bimBdeOpt('270','Read downwards',n.ro||0)+'</select>');   /* __acad3dV422 */
       if(n.t==='revs')g+=bimRvProps(n);
+      if(n.t==='mklg')g+=bimMgProps(n);   /* __acad3dV431 */
       if(n.t==='border')g+=bimBdeNum('Line (mm)','sw',n.sw,0.05,0.1,5);   /* __acad3dV174c */
       g+=bimBdeMapProps(n,W);   /* __acad3dV174d */
       if(n.t==='poly')g+=bimBdeNum('Sides','n',n.n,1,3,60);

@@ -238,8 +238,8 @@ function bimLdrDist(a,b){return Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a
 /* the size beside the pointer: on the paper, and of the model when both ends are in one viewport */
 function bimLdrRead(tool,a,b){
   var g,F,S,s;
-  if(tool==='dim'||/^mk(call|cnt|put|plus)$/.test(tool))return '';
-  if(tool==='mklen'||tool==='mkarea'){g=bimMkScale(tool,A3D_LDR.pts.concat([b]));g=g.flat&&bimMkMake(tool,A3D_LDR.pts.concat([b]),{frame:g.frame,ky:g.ky});return g?bimMkValue(g):'';}   /* __acad3dV421 */
+  if(tool==='dim'||/^mk(call|cnt|put|plus|leg|room)$/.test(tool))return '';
+  if(/^mk(len|area|per|vol|cut|ang|rad)$/.test(tool)){g=bimMkScale(tool,A3D_LDR.pts.concat([b]));g=g.flat&&bimMkMake(tool,A3D_LDR.pts.concat([b]),{frame:g.frame,ky:g.ky});return g?bimMkValue(g):'';}   /* __acad3dV421 */
   if(/^(rect|map|tframe|mkcloud|mkhi|mkbox|mkell)$/.test(tool))return bimLdrPaperLen(Math.abs(a[0]-b[0]))+' x '+bimLdrPaperLen(Math.abs(a[1]-b[1]));
   s=(tool==='circle'?'R ':'')+bimLdrPaperLen(bimLdrDist(a,b));
   if(tool!=='circle'){g=Math.round(Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI*10)/10;s+=' < '+(g<0?g+360:g);}

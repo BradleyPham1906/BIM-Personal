@@ -31,6 +31,7 @@ import { bimTbById, bimTbFirst, bimTbSvg } from './title-block-run.js';
 import { bimRvMark, bimRvSvg } from './revisions-run.js';
 import { bimVlOf } from './view-layers-run.js';
 import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
+import { bimMgDraw } from './markup-legend-run.js';
 import { bimPxObjs } from './page-parents.js';
 import { bimPxBleed } from './page-guides.js';
 import { bimPageReady, bimPdfSvg } from './pdf-page.js';
@@ -138,7 +139,7 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     return ok;
   }
   /* the kinds the vector page draws */
-  var BIM_LO_VECTOR={border:1,tblock:1,map:1,sched:1,rect:1,ellipse:1,line:1,text:1,pline:1,dim:1,mk:1,revs:1,image:1,poly:1,star:1,north:1,sbar:1,legend:1,pdf:1};   /* __acad3dV424 */   /* __acad3dV423 */
+  var BIM_LO_VECTOR={border:1,tblock:1,map:1,sched:1,rect:1,ellipse:1,line:1,text:1,pline:1,dim:1,mk:1,revs:1,image:1,poly:1,star:1,north:1,sbar:1,legend:1,pdf:1,mklg:1};   /* __acad3dV424 */   /* __acad3dV423 */
   /* a drawing layout as the sheet the vector page is drawn from: its frames as viewports, its schedules as theirs */
   function bimLoAsSheet(B){
     var pg=bimPgBoardPage(B),vps=[],tb=null;
@@ -182,6 +183,7 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     if(n.t==='pline')return bimLdrPlineSvg(n,0,0,false);   /* __acad3dV390 */
     if(n.t==='dim')return bimLdrDimSvg(n,bimEscXml(bimLdrDimText(n)),0,0,false);
     if(n.t==='mk')return '<g data-mk="'+n.id+'"'+(n.k==='hi'?' style="mix-blend-mode:multiply"':'')+'>'+bimMkSvg(n,0,0,false)+bimRvMark(n,B,0,0)+'</g>';
+    if(n.t==='mklg')return bimMgDraw(n,n.x,n.y,B).svg;   /* __acad3dV431 */
     if(n.t==='pdf')return bimPdfSvg(n);   /* __acad3dV424 */
     if(n.t==='revs')return bimRvSvg(n,B,screen);   /* __acad3dV422 */   /* __acad3dV421 */
     if(n.t==='text')return bimTsPrint(n,B);   /* __acad3dV418: the lines the screen has; a wrapped text was one long line */

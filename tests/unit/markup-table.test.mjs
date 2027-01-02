@@ -32,7 +32,7 @@ test('filtered by words in any column, and by the values let through', () => {
 });
 test('grouped, with what each group comes to', () => {
   const V = view({ by: 'to', sort: 's' }); assert.deepEqual(J(V.G.map((g) => [g.hd, g.R.map((r) => r.key).join('')])), [['ann', 'd'], ['Ann', 'a'], ['Bo', 'c'], ['', 'b']]);
-  assert.deepEqual(J(V.T), { n: 4, cnt: 3, len: 12, area: 4, c: { c1: 1250.5 } });
+  assert.deepEqual(J(V.T), { n: 4, cnt: 3, len: 12, area: 4, vol: 0, c: { c1: 1250.5 } });
 });
 test('a project\'s own columns and statuses, as a file has them', () => {
   assert.equal(X.bimMoKeep({ c: [{ id: 'x1', nm: 'A' }], s: 'no' }), null);

@@ -25,6 +25,7 @@ import { bimLdrOverlay } from './layout-point.js';
 import { bimVd3d } from './views-panel.js';
 import { A3D_TBE, bimTbeBar, bimTbeCheck, bimTbeOn } from './title-block-edit.js';
 import { bimMkRow, bimMkRowBtn, bimMkRowGo, bimMkShapes } from './page-markup-run.js';
+import { bimMeMenu } from './measure-run.js';
 import { bimMlDim, bimMlSoon } from './markup-table-run.js';
 import { bimPxDone, bimPxIs } from './page-parents.js';
 import { A3D_PXG, bimPxAddNumber, bimPxRulers, bimPxView, bimPxViewSet } from './page-guides.js';
@@ -245,6 +246,7 @@ function bimLdrClick(ev){
   if(k==='mklist'){bimRpGo('comments');return true;}
   if(k==='mktools'){bimRpGo('tools');return true;}   /* __acad3dV428 */
   if(k==='mkshape'){bimMkShapes(b);return true;}
+  if(k==='mkmeas'){bimMeMenu(b);return true;}   /* __acad3dV431 */
   if(k.indexOf('t:')===0)bimLdrTool(k.slice(2));
   else if(k==='fit')bimLdrFitNow();
   else if(k==='in'||k==='out')bimLdrZoomAt(k==='in'?1.25:0.8);

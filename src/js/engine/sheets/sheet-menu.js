@@ -17,7 +17,7 @@ import {
 } from './board-design-edit.js';
 import { A3D_LDR, bimLdrFitNow, bimLdrMm, bimLdrOn, bimLdrPaper } from './layout-view.js';
 import { bimLdrObjAt } from './layout-point.js';
-import { bimMkLine, bimMkStats } from './page-markup.js';
+import { bimMkLine, bimMkName, bimMkStats } from './page-markup.js';
 import {
   bimMtBare, bimMtBounds, bimMtCopies, bimMtFresh, bimMtLooks, bimMtOf, bimMtPlain
 } from './markup-tools.js';
@@ -25,6 +25,7 @@ import { bimMkLayer, bimMkNow } from './page-markup-run.js';
 import { bimPuTake } from './page-punch-run.js';
 import { bimMtKeep } from './markup-tools-run.js';
 import { bimMkSay2 } from './page-markup-panel.js';
+import { bimMgPlace, bimMgTake } from './markup-legend-run.js';
 import { bimMlTable } from './markup-table-run.js';
 import { bimPdfWhole } from './pdf-place.js';
 import { bimRpGo } from '../ui/right-tabs-run.js';
@@ -140,8 +141,9 @@ function bimShRows(W,S,clip){
     if(!S.some(function(n){return n.t==='fig';}))I.push([fx?'Unlock':'Lock where it is','lock']);
     t=W.B.tbed?null:bimMtOf(S,'look');
     if(t&&t.o.length===S.length){I.push('-');if(bimMtLooks(t))I.push(['Add to my tools: draw another like it','look']);if(bimMtCopies(t))I.push(['Add to my tools: an exact copy','copy']);}
+    if(all&&!W.B.tbed)I.push(['Legend of these','leg']);   /* __acad3dV431 */
     I.push('-',['Properties','props'],['Delete','del',true]);
-  }else I.push.apply(I,(I.length?['-']:[]).concat([['Select every markup here','all'],['The markups as a table','table'],['The whole sheet in view','fit']]));
+  }else I.push.apply(I,(I.length?['-']:[]).concat([['Select every markup here','all'],['The markups as a table','table'],['A legend of the markups here','leg'],['A punch list here','punch'],['The whole sheet in view','fit']]));
   return I;
 }
 function bimShDo(a,p){
@@ -155,6 +157,7 @@ function bimShDo(a,p){
   else if(a==='look'||a==='copy')bimMtKeep(a);
   else if(a==='props'){bimRpGo('props');return;}
   else if(a==='all'){L=W.objs.filter(function(n){return n.t==='mk'&&bimBdePickable(W,n.id);}).map(function(n){return n.id;});if(L.length)bimBdeSelect(L);else a3dToast('There is no markup on this sheet');}
+  else if(a==='leg'||a==='punch'){L=[];bimShPicked(W).forEach(function(n){var s=bimMkName(n);if(L.indexOf(s)<0)L.push(s);});bimMgTake(a,L.length?L:null);if(!L.length)bimMgPlace(p);}   /* __acad3dV431 */
   else if(a==='table')bimMlTable();   /* __acad3dV429 */
   else if(a==='fit')bimLdrFitNow();
   else bimBdeDo(a);

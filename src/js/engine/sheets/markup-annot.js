@@ -23,7 +23,7 @@ function bimAnDo(n,rv){
 function bimAnSays(n,v,rv){
   var s=String(n.s||'').trim(),d=bimAnDo(n,rv);
   if(n.k==='call')return s;   /* drawn in its box again when somebody changes it: nothing else is in it */
-  if(/^(cnt|len|area)$/.test(n.k))s=(s||(n.k==='cnt'?'Count':''))+(s||n.k==='cnt'?': ':'')+v;
+  if(/^(cnt|len|area|ang|rad)$/.test(n.k))s=(s||(n.k==='cnt'?'Count':''))+(s||n.k==='cnt'?': ':'')+v;
   if(n.k==='sym')s=s||bimMsName(n.sy);
   if(n.k==='stamp')s=[s||'Stamp',n.sub||''].filter(Boolean).join('\n');
   return [s,d].filter(Boolean).join('\n');
@@ -80,9 +80,11 @@ function bimAnOf(n,o){
   else if(n.k==='line'&&P.length===2){d.Subtype='Line';d.L=flat(P);d.LE=['None',n.ar?'ClosedArrow':'None'];}
   else if(n.k==='line'||n.k==='arc'){d.Subtype='PolyLine';d.Vertices=flat(n.k==='arc'?bimMkArc3(P[0],P[1],P[2]):P);d.LE=['None',n.ar?'ClosedArrow':'None'];}
   else if(n.k==='len'){
+    if(n.cl)P=P.concat([P[0]]);   /* __acad3dV431 */
     if(P.length===2){d.Subtype='Line';d.IT='LineDimension';d.L=flat(P);d.LE=['Butt','Butt'];}
     else{d.Subtype='PolyLine';d.IT='PolyLineDimension';d.Vertices=flat(P);}
   }else if(n.k==='area'){d.Subtype='Polygon';d.IT='PolygonDimension';d.Vertices=flat(P);}
+  else if(n.k==='ang'||n.k==='rad'){d.Subtype='PolyLine';d.Vertices=flat(n.k==='rad'?bimMkArc3(P[0],P[1],P[2]):P);}   /* __acad3dV431 */
   else if(n.k==='cnt'){   /* a ring round each */
     q=n.ts*0.95;d.Subtype='Ink';
     d.InkList=P.map(function(p){var R=[],i;for(i=0;i<=12;i++)R.push(bimAnR(p[0]+q*Math.cos(i*Math.PI/6)),bimAnR(p[1]+q*Math.sin(i*Math.PI/6)));return R;});
@@ -90,7 +92,7 @@ function bimAnOf(n,o){
     d.Subtype='Stamp';delete d.BS;
     d.Name=n.k==='punch'?'PunchItem':{approved:'Approved',rejected:'NotApproved'}[String(n.s||'').toLowerCase()]||'Stamp';
   }
-  if(/^(len|area)$/.test(n.k)&&!n.ky)d.Measure=bimAnScale(n.den||1,o.imp);
+  if(/^(len|area)$/.test(n.k)&&!n.ky&&!n.ho&&!n.dp)d.Measure=bimAnScale(n.den||1,o.imp);
   own={};for(k in n)if(!/^(id|layer|fr|fv|fs|m|pp|rv|rp|st|cv|nm|lw|lh|la|mask|fx)$/.test(k))own[k]=n[k];   /* a view's, a layer's and a revision's names are this project's */
   own.x=bimAnR(n.x+e);own.y=bimAnR(n.y+e);
   L=bimAnThread(n,n.k==='call'?bimAnDo(n,o.rv):'');
@@ -114,7 +116,7 @@ function bimAnMine(a,C,rp){
   if(a.col&&d.k&&a.col!==d.k)o.col=a.col;
   if(typeof d.c==='string'&&String(a.s||'').trim()!==d.c.trim()){   /* its words were changed there */
     s=String(a.s||'').trim();q=bimAnDo(o,'');
-    if(/^(cnt|len|area|stamp)$/.test(o.k)){if(s)rp.unshift({by:'',at:'',s:s.slice(0,1000)});}
+    if(/^(cnt|len|area|ang|rad|stamp)$/.test(o.k)){if(s)rp.unshift({by:'',at:'',s:s.slice(0,1000)});}
     else{
       s=s.split(/\r\n|\r|\n/).filter(function(l){return !q||l.indexOf(q)!==0;}).join('\n').trim();
       if(s)o.s=s.slice(0,2000);else delete o.s;

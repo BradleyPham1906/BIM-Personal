@@ -100,6 +100,14 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - **Columns** adds columns of your own, such as a cost or a trade. **Statuses** adds statuses of your own; each counts as Open, Completed, Accepted or Rejected. Both are saved with the project.
 - **Export** writes the table as you see it, for a spreadsheet.
 
+### Measures and a legend
+
+- In the Markup row press **Measures**: **Perimeter**, **Volume** (an area, then how deep it is), **Angle**, **Radius**, and **Cut out of an area**, for a shaft or a stair. Inside a view they measure the model.
+- **Room area**: click in a room on a plan. Its outline, its name and its area come from the model.
+- **Legend of the markups**, in the same menu or with a right click on empty paper, puts a table on the sheet: each kind of markup, how many, and how much. It follows the markups. In Properties choose what it counts, and this sheet or the whole set. Choose some markups first and right-click, **Legend of these**, for a legend of those.
+- **Legend** under a set in **Tools** makes one of what that set draws.
+- **Punch list on the sheet** puts the list there, for the whole set or the sheet, with only what is still to do if you like.
+
 ### Tools kept ready
 
 - Press **Tools**, in the Markup row or beside the sheet. Press a tool, then draw or click on the sheet. Esc puts it down.
