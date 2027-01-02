@@ -240,7 +240,7 @@ function bimIuPut(M,by,h,fn,doc){
 /* ---- in the Presentation panel ---- */
 function bimIuHtml(){
   var I=bimIuAll(),R=A3D_IU.R,h,SAY={same:'No change','new':'New',gone:R&&R.of==='pdf'?'Not in the new set':'No longer in the set',size:'The page has another size',no:'Could not be compared'};
-  h='<details class="a3d-tbl a3d-iu"'+(A3D_IU.open?' open':'')+'><summary>Issues of the set</summary><div class="a3d-vdnote">Issue the set and its PDF is kept, to see later what changed.</div>'+
+  h='<details class="a3d-iu"'+(A3D_IU.open?' open':'')+'><summary>Issues of the set</summary><div class="a3d-vdnote">Issue the set and its PDF is kept, to see later what changed.</div>'+
     '<div class="a3d-bdeacts"><button type="button" class="a3d-pedit" data-iu="make">Issue the set\u2026</button>'+
     (bimIuPdfs().length?'<button type="button" class="a3d-pedit" data-iu="newer" title="A newer PDF of drawings you were sent: each page goes to the sheet of its number, and what you drew stays">Newer PDF set\u2026</button>':'')+'</div>';
   if(A3D_IU.busy)h+='<div class="a3d-vdnote" role="status">'+bimEsc(A3D_IU.busy)+'</div>';

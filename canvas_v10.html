@@ -1570,8 +1570,8 @@ body.light-theme .a3d-tb-fill input{background:var(--n-1);color:var(--n-ink)}
 .a3d-tb-from{display:block;color:inherit;margin:0 8px 8px;min-height:32px}
 @media(pointer:coarse){.a3d-tb-from{min-height:40px}}
 .a3d-tb-sc{color:var(--n-dim);font-size:var(--t-small)}
-.a3d-tbl,.a3d-pxl{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
-.a3d-tbl>summary,.a3d-pxl>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
+.a3d-tbl,.a3d-pxl,.a3d-iu{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
+.a3d-tbl>summary,.a3d-pxl>summary,.a3d-iu>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
 .a3d-tbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;padding:2px 8px 8px}
 .a3d-tbtile{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:44px;padding:5px;border:1px solid var(--n-line);border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;font-size:var(--t-note);text-align:left;cursor:grab;touch-action:pan-y}
 .a3d-tbtile:hover{border-color:var(--s1,currentColor)}
@@ -104930,11 +104930,12 @@ function bimSmkGo(id){
 }
 /* ---- places on a page that lead to another. e: as bimPresSeq has it -> a promise of [{to, x, y, w, h}], mm ---- */
 function bimSlkOf(e){
-  var M=bimIsNums(bimPresSeq().map(function(q){return {id:q.id,num:q.t==='board'?q.b.num:q.s.number};})),K=e.t==='board'&&e.b.drawing?bimPxObjs(e.b).filter(function(n){return n.t==='smk'&&n.to!==e.id&&bimSmkOf(n.to);}):[];
+  var M=bimIsNums(bimPresSeq().map(function(q){return {id:q.id,num:q.t==='board'?q.b.num:q.s.number};})),O=e.t==='board'&&e.b.drawing?bimPxObjs(e.b):[],
+    K=O.filter(function(n){return n.t==='smk'&&n.to!==e.id&&bimSmkOf(n.to);}),no=K.concat(O.filter(function(n){return n.t==='tblock'||n.t==='revs';}));   /* what a title block says is about its own sheet */
   if(e.t==='board'&&!e.b.drawing)return Promise.resolve([]);
   return bimPfPage(e).then(function(r){
     return bimIsNamed(r.W,M,e.id,function(s){return bimPmWide({'font-family':'Arial,sans-serif'},s);}).filter(function(q){
-      return !K.some(function(n){return q.x+q.w/2>n.x&&q.x+q.w/2<n.x+n.w&&q.y+q.h/2>n.y&&q.y+q.h/2<n.y+n.h;});
+      return !no.some(function(n){return q.x+q.w/2>n.x&&q.x+q.w/2<n.x+n.w&&q.y+q.h/2>n.y&&q.y+q.h/2<n.y+n.h;});
     }).concat(K.map(function(n){return {to:n.to,x:n.x,y:n.y,w:n.w,h:n.h};}));
   })['catch'](function(x){console.warn('[BIM] The sheets a page names could not be found',x);return [];});
 }
@@ -105157,7 +105158,7 @@ function bimIuPut(M,by,h,fn,doc){
 /* ---- in the Presentation panel ---- */
 function bimIuHtml(){
   var I=bimIuAll(),R=A3D_IU.R,h,SAY={same:'No change','new':'New',gone:R&&R.of==='pdf'?'Not in the new set':'No longer in the set',size:'The page has another size',no:'Could not be compared'};
-  h='<details class="a3d-tbl a3d-iu"'+(A3D_IU.open?' open':'')+'><summary>Issues of the set</summary><div class="a3d-vdnote">Issue the set and its PDF is kept, to see later what changed.</div>'+
+  h='<details class="a3d-iu"'+(A3D_IU.open?' open':'')+'><summary>Issues of the set</summary><div class="a3d-vdnote">Issue the set and its PDF is kept, to see later what changed.</div>'+
     '<div class="a3d-bdeacts"><button type="button" class="a3d-pedit" data-iu="make">Issue the set\u2026</button>'+
     (bimIuPdfs().length?'<button type="button" class="a3d-pedit" data-iu="newer" title="A newer PDF of drawings you were sent: each page goes to the sheet of its number, and what you drew stays">Newer PDF set\u2026</button>':'')+'</div>';
   if(A3D_IU.busy)h+='<div class="a3d-vdnote" role="status">'+bimEsc(A3D_IU.busy)+'</div>';

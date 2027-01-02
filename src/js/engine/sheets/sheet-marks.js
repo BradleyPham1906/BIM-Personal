@@ -75,11 +75,12 @@ function bimSmkGo(id){
 }
 /* ---- places on a page that lead to another. e: as bimPresSeq has it -> a promise of [{to, x, y, w, h}], mm ---- */
 function bimSlkOf(e){
-  var M=bimIsNums(bimPresSeq().map(function(q){return {id:q.id,num:q.t==='board'?q.b.num:q.s.number};})),K=e.t==='board'&&e.b.drawing?bimPxObjs(e.b).filter(function(n){return n.t==='smk'&&n.to!==e.id&&bimSmkOf(n.to);}):[];
+  var M=bimIsNums(bimPresSeq().map(function(q){return {id:q.id,num:q.t==='board'?q.b.num:q.s.number};})),O=e.t==='board'&&e.b.drawing?bimPxObjs(e.b):[],
+    K=O.filter(function(n){return n.t==='smk'&&n.to!==e.id&&bimSmkOf(n.to);}),no=K.concat(O.filter(function(n){return n.t==='tblock'||n.t==='revs';}));   /* what a title block says is about its own sheet */
   if(e.t==='board'&&!e.b.drawing)return Promise.resolve([]);
   return bimPfPage(e).then(function(r){
     return bimIsNamed(r.W,M,e.id,function(s){return bimPmWide({'font-family':'Arial,sans-serif'},s);}).filter(function(q){
-      return !K.some(function(n){return q.x+q.w/2>n.x&&q.x+q.w/2<n.x+n.w&&q.y+q.h/2>n.y&&q.y+q.h/2<n.y+n.h;});
+      return !no.some(function(n){return q.x+q.w/2>n.x&&q.x+q.w/2<n.x+n.w&&q.y+q.h/2>n.y&&q.y+q.h/2<n.y+n.h;});
     }).concat(K.map(function(n){return {to:n.to,x:n.x,y:n.y,w:n.w,h:n.h};}));
   })['catch'](function(x){console.warn('[BIM] The sheets a page names could not be found',x);return [];});
 }

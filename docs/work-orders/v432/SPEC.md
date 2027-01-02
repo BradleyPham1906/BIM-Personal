@@ -18,7 +18,7 @@ Plan: `docs/research/research-bluebeam-present.md`, section 9. The owner, 2027-0
 - A number two pages share matches neither.
 - Title blocks, revision tables, legends of markups and markups are not compared on our own sheets. On somebody's PDF everything but its comments is.
 - A page of another shape is not compared, and is said so.
-- A word leads to a sheet only when one sheet alone has that number, and it has a letter and a digit.
+- A word leads to a sheet only when one sheet alone has that number, and it has a letter and a digit. What our own title blocks say does not.
 
 ## Not in it
 
