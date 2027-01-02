@@ -200,7 +200,7 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-28: V419 complete (`docs/work-orders/v419/`): title blocks filled in and edited on the sheet, with fields of one's own, a list to drag from and the library. Next: V420 title blocks from a file and the revision table, V421 parent pages and linked frames, V422 markup on the pages, V423 PDF.
 
-2027-01-02: V427 complete (`docs/work-orders/v427/`): punch items on the sheets, and who a markup is for and when it is due. Next: research of Bluebeam Revu for Present, at the owner's word.
+2027-01-02: V427 complete (`docs/work-orders/v427/`): punch items on the sheets, and who a markup is for and when it is due. Bluebeam Revu is researched for Present (`docs/research/research-bluebeam-present.md`): V428 to V432 are proposed and wait for the owner's decisions.
 
 2027-01-02: V426 complete (`docs/work-orders/v426/`): the Markup tab taken out. Marking up is done on the sheets; old projects keep their PDFs, and work never saved in the tab is found and offered. Next: what only the tab had, brought into Present one at a time, as the owner decides.
 
