@@ -19,7 +19,7 @@ const rect = async (p, a, b) => { await tool(p, 'rect'); await click(p, ...a); a
 const words = async (p, x, y, s) => { await tool(p, 'text'); await click(p, x, y); await p.locator('.a3d-ldr-write').fill(s); await p.keyboard.press('Control+Enter'); await w(400); await p.keyboard.press('Escape'); };
 const iu = (p, a) => p.locator(`.a3d-iu [data-iu^="${a}"]`).first(), list = (p) => p.evaluate(() => [...document.querySelectorAll('.a3d-iu .a3d-pfgo')].map((e) => e.textContent.trim()));
 const ask = async (p, v, b) => { const i = p.locator('#a3d-filedlg input'); if (v !== null) await i.fill(v); await p.locator('#a3d-filedlg button', { hasText: b }).click(); };
-const unfold = async (p) => { if (!await p.evaluate(() => document.querySelector('.a3d-iu').open)) { await p.locator('.a3d-iu > summary').click(); await w(200); } };
+const unfold = async (p) => { await p.locator('.a3d-prp [data-pt="setup"]').click(); await w(200); if (!await p.evaluate(() => document.querySelector('.a3d-iu').open)) { await p.locator('.a3d-iu > summary').click(); await w(200); } };
 const num = (p, i) => p.evaluate((i) => window.__a3dBrdRecord(i).num, i);
 part('issue', async (p, ok, shot) => {
   await town(p, [[0, 0, 24, 16, 12]]); await go(p, 'tab:presentation'); await w(500); const a = await sheet(p); await rect(p, [60, 60], [120, 100]); await words(p, 60, 130, 'First'); const b = await sheet(p); await rect(p, [60, 60], [120, 100]);
@@ -56,7 +56,7 @@ part('newer', async (p, ok, shot) => {
   const R = await list(p), B = await Promise.all(I.map((i) => rec(p, i))), P = B.map((b) => b.objs.find((n) => n.t === 'pdf')); ok(P[0].p === 3 && P[1].p === 1 && P[2].p === 3 && P[0].src === P[1].src && P[2].src !== P[0].src, 'each page is on the sheet of its number', P);
   ok(B[1].objs.length === mine, 'what was drawn there stays'); ok(R.filter((s) => /No change$/.test(s)).length === 1 && R.filter((s) => /[12] changes?$/.test(s)).length === 1 && R.filter((s) => /New$/.test(s)).length === 1 && R.filter((s) => /Not in the new set$/.test(s)).length === 1, 'and says what changed', R); await shot('newer');
   await iu(p, 'cloud').click(); await ask(p, 'Addendum 2', 'Draw the clouds'); await w(700); const M = (await rec(p, I[1])).objs.filter((n) => n.t === 'mk'), k = 25.4 / 72, in1 = (x, y) => M.some((m) => m.x < x * k && m.x + m.w > x * k && m.y < (864 - y) * k && m.y + m.h > (864 - y) * k);
-  ok(in1(730, 380) && in1(830, 380) && !in1(400, 450), 'clouds where it was and where it is', M); await p.locator(`[data-prpitem="${I[1]}"]`).click(); await w(1500); await shot('newer-cloud');
+  ok(in1(730, 380) && in1(830, 380) && !in1(400, 450), 'clouds where it was and where it is', M); await p.locator('.a3d-prp [data-pt="pages"]').click(); await p.locator(`[data-prpitem="${I[1]}"]`).click(); await w(1500); await shot('newer-cloud');
 });
 part('marks', async (p, ok, shot) => {
   await town(p, [[0, 0, 24, 16, 12]]); await go(p, 'tab:presentation'); await w(500); const a = await sheet(p), b = await sheet(p), nb = await num(p, b); await p.locator(`[data-prpitem="${a}"]`).click(); await w(900); ok((await ldr(p)).id === a, 'the first sheet is open');

@@ -4,14 +4,16 @@ import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimPresentGraphics } from '../layers/plot-by-layers.js';
 import { A3D_PLOT, bimViewHides } from '../layers/layer-rules.js';
 import { bimResSwatch } from '../layers/analysis-data-rows.js';
+import { bimUnFeet } from '../properties/units-project.js';
 import { bimResGone } from '../analysis/results-layers.js';
 import { bimClbE } from '../site-analysis/climate-board.js';
 import { bimDataLensScale, bimLensRows } from '../map/colour-lens.js';
 import { A3D_MAP, bimMapCredit, bimMapSettings } from '../map/map-tiles.js';
 import { bimDataList } from '../map/data-layers.js';
 import { bimModelRev } from '../core/objects-save.js';
+import { bimScDens } from './view-scales.js';
 import {
-  SHEET_SCALES, bimRenderSourceToCanvas, bimResolveViewportSource, bimSheetSolveCamera, bimSheetSourceOptions
+  bimRenderSourceToCanvas, bimResolveViewportSource, bimSheetSolveCamera, bimSheetSourceOptions
 } from './sheets.js';
 import { bimBrdPx } from './board-figures.js';
 import { bimBobBox } from './board-objects.js';
@@ -47,7 +49,7 @@ import { bimVlIn, bimVlOf } from './view-layers-run.js';
   }
   /* a nice scale near a denominator, from the sheets' scales or, beyond them, 1, 2, 2.5 or 5 times a power of ten */
   function bimBmapNiceDen(v){
-    var L=SHEET_SCALES.map(function(s){return s.denom;}),i,e,st=[1,2,2.5,5];
+    var L=bimScDens(bimUnFeet()),i,e,st=[1,2,2.5,5];
     for(i=0;i<L.length;i++)if(L[i]>=v-1e-9)return L[i];
     for(e=Math.floor(Math.log(v)/Math.LN10);e<12;e++)for(i=0;i<st.length;i++)if(st[i]*Math.pow(10,e)>=v-1e-9)return st[i]*Math.pow(10,e);
     return Math.round(v);

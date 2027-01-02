@@ -11,7 +11,7 @@ const at = (p, x, y) => p.evaluate(([x, y]) => { const s = window.__a3dLdr(), r 
 const click = async (p, x, y) => { await p.mouse.click(...await at(p, x, y)); await w(150); };
 const start = async (p) => { await town(p, [[0, 0, 24, 16, 12]]); await go(p, 'tab:presentation'); await w(600); await p.locator('.a3d-prp [data-prpact="layout"]').click(); await w(300); await p.locator('#a3d-ltmenu button').first().click(); await w(1000); };
 const bring = async (p, f) => {
-  await p.locator('.a3d-tbl summary').first().evaluate((s) => { if (!s.parentNode.open) s.click(); }); await w(200);
+  await p.locator('.a3d-prp [data-pt="setup"]').click(); await w(200); await p.locator('.a3d-tbl summary').first().evaluate((s) => { if (!s.parentNode.open) s.click(); }); await w(200);
   const [c] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.a3d-tb-from').click()]); await c.setFiles(f); await w(2500);
 };
 const DXF = 'tests/fixtures/title-block/sheet-a3.dxf', DWG = 'tests/fixtures/dwg/kitchen-equipment.dwg', menu = (p, s) => p.locator('#a3d-ltmenu button', { hasText: s });
@@ -23,7 +23,7 @@ const pdf = () => {
   return { name: 'office.pdf', mimeType: 'application/pdf', buffer: Buffer.from(t + `xref\n0 6\n0000000000 65535 f \n${X.map((x) => String(x).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size 6/Root 1 0 R>>\nstartxref\n${a}\n%%EOF`) };
 };
 part('drawing', async (p, ok, shot) => {
-  await start(p); await p.locator('#a3d-leftpanel [data-vdsrc]').first().waitFor(); const src = await p.locator('#a3d-leftpanel [data-vdsrc]').first().getAttribute('data-vdsrc');
+  await start(p); await p.locator('#a3d-leftpanel [data-vdsrc]').first().waitFor({ state: 'attached' }); const src = await p.locator('#a3d-leftpanel [data-vdsrc]').first().getAttribute('data-vdsrc');
   const u = await undo(p); await bring(p, DXF); ok(await menu(p, 'Layout A3').count() === 1 && await menu(p, 'Block A3 FRAME').count() === 1, 'a file with two says which'); await menu(p, 'Layout A3').click(); await w(900);
   let q = p.locator('body').filter({ hasText: 'Make this sheet' }); ok(await q.count() > 0, 'the sheet offers to be its size'); await q.first().locator('button', { hasText: 'Change the sheet' }).click(); await w(900);
   let B = await rec(p); ok(B.page.key === 'iso-A3' && B.objs[0].t === 'tblock' && !B.objs.some((n) => n.t === 'border') && Math.abs(B.objs[0].w - 420) < 0.1, 'the whole page, under everything, with no second frame', [B.page, B.objs]);
@@ -45,7 +45,7 @@ part('pdf', async (p, ok, shot) => {
   await bring(p, { name: 'office.rfa', mimeType: '', buffer: Buffer.from('x') }); ok(/Revit keeps its files private/.test(await p.locator('body').innerText()), 'a Revit family is said no to, with the way round');
 });
 part('revisions', async (p, ok, shot) => {
-  await start(p); await p.locator('.a3d-tbl summary').first().click(); await w(200); await p.locator('.a3d-tbtile').first().click(); await w(600); let n = await tb(p); await p.evaluate((id) => window.__a3dBdeSelect([id]), n.id); await w(300);
+  await start(p); await p.locator('.a3d-prp [data-pt="setup"]').click(); await w(200); await p.locator('.a3d-tbl summary').first().click(); await w(200); await p.locator('.a3d-tbtile').first().click(); await w(600); let n = await tb(p); await p.evaluate((id) => window.__a3dBdeSelect([id]), n.id); await w(300);
   await p.locator('#a3d-propsbody button', { hasText: /^Edit/ }).first().click(); await w(600); await p.locator('.a3d-ldr-bar button', { hasText: 'Revisions' }).click(); await w(600); await shot('table_new'); ok(await p.locator('#a3d-propsbody [data-bdf="up"]').count() === 1, 'the table added while the title block is edited'); await p.locator('.a3d-ldr-bar button', { hasText: 'Done' }).click(); await w(700);
   n = await tb(p); await p.evaluate((id) => window.__a3dBdeSelect([id]), n.id); await w(300); await p.locator('[data-ldr="fit"]').click(); await w(300); await shot('table_empty');
   const f = async (k) => { ok(await p.evaluate(([i, k]) => window.__a3dRevs.fill(i, k), [n.id, k]), 'pressed ' + k); await w(200); };

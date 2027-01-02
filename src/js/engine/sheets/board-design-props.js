@@ -3,7 +3,8 @@ import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimLayerBlend, bimLayerById } from '../layers/layer-rules.js';
 import { bimEsc, bimLayerOptionsHtml } from '../layers/layer-manager.js';
 import { bimPropGroup, bimPropRow, bimPropText } from '../properties/palette.js';
-import { SHEET_SCALES } from './sheets.js';
+import { bimUnFeet } from '../properties/units-project.js';
+import { bimScOptions, bimScSaid } from './view-scales.js';
 import { bimLoWorkIn } from './layout-open.js';
 import { bimBrdEditing } from './board-figures.js';
 import {
@@ -28,6 +29,7 @@ import { bimVlListen, bimVlPropsHtml } from './view-layers-run.js';
 import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
 import { bimMgProps } from './markup-legend-run.js';
 import { bimSmkProps } from './sheet-marks.js';
+import { bimSbPick } from './view-scale-run.js';
 import { bimFwHead, bimFwIn, bimFwListen, bimFwWrapHtml } from './type-flow-run.js';
 import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
 
@@ -92,6 +94,7 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
     g+=bimPropRow('Transparency','<input type="number" data-bdf="tr" min="0" max="90" step="5" value="'+trs+'" placeholder="ByLayer ('+lt+')" title="Empty: ByLayer">');
     g+=bimPropRow('Blend','<select data-bdf="bm">'+bimBdeOpt('','ByLayer ('+(lb?lb[1]:'Normal')+')',bms)+bimBobBlends().map(function(x){return bimBdeOpt(x[0],x[1],bms);}).join('')+'</select>');
     if(!bimBdsPres())g+='<div class="a3d-pnote">Transparency and blend modes show in the Presentation appearance (Pres in the status bar) and in Present.</div>';
+    if(S.length===1&&n.t==='map')h+=bimPropGroup('The view',bimBdeMapProps(n,W));   /* __acad3dV433: its scale at the top */
     if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='map';}))h+=bimVlPropsHtml();   /* __acad3dV420 */
     if(!W.B.tbed)h+=bimPropGroup('Graphics',g);   /* __acad3dV419: a title block is on one layer */
     if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='text';}))h+=bimTsPropsHtml(n,S,bimFwIn(W,n)?bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="20000">'+bimEsc(bimFwHead(W,n).s)+'</textarea>'):n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="20000">'+bimEsc(W.B.tbed?bimTbWords(n.s,bimTbAll()):n.s)+'</textarea>'),W);   /* __acad3dV418 */
@@ -118,12 +121,12 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
       if(n.t==='smk')g+=bimSmkProps(n);   /* __acad3dV432 */
       if(n.t==='mklg')g+=bimMgProps(n);   /* __acad3dV431 */
       if(n.t==='border')g+=bimBdeNum('Line (mm)','sw',n.sw,0.05,0.1,5);   /* __acad3dV174c */
-      g+=bimBdeMapProps(n,W);   /* __acad3dV174d */
+      if(n.t!=='map')g+=bimBdeMapProps(n,W);   /* __acad3dV174d */
       if(n.t==='poly')g+=bimBdeNum('Sides','n',n.n,1,3,60);
       if(n.t==='star')g+=bimBdeNum('Points','n',n.n,1,3,60)+bimBdeNum('Inner (%)','ri',n.ri*100,1,5,95);
       if(n.t==='mk')g+=bimMkLook(n,bimBdeNum,bimBdeCol);   /* __acad3dV421 */
       if(n.t==='pline')g+=bimBdeChk('Closed','cl',n.cl);   /* __acad3dV390 */
-      if(n.t==='dim')g+=bimPropText('Measures',bimLdrDimText({dk:n.dk,off:n.off,x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fr:n.fr,ky:n.ky})+(n.den>1?' at 1:'+n.den:' on the paper'),true)+
+      if(n.t==='dim')g+=bimPropText('Measures',bimLdrDimText({dk:n.dk,off:n.off,x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fr:n.fr,ky:n.ky})+(n.den>1?' at '+bimScSaid(n.den,bimUnFeet()):' on the paper'),true)+
         bimPropRow('Direction','<select data-bdf="dk">'+bimBdeOpt('al','Along',n.dk)+bimBdeOpt('h','Across',n.dk)+bimBdeOpt('v','Up',n.dk)+'</select>')+bimBdeNum('Line stands off (mm)','off',n.off,1)+
         bimBdeNum('Text height (mm)','th',n.th,0.5,1,50)+bimPropRow('Words instead','<input type="text" data-bdf="s" maxlength="80" value="'+bimEsc(n.s||'')+'" placeholder="Its length">')+bimBdeCol('Colour','col',n.col,false);
       if(n.t==='line')g+=bimBdeChk('Arrow at its start','a0',n.a0)+bimBdeChk('Arrow at its end','a1',n.a1);
@@ -173,8 +176,7 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
       g+=bimPropRow('View','<select data-bdf="src">'+bimBmapSources().map(function(s){var v=s.kind+':'+s.refId;return bimBdeOpt(v,s.label,n.src);}).join('')+'</select>');
       var pic=bimVd3d(n.src,A3D.views);   /* __acad3dV394: a picture has no scale, and no pan */
       if(pic)g+='<div class="a3d-pnote">A 3D view is placed as a picture. To change it, go to the view, turn it, and save it again.</div>';
-      else g+=bimPropRow('Scale','<select data-bdf="den">'+SHEET_SCALES.map(function(s){return bimBdeOpt(s.denom,s.label,n.den);}).join('')+
-        (SHEET_SCALES.some(function(s){return s.denom===n.den;})?'':bimBdeOpt(n.den,'1:'+n.den,n.den))+'</select> '+bimBdeBtn('mapfit','Fit','The scale that shows the view whole'));
+      else g+=bimPropRow('Scale','<select data-bdf="den"'+(n.lk?' disabled title="The view is locked"':'')+'>'+bimScOptions(n.den,bimUnFeet())+'</select> '+bimBdeBtn('mapfit','Fit','The scale that shows the view whole'));   /* __acad3dV433 */
       g+=bimPropRow('Viewport',bimBdeBtn('mapwork','Work in viewport','Open this view in the model; the layout\'s tab brings it back'));   /* __acad3dV175c WO-18 */
       g+=(pic?'':bimBdeChk('Lock the view','lk',n.lk))+(W&&W.B&&W.B.drawing?bimBdeChk('No title under it','nt',n.nt):'');   /* __acad3dV390 */
       if(!pic)g+=bimBdeNum('Pan across (m)','px',n.px,1)+bimBdeNum('Pan up (m)','py',n.py,1);
@@ -224,6 +226,7 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
       if(!f||!bimBdeOwnsProps())return;
       if(f==='ov.s'){bimLvOverride(t.value);return;}   /* __acad3dV175a: words typed over a live text */
       if(f==='lv.dp'){bimLvSetDp(t.value);return;}
+      if(f==='den'){bimSbPick(t.value);return;}   /* __acad3dV433 */
       if(f==='sk'){bimBdeSet(null,{sk:t.value||null});return;}   /* __acad3dV175b: a schedule's sort */
       if(f==='sd'){bimBdeSet(null,{sd:t.checked?true:null});return;}
       if(f==='s'&&bimLvSetText(t.value))return;   /* a text's words, and the fields in them */

@@ -18311,3 +18311,10 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - Every board has a number, given by us when it has none (`bimLyGiveNums`). So a newer PDF set is matched by what the pages say on both sides (`bimPdfNums`), and by our number only when the old page says nothing.
 - New sheets from a PDF with no page labels are numbered by the corner of the page (`bimPdfNamed`).
 - `bimSlkOf` finds the places that lead to another sheet, with the words `bimPfPage` has for Find. Present and the PDF both use it.
+
+## Phase 433 (V433) - Pages first, and a view's scale in the bottom bar (2027-01-02)
+
+- `docs/work-orders/v433/`. The panel's three tabs are all in the page, two of them `hidden`; thumbnails are not drawn while Pages is not the one shown.
+- `BIM_SC_M` and `BIM_SC_F` (view-scales.js) are the one list of scales for views; `SHEET_SCALES` is left for the old dialogs and a PDF page's own scale. A scale stays a denominator in the file.
+- `bimNextScale` and `bimBmapNiceDen` use the project's units, so a view placed in a project in feet is at 384 or 480 where it was at 500.
+- `bimSbDraw` is called by `bimLdrOverlay`, on every move of the pointer: it compares a key first and only then writes.

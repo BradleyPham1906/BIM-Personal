@@ -55,7 +55,7 @@ if (part === 'time') {
   if (part === 'building') { await page.evaluate(() => window.__a3dMakeBuilding(['Podium', 'Tower'])); await until(() => (window.__a3dBldUse.levels() || []).length === 9, null, 40000); }
   if (part === 'desktop') {
     await page.evaluate(() => { const t = [...document.querySelectorAll('.a3d-railbtn')].filter((b) => /present/i.test(b.getAttribute('data-tab') + b.textContent))[0]; if (t) t.click(); }); await page.waitForTimeout(400);
-    const b = page.locator('[data-prpact="design"]').first(), v = await b.isVisible(); ck(v, 'Presentation has the Present design button');
+    await page.locator('.a3d-prp .a3d-ptmore').click(); const b = page.locator('#a3d-ltmenu [data-ltm="design"]').first(), v = await b.isVisible(); ck(v, 'Presentation has the Present design button');
     if (v) await b.click(); else await page.evaluate(() => window.__a3dPresent.run());
   } else if (part === 'building') {
     await page.evaluate(() => window.__a3dBimSel.select([window.__a3dBimSel.objs().filter((o) => o.bim && o.bim.building)[0].id]));
@@ -74,7 +74,7 @@ if (part === 'time') {
   await step('end'); await page.waitForTimeout(500);
   const N = await page.evaluate(() => window.__a3dPresent.needs()); ck(N.some((n) => n.say === 'Get climate and risk' && n.sheets.join() === 'DA-01' && n.act === 'climget'), 'what is missing: ' + J(N));
   if (part === 'desktop') {
-    await shot('panel'); ck(await page.locator('[data-prpact="get:climget"]').first().isVisible(), 'its button is in Presentation');
+    await page.locator('.a3d-prp [data-pt="setup"]').last().click(); await shot('panel'); ck(await page.locator('[data-prpact="get:climget"]').first().isVisible(), 'its button is in Presentation');
     // the shadow day
     const p0 = await page.evaluate(() => window.__a3dPresent.fig('mdl.shadow').body);
     await page.evaluate(() => { const i = document.querySelector('[data-prdstudy="date"]'); i.value = '2026-06-21'; i.dispatchEvent(new Event('change', { bubbles: true })); });

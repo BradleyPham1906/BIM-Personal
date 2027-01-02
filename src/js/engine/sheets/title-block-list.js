@@ -38,7 +38,7 @@ function bimTbListHtml(){
     bimLibEntries('tblock').forEach(function(e){var d=bimTbEntry(e);if(d)G[1][1].push(['l:'+e.id,e.name,'',bimTbListPic('l',d,e.f||[])]);});
     bimTbStarts().forEach(function(s){G[2][1].push(['s:'+s[0],s[1],'',bimTbListPic('s',bimTbStart(s[0]),[])]);});
   }
-  h='<details class="a3d-tbl"'+(A3D_TBL.open?' open':'')+'><summary>Title blocks</summary><div class="a3d-vdnote">Drag one onto the sheet, or press it.</div>'+
+  h='<details class="a3d-tbl"'+(A3D_TBL.open?' open':'')+' title="Drag one onto the sheet, or press it"><summary>Title blocks</summary>'+
     '<button type="button" class="a3d-pedit a3d-tb-from" title="Your own: a DWG or DXF as lines and fields, a PDF or a picture behind fields">From a file\u2026</button>';   /* __acad3dV422 */
   G.forEach(function(g){
     if(!g[1].length)return;

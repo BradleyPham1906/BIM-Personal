@@ -104,6 +104,7 @@ import { bimLlPress } from './left-list-run.js';
 import { A3D_LT_EDITING, bimLayoutRename, bimLayoutTabMenu, bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoGo, bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
+import { bimSbWire } from '../sheets/view-scale-run.js';
 import { onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from './touch-input.js';
 import { bimViewsBrowserPick } from './view-tabs.js';
@@ -273,6 +274,7 @@ import { size } from './canvas-size.js';
       '<span id="a3d-sthint" class="a3d-sthint"></span>'+
       '<button class="a3d-stbtn a3d-stfile" id="a3d-stfile" data-state="none" hidden></button>'+   /* __acad3dV172g: in a file or not (D2) */
       '<span class="a3d-stspring"></span>'+
+      '<span id="a3d-stscale" class="a3d-stscale" hidden></span>'+   /* __acad3dV433: a view's scale, and its lock */
       '<button class="a3d-stbtn a3d-stspace" id="a3d-stspace" title="Paper space or model space on this sheet (MSPACE / PSPACE)">PAPER</button>'+
       '<label class="a3d-stlvl" title="Active level -- new walls, floors and sketches are placed here">'+
         'Level <select id="a3d-stlevel"></select></label>'+
@@ -1075,6 +1077,7 @@ import { size } from './canvas-size.js';
       if(m&&!(ev.target&&ev.target.closest&&ev.target.closest('#a3d-ltmenu')))bimLtMenuClose();
     },true);
     el.sthint=root.querySelector('#a3d-sthint');
+    bimSbWire(root.querySelector('#a3d-stscale'));   /* __acad3dV433 */
     el.stcoords=root.querySelector('#a3d-stcoords');
     el.stlevel=root.querySelector('#a3d-stlevel');
     if(el.stlevel)el.stlevel.addEventListener('change',function(){

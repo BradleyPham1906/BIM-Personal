@@ -26,7 +26,7 @@ order: 8
 
 ## Draw on a sheet
 
-**+ Layout**, **Drawing sheet**, in the Presentation panel, opens a new sheet: the paper, its frame and title block, and a row
+**+ Page**, **Drawing sheet**, in the Presentation panel, opens a new sheet: the paper, its frame and title block, and a row
 of tools above it. It works as a layout in AutoCAD does.
 
 - **Line, Polyline, Rectangle, Circle, Arrow** (`L`, `PL`, `REC`, `C`): click the points. Type a length and press Enter for an
@@ -36,9 +36,11 @@ of tools above it. It works as a layout in AutoCAD does.
 - **Text frame** (`TF`): click two corners, then type. Enter starts a paragraph; a click outside keeps it. See
   [Type and styles](#type-and-styles).
 - **Viewport** (`MV`): click two corners, then choose the view. It gets a scale that fits. Double-click it to pan and zoom
-  inside it, and double-click the paper to go back. Scale and **Lock the view** are in Properties. Pulling its corner shows
+  inside it, and double-click the paper to go back. Pulling its corner shows
   more of the drawing and keeps the scale.
-- **Views**, in the Presentation panel: every plan, elevation, section and saved 3D view. Drag one onto the sheet, or press it for the
+- **Its scale:** choose a view and its **Scale** and **Lock** are in the bottom bar, and at the top of Properties. The list is in your project's units,
+  1/8" = 1'-0" or 1:100, with the other kind after. **Type a scale** takes any: 1:300, or 1" = 25'. Inside a view, the wheel takes the next one.
+- **Views**, a tab of the Presentation panel: every plan, elevation, section and saved 3D view. Drag one onto the sheet, or press it for the
   first free place. A 3D view is a picture and has no scale. **Save this view** adds the one on the screen.
 - **Update all views** (`UPDATEVIEWS`): the views follow the model by themselves; this fits them again when the design has grown out of
   its frame. A view you scaled, moved or locked keeps what you gave it. With some chosen on the sheet, only those.
@@ -110,7 +112,7 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 
 ### Issue the set, and what changed since
 
-- In **Present**, open **Issues of the set** and press **Issue the set**. You get the PDF, and the project keeps it.
+- In **Present**, under **Setup**, open **Issues of the set** and press **Issue the set**. You get the PDF, and the project keeps it.
 - Later, **What changed since** says for each sheet: no change, how many changes, new, or no longer there. Press a sheet to open it.
 - **Cloud the changes** draws a cloud round each one and adds a revision for them. One undo takes them off.
 - **Forget** takes an issue's PDF out of the project, which makes the project file smaller.
@@ -140,13 +142,13 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - Export the sheets as a PDF as always. Each markup in it is a comment of its own kind (cloud, callout, highlight, length and so on), with its words,
   who made it and when, its answers and its status. It can still be moved, answered and changed there.
 - The markups are on a layer, which can be turned off in the other program. A punch number, a name and a due day have no place of their own in a PDF, so they are the last line of the comment.
-- When such a PDF comes back, add it with **+ Layout**, **Pages of a PDF** and choose **Make them mine to change**: your own markups are as they were, with the new answers, and the others' are beside them.
+- When such a PDF comes back, add it with **+ Page**, **Pages of a PDF** and choose **Make them mine to change**: your own markups are as they were, with the new answers, and the others' are beside them.
 - **PDF summary**, under the list in **Comments**, makes pages with a picture of each markup. It follows the list: filter it or sort it by person first to get that person's.
   **Summary and sheets** puts the sheets after it, and a picture clicked goes to its place.
 
 ## PDF pages
 
-- **Bring one in:** press **+ Layout**, then **Pages of a PDF...**. Each page becomes a sheet of its own size. To put one page on a sheet
+- **Bring one in:** press **+ Page**, then **Pages of a PDF...**. Each page becomes a sheet of its own size. To put one page on a sheet
   you already have, press **More**, then **A page of a PDF...**.
 - **See what changed:** click the page, press **Newer version...** in **Properties** and choose the new file. Grey is the same, red is
   gone, blue is new. Clear **Show what changed** to see the new page alone. If the two do not line up, move the old one across or down.
@@ -156,10 +158,10 @@ The layers are the project's own, shared by the model and every sheet. Turned of
   the distance between them. Lengths and areas drawn on the page then read at that scale.
 - **Somebody else's markups:** when a PDF has notes, clouds, highlights or pen marks on it, you are asked whether to make them yours to
   change. Other marks stay in the page as they look, with their words on a note beside them.
-- **Your work from the Markup tab:** a project that has some asks once whether to bring it onto your sheets. It is also under **+ Layout**,
+- **Your work from the Markup tab:** a project that has some asks once whether to bring it onto your sheets. It is also under **+ Page**,
   as **Work from the Markup tab**. That tab is gone: marking up is done on the sheets. The PDFs themselves stay in the project, and **Save the PDF**
   in that question, or **Export set**, gives them to you as files. Work you never saved there is looked for in this browser and offered too.
-- **Export PDF** makes one file of the whole set, with lines and words that can be searched. For one sheet, open it and use **Export PDF** under
+- **Export PDF**, in the panel's menu (the three dots), makes one file of the whole set, with lines and words that can be searched. For one sheet, open it and use **Export PDF** under
   **More**. Your markups go in as comments other PDF programs list. Boards that are not sheets go in as pictures.
 
 ## Title blocks
@@ -173,7 +175,7 @@ The layers are the project's own, shared by the model and every sheet. Turned of
   goes back, and every sheet with that title block has the change. **Only this sheet** makes a copy for the one you are on.
 - **Add field** puts one in: from the project, from the sheet, or a new one of your own, for every sheet or for each sheet. In a text,
   a field is written by its name in brackets: `Status: [Status]`. Rename or delete yours in Properties while you edit.
-- **Choose another:** **Title blocks**, in the Presentation panel, has the ones in this project, the ones in your library and five to
+- **Choose another:** **Title blocks**, in the Presentation panel under **Setup**, has the ones in this project, the ones in your library and five to
   start from. Drag one onto the sheet, or press it to give it to this sheet or to all of them. What was filled in stays. New sheets get
   the one last given to all. They are also in **Page size and title block**.
 - **Save to the library** keeps one for your other projects, on this computer. Its own fields come with it, without what was typed.
@@ -200,7 +202,7 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 
 What should be on every sheet goes on a parent page: a line, a logo, the page number.
 
-- **Make one:** in the Presentation panel open **Parent pages** and press **New parent page**. Draw on it as on a sheet. **Put it on every sheet**, in Properties, gives it to all of them and to new ones. **Done** goes back.
+- **Make one:** in the Presentation panel, under **Setup**, open **Parent pages** and press **New parent page**. Draw on it as on a sheet. **Put it on every sheet**, in Properties, gives it to all of them and to new ones. **Done** goes back.
 - **On one sheet:** with nothing selected, pick its **Parent page** in Properties.
 - **Change something of it on one sheet:** double-click it and choose **Change it on this sheet only**. **Put back**, in Properties, undoes that at any time.
 - **Page number:** **Add the page number** on a parent page, or **More**, **Page number** on a sheet. Under **Page number** in Properties a sheet can start anew, in numbers, roman numerals or letters.
@@ -238,7 +240,7 @@ The panel at the right has two tabs beside a sheet: **Properties** and **Styles*
 
 ## Present the design
 
-**Present design** (in the **Presentation** tab, under **Building** in Properties, or type `PRESENTDESIGN`) makes the
+**Present design** (in the Presentation panel's menu, under **Building** in Properties, or type `PRESENTDESIGN`) makes the
 sheets of a development application from the model and shows them full screen. It works on masses and on a building.
 
 - **Six sheets:** DA-01 the context plan, sun and wind; DA-02 the key numbers and the areas by usage; DA-03 the shadows
@@ -360,7 +362,7 @@ Text on a board can follow the project, so a board says what the model says.
 - A key that is not a field stays as typed. The project's unit (m, cm, mm, feet, feet and inches) and its
   decimals are kept with the project.
 - **Layouts:** every drawing sheet and board is a layout, a page of the set, in the Presentation panel at the left, numbered
-  in one series (A101, A102 ...). **+ Layout**, in that panel, makes a drawing sheet, a blank board, or a site analysis
+  in one series (A101, A102 ...). **+ Page**, in that panel, makes a drawing sheet, a blank board, or a site analysis
   board. Double-click a page's name to change it; **Number**, in a board's right-click menu, changes its number. A
   number used twice is said in the panel. There is no row of sheet tabs at the foot of the window. The full screen
   (**Pin all tools**) can have one: View, **User Interface**, **Page and Sheet Tabs**.

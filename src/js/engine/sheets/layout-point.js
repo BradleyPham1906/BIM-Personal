@@ -26,6 +26,7 @@ import {
 } from './page-markup-run.js';
 import { bimMtGhost } from './markup-tools-run.js';
 import { bimShCtx, bimShEnded, bimShHold, bimShHoldMove, bimShHoldOff, bimShLift } from './sheet-menu.js';
+import { bimSbDraw } from './view-scale-run.js';
 import { bimPxAsk, bimPxAt, bimPxRelease } from './page-parents.js';
 import { A3D_PXG, bimPxDown, bimPxMarks, bimPxMove, bimPxTip, bimPxUp } from './page-guides.js';
 import { bimFwMarks, bimFwPortAt, bimFwPress } from './type-flow-run.js';
@@ -190,6 +191,7 @@ document.addEventListener('keyup',function(ev){if(ev.key===' ')A3D_LDR.space=fal
 /* ---- what is drawn over the paper; u is a screen pixel, so its lines and marks keep their size ---- */
 function bimLdrOverlay(){
   var P=A3D_LDR,d=bimLdrOn()&&bimLdrPaper(),o=d&&d.querySelector('.a3d-ldr-ov'),pg,u,h='',p,q,n,W,f,F,tip,S,t='';
+  bimSbDraw();   /* __acad3dV433 */
   if(!o)return;
   pg=bimLdrPage();u=bimLdrPx();
   o.setAttribute('viewBox','0 0 '+pg.w+' '+pg.h);

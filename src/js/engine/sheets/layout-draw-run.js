@@ -4,11 +4,13 @@ import { camVecs } from '../core/mesh-primitives.js';
 import { A3D_SNAP, bimObjOffset, bimSnapCandidates, bimSyncStatusHint } from '../drawing/plan-mode-sketch.js';
 import { bimLayerById, bimLayerEff, bimLayerShown, bimLayerZero } from '../layers/layer-rules.js';
 import { A3D_UNITS, bimDispLen, bimTrimNum } from '../properties/palette.js';
+import { bimUnFeet } from '../properties/units-project.js';
 import { bimClbEl } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimDgPoints, bimDgSolid } from '../gizmo/drag-snaps.js';
 import { bimWorldBounds } from '../ui/chrome-framing.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
+import { bimScSaid } from './view-scales.js';
 import { bimResolveViewportSource } from './sheets.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
 import { bimBoardById } from './boards.js';
@@ -313,7 +315,7 @@ function bimLdrPrompt(){
   if(P.word)return P.word.toUpperCase()+'  Enter starts it';
   if(P.typed)return bimLdrToolOf(P.tool)[1]+': '+P.typed+'  Enter places it';
   if(A3D_FW.load&&P.tool==='tframe')return 'Text in hand: '+(P.pts.length?'the other corner':'draw the frame it goes on in, here or on another sheet, or press a text')+'. Esc puts it down';   /* __acad3dV423 */
-  if(P.vp&&(F=bimLdrFrame(P.vp)))return 'In the viewport at 1:'+bimLdrViewNow(F).den+(F.lk?', locked: Properties unlocks it':': drag moves its view, the wheel takes the next scale')+'. Double-click outside, or Esc, goes back to the paper';
+  if(P.vp&&(F=bimLdrFrame(P.vp)))return 'In the viewport at '+bimScSaid(bimLdrViewNow(F).den,bimUnFeet())+(F.lk?', locked: Properties unlocks it':': drag moves its view, the wheel takes the next scale')+'. Double-click outside, or Esc, goes back to the paper';
   if(P.tool==='select'&&P.say)return P.say+'. Enter takes '+(P.last?bimLdrToolOf(P.last)[1]:'the tool')+' again';
   if(P.tool==='select'&&bimTbeOn())return 'The title block: double-click a text to change it, or take a tool. Done, or Esc, goes back to the sheet';
   if(P.tool==='select'&&bimLdrTbSel())return 'Click a blue value to change it. Edit title block, in Properties, changes the design';
