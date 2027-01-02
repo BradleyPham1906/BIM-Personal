@@ -793,6 +793,7 @@
   "bimPlSay",
   "bimPlSide",
   "bimPlaceFacts",
+  "bimPmFiles",
   "bimPointInPoly",
   "bimPointInRing",
   "bimPolarTrack",

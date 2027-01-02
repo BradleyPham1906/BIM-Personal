@@ -1,5 +1,6 @@
 /* V424: a PDF's pages on the sheets: the record, the pages typed, the words and where they are, two versions compared, a sheet's SVG as the marks of a PDF
    page, the search, the page's own size, and the markups as issues. docs/work-orders/v424/SPEC.md. */
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEngine } from './helpers/engine.mjs';
@@ -114,4 +115,7 @@ test('markups as issues: one topic each, the same one every time, its answers wi
   assert.ok(f[2].text.includes('Move &lt;this&gt; door') && f[2].text.includes('A-101') && f[2].text.includes('<Comment>Moved</Comment>'));
   assert.equal(E.bimMbFiles(L, 'House')[2].name, f[2].name);
   assert.doesNotThrow(() => E.frXmlParse(f[2].text));
+});
+test('every file a PDF is made with is in runtime/, whichever version of an app is there', () => {
+  for (const f of E.bimPmFiles()) assert.ok(existsSync(new URL('../../runtime/' + f, import.meta.url)), f);
 });

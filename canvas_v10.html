@@ -104835,12 +104835,18 @@ function bimPdDraw(T,w,h,X){
    CadCraft's reader and cutter of fonts for the letters: lines are lines, words can be selected and searched, and a page of another PDF goes in as
    the page it is, with the comments that were on it. Both load the first time a PDF is made. */
 var A3D_PDM={libs:null,cx:null};
+/* the files a PDF is made with, under runtime/: [pdf-lib, the font cutter, the four Liberation Sans, the full one]. An app's own folder has its version in it */
+function bimPmFiles(){
+  var v=TAKEOFF_CRAFT_APP.dir+'assets/vendor/',c=CAD_CRAFT_APP;
+  return [v+'pdf-lib/1.17.1/pdf-lib.esm.min.js',c.dir+'assets/apps/cadcraft/'+c.version.replace(/\.\d+$/,'')+'/report/pdf-font.js']
+    .concat(['Regular','Bold','Italic','BoldItalic'].map(function(k){return v+'pdfjs/6.3.289/standard_fonts/LiberationSans-'+k+'.ttf';}),[c.dir+'assets/vendor/liberation-sans/2.1.5/LiberationSans-Regular.ttf']);
+}
 function bimPmLibs(){
   if(!A3D_PDM.libs){
-    var at=function(f){return new URL(String(bimLbBase())+f,document.baseURI).href;},im=new Function('u','return import(u);'),vend=TAKEOFF_CRAFT_APP.dir+'assets/vendor/',
+    var at=function(f){return new URL(String(bimLbBase())+f,document.baseURI).href;},im=new Function('u','return import(u);'),N=bimPmFiles(),
       get=function(f){return fetch(at(f)).then(function(r){if(!r.ok)throw new Error('a font did not load');return r.arrayBuffer();}).then(function(b){return new Uint8Array(b);});};
-    A3D_PDM.libs=Promise.all([im(at(vend+'pdf-lib/1.17.1/pdf-lib.esm.min.js')),im(at(CAD_CRAFT_APP.dir+'assets/apps/cadcraft/0.16/report/pdf-font.js'))]).then(function(L){
-      return Promise.all(['Regular','Bold','Italic','BoldItalic'].map(function(k){return get(vend+'pdfjs/6.3.289/standard_fonts/LiberationSans-'+k+'.ttf');}).concat([get(CAD_CRAFT_APP.dir+'assets/vendor/liberation-sans/2.1.5/LiberationSans-Regular.ttf')]))
+    A3D_PDM.libs=Promise.all([im(at(N[0])),im(at(N[1]))]).then(function(L){
+      return Promise.all(N.slice(2).map(get))
         .then(function(F){return {P:L[0],F:L[1],ttf:F.map(function(b,i){return L[1].readTtf(b,{name:'LiberationSans'+(i===4?'-All':['','-Bold','-Italic','-BoldItalic'][i]),family:'Liberation Sans'});})};});
     });
     A3D_PDM.libs['catch'](function(){A3D_PDM.libs=null;});

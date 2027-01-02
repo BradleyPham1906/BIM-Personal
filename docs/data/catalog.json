@@ -2357,6 +2357,18 @@
    "anchor": "craft-cad-cmd-HATCHGENERATEBOUNDARY"
   },
   {
+   "id": "craft:civil:cmd:fl-boundary",
+   "name": "Boundary from outside elements",
+   "aliases": [],
+   "desc": "Make a closed construction line round the outside of the elements you pick, for use as a boundary. Click each element, then right-click or Enter.",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-fl-boundary"
+  },
+  {
    "id": "craft:parts:cmd:envelope",
    "name": "Bounding body",
    "aliases": [],
@@ -3250,6 +3262,18 @@
    "anchor": "craft-takeoff-act-carbon"
   },
   {
+   "id": "craft:bim:mep.catalog",
+   "name": "Catalog",
+   "aliases": [],
+   "desc": "Catalog, under HVAC in BIM",
+   "kind": "craft",
+   "where": [
+    "BIM › Systems › HVAC"
+   ],
+   "keys": null,
+   "anchor": "craft-bim-mep-catalog"
+  },
+  {
    "id": "craft:bim:model.ceilingbyoutline",
    "name": "Ceiling by outline",
    "aliases": [],
@@ -4136,6 +4160,18 @@
    "anchor": "craft-takeoff-act-close-takeoff"
   },
   {
+   "id": "craft:cad:cmd:CLOSEALL",
+   "name": "Close all drawings",
+   "aliases": [],
+   "desc": "Close all drawings",
+   "kind": "craft",
+   "where": [
+    "CAD › View"
+   ],
+   "keys": null,
+   "anchor": "craft-cad-cmd-CLOSEALL"
+  },
+  {
    "id": "craft:cad:cmd:ARRAYCLOSE",
    "name": "Close array source",
    "aliases": [],
@@ -4554,6 +4590,18 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-sheetconvert"
+  },
+  {
+   "id": "craft:civil:cmd:coord-grid",
+   "name": "Coordinate grid…",
+   "aliases": [],
+   "desc": "Northing and easting lines or crosses over the plan, labeled at the edges",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-coord-grid"
   },
   {
    "id": "craft:civil:cmd:crs",
@@ -5010,6 +5058,18 @@
    ],
    "keys": null,
    "anchor": "craft-model-tool-curve"
+  },
+  {
+   "id": "craft:civil:cmd:curve-return",
+   "name": "Curve return",
+   "aliases": [],
+   "desc": "Round the corner between two alignments or offset alignments with one, two or three centers",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-curve-return"
   },
   {
    "id": "craft:bim:edit.cut",
@@ -7126,6 +7186,18 @@
    "anchor": "craft-bim-elevation"
   },
   {
+   "id": "craft:civil:cmd:fl-elevpoint",
+   "name": "Elevation point",
+   "aliases": [],
+   "desc": "Add an elevation point to a feature line at a station or a click.",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-fl-elevpoint"
+  },
+  {
    "id": "craft:cad:cmd:ELLIPSE",
    "name": "Ellipse",
    "aliases": [],
@@ -7472,6 +7544,18 @@
    ],
    "keys": null,
    "anchor": "craft-cad-cmd-SVGOUT"
+  },
+  {
+   "id": "craft:cad:cmd:WMFOUT",
+   "name": "Export WMF / EMF",
+   "aliases": [],
+   "desc": "Export WMF / EMF",
+   "kind": "craft",
+   "where": [
+    "CAD › View"
+   ],
+   "keys": null,
+   "anchor": "craft-cad-cmd-WMFOUT"
   },
   {
    "id": "craft:cad:cmd:EXPORTPOINTS",
@@ -8276,6 +8360,18 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-dr-flat"
+  },
+  {
+   "id": "craft:civil:cmd:fl-flatten",
+   "name": "Flatten line",
+   "aliases": [],
+   "desc": "Set the vertices of a feature line, or a stretch of them, to one height.",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-fl-flatten"
   },
   {
    "id": "craft:cad:cmd:FLATTEN",
@@ -10057,6 +10153,18 @@
    "anchor": "craft-parts-cmd-tool-intersect"
   },
   {
+   "id": "craft:civil:cmd:intersection-corridors",
+   "name": "Intersection grading",
+   "aliases": [],
+   "desc": "Intersection grading: the lines, curve returns and islands of an intersection as one surface",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-intersection-corridors"
+  },
+  {
    "id": "craft:civil:cmd:inverse",
    "name": "Inverse",
    "aliases": [],
@@ -10285,6 +10393,18 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-sheetjoin"
+  },
+  {
+   "id": "craft:bim:join.join",
+   "name": "Join elements",
+   "aliases": [],
+   "desc": "Join elements, under Geometry in BIM",
+   "kind": "craft",
+   "where": [
+    "BIM › Modify › Geometry"
+   ],
+   "keys": null,
+   "anchor": "craft-bim-join-join"
   },
   {
    "id": "craft:civil:cmd:fl-join",
@@ -10977,6 +11097,18 @@
    "anchor": "craft-parts-cmd-view-left"
   },
   {
+   "id": "craft:cad:cmd:LEGEND",
+   "name": "Legend",
+   "aliases": [],
+   "desc": "Legend",
+   "kind": "craft",
+   "where": [
+    "CAD › Annotate"
+   ],
+   "keys": null,
+   "anchor": "craft-cad-cmd-LEGEND"
+  },
+  {
    "id": "craft:markup:tool:measure",
    "name": "Length",
    "aliases": [],
@@ -11504,7 +11636,7 @@
    "id": "craft:civil:cmd:fl-long",
    "name": "Longitudinal feature",
    "aliases": [],
-   "desc": "Make an offset line whose distance and elevations change along a feature line.",
+   "desc": "Make an offset line whose distance and elevations change along a feature line, alignment, offset alignment or curve return.",
    "kind": "craft",
    "where": [
     "Civil › Surface"
@@ -11787,6 +11919,18 @@
    ],
    "keys": null,
    "anchor": "cmd-MTEXT"
+  },
+  {
+   "id": "craft:civil:cmd:machine",
+   "name": "Machine control",
+   "aliases": [],
+   "desc": "Machine control export: the design as 12da, LandXML or DXF",
+   "kind": "craft",
+   "where": [
+    "Civil › Export"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-machine"
   },
   {
    "id": "craft:cad:cmd:SWBOUT",
@@ -13301,6 +13445,18 @@
    "anchor": "craft-parts-cmd-offsetface"
   },
   {
+   "id": "craft:civil:cmd:offset-surface",
+   "name": "Offset surface",
+   "aliases": [],
+   "desc": "A copy of a surface raised or lowered by a typed height, kept as a named surface",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-offset-surface"
+  },
+  {
    "id": "craft:parts:cmd:offsetsurf",
    "name": "Offset surface",
    "aliases": [],
@@ -13659,6 +13815,18 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-export-outline"
+  },
+  {
+   "id": "craft:cad:cmd:WRAPOUTLINE",
+   "name": "Outline objects",
+   "aliases": [],
+   "desc": "Outline objects",
+   "kind": "craft",
+   "where": [
+    "CAD › Draw"
+   ],
+   "keys": null,
+   "anchor": "craft-cad-cmd-WRAPOUTLINE"
   },
   {
    "id": "craft:parts:cmd:tool-outline",
@@ -14731,6 +14899,18 @@
    "anchor": "craft-cad-cmd-OPENING"
   },
   {
+   "id": "craft:civil:cmd:render",
+   "name": "Picture",
+   "aliases": [],
+   "desc": "Render a picture of the site in 3D",
+   "kind": "craft",
+   "where": [
+    "Civil › Export"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-render"
+  },
+  {
    "id": "craft:parts:cmd:dr-picture",
    "name": "Picture",
    "aliases": [],
@@ -15604,6 +15784,30 @@
    ],
    "keys": null,
    "anchor": "craft-cad-cmd-QDIM"
+  },
+  {
+   "id": "craft:civil:cmd:fl-drape",
+   "name": "Quick drape element",
+   "aliases": [],
+   "desc": "Make a feature line on a feature line, alignment, offset alignment or curve return: click the element, the start station and the end station, then choose the profile.",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-fl-drape"
+  },
+  {
+   "id": "craft:civil:cmd:fl-quickft",
+   "name": "Quick feature template",
+   "aliases": [],
+   "desc": "A feature template along an element, its outer top point following one or two other elements. Pick the source, then each control element.",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-fl-quickft"
   },
   {
    "id": "craft:cad:cmd:QSELECT",
@@ -16695,6 +16899,18 @@
    ],
    "keys": null,
    "anchor": "craft-cad-cmd-REVIEWLINK"
+  },
+  {
+   "id": "craft:cad:cmd:REVNOTES",
+   "name": "Review notes",
+   "aliases": [],
+   "desc": "Review notes",
+   "kind": "craft",
+   "where": [
+    "CAD › Annotate"
+   ],
+   "keys": null,
+   "anchor": "craft-cad-cmd-REVNOTES"
   },
   {
    "id": "craft:cad:cmd:REVCLOUD",
@@ -18037,6 +18253,18 @@
    "anchor": "craft-model-act-saveas"
   },
   {
+   "id": "craft:cad:cmd:PSDOUT",
+   "name": "Save as .psd",
+   "aliases": [],
+   "desc": "Save as .psd",
+   "kind": "craft",
+   "where": [
+    "CAD › View"
+   ],
+   "keys": null,
+   "anchor": "craft-cad-cmd-PSDOUT"
+  },
+  {
    "id": "craft:civil:cmd:save-as",
    "name": "Save as…",
    "aliases": [],
@@ -18371,6 +18599,18 @@
    ],
    "keys": null,
    "anchor": "craft-bim-build-section"
+  },
+  {
+   "id": "craft:civil:cmd:dw-sectline",
+   "name": "Section line",
+   "aliases": [],
+   "desc": "Draw a section line (a land survey line): click the corners, then press Enter. It is drawn with the Section line style and prints and exports with the drawing.",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-dw-sectline"
   },
   {
    "id": "craft:cad:cmd:MASSPROP",
@@ -19713,6 +19953,18 @@
    "anchor": "craft-civil-cmd-solar"
   },
   {
+   "id": "craft:bim:model.solid",
+   "name": "Solid",
+   "aliases": [],
+   "desc": "Solid, under Build in BIM",
+   "kind": "craft",
+   "where": [
+    "BIM › Architecture › Build"
+   ],
+   "keys": null,
+   "anchor": "craft-bim-model-solid"
+  },
+  {
    "id": "craft:parts:cmd:outlines",
    "name": "Solid from outlines",
    "aliases": [],
@@ -20206,7 +20458,7 @@
    "id": "craft:civil:cmd:fl-offset",
    "name": "Stepped offset",
    "aliases": [],
-   "desc": "Make a copy of feature lines at a distance, with the elevations stepped by a rise or at a slope. Click each line, Enter when done.",
+   "desc": "Make a copy of feature lines, alignments, offset alignments or curve returns at a distance, with the elevations stepped by a rise or at a slope. Click each one, Enter when done.",
    "kind": "craft",
    "where": [
     "Civil › Surface"
@@ -20381,6 +20633,18 @@
    ],
    "keys": null,
    "anchor": "craft-model-act-swept-solid"
+  },
+  {
+   "id": "craft:bim:join.switch",
+   "name": "Switch join order",
+   "aliases": [],
+   "desc": "Switch join order, under Geometry in BIM",
+   "kind": "craft",
+   "where": [
+    "BIM › Modify › Geometry"
+   ],
+   "keys": null,
+   "anchor": "craft-bim-join-switch"
   },
   {
    "id": "craft:bim:build.symbollink",
@@ -21140,6 +21404,18 @@
    "anchor": "craft-bim-tile"
   },
   {
+   "id": "craft:cad:cmd:TOLERANCE",
+   "name": "Tolerance",
+   "aliases": [],
+   "desc": "Geometric tolerance: a feature control frame made in a dialog, then placed (TOL)",
+   "kind": "craft",
+   "where": [
+    "CAD › Annotate"
+   ],
+   "keys": null,
+   "anchor": "craft-cad-cmd-TOLERANCE"
+  },
+  {
    "id": "craft:parts:cmd:view-tolframe",
    "name": "Tolerance frame",
    "aliases": [],
@@ -21222,6 +21498,18 @@
    ],
    "keys": null,
    "anchor": "craft-bim-model-traceref"
+  },
+  {
+   "id": "craft:civil:cmd:transform-points",
+   "name": "Transform coordinates…",
+   "aliases": [],
+   "desc": "Fit a Helmert, affine or polynomial transformation to control pairs (source and target), read the residuals, then move survey points and the selected line or parcel",
+   "kind": "craft",
+   "where": [
+    "Civil › View"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-transform-points"
   },
   {
    "id": "craft:cad:cmd:TRIM",
@@ -21720,6 +22008,18 @@
    "anchor": "rail-units"
   },
   {
+   "id": "craft:bim:join.unjoin",
+   "name": "Unjoin elements",
+   "aliases": [],
+   "desc": "Unjoin elements, under Geometry in BIM",
+   "kind": "craft",
+   "where": [
+    "BIM › Modify › Geometry"
+   ],
+   "keys": null,
+   "anchor": "craft-bim-join-unjoin"
+  },
+  {
    "id": "craft:cad:cmd:WALLUNHOLD",
    "name": "Unlock wall",
    "aliases": [],
@@ -21814,6 +22114,18 @@
    ],
    "keys": null,
    "anchor": "craft-cad-cmd-UPDATEFIELD"
+  },
+  {
+   "id": "craft:civil:cmd:fl-update",
+   "name": "Update vertical",
+   "aliases": [],
+   "desc": "Read the elevations of made lines again from their source element. Their plan stays.",
+   "kind": "craft",
+   "where": [
+    "Civil › Surface"
+   ],
+   "keys": null,
+   "anchor": "craft-civil-cmd-fl-update"
   },
   {
    "id": "craft:parts:cmd:dr-dimv",
@@ -22019,6 +22331,18 @@
    "anchor": "craft-bim-vertical"
   },
   {
+   "id": "craft:bim:templates",
+   "name": "View Templates",
+   "aliases": [],
+   "desc": "View Templates, under Graphics in BIM",
+   "kind": "craft",
+   "where": [
+    "BIM › View › Graphics"
+   ],
+   "keys": null,
+   "anchor": "craft-bim-templates"
+  },
+  {
    "id": "craft:cad:cmd:GDSIN",
    "name": "View an IC layout (GDSII)…",
    "aliases": [],
@@ -22077,6 +22401,18 @@
    ],
    "keys": null,
    "anchor": "craft-model-act-grow-vine"
+  },
+  {
+   "id": "craft:bim:visibility",
+   "name": "Visibility/Graphics",
+   "aliases": [],
+   "desc": "Visibility/Graphics, under Graphics in BIM",
+   "kind": "craft",
+   "where": [
+    "BIM › View › Graphics"
+   ],
+   "keys": null,
+   "anchor": "craft-bim-visibility"
   },
   {
    "id": "craft:civil:cmd:surface-volume",
