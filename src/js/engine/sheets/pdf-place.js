@@ -24,6 +24,7 @@ import { bimPgBoardPage, bimPgCustom } from './page-sizes.js';
 import { A3D_BDE, bimBdeAdd, bimBdeSelect, bimBdeSet, bimBdeWork } from './board-design-edit.js';
 import { A3D_LDR } from './layout-view.js';
 import { bimLdrTool } from './layout-draw-run.js';
+import { bimIsGuess } from './issue-match.js';
 import { A3D_MK, bimMkLayer, bimMkSync } from './page-markup-run.js';
 import { bimPuGive } from './page-punch-run.js';
 import {
@@ -83,10 +84,29 @@ function bimPdfSizes(doc,L){
   if(!L)for(L=[],i=1;i<=doc.numPages;i++)L.push(i);
   return Promise.all([doc.getPageLabels()['catch'](function(){return null;})].concat(L.map(function(p){return doc.getPage(p).then(function(pg){var V=pg.getViewport({scale:1});return {p:p,w:V.width*25.4/72,h:V.height*25.4/72};});})));
 }
+/* __acad3dV432: the numbers the pages L of a file give themselves: [{p, nums: [by its label, by the corner of its title block]}] */
+function bimPdfNums(h,doc,L){
+  return doc.getPageLabels()['catch'](function(){return null;}).then(function(T){
+    return L.reduce(function(w,p){return w.then(function(out){
+      return bimPdfWords(h,p).then(function(q){return bimIsGuess(q.L);},function(e){console.warn('[BIM] The number of a page could not be read',e);return '';}).then(function(g){
+        var m=/^([A-Z]{1,3}[-. ]?\d[\w.-]{0,8})(?:\s|$)/i.exec(T&&T[p-1]||'');
+        out.push({p:p,nums:[m?m[1]:'',g]});return out;
+      });
+    });},Promise.resolve([]));
+  });
+}
+/* the sizes of new sheets' pages, as bimPdfSizes has them, a page with no number in its name named by the one on it */
+function bimPdfNamed(h,doc,L){
+  return bimPdfSizes(doc,L).then(function(R){return bimPdfNums(h,doc,L).then(function(G){
+    R[0]=(R[0]||[]).slice();
+    G.forEach(function(g){var s=R[0][g.p-1]||'';if(!g.nums[0]&&g.nums[1])R[0][g.p-1]=g.nums[1]+(s&&!/^\d+$/.test(s)?' '+s:'');});
+    return R;
+  });});
+}
 /* -> a promise of the sheets' ids, or of the object's id. M: the markups that go on them (markup-across.js) */
 function bimPdfPlace(h,L,how,M){
   var fn=A3D_PDF.rec[h].name;
-  return bimPdfDoc(h).then(function(doc){return bimPdfSizes(doc,L);}).then(function(R){
+  return bimPdfDoc(h).then(function(doc){return how==='here'?bimPdfSizes(doc,L):bimPdfNamed(h,doc,L);}).then(function(R){
     var B,pg,k;
     if(how==='here'){   /* as large as it is, or as the sheet lets it be */
       R.shift();B=bimBrdRec();pg=B&&bimPgBoardPage(B)||{w:400,h:280};k=Math.min(1,pg.w*0.9/R[0].w,pg.h*0.9/R[0].h);
@@ -226,6 +246,6 @@ function bimPdfListen(body){
   },true);
 }
 export {
-  bimPdfCalAsk, bimPdfDen, bimPdfListen, bimPdfOpen, bimPdfPick, bimPdfPropsHtml, bimPdfSheets, bimPdfSizes,
-  bimPdfWhole
+  bimPdfCalAsk, bimPdfDen, bimPdfListen, bimPdfNamed, bimPdfNums, bimPdfOpen, bimPdfPick, bimPdfPropsHtml,
+  bimPdfSheets, bimPdfSizes, bimPdfWhole, bimPdfWhy
 };

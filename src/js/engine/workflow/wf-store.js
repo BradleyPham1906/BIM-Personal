@@ -148,6 +148,6 @@ function bimWfIcs(w,project,stamp){
 }
 export {
   bimWfAdd, bimWfAddTime, bimWfCallAdd, bimWfChips, bimWfClean, bimWfContact, bimWfContactAdd, bimWfDay,
-  bimWfDur, bimWfFind, bimWfIcs, bimWfIssueAdd, bimWfIssueZip, bimWfMailto, bimWfNew, bimWfPoints,
-  bimWfRemove, bimWfTel, bimWfTimerMs, bimWfTimerPause, bimWfTimerStart, bimWfTimerStop
+  bimWfDur, bimWfFind, bimWfIcs, bimWfIssueAdd, bimWfIssueNext, bimWfIssueZip, bimWfMailto, bimWfNew,
+  bimWfPoints, bimWfRemove, bimWfTel, bimWfTimerMs, bimWfTimerPause, bimWfTimerStart, bimWfTimerStop
 };

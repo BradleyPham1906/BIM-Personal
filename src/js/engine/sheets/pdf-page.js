@@ -57,15 +57,17 @@ function bimPdfShow(k,r){
   if(hit){A3D_PRP.bthumbs={};bimPresThumbsQueue();}   /* what was kept of the small pages had the place empty */
 }
 /* one page on a canvas, f times the paper's 96 dots to the inch */
-function bimPdfCanvas(src,p,f){
-  return bimPdfDoc(src).then(function(doc){
+function bimPdfCanvas(src,p,f){return bimPdfDoc(src).then(function(doc){return bimPdfPaint(doc,p,f);});}
+/* an open PDF's page; bare (V432): without the comments on it */
+function bimPdfPaint(doc,p,f,bare){
+  return Promise.resolve().then(function(){
     if(p>doc.numPages)throw new Error('it has '+doc.numPages+' pages');
     return doc.getPage(p);
   }).then(function(pg){
     var V=pg.getViewport({scale:1}),s=f*96/72,c=document.createElement('canvas');
     s=Math.min(s,8000/Math.max(V.width,V.height),Math.sqrt(36e6/(V.width*V.height)));
     V=pg.getViewport({scale:s});c.width=Math.max(1,Math.round(V.width));c.height=Math.max(1,Math.round(V.height));
-    return pg.render({canvas:c,viewport:V,background:'#ffffff'}).promise.then(function(){pg.cleanup();return c;});
+    return pg.render({canvas:c,viewport:V,background:'#ffffff',annotationMode:bare?0:1}).promise.then(function(){pg.cleanup();return c;});
   });
 }
 function bimPdfMake(n,f){
@@ -117,4 +119,4 @@ function bimPdfInline(h){
   for(k in A3D_PDF.pic)if(A3D_PDF.pic[k].u&&A3D_PDF.pic[k].d)M[A3D_PDF.pic[k].u]=A3D_PDF.pic[k].d;
   return h.replace(/blob:[^"')\s]+/g,function(u){return M[u]||u;});
 }
-export { bimPageReady, bimPdfCanvas, bimPdfHtml, bimPdfInline, bimPdfKey, bimPdfSvg };
+export { bimPageReady, bimPdfCanvas, bimPdfHtml, bimPdfInline, bimPdfKey, bimPdfPaint, bimPdfSvg };

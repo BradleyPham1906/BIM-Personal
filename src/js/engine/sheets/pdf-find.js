@@ -160,4 +160,4 @@ function bimPfListen(p){
     m=b.getAttribute('data-pfgo').split('/');bimPfGo(+m[0],+m[1]);
   });
 }
-export { A3D_PF, bimPfHtml, bimPfListen, bimPfMarks, bimPfRun };
+export { A3D_PF, bimPfHtml, bimPfListen, bimPfMarks, bimPfPage, bimPfRun };

@@ -230,7 +230,7 @@ function bimPmMake(L,o){
       var t=places[q.l.to],A;
       if(!t)return;
       A=q.pg.node.Annots();if(!A){A=cx.obj([]);q.pg.node.set(N('Annots'),A);}
-      A.push(AN.link(pts(q.l.box,q.h),t.ref,pts(q.l.at,t.h)));
+      A.push(AN.link(pts(q.l.box,q.h),t.ref,q.l.at?pts(q.l.at,t.h):null));
     });
   }
   /* the sheets by name at the side, and their numbers where a page's number is asked for */

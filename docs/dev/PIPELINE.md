@@ -200,8 +200,11 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-28: V419 complete (`docs/work-orders/v419/`): title blocks filled in and edited on the sheet, with fields of one's own, a list to drag from and the library. Next: V420 title blocks from a file and the revision table, V421 parent pages and linked frames, V422 markup on the pages, V423 PDF.
 
+2027-01-02: V432 complete, a new issue (`docs/work-orders/v432/`): the set issued and kept, what changed since and clouds round it, a newer PDF set
+placed by sheet number, marks and words that lead to their sheets. The Bluebeam plan (`docs/research/research-bluebeam-present.md` section 9) is done.
+
 2027-01-02: V431 complete, a legend and measures (`docs/work-orders/v431/`): a legend that counts itself, the punch list on a sheet,
-perimeter, angle, radius, volume, pieces cut out, and a room's area from the model. Next: V432.
+perimeter, angle, radius, volume, pieces cut out, and a room's area from the model. Then V432.
 
 2027-01-02: V429 complete, the markups as a table under the sheet (`docs/work-orders/v429/`): sorted, filtered, grouped with totals,
 changed in place, several at once across sheets; the room from the model; columns and statuses of the project's own. Then V431.

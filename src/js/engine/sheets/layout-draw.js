@@ -10,7 +10,7 @@ import { bimMkSay } from './page-markup-run.js';
 /* the tools: [key, name, the letters typed for it (AutoCAD's), how many points it takes; 0: as many as one likes] */
 var BIM_LDR_TOOLS=[['select','Select',[],0],['line','Line',['L','LINE'],0],['pline','Polyline',['PL','PLINE'],0],['rect','Rectangle',['REC','RECTANG','RECTANGLE'],2],
   ['circle','Circle',['C','CIRCLE'],2],['arrow','Arrow',['LE','LEADER','ARROW'],2],['text','Text',['T','TEXT'],1],['tframe','Text frame',['TF','MT','MTEXT','FRAME'],2],
-  ['dim','Dimension',['D','DI','DIM','DLI','DAL','DIMLINEAR','DIMALIGNED'],3],['map','Viewport',['MV','MVIEW','VPORTS'],2]];
+  ['dim','Dimension',['D','DI','DIM','DLI','DAL','DIMLINEAR','DIMALIGNED'],3],['map','Viewport',['MV','MVIEW','VPORTS'],2],['smark','Detail mark',['SMK','DETAILMARK','SECTIONMARK'],1]];   /* __acad3dV432 */
 function bimLdrToolOf(k){var i;for(i=0;i<BIM_MK_TOOLS.length;i++)if(BIM_MK_TOOLS[i][0]===k)return BIM_MK_TOOLS[i];for(i=0;i<BIM_LDR_TOOLS.length;i++)if(BIM_LDR_TOOLS[i][0]===k)return BIM_LDR_TOOLS[i];return null;}
 /* __acad3dV421: a tool that takes points until Enter */
 function bimLdrMany(k){var t=bimLdrToolOf(k);return k!=='select'&&!!t&&!t[3];}
@@ -287,6 +287,7 @@ function bimLdrSay(tool,n,imp){
   if(tool==='circle')return n<1?'Circle: click its centre':'Circle: click a point on it, or type its radius';
   if(tool==='arrow')return n<1?'Arrow: click what it points at':'Arrow: click where it starts from';
   if(tool==='text')return 'Text: click where it goes';
+  if(tool==='smark')return 'Detail mark: click where it goes, then pick the sheet it is on';   /* __acad3dV432 */
   if(tool==='map')return n<1?'Viewport: click a corner of the new viewport':'Viewport: click the opposite corner, or type '+(imp?'8,5':'180,120');
   if(tool==='dim')return n<1?'Dimension: click the first point; inside a viewport it catches the model':n<2?'Dimension: click the second point':'Dimension: click where its line goes';
   return 'Sheet: pick a tool, or click something to change it. Double-click a viewport to pan and zoom in it';

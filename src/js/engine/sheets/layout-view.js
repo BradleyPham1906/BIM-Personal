@@ -49,13 +49,13 @@ function bimLdrPage(){return bimPgBoardPage(bimBrdRec());}
 
 /* ---- the page and its row of tools ---- */
 var BIM_LDR_ICONS={select:'M5 3l13 8-6 1.5L9 19z',line:'M4 20L20 4M3 19h3v3H3zM18 3h3v3h-3z',pline:'M3 19l5-12 6 9 7-12',rect:'M4 6h16v12H4z',circle:'M12 4a8 8 0 1 0 .01 0M12 11.5v1',
-  arrow:'M5 19L18 6M18 13V6h-7',text:'M5 6V4h14v2M12 4v16M9 20h6',tframe:'M4 4h16v16H4zM8 9V8h8v1M12 8v8M10.5 16h3',dim:'M4 5v14M20 5v14M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3',map:'M3 5h18v14H3zM7 15l3-5 3 4 2-2 2 3z'};
+  arrow:'M5 19L18 6M18 13V6h-7',text:'M5 6V4h14v2M12 4v16M9 20h6',tframe:'M4 4h16v16H4zM8 9V8h8v1M12 8v8M10.5 16h3',dim:'M4 5v14M20 5v14M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3',map:'M3 5h18v14H3zM7 15l3-5 3 4 2-2 2 3z',smark:'M12 4a8 8 0 1 0 .01 0M4 12h16M11.5 7.5h1M11.5 16.5h1'};
 function bimLdrIcon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BIM_LDR_ICONS[k]+'"/></svg>';}
 function bimLdrBar(B){
   var E=B.tbed?bimTbeBar():null,h='<div class="a3d-clb-bar a3d-ldr-bar">'+(E?E[0]:'<input type="text" class="a3d-clb-name" data-brdname="1" maxlength="80" value="'+bimClbE(B.name||'')+'" aria-label="The sheet\'s name" title="The sheet\'s name">'+
     '<span class="a3d-ldr-num">'+bimClbE(bimPxIs(B)?'Parent '+B.pf:B.num||'')+'</span>')+'<div class="a3d-ldr-tools" role="toolbar" aria-label="Draw on the sheet">';
   BIM_LDR_TOOLS.forEach(function(t){
-    if(E&&(t[0]==='dim'||t[0]==='map'))return;   /* __acad3dV419: not in a title block */
+    if(E&&(t[0]==='dim'||t[0]==='map'||t[0]==='smark'))return;   /* __acad3dV419: not in a title block */
     h+='<button type="button" data-ldr="t:'+t[0]+'" aria-pressed="'+(A3D_LDR.tool===t[0])+'" title="'+t[1]+(t[2].length?' ('+t[2][0]+', then Enter)':'')+'">'+bimLdrIcon(t[0])+'<span>'+t[1]+'</span></button>';
   });
   return h+(E?E[1]:'<span class="a3d-ldr-end">'+bimMkRowBtn()+'<button type="button" class="tx" data-brd="draw" aria-haspopup="menu" title="Schedules, north arrow, scale bar, legend, pictures, page and exports">More</button></span>')+'</div>'+

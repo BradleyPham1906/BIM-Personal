@@ -107,6 +107,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
   function bimBdeName(n,W){
     var K=bimBobKind(n.t),F,E,i;
     if(n.nm)return n.nm;
+    if(n.t==='smk')return (n.st==='sec'?'Section':n.st==='elev'?'Elevation':'Detail')+' mark';   /* __acad3dV432 */
     if(n.t==='mklg'&&n.ttl)return n.ttl;   /* __acad3dV431 */
     if(n.t==='fig'){
       for(i=0;i<W.figs.length;i++)if(W.figs[i].k===n.k)F=W.figs[i];

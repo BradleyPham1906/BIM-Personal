@@ -11,6 +11,7 @@ import { bimTbKeepOn } from './title-block.js';
 import { bimVlKeepOn } from './view-layers.js';
 import { bimMgKeep } from './markup-legend.js';
 import { bimMkKeep } from './page-markup.js';
+import { bimSmkKeep } from './sheet-marks.js';
 import { bimPdfKeepOn } from './pdf-store.js';
 
   /* ================= __acad3dV174a: a board's objects, on the one layer table =================
@@ -42,7 +43,7 @@ import { bimPdfKeepOn } from './pdf-store.js';
       ['tblock','Title block',0],['border','Sheet frame',0],   /* __acad3dV174c */
       ['map','Map frame',0],['legend','Legend',0],['north','North arrow',0],['sbar','Scale bar',0],   /* __acad3dV174d */
       ['sched','Schedule',0],['kpi','Indicator',0],['rchart','Result chart',0],
-      ['pline','Polyline',0],['dim','Dimension',0],['mk','Markup',0],['revs','Revision table',0],['pdf','PDF page',0],['mklg','Legend of markups',0]];   /* __acad3dV431 */   /* __acad3dV424 */   /* __acad3dV422 */   /* __acad3dV390 */   /* __acad3dV175b */
+      ['pline','Polyline',0],['dim','Dimension',0],['mk','Markup',0],['revs','Revision table',0],['pdf','PDF page',0],['mklg','Legend of markups',0],['smk','Section or detail mark',0]];   /* __acad3dV431 */   /* __acad3dV424 */   /* __acad3dV422 */   /* __acad3dV390 */   /* __acad3dV175b */
   }
   function bimBobKind(t){var L=bimBobKinds(),i;for(i=0;i<L.length;i++)if(L[i][0]===t)return L[i];return null;}
   function bimBobMaskTypes(){return [['alpha','Alpha'],['vector','Vector'],['lum','Luminance']];}
@@ -137,6 +138,7 @@ import { bimPdfKeepOn } from './pdf-store.js';
       bimTbKeepOn(n,r);   /* __acad3dV419: its design, and its sheet's own fields */
     }
     if(n.t==='revs'){r.up=n.up!==false;r.fs=bimBobNum(n.fs,3,30,7);}   /* __acad3dV422 */
+    if(n.t==='smk')bimSmkKeep(n,r);   /* __acad3dV432 */
     if(n.t==='mklg')bimMgKeep(n,r);   /* __acad3dV431 */
     if(n.t==='border')r.sw=bimBobNum(n.sw,0.1,5,0.7);
     /* __acad3dV174d: a map frame's view, scale and pan; the surround's frame, and their own settings */
@@ -347,6 +349,6 @@ import { bimPdfKeepOn } from './pdf-store.js';
 export {
   bimBobBlend, bimBobBlends, bimBobBm, bimBobBox, bimBobFigBox, bimBobFigCols, bimBobFigMover, bimBobFind,
   bimBobKind, bimBobLayApply, bimBobLayKids, bimBobLayReorder, bimBobLayValid, bimBobLayer, bimBobMaskTypes,
-  bimBobMax, bimBobNewId, bimBobOnLayer, bimBobOne, bimBobPaint, bimBobPxMm, bimBobReorder, bimBobRuns,
-  bimBobShift, bimBobSync, bimBobTr, bimBobUnion, bimBobValid
+  bimBobMax, bimBobNewId, bimBobNum, bimBobOnLayer, bimBobOne, bimBobPaint, bimBobPxMm, bimBobReorder,
+  bimBobRuns, bimBobShift, bimBobSync, bimBobTr, bimBobUnion, bimBobValid
 };

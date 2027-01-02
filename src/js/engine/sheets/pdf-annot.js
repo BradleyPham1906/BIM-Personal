@@ -41,7 +41,7 @@ function bimPnWriter(P,cx){
       return [root].concat(L);
     },
     /* a place pressed to go to another page. box: points; to: the page; at: what is shown of it */
-    link:function(box,to,at){return reg({Type:'Annot',Subtype:'Link',Rect:box,Border:[0,0,0],F:4,Dest:[to,'FitR'].concat(at)});},
+    link:function(box,to,at){return reg({Type:'Annot',Subtype:'Link',Rect:box,Border:[0,0,0],F:4,Dest:at?[to,'FitR'].concat(at):[to,'Fit']});},
     /* the layers, once every page is made */
     done:function(catalog){if(order.length)catalog.set(P.PDFName.of('OCProperties'),cx.obj({OCGs:order,D:{Order:order,ON:order}}));}
   };

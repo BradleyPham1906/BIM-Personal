@@ -5,6 +5,8 @@
 var BIM_WORDS_NONE='No tool here works this out. The nearest:';
 var BIM_WORDS=[
   [['tool chest','markup tools','saved markups','my tools','symbols','hatch markup'],['cmd:MARKUP'],'Tools, in a sheet\u2019s Markup row, keeps markups and symbols ready; a right click adds one:'],
+  [['issue','bulletin','addendum','what changed','compare sheets','revision clouds'],['tab:presentation'],'Present has Issues of the set: issue it, see what changed since, cloud the changes:'],   /* __acad3dV432 */
+  [['detail mark','section mark','elevation mark','callout bubble'],['tab:presentation'],'On a sheet, Detail mark is in the row of tools:'],
   [['markup legend','legend of markups','takeoff legend','room area','perimeter','cutout','measure angle'],['cmd:MARKUP'],'On a sheet, Markup has Measures: perimeter, room area, volume, angle, a legend that counts itself:'],   /* __acad3dV431 */
   [['markups list','markup table','comments table','custom columns'],['cmd:MARKUP'],'Comments, beside a sheet, has As a table: every markup of the set along the bottom:'],   /* __acad3dV429 */
   [['markup summary','comments summary','markup report','bluebeam'],['cmd:MARKUP'],'Comments, beside a sheet, makes a PDF of its list; Bluebeam and Acrobat list the markups of an exported sheet:'],
