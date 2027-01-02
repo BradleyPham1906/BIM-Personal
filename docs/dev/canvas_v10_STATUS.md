@@ -18294,3 +18294,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimMlPut(keys, fn, also)` changes markups on any sheets in one undo step: what has to change several sheets at once goes through it.
 - `bimMoAs(st)` says which of the four a status counts as. Compare that, never `n.st`, for what is still to do, a colour or a PDF. A status `s1` is kept when a file is read though its list is not read yet.
 - `cv` on a markup is what stands in the project's columns. It is not in our own record in a PDF: the names are this project's.
+
+## Phase 431 (V431) - A legend that counts itself, and measures (2027-01-02)
+
+- `docs/work-orders/v431/`. What a measure comes to has one place, `bimMeMuch` (measures.js): the value on the sheet, the table's totals and the legend all read it. A new measure goes there.
+- A perimeter is a length with `cl`; a volume an area with `dp`, in metres; what is cut out is `ho`, as parts of the area's box like its points: whoever gives an area a new box has to give `ho` too (`bimMeSet(c, bimMeHoles(n))`, as the grips do).
+- `t:'mklg'` keeps what it is about, never what it says. `bimMgSync`, in `bimBdeCommit`, makes it as high as its rows; drawn, it is always as high as they need.
+- `bare: true` on a markup given to `bimMkSvg` leaves its value out: for pictures of one. It is never kept.
+- `bimMeRoom` (measure-run.js) is the one way from a point of a sheet to the room of the model there.

@@ -11,7 +11,7 @@ function bimMtCan(n){return bimMtPlain(n)&&!(n.t==='mk'&&n.k==='stamp'&&!n.s);}
 /* drawn anew: a markup whose shape is the next one's own */
 function bimMtLooks(t){return t.o.length===1&&t.o[0].t==='mk'&&!/^(stamp|sym)$/.test(t.o[0].k);}
 /* as it is, a length or an area would say what another place measures */
-function bimMtCopies(t){return !t.o.some(function(n){return n.t==='mk'&&/^(len|area)$/.test(n.k);});}
+function bimMtCopies(t){return !t.o.some(function(n){return n.t==='mk'&&/^(len|area|rad)$/.test(n.k);});}
 /* without what belongs to where it was; keep: the links within a view stay */
 function bimMtBare(n,keep){
   var c=JSON.parse(JSON.stringify(n));
@@ -50,7 +50,7 @@ function bimMtSet(L){
 }
 /* the tool of the row that draws one like it */
 function bimMtTool(n){
-  return {cloud:n.pts?'mkring':'mkcloud',call:n.cw?'mkplus':'mkcall',hi:'mkhi',pen:'mkpen',note:'mknote',cnt:'mkcnt',len:'mklen',area:'mkarea',punch:'mkpunch',
+  return {cloud:n.pts?'mkring':'mkcloud',call:n.cw?'mkplus':'mkcall',hi:'mkhi',pen:'mkpen',note:'mknote',cnt:'mkcnt',len:n.cl?'mkper':'mklen',area:n.dp?'mkvol':'mkarea',ang:'mkang',rad:'mkrad',punch:'mkpunch',
     line:n.ar?'mkarrow':'mkline',arc:'mkarc',box:'mkbox',ell:'mkell',pgn:'mkpgn'}[n.k]||'';
 }
 function bimMtLook(n){var o={k:n.k,col:n.col,sw:n.sw,ts:n.ts};['ls','fi','sj','tr'].forEach(function(k){if(n[k])o[k]=n[k];});return o;}

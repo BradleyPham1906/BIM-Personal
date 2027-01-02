@@ -1,4 +1,5 @@
 import { bimTsIs } from './type-set.js';
+import { bimMeHoles, bimMeSet } from './measures.js';
 import { BIM_MK_TOOLS, bimMkIs } from './page-markup.js';
 import { bimMkSay } from './page-markup-run.js';
 
@@ -258,7 +259,7 @@ function bimLdrGripTo(n,i,p){
   if(n.t==='mk'&&n.k==='call'&&i===4){c.tx=bimLdrR(p[0]-n.x);c.ty=bimLdrR(p[1]-n.y);return c;}
   if(n.t==='pline'||(n.t==='mk'&&n.pts)){
     P=bimLdrPlinePts(n);P[i]=p;q=bimLdrPline(P,n.cl);
-    c.x=q.x;c.y=q.y;c.w=q.w;c.h=q.h;c.pts=q.pts;
+    c.x=q.x;c.y=q.y;c.w=q.w;c.h=q.h;c.pts=q.pts;if(n.ho)bimMeSet(c,bimMeHoles(n));   /* __acad3dV431: what is cut out stays where it is */
     return c;
   }
   q=bimLdrGrips(n)[(i+2)%4];

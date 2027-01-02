@@ -39,6 +39,7 @@ import { bimMkSync } from './page-markup-run.js';
 import { bimPuTake } from './page-punch-run.js';
 import { bimShGuard, bimShKey } from './sheet-menu.js';
 import { bimMkTitle } from './page-markup-panel.js';
+import { bimMgSync } from './markup-legend-run.js';
 import { bimMlSoon } from './markup-table-run.js';
 import { bimPxCatchable } from './page-guides.js';
 import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.js';
@@ -70,7 +71,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
     bimShGuard(W);   /* __acad3dV428: what is locked stays where it is */
     bimBobLayApply(W,bimBdeFigBox(W),bimBdeMoveFig(W),false);   /* __acad3dV174b: the stacks laid out again */
     bimTsSync(W.objs,W.B);   /* __acad3dV418 */
-    bimMkSync(W.objs);   /* __acad3dV421 */
+    bimMkSync(W.objs);bimMgSync(W.objs,W.B);   /* __acad3dV431 */   /* __acad3dV421 */
     bimLdrDimSync(W.objs);   /* __acad3dV390: a dimension stays on what it measures */
     F=bimBrdFigsValid(W.figs);
     if(!F){console.warn('[BIM] A board\'s new figures were not a list; nothing changed');return false;}
@@ -106,6 +107,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
   function bimBdeName(n,W){
     var K=bimBobKind(n.t),F,E,i;
     if(n.nm)return n.nm;
+    if(n.t==='mklg'&&n.ttl)return n.ttl;   /* __acad3dV431 */
     if(n.t==='fig'){
       for(i=0;i<W.figs.length;i++)if(W.figs[i].k===n.k)F=W.figs[i];
       if(!F)return 'Figure';

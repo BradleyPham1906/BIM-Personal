@@ -80,9 +80,9 @@ function bimMlChoices(R,F,cols,id){
 }
 /* what rows come to: how many, lengths and areas at a scale, things counted, and every column of numbers */
 function bimMlSum(R,cols){
-  var T={n:R.length,cnt:0,len:0,area:0,c:{}};
+  var T={n:R.length,cnt:0,len:0,area:0,vol:0,c:{}};
   R.forEach(function(r){
-    ['cnt','len','area'].forEach(function(k){T[k]+=r.m[k]||0;});
+    ['cnt','len','area','vol'].forEach(function(k){T[k]+=r.m[k]||0;});
     cols.forEach(function(c){var v;if(c.t!=='num')return;v=bimMoNum(bimMlText(r,c.id));if(v!==null)T.c[c.id]=(T.c[c.id]||0)+v;});
   });
   return T;

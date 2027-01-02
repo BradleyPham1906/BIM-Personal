@@ -1,8 +1,6 @@
-import { A3D, A3D_NO_STORAGE } from '../core/state.js';
+import { A3D_NO_STORAGE } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { camVecs } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
-import { bimPointInPoly } from '../bim/rooms.js';
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimLayerById } from '../layers/layer-rules.js';
@@ -21,20 +19,19 @@ import { bimBoardLabel, bimBrdRec } from './board-figures.js';
 import { bimBrdRedraw } from './board-edit.js';
 import { bimBobValid } from './board-objects.js';
 import { A3D_BDE, bimBdeSelect } from './board-design-edit.js';
-import { bimLdrIn, bimLdrPlinePts, bimLdrToView } from './layout-draw.js';
+import { bimLdrPlinePts } from './layout-draw.js';
 import { bimLdrOn, bimLdrStage } from './layout-view.js';
-import { bimLdrCam } from './layout-draw-run.js';
 import { bimPuCol, bimPuDay, bimPuDayText, bimPuLate, bimPuToday } from './page-punch.js';
 import { bimMoCols, bimMoNum, bimMoTake } from './markup-own.js';
-import {
-  bimMkCsv, bimMkLine, bimMkLong, bimMkName, bimMkStat, bimMkStats, bimMkWide
-} from './page-markup.js';
+import { bimMeIs, bimMeMuch } from './measures.js';
+import { bimMkCsv, bimMkLine, bimMkName, bimMkStat, bimMkStats } from './page-markup.js';
 import { bimMlCols, bimMlLook, bimMlShown, bimMlText, bimMlView } from './markup-table.js';
 import { bimMtBounds } from './markup-tools.js';
 import { bimMkDay, bimMkValue } from './page-markup-run.js';
 import { bimPuNames } from './page-punch-run.js';
 import { bimMkAll, bimMkGo, bimMkSaid, bimMkSubjects } from './page-markup-panel.js';
 import { bimMlMenu, bimMlMenuShut } from './markup-table-menu.js';
+import { bimMeRoom, bimMeRoomName } from './measure-run.js';
 
 /* markup-table-run.js -- __acad3dV429 (docs/work-orders/v429/SPEC.md): every markup of the set as a table along the bottom of the sheet: sorted, filtered, grouped and
    added up, changed in place, one or several at once. It stands beside the sheet, not in it, so that a sheet drawn again leaves it as it is.
@@ -52,27 +49,16 @@ function bimMlEl(){return document.getElementById('a3d-marklist');}
 /* ---- the rows ---- */
 /* the room a markup is in, from the plan under it: where a callout points, else the middle of it */
 function bimMlRoom(B,n,C){
-  var b=bimMtBounds([n]),p=n.k==='call'?[n.x,n.y]:[b.x+b.w/2,b.y+b.h/2],L=B.objs||[],i,F=null,S,V,q,x,z,R;
-  for(i=L.length-1;i>=0&&!F;i--)if(L[i].t==='map'&&bimLdrIn(L[i],p))F=L[i];
-  if(!F)return '';
-  i=B.id+'/'+F.id;
-  if(C[i]===undefined){
-    S=bimLdrCam(F);
-    C[i]=S&&Math.abs(Math.sin(S.cam.pitch))>0.99?{S:S,V:camVecs({yaw:S.cam.yaw,pitch:S.cam.pitch,dist:1,tx:S.cam.tx,ty:S.cam.ty,tz:S.cam.tz}),R:A3D.objs.filter(function(o){return o.t==='room'&&o.pts&&(!S.levelId||!o.levelId||o.levelId===S.levelId);})}:null;
-  }
-  if(!C[i])return '';
-  S=C[i].S.cam;V=C[i].V;q=bimLdrToView(F,p);x=S.tx+q[0]*V.r[0]+q[1]*V.u[0];z=S.tz+q[0]*V.r[2]+q[1]*V.u[2];
-  R=C[i].R.filter(function(o){return bimPointInPoly([x,z],o.pts);}).sort(function(a,b){return (a.area||0)-(b.area||0);})[0];
-  return R?[R.number,R.name].filter(Boolean).join(' '):'';
+  var b=bimMtBounds([n]),q=bimMeRoom(B,n.k==='call'?[n.x,n.y]:[b.x+b.w/2,b.y+b.h/2],C);   /* __acad3dV431: the same as a click in a room */
+  return q?bimMeRoomName(q.o):'';
 }
 function bimMlRows(){
   var at={},C={},own=bimMoCols(),today=bimPuToday();
   bimPresSeq().forEach(function(e,i){if(e.t==='board')at[e.b.id]=i;});
   return bimMkAll().map(function(q){
-    var n=q.n,B=q.B,ly=bimLayerById(n.layer),P,v=null,r={key:B.id+'/'+n.id,q:q,c:{},v:{},m:{}},far=n.fr||n.den>1;
-    if(n.k==='cnt'){v=n.pts.length;r.m.cnt=v;}
-    else if(n.k==='len'||n.k==='area'){P=bimLdrPlinePts(n);v=(n.k==='len'?bimMkLong:bimMkWide)(P,far?n.den:1,far?n.ky:1);if(far)r.m[n.k]=v;}   /* on the paper: shown, not added up with the building's */
-    r.c={sheet:bimLyLabel(B.num||'',bimBoardLabel(B)),kind:bimMkName({k:n.k,sy:n.sy}),sj:n.sj||'',s:(n.s||'').trim(),val:bimMkValue(n),room:bimMlRoom(B,n,C),to:n.to||'',due:n.due?bimPuDayText(n.due):'',st:bimMkStat(n.st),
+    var n=q.n,B=q.B,ly=bimLayerById(n.layer),much=bimMeIs(n)?bimMeMuch(n,bimLdrPlinePts(n)):null,v=much?much.v:null,r={key:B.id+'/'+n.id,q:q,c:{},v:{},m:{}};
+    if(much&&much.far)r.m[much.m]=v;   /* on the paper: shown, not added up with the building's */
+    r.c={sheet:bimLyLabel(B.num||'',bimBoardLabel(B)),kind:bimMkName({k:n.k,sy:n.sy,cl:n.cl,dp:n.dp}),sj:n.sj||'',s:(n.s||'').trim(),val:bimMkValue(n),room:bimMlRoom(B,n,C),to:n.to||'',due:n.due?bimPuDayText(n.due):'',st:bimMkStat(n.st),
       no:n.no||'',by:n.by||'',at:bimMkDay(n.at),rp:(n.rp||[]).filter(function(x){return x.s;}).map(function(x){return (x.by?x.by+': ':'')+x.s;}).join('\n'),lay:ly?ly.name:''};
     r.v={sheet:at[B.id],due:n.due||'',at:n.at||'',val:v===null?'':v,no:n.no||''};
     r.late=bimPuLate(n,today);
@@ -85,6 +71,7 @@ function bimMlSays(T,cols){
   var L=[T.n+(T.n===1?' markup':' markups')];
   if(T.len)L.push(bimDispLen(T.len)+bimUnTail());
   if(T.area)L.push(bimUnQty(T.area,'m\u00b2',2));
+  if(T.vol)L.push(bimUnQty(T.vol,'m\u00b3',2));
   if(T.cnt)L.push(T.cnt+' counted');
   cols.forEach(function(c){if(T.c[c.id]!==undefined)L.push(c.nm+' '+(Math.round(T.c[c.id]*100)/100).toLocaleString('en-US'));});
   return L.join(' \u00b7 ');
