@@ -1,10 +1,10 @@
 /* bim_phase174_boards_phone_check.mjs -- V174's phone pass (390 x 844, touch), run 2026-11-08: 8 of 8.
-   Run as bim_phase174_boards_edge_check.mjs is (a local server on 8765, Edge with --remote-debugging-port=9333 and a
-   NEW empty profile), then: node tests/e2e/bim_phase174_boards_phone_check.mjs <a folder for the screenshots>.
+   Run as bim_phase174_boards_edge_check.mjs is (a local server on 8765), then: node tests/e2e/bim_phase174_boards_phone_check.mjs <a folder for the screenshots>.
    It checks: the board drawn for a phone, a row stack shown as a column in reading order (D11), no sideways page
    scroll, the Edit bar's Draw on screen, the page gallery and the Draw menu fitting the phone, and the console. */
 import fs from 'node:fs';
-const PORT = 9333, APP = 'http://127.0.0.1:8765/canvas_v10.html', OUT = process.argv[2] || '.';
+import { PORT, asWritten } from './helpers/cdp.mjs';
+const APP = 'http://127.0.0.1:8765/canvas_v10.html', OUT = process.argv[2] || '.';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let t; for (let i = 0; i < 40; i++) { try { t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json(); break; } catch (e) { await sleep(250); } }
 const ws = new WebSocket(t.webSocketDebuggerUrl); let id = 0; const wait = {}, evs = [];
@@ -15,6 +15,7 @@ const ev = async (e) => { const r = await send('Runtime.evaluate', { expression:
 await send('Runtime.enable'); await send('Log.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+await asWritten(send);
 await send('Page.navigate', { url: APP }); await sleep(5000);
 let pass = 0, fail = 0; const ck = (ok, m) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + m); };
 const shot = async (n) => { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${OUT}/${n}.png`, Buffer.from(r.result.data, 'base64')); };

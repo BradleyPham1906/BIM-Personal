@@ -18252,3 +18252,6 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimLdrTool()` keeps what the tool in hand has drawn. To put a tool down and keep nothing, empty `A3D_LDR.pts` first.
 - `bimBobPaint` draws by layer first: a PDF page that is first on its sheet is the ground, or a shape on a lower layer is hidden under it. A check that reads only the record does not see that; the picture did.
 - A timer that starts with the engine keeps Node's unit tests from ending if it asks for itself again: stop it when there is nothing to do.
+- **Browser checks from before V377** are written for the full screen and for metres. Run a Python one with `tests/e2e/run_all.py <the full path of canvas_v10.html> <name>` and a Node one with
+  `node --import ./tests/e2e/full_screen/full_screen.mjs`; on the clean screen they fail though nothing is wrong. Nine were said to fail on `main` for that reason: V175's four passed as they were;
+  V122, V162 and V174's two are brought up to date (new buttons, a print read too soon, a hand-started Edge); V116's is deleted, as every sheet now opens in the sheet window of V175c and V390.

@@ -334,13 +334,14 @@ async def run():
             s2 = await safe("()=>window.__a3dAddSheet('A201','Elevations','A3-L')")
             await tab('presentation')
             bar = await safe("()=>[].map.call(document.querySelectorAll('#a3d-leftpanel .a3d-prpbar [data-prpact]'),function(b){return b.textContent;})")
-            ck(bar == ['Present', '+ Layout', 'Print set', 'Report', 'Present design'],   # AMENDED FOR V165: one button for a sheet or a board; and the report, the design
-               "the set's bar: Present, + Layout, Print set, Report, Present design (%s)" % bar)
+            ck(bar == ['Present', '+ Layout', 'Print set', 'Export PDF', 'Report', 'Present design'],   # AMENDED FOR V424: and the set as one PDF
+                 # AMENDED FOR V165: one button for a sheet or a board; and the report, the design
+               "the set's bar: Present, + Layout, Print set, Export PDF, Report, Present design (%s)" % bar)
             await page.click('#a3d-leftpanel [data-prpact="layout"]')
             await page.wait_for_timeout(150)
             menu = await safe("()=>[].map.call(document.querySelectorAll('#a3d-ltmenu [data-ltm]'),function(b){return [b.textContent,b.getAttribute('data-ltm')];})")
             # AMENDED FOR V172b: after the three boards, New board (a board of one's own)
-            ck([m[1] for m in menu or []] == ['sheet', 'new', 'climate', 'zoning', 'access'], "+ Layout offers a sheet, a board of one's own, then the three boards (%s)" % menu)
+            ck([m[1] for m in menu or []] == ['sheet', 'pdf', 'new', 'climate', 'zoning', 'access'], "+ Layout offers a sheet, a PDF's pages, a board of one's own, then the three boards (%s)" % menu)
             await page.click('#a3d-ltmenu [data-ltm="access"]')
             await page.wait_for_timeout(500)
             Q = await seq()
@@ -555,6 +556,10 @@ async def run():
             await safe("()=>{window.__pw=null;window.__wo=window.open;window.open=function(){return {document:{write:function(h){window.__pw=h;},close:function(){}}};};}")
             await safe("()=>window.__a3dPresOpen('board-access')")
             await page.click('.a3d-clb:not(.a3d-ssboard) [data-clb="print"]')
+            for _ in range(40):   # AMENDED FOR V174a, as Print set below: written once the board's images are loaded
+                if await safe("()=>!!window.__pw"):
+                    break
+                await page.wait_for_timeout(100)
             pw1 = await safe("()=>window.__pw||''") or ''
             ck('a3d-clb prt w-l' in pw1 and '@page{size:420mm 297mm;margin:10mm}' in pw1 and 'Harbour Yard: access and people' in pw1 and 'Printing Access and people' in await toast(),
                "the board's Print: alone, on A3 landscape, in a print window")
