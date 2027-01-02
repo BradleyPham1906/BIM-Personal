@@ -132,12 +132,14 @@ function bimLdrTool(k,load){
 }
 /* the objects a tool made, on the page, as one step; then back to Select, with Enter to take the tool again */
 /* on: the layer it goes on, when that is not the current one (V421) */
-function bimLdrKeep(L,say,on){
+/* also(objs): what else of the sheet changes in the same step (V434) */
+function bimLdrKeep(L,say,on,also){
   var W=bimBdeWork(),ly=on||bimLayerById(A3D.activeLayer)||bimLayerZero(),st=ly?bimLayerEff(ly):null,made=[],P=A3D_LDR,k=P.tool;
   P.pts=[];P.typed='';
   if(!W||!L.length){bimLdrOverlay();bimSyncStatusHint();return null;}
   if(st&&!W.B.tbed&&(!st.on||st.frozen||st.locked)){a3dToast(on?'The layer '+ly.name+' is '+(st.locked?'locked':'off')+': change that in Layers first':'The current layer, '+ly.name+', is '+(st.locked?'locked':'off')+': pick another in Layers to draw');return null;}
   if(W.objs.length+L.length>bimBobMax()){a3dToast('A sheet holds '+bimBobMax()+' objects at most');return null;}
+  if(also)also(W.objs);
   L.forEach(function(n){n.id=bimBobNewId(W.objs);if(ly)n.layer=ly.id;W.objs.push(n);made.push(n.id);});
   P.tool='select';
   if(!bimBdeCommit(W,null,[]))return null;
@@ -266,6 +268,7 @@ function bimLdrWrite(p,id,fr,mk,pt){
 function bimLdrKey(ev){
   var P=A3D_LDR,k=ev.key,t=P.tool,on=t!=='select',p,a=document.activeElement,from;
   if(!bimLdrOn()||A3D_BRD.dlg||P.edit)return false;
+  if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('.a3d-clb-bar'))return false;   /* __acad3dV434: the sheet's name is typed, not a tool */
   if(ev.key===' '&&!P.word&&!P.typed&&!(a&&a.tagName==='BUTTON')){P.space=true;return true;}
   if((ev.ctrlKey||ev.metaKey)&&!ev.shiftKey&&/^z$/i.test(k)&&P.pts.length){P.pts.pop();bimLdrOverlay();bimSyncStatusHint();return true;}
   if(ev.ctrlKey||ev.metaKey||ev.altKey)return false;

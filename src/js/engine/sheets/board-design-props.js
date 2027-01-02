@@ -19,9 +19,10 @@ import {
 } from './board-design-edit.js';
 import { bimBdeArrange, bimBdeLaySet } from './board-design-tools.js';
 import { bimTsPropsHtml } from './type-panel.js';
-import { bimLdrDimText } from './layout-draw-run.js';
+import { bimLdrDimText, bimLdrImp, bimLdrPaperLen } from './layout-draw-run.js';
 import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } from './live-edit.js';
 import { bimVd3d, bimVdSig } from './views-panel.js';
+import { bimVtNo, bimVtSet } from './view-titles.js';
 import { bimTbWords } from './title-block.js';
 import { bimTbAll, bimTbPropsHtml } from './title-block-run.js';
 import { bimRvProps } from './revisions-run.js';
@@ -30,6 +31,7 @@ import { bimMkLook, bimMkPropsHtml } from './page-markup-panel.js';
 import { bimMgProps } from './markup-legend-run.js';
 import { bimSmkProps } from './sheet-marks.js';
 import { bimSbPick } from './view-scale-run.js';
+import { bimPxObjs } from './page-parents.js';
 import { bimFwHead, bimFwIn, bimFwListen, bimFwWrapHtml } from './type-flow-run.js';
 import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
 
@@ -68,6 +70,19 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
   function bimBdeNum(lab,name,v,step,min,max){
     return bimPropRow(lab,'<input type="number" data-bdf="'+name+'" value="'+(Math.round(v*100)/100)+'" step="'+step+'"'+(min!==undefined?' min="'+min+'"':'')+(max!==undefined?' max="'+max+'"':'')+'>');
   }
+  /* __acad3dV434: a length on the paper, in inches where the project is in feet; k: mm in one of what is shown, kept with the field */
+  function bimBdeLen(lab,name,v,step,min,max,to){
+    var imp=bimLdrImp(),k=imp?25.4:1;
+    function s(q){return Math.round(q/k*1000)/1000;}
+    return bimPropRow(lab+(imp?' (in)':' (mm)'),'<input type="number" '+(to||'data-bdf')+'="'+name+'" data-bdk="'+k+'" value="'+(v===''?'':imp?s(v):Math.round(v*100)/100)+'" step="'+(imp?0.125:step)+'"'+(min!==undefined?' min="'+s(min)+'"':'')+(max!==undefined?' max="'+s(max)+'"':'')+'>');
+  }
+  /* a length in the model, metres in the file */
+  function bimBdePan(lab,name,v){
+    var k=bimUnFeet()?0.3048:1;
+    return bimPropRow(lab+(k===1?' (m)':' (ft)'),'<input type="number" data-bdf="'+name+'" data-bdk="'+k+'" value="'+Math.round(v/k*100)/100+'" step="1">');
+  }
+  /* what is typed in one of them, as the file has it */
+  function bimBdeTyped(t){return parseFloat(t.value)*(+t.getAttribute('data-bdk')||1);}
   function bimBdeCol(lab,name,v,none){
     var on=v&&v!=='none';
     return bimPropRow(lab,'<input type="color" data-bdf="'+name+'" value="'+(on?v:'#000000')+'"'+(on?'':' disabled')+'>'+
@@ -102,10 +117,10 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
       g='';
       if(n.t==='fig'){
         fb=bimBdeFigBox(W);b=bimBobBox(n,fb);
-        if(b)g+=bimPropText('Place (mm)',Math.round(b.x)+', '+Math.round(b.y)+'; '+Math.round(b.w)+' x '+Math.round(b.h),true)+'<div class="a3d-pnote">Its handle and its corner on the board move and size it.</div>';
+        if(b)g+=bimPropText('Place',[b.x,b.y].map(bimLdrPaperLen).join(', ')+'; '+[b.w,b.h].map(bimLdrPaperLen).join(' x '),true)+'<div class="a3d-pnote">Its handle and its corner on the board move and size it.</div>';
       }else{
-        g+=bimBdeNum('X (mm)','x',n.x,1)+bimBdeNum('Y (mm)','y',n.y,1)+
-          bimBdeNum(n.t==='line'||n.t==='dim'?'Run (mm)':'Width (mm)','w',n.w,1,n.t==='line'?undefined:0.5)+bimBdeNum(n.t==='line'||n.t==='dim'?'Rise (mm)':'Height (mm)','h',n.h,1,n.t==='line'?undefined:0.5);
+        g+=bimBdeLen('X','x',n.x,1)+bimBdeLen('Y','y',n.y,1)+
+          bimBdeLen(n.t==='line'||n.t==='dim'?'Run':'Width','w',n.w,1,n.t==='line'?undefined:0.5)+bimBdeLen(n.t==='line'||n.t==='dim'?'Rise':'Height','h',n.h,1,n.t==='line'?undefined:0.5);
       }
       if(n.t==='pdf')h+=bimPdfPropsHtml(n);   /* __acad3dV424 */
       h+=bimPropGroup('Dimensions',g);
@@ -115,7 +130,7 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
         (n.mask?'<div class="a3d-pnote">It clips the objects of its layer drawn above it, up to the layer\'s next mask.</div>':'');
       if(n.fill!==undefined)g+=bimBdeCol('Fill','fill',n.fill,true)+bimBdeNum('Fill opacity (%)','fop',n.fop*100,5,0,100);
       if(n.stroke!==undefined)g+=bimBdeCol('Stroke','stroke',n.stroke,true)+bimBdeNum('Stroke (mm)','sw',n.sw,0.05,0,50);
-      if(n.r!==undefined)g+=bimBdeNum('Corner (mm)','r',n.r,0.5,0);
+      if(n.r!==undefined)g+=bimBdeLen('Corner','r',n.r,0.5,0);
       if(n.t==='text'&&(n.ro||W.B.drawing))g+=bimPropRow('Turned','<select data-bdf="ro">'+bimBdeOpt('0','Not turned',n.ro||0)+bimBdeOpt('90','Read upwards',n.ro||0)+bimBdeOpt('270','Read downwards',n.ro||0)+'</select>');   /* __acad3dV422 */
       if(n.t==='revs')g+=bimRvProps(n);
       if(n.t==='smk')g+=bimSmkProps(n);   /* __acad3dV432 */
@@ -128,7 +143,7 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
       if(n.t==='pline')g+=bimBdeChk('Closed','cl',n.cl);   /* __acad3dV390 */
       if(n.t==='dim')g+=bimPropText('Measures',bimLdrDimText({dk:n.dk,off:n.off,x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fr:n.fr,ky:n.ky})+(n.den>1?' at '+bimScSaid(n.den,bimUnFeet()):' on the paper'),true)+
         bimPropRow('Direction','<select data-bdf="dk">'+bimBdeOpt('al','Along',n.dk)+bimBdeOpt('h','Across',n.dk)+bimBdeOpt('v','Up',n.dk)+'</select>')+bimBdeNum('Line stands off (mm)','off',n.off,1)+
-        bimBdeNum('Text height (mm)','th',n.th,0.5,1,50)+bimPropRow('Words instead','<input type="text" data-bdf="s" maxlength="80" value="'+bimEsc(n.s||'')+'" placeholder="Its length">')+bimBdeCol('Colour','col',n.col,false);
+        bimBdeLen('Text height','th',n.th,0.5,1,50)+bimPropRow('Words instead','<input type="text" data-bdf="s" maxlength="80" value="'+bimEsc(n.s||'')+'" placeholder="Its length">')+bimBdeCol('Colour','col',n.col,false);
       if(n.t==='line')g+=bimBdeChk('Arrow at its start','a0',n.a0)+bimBdeChk('Arrow at its end','a1',n.a1);
       if(n.t==='image')g+=bimPropRow('Fit','<select data-bdf="fit">'+bimBdeOpt('fill','Fill',n.fit)+bimBdeOpt('fit','Fit',n.fit)+bimBdeOpt('tile','Tile',n.fit)+'</select>')+
         bimPropRow('Image',bimBdeBtn('swapimg','Another image…'));
@@ -151,17 +166,18 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
   /* __acad3dV174b: the stack of the selection's layer on this board (R4: a sub-layer is the group), and the object's
      place in it */
   function bimBdeLayHtml(W,S,lyId){
-    var ly=bimLayerById(lyId),L=W.lay[lyId],g,n=bimBobFind(W.objs,S[0]).n,al;
+    var ly=bimLayerById(lyId),L=W.lay[lyId],g,n=bimBobFind(W.objs,S[0]).n,al,lk,lu,ls;
     if(!ly)return '';
     g=bimPropRow('Stack','<select data-bdl="dir">'+bimBdeOpt('','None: placed freely',L?L.dir:'')+bimBdeOpt('row','A row',L?L.dir:'')+bimBdeOpt('column','A column',L?L.dir:'')+bimBdeOpt('wrap','Rows that wrap',L?L.dir:'')+'</select>');
     if(L){
       al=function(name,cur){return '<select data-bdl="'+name+'">'+bimBdeOpt('start','Start',cur)+bimBdeOpt('center','Centre',cur)+bimBdeOpt('end','End',cur)+'</select>';};
-      g+=bimPropRow('Gap (mm)','<input type="number" data-bdl="gap" step="1" value="'+(L.gap==='auto'?'':L.gap)+'" placeholder="Auto"'+(L.gap==='auto'?' disabled':'')+'> <label class="a3d-bdechk"><input type="checkbox" data-bdl="auto"'+(L.gap==='auto'?' checked':'')+'> Auto</label>')+
-        bimPropRow('Padding (mm)','<input type="number" data-bdl="pad" min="0" step="1" value="'+L.pad+'">')+
+      lk=bimLdrImp()?25.4:1;lu=lk===1?'mm':'in';ls=' data-bdk="'+lk+'" step="'+(lk===1?1:0.125)+'"';
+      g+=bimPropRow('Gap ('+lu+')','<input type="number" data-bdl="gap"'+ls+' value="'+(L.gap==='auto'?'':Math.round(L.gap/lk*1000)/1000)+'" placeholder="Auto"'+(L.gap==='auto'?' disabled':'')+'> <label class="a3d-bdechk"><input type="checkbox" data-bdl="auto"'+(L.gap==='auto'?' checked':'')+'> Auto</label>')+
+        bimBdeLen('Padding','pad',L.pad,1,0,undefined,'data-bdl')+
         bimPropRow('Along',al('am',L.am))+bimPropRow('Across',al('ac',L.ac))+
-        bimPropRow('Width','<select data-bdl="sw">'+bimBdeOpt('hug','Hug its objects',L.sw)+bimBdeOpt('fixed','Fixed',L.sw)+'</select>'+(L.sw==='fixed'?' <input type="number" data-bdl="w" min="1" step="1" value="'+L.w+'" aria-label="Width in mm">':''))+
-        bimPropRow('Height','<select data-bdl="sh">'+bimBdeOpt('hug','Hug its objects',L.sh)+bimBdeOpt('fixed','Fixed',L.sh)+'</select>'+(L.sh==='fixed'?' <input type="number" data-bdl="h" min="1" step="1" value="'+L.h+'" aria-label="Height in mm">':''))+
-        bimPropRow('Corner X (mm)','<input type="number" data-bdl="x" step="1" value="'+Math.round(L.x*100)/100+'">')+bimPropRow('Corner Y (mm)','<input type="number" data-bdl="y" step="1" value="'+Math.round(L.y*100)/100+'">');
+        bimPropRow('Width','<select data-bdl="sw">'+bimBdeOpt('hug','Hug its objects',L.sw)+bimBdeOpt('fixed','Fixed',L.sw)+'</select>'+(L.sw==='fixed'?' <input type="number" data-bdl="w" min="0"'+ls+' value="'+Math.round(L.w/lk*1000)/1000+'" aria-label="Width in '+lu+'">':''))+
+        bimPropRow('Height','<select data-bdl="sh">'+bimBdeOpt('hug','Hug its objects',L.sh)+bimBdeOpt('fixed','Fixed',L.sh)+'</select>'+(L.sh==='fixed'?' <input type="number" data-bdl="h" min="0"'+ls+' value="'+Math.round(L.h/lk*1000)/1000+'" aria-label="Height in '+lu+'">':''))+
+        bimBdeLen('Corner X','x',L.x,1,undefined,undefined,'data-bdl')+bimBdeLen('Corner Y','y',L.y,1,undefined,undefined,'data-bdl');
       if(S.length===1)g+=bimPropRow('This object','<select data-bdf="lsize">'+bimBdeOpt('fixed','Fixed size',n.la?'':(n.lw==='fill'&&n.lh==='fill'?'fill':n.lw==='fill'?'fillw':n.lh==='fill'?'fillh':'fixed'))+
         (n.t!=='fig'&&n.t!=='line'?bimBdeOpt('fillw','Fill the width',n.lw==='fill'&&n.lh!=='fill'?'fillw':'')+bimBdeOpt('fillh','Fill the height',n.lh==='fill'&&n.lw!=='fill'?'fillh':'')+bimBdeOpt('fill','Fill both',n.lw==='fill'&&n.lh==='fill'?'fill':''):'')+
         bimBdeOpt('abs','Out of the stack',n.la?'abs':'')+'</select>');
@@ -177,9 +193,10 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
       var pic=bimVd3d(n.src,A3D.views);   /* __acad3dV394: a picture has no scale, and no pan */
       if(pic)g+='<div class="a3d-pnote">A 3D view is placed as a picture. To change it, go to the view, turn it, and save it again.</div>';
       else g+=bimPropRow('Scale','<select data-bdf="den"'+(n.lk?' disabled title="The view is locked"':'')+'>'+bimScOptions(n.den,bimUnFeet())+'</select> '+bimBdeBtn('mapfit','Fit','The scale that shows the view whole'));   /* __acad3dV433 */
+      if(W&&W.B&&W.B.drawing)g+=bimPropRow('Number','<input type="text" data-bdf="no" maxlength="6" value="'+bimEsc(bimVtNo(n,bimPxObjs(W.B)))+'" title="Under the view, and in every mark that leads to it">');   /* __acad3dV434 */
       g+=bimPropRow('Viewport',bimBdeBtn('mapwork','Work in viewport','Open this view in the model; the layout\'s tab brings it back'));   /* __acad3dV175c WO-18 */
       g+=(pic?'':bimBdeChk('Lock the view','lk',n.lk))+(W&&W.B&&W.B.drawing?bimBdeChk('No title under it','nt',n.nt):'');   /* __acad3dV390 */
-      if(!pic)g+=bimBdeNum('Pan across (m)','px',n.px,1)+bimBdeNum('Pan up (m)','py',n.py,1);
+      if(!pic)g+=bimBdePan('Pan across','px',n.px)+bimBdePan('Pan up','py',n.py);
       g+='<div class="a3d-pnote">The site\'s shown data layers and the basemap are drawn in the frame, on screen and on paper; the basemap\'s credit is printed in its corner.</div>';
     }
     if(n.t==='legend'||n.t==='north'||n.t==='sbar'){
@@ -219,13 +236,14 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
         if(lf==='dir')o.dir=t.value||null;
         else if(lf==='auto')o.gap=t.checked?'auto':5;
         else if(lf==='am'||lf==='ac'||lf==='sw'||lf==='sh')o[lf]=t.value;
-        else{v=parseFloat(t.value);if(!isFinite(v))return;o[lf]=v;}
+        else{v=bimBdeTyped(t);if(!isFinite(v))return;o[lf]=v;}
         bimBdeLaySet(ly.id,o);return;
       }
       if(f==='lsize'&&bimBdeOwnsProps()){v=t.value;bimBdeSet(null,{lw:v==='fillw'||v==='fill'?'fill':null,lh:v==='fillh'||v==='fill'?'fill':null,la:v==='abs'?true:null});return;}
       if(!f||!bimBdeOwnsProps())return;
       if(f==='ov.s'){bimLvOverride(t.value);return;}   /* __acad3dV175a: words typed over a live text */
       if(f==='lv.dp'){bimLvSetDp(t.value);return;}
+      if(f==='no'){bimVtSet(A3D_BDE.sel[0],t.value);return;}   /* __acad3dV434 */
       if(f==='den'){bimSbPick(t.value);return;}   /* __acad3dV433 */
       if(f==='sk'){bimBdeSet(null,{sk:t.value||null});return;}   /* __acad3dV175b: a schedule's sort */
       if(f==='sd'){bimBdeSet(null,{sd:t.checked?true:null});return;}
@@ -241,7 +259,7 @@ import { bimPdfListen, bimPdfPropsHtml } from './pdf-place.js';
       else if(f==='up')o.up=t.value!=='0';
       else if(f==='dt'){if(!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return;o.dt=t.value;}
       else if(f==='a0'||f==='a1'||f==='lk'||f==='cl'||f==='nt')o[f]=t.checked?true:null;
-      else{v=parseFloat(t.value);if(!isFinite(v))return;o[f]=v;}
+      else{v=bimBdeTyped(t);if(!isFinite(v))return;o[f]=v;}
       bimBdeSet(null,o);
     },true);   /* __acad3dV175a: while the event goes down, before the panel's own change handlers: one of them (V118)
                   draws the panel again from the model, and a field left by Tab or a click is no longer the focused

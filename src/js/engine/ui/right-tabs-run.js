@@ -61,6 +61,7 @@ function bimRpDraw(T){
   [].forEach.call(s.querySelectorAll('[data-rptab]'),function(b){
     var k=b.getAttribute('data-rptab');
     b.hidden=clean?!T.tabs.some(function(t){return t.id===k;}):k!=='props'&&k!=='areas'&&!((k==='styles'||k==='comments'||k==='tools')&&bimTsCan());
+    if(k==='assistant'&&k!==on&&bimTsCan())b.hidden=true;   /* __acad3dV434: beside a sheet four tabs fit whole, and the Assistant is at the top of the page */
     b.setAttribute('aria-selected',String(k===on));b.tabIndex=k===on?0:-1;
     if(k===on&&A3D_RP.seen!==on&&b.parentNode.scrollWidth>b.parentNode.clientWidth+1){A3D_RP.seen=on;b.parentNode.scrollLeft=b.offsetLeft-b.parentNode.offsetLeft-b.parentNode.clientWidth/2+b.offsetWidth/2;}   /* __acad3dV428 */
   });

@@ -9,6 +9,7 @@ import { bimBobFind, bimBobNum } from './board-objects.js';
 import { A3D_BDE, bimBdeSelect, bimBdeSet, bimBdeWork } from './board-design-edit.js';
 import { A3D_LDR, bimLdrK, bimLdrStage } from './layout-view.js';
 import { bimLdrKeep } from './layout-draw-run.js';
+import { bimVtList } from './view-titles.js';
 import { bimIsNamed, bimIsNums } from './issue-match.js';
 import { bimPxObjs } from './page-parents.js';
 import { bimPmWide } from './pdf-make.js';
@@ -21,10 +22,14 @@ function bimSmkKeep(n,r){
   r.st=/^(sec|elev|det)$/.test(n.st)?n.st:'det';
   r.to=typeof n.to==='string'?n.to.slice(0,80):'';
   r.vn=typeof n.vn==='string'?n.vn.replace(/\s+/g,' ').trim().slice(0,6):'';
+  if(typeof n.vw==='string'&&/^[\w-]{1,24}$/.test(n.vw))r.vw=n.vw;   /* __acad3dV434: the view it leads to, whose number it then shows */
   r.dir=[0,90,180,270].indexOf(+n.dir)>=0?+n.dir:0;
   r.w=r.h=bimBobNum(Math.min(r.w,r.h),5,100,12);
 }
 function bimSmkOf(id){var q=bimPresSeq().filter(function(e){return e.id===id;})[0];return q?{num:String(q.t==='board'?q.b.num||'':q.s.number==null?'':q.s.number),nm:q.t==='board'?bimBoardLabel(q.b):String(q.s.name||'')}:null;}
+/* __acad3dV434: the views on the sheet it leads to, and the number it shows */
+function bimSmkViews(id){return bimVtList(bimPresSeq().filter(function(e){return e.id===id;})[0]);}
+function bimSmkNo(n){var v=n.vw?bimSmkViews(n.to).filter(function(q){return q.id===n.vw;})[0]:null;return v?v.no:n.vw?'':n.vn;}
 /* drawn, the corner of its box at x, y */
 function bimSmkSvg(n,x,y){
   var r=n.w/2,cx=x+r,cy=y+r,k=r*0.74,S=bimSmkOf(n.to),h='',a;
@@ -39,34 +44,41 @@ function bimSmkSvg(n,x,y){
     h+='<polygon points="'+[[a-Math.PI/4,1],[a,Math.SQRT2],[a+Math.PI/4,1]].map(function(q){return f(cx+k*q[1]*Math.cos(q[0]))+','+f(cy+k*q[1]*Math.sin(q[0]));}).join(' ')+'" fill="#0b0b0b"/>';
   }
   h+='<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(k)+'" fill="#ffffff" stroke="#0b0b0b" stroke-width="0.35"/><line x1="'+f(cx-k)+'" y1="'+f(cy)+'" x2="'+f(cx+k)+'" y2="'+f(cy)+'" stroke="#0b0b0b" stroke-width="0.25"/>';
-  words(n.vn||'\u2013',-k*0.45,k*0.62);words(S&&S.num||'\u2013',k*0.45,k*0.55);
+  words(bimSmkNo(n)||'\u2013',-k*0.45,k*0.62);words(S&&S.num||'\u2013',k*0.45,k*0.55);
   return h;
 }
 function bimSmkHtml(n){return bimSmkSvg(n,0,0)+'<rect class="a3d-clb-dhit all" x="0" y="0" width="'+n.w+'" height="'+n.h+'" fill="transparent" stroke="none"/>';}
 /* placed: its sheet is asked for where it was put down */
 function bimSmkPlace(p){
   var B=bimBrdRec(),L=bimPresSeq().filter(function(e){return !B||e.id!==B.id;}),S=bimLdrStage(),r=S.getBoundingClientRect(),q=A3D_LDR.z*bimLdrK();
-  function put(to){
-    var M=bimLdrKeep([{t:'smk',st:'det',to:to,vn:'1',dir:0,x:Math.round((p[0]-6)*1000)/1000,y:Math.round((p[1]-6)*1000)/1000,w:12,h:12}],'Mark placed: its number and its kind are in Properties');
+  function put(k){
+    var to=String(k).split('|'),vw=to[1],m={t:'smk',st:'det',to:to[0],vn:vw?'':'1',dir:0,x:Math.round((p[0]-6)*1000)/1000,y:Math.round((p[1]-6)*1000)/1000,w:12,h:12},M;
+    if(vw)m.vw=vw;
+    M=bimLdrKeep([m],vw?'Mark placed: its number follows the view\'s. Its kind is in Properties':'Mark placed: its number and its kind are in Properties');
     if(M)bimBdeSelect(M);
   }
   if(!L.length){put('');return;}
-  bimLtMenuOpen(r.left+A3D_LDR.x+p[0]*q+8,r.top+A3D_LDR.y+p[1]*q+8,L.slice(0,200).map(function(e){return ['To '+bimSmkLabel(e.id),e.id];}),put);
+  bimLtMenuOpen(r.left+A3D_LDR.x+p[0]*q+8,r.top+A3D_LDR.y+p[1]*q+8,L.reduce(function(O,e){
+    var V=bimVtList(e);
+    return O.concat(V.length?V.map(function(v){return ['To '+v.no+', '+v.nm+' on '+bimSmkLabel(e.id),e.id+'|'+v.id];}):[['To '+bimSmkLabel(e.id),e.id]]);
+  },[]).slice(0,200),put);
 }
 function bimSmkLabel(id){var S=bimSmkOf(id);return S?bimLyLabel(S.num,S.nm):'a sheet that is not in the set';}
 function bimSmkProps(n){
-  var B=bimBrdRec();
+  var B=bimBrdRec(),V=bimSmkViews(n.to);
   function sel(f,l,O,now){return bimPropRow(l,'<select data-mkf="sm:'+f+'" aria-label="'+l+'">'+O.map(function(o){return '<option value="'+bimEsc(o[0])+'"'+(String(now)===o[0]?' selected':'')+'>'+bimEsc(o[1])+'</option>';}).join('')+'</select>');}
   return sel('st','Kind',[['det','Detail'],['sec','Section'],['elev','Elevation']],n.st)+
     sel('to','On sheet',[['','None yet']].concat(bimPresSeq().filter(function(e){return !B||e.id!==B.id;}).map(function(e){return [e.id,bimSmkLabel(e.id)];})),bimSmkOf(n.to)?n.to:'')+
-    bimPropRow('Its number there','<input type="text" data-mkf="sm:vn" maxlength="6" aria-label="Its number on that sheet" value="'+bimEsc(n.vn)+'">')+
+    (V.length?sel('vw','View there',[['','Type its number']].concat(V.map(function(v){return [v.id,v.no+'  '+v.nm];})),n.vw||''):'')+   /* __acad3dV434 */
+    (n.vw&&bimSmkNo(n)?'':bimPropRow('Its number there','<input type="text" data-mkf="sm:vn" maxlength="6" aria-label="Its number on that sheet" value="'+bimEsc(n.vn)+'">'))+
     (n.st==='det'?'':sel('dir','Looks',[['0','Right'],['90','Down'],['180','Left'],['270','Up']],n.dir))+
     (bimSmkOf(n.to)?'<div class="a3d-bdeacts"><button type="button" class="a3d-pedit" data-smgo="1">Go to '+bimEsc(bimSmkLabel(n.to))+'</button></div>':'')+
-    '<div class="a3d-pnote">The sheet\'s number follows when the sheet is given another. In Present and in the PDF, pressing it goes there.</div>';
+    '<div class="a3d-pnote">The numbers follow when the sheet or the view is given another. In Present and in the PDF, pressing it goes there.</div>';
 }
 function bimSmkField(f,t){
   var o={};
-  o[f]=f==='dir'?+t.value:t.value;
+  o[f]=f==='dir'?+t.value:f==='vw'?t.value||null:t.value;
+  if(f==='to')o.vw=null;   /* __acad3dV434 */
   bimBdeSet(null,o);
 }
 function bimSmkGo(id){

@@ -35,6 +35,9 @@ of tools above it. It works as a layout in AutoCAD does.
 - **Text** (`T`): click, then type on the paper.
 - **Text frame** (`TF`): click two corners, then type. Enter starts a paragraph; a click outside keeps it. See
   [Type and styles](#type-and-styles).
+- **Filling a sheet:** press a view in the list and it takes the whole page; press another and they share it. Drop one where you want it and the others
+  make room. Move or size one yourself and the sheet is yours: nothing is laid out again.
+- **Titles:** each view has its number, name and scale under it. Change the number in Properties. The sheet is named after its views until you type a name.
 - **Viewport** (`MV`): click two corners, then choose the view. It gets a scale that fits. Double-click it to pan and zoom
   inside it, and double-click the paper to go back. Pulling its corner shows
   more of the drawing and keeps the scale.
@@ -120,7 +123,7 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 
 ### Marks that lead to their sheet
 
-- **Detail mark**, in the row of drawing tools: click where it goes and pick the sheet. In Properties choose detail, section or elevation, its number, and which way it looks. The sheet's number follows when it changes.
+- **Detail mark**, in the row of drawing tools: click where it goes and pick the view, or the sheet. Its numbers follow when the view or the sheet is given another. In Properties choose detail, section or elevation, and which way it looks.
 - In Present and in the PDF, press a mark to go to its sheet. Words that name a sheet, such as "see 3/A-501", lead there too.
 
 ### Tools kept ready

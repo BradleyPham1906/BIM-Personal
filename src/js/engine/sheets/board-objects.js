@@ -7,6 +7,7 @@ import { bimFwKeep } from './type-flow.js';
 import { bimBalLayout } from './board-arrange.js';
 import { bimLvBindValid, bimLvOvValid } from './live-text.js';
 import { bimLdrPtsValid } from './layout-draw.js';
+import { bimVnKeep } from './sheet-fill.js';
 import { bimTbKeepOn } from './title-block.js';
 import { bimVlKeepOn } from './view-layers.js';
 import { bimMgKeep } from './markup-legend.js';
@@ -149,6 +150,8 @@ import { bimPdfKeepOn } from './pdf-store.js';
       if(typeof n.af==='string'&&/^[\d.eE+|-]{1,60}$/.test(n.af))r.af=n.af;   /* __acad3dV394: the fit it was placed with */
       bimVlKeepOn(n,r);   /* __acad3dV420: the layers it hides */
       if(n.lk===true)r.lk=true;   /* __acad3dV390: its view locked */
+      if(bimVnKeep(n.no))r.no=bimVnKeep(n.no);   /* __acad3dV434: its number on the sheet, and the frame it was laid out with */
+      if(typeof n.ar==='string'&&/^[\d.|-]{7,60}$/.test(n.ar))r.ar=n.ar;
     }
     if(n.t==='legend'||n.t==='north'||n.t==='sbar'){if(typeof n.fr==='string'&&/^e\d{1,6}$/.test(n.fr))r.fr=n.fr;}
     if(n.t==='legend')r.ttl=typeof n.ttl==='string'?n.ttl.slice(0,80):'Legend';

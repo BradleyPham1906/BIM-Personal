@@ -200,6 +200,8 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-28: V419 complete (`docs/work-orders/v419/`): title blocks filled in and edited on the sheet, with fields of one's own, a list to drag from and the library. Next: V420 title blocks from a file and the revision table, V421 parent pages and linked frames, V422 markup on the pages, V423 PDF.
 
+2027-01-02: V434 complete, sheets that look right from the start (`docs/work-orders/v434/`). Next: V435, a marked-up PDF back on the sheet it came from.
+
 2027-01-02: V433 complete, pages first and a view's scale in the bottom bar (`docs/work-orders/v433/`). Next: V434, sheets that look right from the start.
 
 2027-01-02: V432 complete, a new issue (`docs/work-orders/v432/`): the set issued and kept, what changed since and clouds round it, a newer PDF set

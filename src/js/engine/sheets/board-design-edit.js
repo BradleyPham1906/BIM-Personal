@@ -7,7 +7,7 @@ import { A3D_UNITS } from '../properties/palette.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { savePaper } from '../core/objects-save.js';
-import { bimLtMenuOpen } from './layout-tabs.js';
+import { bimLtMenuOpen, bimRenderLayoutTabs } from './layout-tabs.js';
 import { bimLoDrawKinds } from './layout-open.js';
 import {
   bimBrdBands, bimBrdEditing, bimBrdFigsValid, bimBrdPx, bimBrdRec, bimFigEntry
@@ -31,6 +31,7 @@ import { bimLdrMore, bimLdrOn } from './layout-view.js';
 import { bimLdrDown, bimLdrLost, bimLdrMove, bimLdrOverlay, bimLdrUp } from './layout-point.js';
 import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
 import { bimVdSig } from './views-panel.js';
+import { bimVtSync } from './view-titles.js';
 import { bimVdSync } from './views-panel-run.js';
 import { bimTbBack, bimTbFree } from './title-block.js';
 import { bimTbBox } from './title-block-run.js';
@@ -43,6 +44,7 @@ import { bimMgSync } from './markup-legend-run.js';
 import { bimMlSoon } from './markup-table-run.js';
 import { bimPxCatchable } from './page-guides.js';
 import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.js';
+import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV174a: drawing on a board, in Edit =================
      docs/research/research-presentation-boards.md, 11a. The board's Draw menu puts a rectangle, an ellipse, a line, an
@@ -73,6 +75,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
     bimTsSync(W.objs,W.B);   /* __acad3dV418 */
     bimMkSync(W.objs);bimMgSync(W.objs,W.B);   /* __acad3dV431 */   /* __acad3dV421 */
     bimLdrDimSync(W.objs);   /* __acad3dV390: a dimension stays on what it measures */
+    bimVtSync(W);   /* __acad3dV434 */
     F=bimBrdFigsValid(W.figs);
     if(!F){console.warn('[BIM] A board\'s new figures were not a list; nothing changed');return false;}
     T=bimBobValid(W.objs,F);Ly=bimBobLayValid(W.lay);
@@ -100,6 +103,7 @@ import { bimFwAlone, bimFwMend, bimFwNow, bimFwPutBack } from './type-flow-run.j
     savePaper();
     bimBrdRedraw();
     refreshLayers();refreshProps();
+    if(W.named){bimRenderLayoutTabs();bimPresPanelRefresh();refreshBrowser();}   /* __acad3dV434 */
     if(msg)a3dToast(msg);
     if(auto)a3dToast('The board is now a page, '+bimPgLabel(auto.key,auto.o)+(auto.fits?'':', and some of it runs past the page')+': Page changes it');
     return true;
