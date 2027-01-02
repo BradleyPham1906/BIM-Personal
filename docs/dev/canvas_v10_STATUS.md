@@ -18302,3 +18302,12 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `t:'mklg'` keeps what it is about, never what it says. `bimMgSync`, in `bimBdeCommit`, makes it as high as its rows; drawn, it is always as high as they need.
 - `bare: true` on a markup given to `bimMkSvg` leaves its value out: for pictures of one. It is never kept.
 - `bimMeRoom` (measure-run.js) is the one way from a point of a sheet to the room of the model there.
+
+## Phase 432 (V432) - A new issue of the set (2027-01-02)
+
+- `docs/work-orders/v432/`. An issue is its PDF (`A3D.pres.is`, the file in the PDF store under its hash, so it goes in the project file) and the list of its pages. `bimPdfUsed` names those files too.
+- The set now is compared with an issue by making its PDF again and drawing both with pdf.js: what is compared is what is sent. Comments are left out by `bimPdfPaint(doc, p, f, true)`; title blocks, revision tables and legends by their boxes.
+- `bimIsSpots` (issue-match.js): 3 dots to the mm, 2 dots either way for a line that only moved by rounding, 3 mm cells joined when near, never more than 30 boxes.
+- Every board has a number, given by us when it has none (`bimLyGiveNums`). So a newer PDF set is matched by what the pages say on both sides (`bimPdfNums`), and by our number only when the old page says nothing.
+- New sheets from a PDF with no page labels are numbered by the corner of the page (`bimPdfNamed`).
+- `bimSlkOf` finds the places that lead to another sheet, with the words `bimPfPage` has for Find. Present and the PDF both use it.

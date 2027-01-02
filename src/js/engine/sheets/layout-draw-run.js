@@ -39,6 +39,7 @@ import { bimVlIn } from './view-layers-run.js';
 import { bimMkIs } from './page-markup.js';
 import { A3D_MK, bimMkAgain, bimMkEnd, bimMkPoint } from './page-markup-run.js';
 import { bimMtKey } from './markup-tools-run.js';
+import { bimSmkPlace } from './sheet-marks.js';
 import { A3D_PXG, bimPxTake } from './page-guides.js';
 import {
   A3D_FW, bimFwHead, bimFwIn, bimFwJoinTo, bimFwOf, bimFwPlace, bimFwPut, bimFwUnder
@@ -116,7 +117,7 @@ function bimLdrTake(p,from,skip){
 function bimLdrTool(k,load){
   var P=A3D_LDR,b,L,i;
   if(!load&&!bimLdrTool.busy)A3D_FW.load=null;   /* __acad3dV423: a text in hand is put down */
-  if((k==='dim'||k==='map'||bimMkIs(k))&&bimTbeOn()){P.word='';bimSyncStatusHint();a3dToast('A title block holds lines, shapes, text and pictures');return;}   /* __acad3dV419 */
+  if((k==='dim'||k==='map'||k==='smark'||bimMkIs(k))&&bimTbeOn()){P.word='';bimSyncStatusHint();a3dToast('A title block holds lines, shapes, text and pictures');return;}   /* __acad3dV419 */
   if(!bimLdrTool.busy){bimLdrTool.busy=true;try{bimLdrFinish();}finally{bimLdrTool.busy=false;}}
   if(k!=='select'){if(P.vp)bimLdrLeave();P.last=k;if(A3D_BDE.sel.length)bimBdeSelect([]);}
   if(k!=='select'&&!A3D_MK.keep)A3D_MK.like=null;   /* __acad3dV428 */
@@ -156,6 +157,7 @@ function bimLdrPoint(p){
   P.typed='';P.pts.push(p);
   if(k==='tframe'&&A3D_FW.load&&P.pts.length===1&&(F=bimFwUnder(p))){P.pts=[];bimFwJoinTo(F);return;}   /* __acad3dV423 */
   if(k==='text'){P.pts=[];bimLdrWrite(p,null);return;}
+  if(k==='smark'){P.pts=[];bimSmkPlace(p);return;}   /* __acad3dV432 */
   if(bimMkIs(k)){bimMkPoint(k);return;}   /* __acad3dV421 */
   if(k==='line'||k==='pline'){bimLdrOverlay();bimSyncStatusHint();return;}
   if(k==='dim'&&P.pts.length===2&&Math.abs(p[0]-P.pts[0][0])+Math.abs(p[1]-P.pts[0][1])<0.01){P.pts.pop();return;}

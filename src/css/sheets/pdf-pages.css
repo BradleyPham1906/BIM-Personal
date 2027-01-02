@@ -9,3 +9,10 @@
 .a3d-pdfold{color:var(--m-wrong)}
 .a3d-pdfnew{color:var(--m-onink)}
 @media(pointer:coarse){.a3d-pf input,.a3d-pfgo{min-height:44px}}
+/* __acad3dV432: a place on a sheet in Present that leads to another one; the issues of the set */
+.a3d-sl{fill:transparent;cursor:pointer}
+.a3d-sl:hover{fill:var(--m-on);fill-opacity:.18}
+.a3d-iu .a3d-bdeacts{padding:4px 10px 8px}
+.a3d-iurow{padding:6px 0 0;border-top:1px solid var(--n-line)}
+.a3d-iurow b,.a3d-iurow small{display:block;padding:0 10px}
+.a3d-iurow small{color:var(--n-dim)}

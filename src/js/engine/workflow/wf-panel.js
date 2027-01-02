@@ -172,4 +172,4 @@ function bimWfOpen(tab){
   var f=d.querySelector('.a3d-wf-body input');if(f)f.focus();
   return d;
 }
-export { bimWfOpen };
+export { bimWf, bimWfOpen };

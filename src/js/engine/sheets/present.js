@@ -14,6 +14,7 @@ import { bimRenderLayoutTabs } from './layout-tabs.js';
 import { bimLoLayoutSvg } from './layout-open.js';
 import { bimBoardHtmlFor, bimPresSeq } from './boards.js';
 import { bimBoardKey, bimBoardLabel, bimBrdZoom } from './board-figures.js';
+import { bimSlkOver } from './sheet-marks.js';
 import { refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV122: Present -- the pages full screen, one at a time =================
@@ -168,6 +169,7 @@ import { refreshBrowser } from './presentation-panel.js';
       pg=e.b.drawing?bimLoLayoutSvg(e.b,A3D.presentMode?'presentation':'technical'):null;   /* __acad3dV390: a sheet is shown whole, as it prints */
       bd.innerHTML=(pg&&pg.svg?'<div class="a3d-ldr-show">'+pg.svg+'</div>':bimBoardHtmlFor(bimBoardKey(e.b),w<760))+'<div class="a3d-clb-tip" role="tooltip" hidden></div>';
       bd.setAttribute('data-sssig',sig);bd.scrollTop=0;
+      if(pg&&pg.svg)bimSlkOver(e,bd.querySelector('.a3d-ldr-show>svg'),function(id){var Q=bimPresSeq(),i;for(i=0;i<Q.length;i++)if(Q[i].id===id)bimSlideshowGo(i);});   /* __acad3dV432 */
     }
     bimBrdZoom(bd);   /* __acad3dV172b */
     A3D_SLIDESHOW.scale=0;

@@ -28,6 +28,7 @@ import { bimTbeUnder } from './title-block-edit.js';
 import { bimMkName } from './page-markup.js';
 import { bimMkPrints, bimMkSvg } from './page-markup-run.js';
 import { bimMgHtml } from './markup-legend-run.js';
+import { bimSmkHtml } from './sheet-marks.js';
 import { bimPxObjs } from './page-parents.js';
 import { bimFwOf } from './type-flow-run.js';
 import { bimPdfHtml } from './pdf-page.js';
@@ -108,10 +109,10 @@ import { bimPdfHtml } from './pdf-page.js';
     if(t==='border')return '<div'+bimBdsAttr(n,'a3d-clb-dbdr',ctx)+' style="'+bimBdsPos(bimBobBox(n),ox,oy)+'border:'+bimBdsPx(n.sw)+'px solid #0b0b0b;'+bimBdsComp(n,ctx)+'"></div>';
     b=bimBobBox(n);
     if(t==='mklg')return bimMgHtml(n,ctx.B||null,bimBdsAttr(n,'a3d-clb-dshp ln',ctx),function(h){return 'left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;width:'+bimBdsPx(b.w)+'px;height:'+bimBdsPx(h)+'px;'+bimBdsComp(n,ctx);});   /* __acad3dV431 */
-    if(t==='pline'||t==='dim'||t==='mk'||t==='revs'){   /* __acad3dV390: in millimetres, as the print draws them */
+    if(t==='pline'||t==='dim'||t==='mk'||t==='revs'||t==='smk'){   /* __acad3dV390: in millimetres, as the print draws them */
       Wp=Math.max(0.1,b.w);Hp=Math.max(0.1,b.h);
       return '<svg'+bimBdsAttr(n,'a3d-clb-dshp ln',ctx)+' xmlns="http://www.w3.org/2000/svg" style="left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;width:'+bimBdsPx(Wp)+'px;height:'+bimBdsPx(Hp)+'px;'+(t==='mk'&&n.k==='hi'?'mix-blend-mode:multiply;':'')+bimBdsComp(n,ctx)+
-        '" viewBox="0 0 '+Wp+' '+Hp+'"'+(t==='mk'?' role="img"><title>'+bimClbE(n.s||bimMkName(n))+'</title>':'>')+(t==='revs'?bimRvHtml(n,ctx.B||null):t==='mk'?bimMkSvg(n,b.x,b.y,ctx.edit)+bimRvMark(n,ctx.B||null,b.x,b.y):t==='pline'?bimLdrPlineSvg(n,b.x,b.y,ctx.edit):bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),b.x,b.y,ctx.edit))+'</svg>';
+        '" viewBox="0 0 '+Wp+' '+Hp+'"'+(t==='mk'?' role="img"><title>'+bimClbE(n.s||bimMkName(n))+'</title>':'>')+(t==='smk'?bimSmkHtml(n):t==='revs'?bimRvHtml(n,ctx.B||null):t==='mk'?bimMkSvg(n,b.x,b.y,ctx.edit)+bimRvMark(n,ctx.B||null,b.x,b.y):t==='pline'?bimLdrPlineSvg(n,b.x,b.y,ctx.edit):bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),b.x,b.y,ctx.edit))+'</svg>';
     }
     if(t==='line'){   /* a level line's box is 0 high, and an SVG of no size is not painted: it grows by its stroke and heads */
       S=bimBdsShape(n,ctx.edit);

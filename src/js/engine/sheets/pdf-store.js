@@ -63,6 +63,7 @@ function bimPdfUsed(){
   var out=[];
   if(!A3D.pres)return out;
   bimPdfAll().forEach(function(q){[q.n.src,q.n.was&&q.n.was.src].forEach(function(h){if(h&&out.indexOf(h)<0)out.push(h);});});
+  (A3D.pres.is||[]).forEach(function(q){if(out.indexOf(q.src)<0)out.push(q.src);});   /* __acad3dV432: what was issued */
   return out;
 }
 function bimPdfPut(h){

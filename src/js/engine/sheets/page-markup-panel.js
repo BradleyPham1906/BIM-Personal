@@ -38,6 +38,7 @@ import { bimMtKeep, bimMtSubjects } from './markup-tools-run.js';
 import { bimMlField, bimMlFields } from './markup-table-menu.js';
 import { bimMeField, bimMeProps } from './measure-run.js';
 import { bimMgField } from './markup-legend-run.js';
+import { bimSmkField, bimSmkGo } from './sheet-marks.js';
 import { bimMlPut, bimMlTable } from './markup-table-run.js';
 import { bimMbExport } from './markup-bcf.js';
 import { bimMuAsk } from './markup-summary-run.js';
@@ -184,6 +185,7 @@ function bimMkField(t){
   var f=t.getAttribute('data-mkf'),v=t.value,ly;
   if(bimPuField(f,t))return;   /* __acad3dV427 */
   if(f.indexOf('cv:')===0){ly=bimMlField(f,t);if(ly)bimMlPut(bimMkSel().map(function(n){return bimBrdRec().id+'/'+n.id;}),ly);else refreshProps();return;}   /* __acad3dV429 */
+  if(f.indexOf('sm:')===0){bimSmkField(f.slice(3),t);return;}   /* __acad3dV432 */
   if(f.indexOf('mg:')===0){bimMgField(f.slice(3),t);return;}   /* __acad3dV431 */
   if(bimMeField(f,v))return;
   if(f==='s'){bimBdeSet(null,{s:v.trim()?v:null});return;}
@@ -203,9 +205,10 @@ function bimMkListen(body){
   if(!body||body.getAttribute('data-mkwired'))return;
   body.setAttribute('data-mkwired','1');bimPuListen(body);
   body.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest?ev.target.closest('[data-mka],[data-mkgo]'):null;
+    var t=ev.target&&ev.target.closest?ev.target.closest('[data-mka],[data-mkgo],[data-smgo]'):null;
     if(!t)return;
     ev.stopPropagation();
+    if(t.hasAttribute('data-smgo')){bimSmkGo();return;}   /* __acad3dV432 */
     if(t.hasAttribute('data-mkgo'))bimMkGo(t.getAttribute('data-mkgo'));else bimMkDo(t.getAttribute('data-mka'),t);
   });
   body.addEventListener('change',function(ev){var t=ev.target;if(t&&t.hasAttribute&&t.hasAttribute('data-mkf')){ev.stopPropagation();bimMkField(t);}},true);

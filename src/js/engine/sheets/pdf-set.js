@@ -14,6 +14,7 @@ import { bimRptBoardPng } from './report-build.js';
 import { bimLdrImp } from './layout-draw-run.js';
 import { bimRvOf } from './revisions-run.js';
 import { bimMkValue } from './page-markup-run.js';
+import { bimSlkOf } from './sheet-marks.js';
 import { bimPxBleed } from './page-guides.js';
 import { bimPdfLoad, bimPdfUsed } from './pdf-store.js';
 import { bimPageReady } from './pdf-page.js';
@@ -68,11 +69,13 @@ function bimPsBytes(Q,title,x){
         if(p.pic)pics.push(p.title);
         if(e.t==='board')bimPsMarks(e,p,marks);
         L.push(p);
+        return p.pic||Q.length<2?null:bimSlkOf(e).then(function(K){p.links=K.map(function(q){return {box:{x:q.x+(p.e||0)-0.6,y:q.y+(p.e||0)-0.6,w:q.w+1.2,h:q.h+1.2},to:q.to};});});   /* __acad3dV432 */
       });
     },Promise.resolve());
   }).then(function(){
     return bimPmMake(L,{title:title,marks:marks,sheets:x&&x.sheets,say:function(i){if(L.length>3&&i%5===0)a3dToast('Making the PDF: page '+(i+1)+' of '+L.length);}});
-  }).then(function(r){if(pics.length)r.note.push(pics.length===1?pics[0]+' is a board, and went in as a picture':pics.length+' boards went in as pictures');return r;});
+  }).then(function(r){r.edge={};L.forEach(function(p){if(p.e)r.edge[p.id]=p.e;});   /* __acad3dV432: the paper round each sheet */
+    if(pics.length)r.note.push(pics.length===1?pics[0]+' is a board, and went in as a picture':pics.length+' boards went in as pictures');return r;});
 }
 /* one: the sheet on screen; else every page */
 function bimPsExport(one){

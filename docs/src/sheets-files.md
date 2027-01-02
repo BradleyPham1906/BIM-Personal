@@ -108,6 +108,19 @@ The layers are the project's own, shared by the model and every sheet. Turned of
 - **Legend** under a set in **Tools** makes one of what that set draws.
 - **Punch list on the sheet** puts the list there, for the whole set or the sheet, with only what is still to do if you like.
 
+### Issue the set, and what changed since
+
+- In **Present**, open **Issues of the set** and press **Issue the set**. You get the PDF, and the project keeps it.
+- Later, **What changed since** says for each sheet: no change, how many changes, new, or no longer there. Press a sheet to open it.
+- **Cloud the changes** draws a cloud round each one and adds a revision for them. One undo takes them off.
+- **Forget** takes an issue's PDF out of the project, which makes the project file smaller.
+- Were you sent a newer PDF of drawings that are sheets here? **Newer PDF set** puts each page on the sheet of its number, adds the new ones, and tells you which are missing. It says what it will do first. What you drew stays.
+
+### Marks that lead to their sheet
+
+- **Detail mark**, in the row of drawing tools: click where it goes and pick the sheet. In Properties choose detail, section or elevation, its number, and which way it looks. The sheet's number follows when it changes.
+- In Present and in the PDF, press a mark to go to its sheet. Words that name a sheet, such as "see 3/A-501", lead there too.
+
 ### Tools kept ready
 
 - Press **Tools**, in the Markup row or beside the sheet. Press a tool, then draw or click on the sheet. Esc puts it down.
