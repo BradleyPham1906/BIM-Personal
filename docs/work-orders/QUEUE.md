@@ -51,6 +51,7 @@ come first, so the later parts have new numbers. Claude builds them.
 | v432 | A new issue: what changed since, clouds, a newer PDF set by number, marks that lead to their sheets | complete |
 | v433 | Pages first in the Presentation panel; a view's scale in the bottom bar, in the project's units | complete |
 | v434 | Sheets that look right from the start: views fill the page, numbered titles, marks that follow a view, sheets named, inches | complete |
+| v435 | A marked-up PDF back onto the sheets it came from: new marks, answers, and what was changed there to take or leave | complete |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 

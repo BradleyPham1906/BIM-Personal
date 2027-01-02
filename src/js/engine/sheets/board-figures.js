@@ -16,6 +16,7 @@ import { bimRptTokens } from './report-build.js';
 import { bimBdsHtml } from './board-design.js';
 import { bimLdrHtml } from './layout-view.js';
 import { bimTbeRec } from './title-block-edit.js';
+import { bimBkGoneKeep } from './markup-back.js';
 
   /* ================= __acad3dV172b: a board's figures, arranged =================
      docs/research/research-ladybug-weather-comfort.md, 13. Every figure the boards draw has a name of its own
@@ -117,6 +118,7 @@ import { bimTbeRec } from './title-block-edit.js';
     if(r.objs&&b){var Ly=bimBobLayValid(b.lay);if(Ly)r.lay=Ly;}   /* __acad3dV174b: its stacks */
     if(r.objs&&b){var Pg=bimPgValid(b.page);if(Pg)r.page=Pg;else if(b.pageOff===true)r.pageOff=true;}   /* __acad3dV174c: its page, or none by choice */
     if(b&&typeof b.num==='string'){var Nm=bimLyNumberValid(b.num);if(Nm)r.num=Nm;}   /* __acad3dV175c: its number as a layout */
+    if(r.objs&&b&&(T=bimBkGoneKeep(b.mx)))r.mx=T;   /* __acad3dV435: markups taken off it */
     if(r.kind==='custom'&&b&&typeof b.an==='string'&&b.an===r.name)r.an=b.an;   /* __acad3dV434: the name it took from its views */
     if(r.kind==='custom'&&b&&b.drawing===true)r.drawing=true;   /* __acad3dV175c WO-18: a drawing layout (D4) */
     return r.drawing?bimPxKeep(r,b):r;   /* __acad3dV423 */

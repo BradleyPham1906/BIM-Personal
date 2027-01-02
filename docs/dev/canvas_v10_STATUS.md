@@ -18326,3 +18326,10 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimVnGive` is the only source of a number, for the title, the marks, Properties and print, so an older file shows the same numbers before and after its first change.
 - `data-bdk` on a field is how many of the file's units make one shown; `bimBdeTyped` multiplies by it.
 - The sheet's name field was dead since V390: `bimLdrKey` now lets fields in the sheet's bar have their keys. `bimClbOpen` lets go of the selection when another sheet opens.
+
+## Phase 435 (V435) - A marked-up PDF back onto its sheets (2027-01-02)
+
+- `docs/work-orders/v435/`. `bimMaRead(u, doc, null, true)` reads each annotation on its own (`out.E`) and makes no copy; `bimMrOne` with `C.apart` gives `sent` beside what came back, and `bimBkElse` draws the kinds that would otherwise stay in the page.
+- `bimBkPlan` (markup-back.js, pure) is the whole comparison. `Rect` takes in the line and a callout's leader, so a shape is read with `RD` (`bimBkInner`); a moved callout by its `CL`.
+- Ids are used again after a deletion, so a markup is its id and its `at`. `bimBkGone` in `bimBdeCommit` and the table's delete keeps what was taken off in `mx`.
+- Objects' `mx`, `fk` and the page key change nothing in older files.

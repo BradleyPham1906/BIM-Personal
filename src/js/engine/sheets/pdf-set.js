@@ -19,6 +19,7 @@ import { bimPxBleed } from './page-guides.js';
 import { bimPdfLoad, bimPdfUsed } from './pdf-store.js';
 import { bimPageReady } from './pdf-page.js';
 import { bimAnOf } from './markup-annot.js';
+import { bimBkMe } from './markup-back-run.js';
 import { bimPmMake } from './pdf-make.js';
 
 /* pdf-set.js -- __acad3dV424: the whole set, or one sheet, as a PDF file, straight to the device: no print dialog. Sheets are drawn; a board that is a
@@ -50,12 +51,13 @@ function bimPsPage(e,mode){
 }
 /* __acad3dV430: what the PDF says of a sheet's markups. p: its page, as it is drawn */
 function bimPsMarks(e,p,marks){
+  p.key={v:1,id:e.id,num:e.b.num||'',nm:bimBoardLabel(e.b),e:p.e||0,k:{},o:bimBkMe()};   /* __acad3dV435 */
   var R=bimRvOf(e.b);
   (e.b.objs||[]).forEach(function(n){
     var ly=n.t==='mk'&&bimLayerById(n.layer),r=n.t==='mk'&&n.rv?R.filter(function(q){return q.id===n.rv;})[0]:null,q;
     if(n.t!=='mk')return;
     q=marks[e.id+'/'+n.id]=bimAnOf(n,{h:p.h,e:p.e||0,v:bimMkValue(n),rv:r?r.no:'',imp:bimLdrImp(),key:e.id+'/'+n.id});
-    q.layer=ly?ly.name:'';
+    q.layer=ly?ly.name:'';p.key.k[n.id]=n.at||'';
   });
 }
 /* the bytes. Q: the pages of the set asked for; x (V430): {first: pages before them, sheets: those drawn inside the first}, as bimPmMake has them. -> a promise of {u, note} */

@@ -129,6 +129,7 @@ import { bimMlTable } from '../sheets/markup-table-run.js';
 import { A3D_PDF, bimPdfForFile, bimPdfRead } from '../sheets/pdf-store.js';
 import { bimPdfWords } from '../sheets/pdf-words.js';
 import { bimPdfOpen } from '../sheets/pdf-place.js';
+import { A3D_BK, bimBkOpen } from '../sheets/markup-back-run.js';
 import { bimPsBytes } from '../sheets/pdf-set.js';
 import { A3D_PF, bimPfRun } from '../sheets/pdf-find.js';
 import { bimMbFiles } from '../sheets/markup-bcf.js';
@@ -155,7 +156,7 @@ import {
   window.__a3dBrdCapture=function(kind,narrow){var c=bimFigCapture(kind,!!narrow);return {order:c.order,notes:!!c.notes,cls:c.order.map(function(f){return c.figs[f].cls||null;})};};
   window.__a3dLayoutNew=function(){return bimLayoutNew();};
   /* __acad3dV424 */
-  window.__a3dPdf={store:function(){return A3D_PDF;},open:bimPdfOpen,find:bimPfRun,found:function(){return A3D_PF;},bytes:function(){return bimPsBytes(bimPresSeq(),'Test');},summary:function(all){return bimMuBytes(bimMkListed(),all);},bcf:function(){return bimMbFiles(bimMkAll(),'Test');},file:bimPdfForFile,words:bimPdfWords,read:bimPdfRead,parse:bimParseProjectEnvelope,env:bimBuildProjectEnvelope};
+  window.__a3dPdf={back:bimBkOpen,came:function(){return A3D_BK;},store:function(){return A3D_PDF;},open:bimPdfOpen,find:bimPfRun,found:function(){return A3D_PF;},bytes:function(){return bimPsBytes(bimPresSeq(),'Test');},summary:function(all){return bimMuBytes(bimMkListed(),all);},bcf:function(){return bimMbFiles(bimMkAll(),'Test');},file:bimPdfForFile,words:bimPdfWords,read:bimPdfRead,parse:bimParseProjectEnvelope,env:bimBuildProjectEnvelope};
   window.__a3dMarkTable=bimMlTable;   /* __acad3dV429 */
   window.__a3dLdr=function(){var P=A3D_LDR;return {on:bimLdrOn(),id:P.id,tool:P.tool,pts:P.pts.length,vp:P.vp,z:P.z,x:P.x,y:P.y,fit:P.fit,snap:P.snap?P.snap.kind:null,typed:P.typed,word:P.word,say:bimLdrOn()?bimLdrPrompt():'',sel:A3D_BDE.sel.slice()};};   /* __acad3dV390 */
   window.__a3dLdrCatch=function(){return bimLdrOn()?bimLdrCatchable().L.map(function(q){return q.slice();}):[];};

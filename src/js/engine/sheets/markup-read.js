@@ -2,6 +2,7 @@ import { bimLdrPline, bimLdrPlinePts } from './layout-draw.js';
 import { bimPuDay, bimPuNo } from './page-punch.js';
 import { bimMkArc3, bimMkThin } from './page-markup.js';
 import { bimAnMine } from './markup-annot.js';
+import { bimBkElse, bimBkInner, bimBkMine } from './markup-back.js';
 
 /* markup-read.js -- __acad3dV425 (docs/work-orders/v425/SPEC.md): the markups of a PDF as ours, the part that needs no page and no library. An
    annotation comes in as markup-across.js reads it: {sub, rect, rec: MarkupCraft's own record of it or null, cloudy, col, w, s, by, at, ink, vert,
@@ -79,11 +80,14 @@ function bimMrOne(a,C){
     if(!d&&t)st=t;
     if(o.s||o.st)rp.push(o);
   });
-  if(a.mine&&(x=bimAnMine(a,C,rp))){   /* __acad3dV430: it was made here */
+  r=C.apart&&a.mine?bimBkMine(a,C,rp):null;   /* __acad3dV435: and as it went out, to tell what was done to it */
+  if(r)out.sent=r.sent;
+  if(a.mine&&(x=r?r.now:bimAnMine(a,C,rp))){   /* __acad3dV430: it was made here */
     if(st!=='open')x.st=st;
     if(rp.length)x.rp=rp;
-    return {L:[x],note:null,stay:false};
+    return {L:[x],note:null,stay:false,sent:out.sent||null};
   }
+  if(C.apart)a=bimBkInner(a);   /* __acad3dV435 */
   P=full&&full.map(p);R=d&&bimMrRect(d.rect)?box(d.rect):null;
   if(d&&d.rot&&(+d.rot||0)!==(C.rot||0)&&/^(callout|stamp|text)$/.test(ty))ty='turned';
   /* ---- kinds both have ---- */
@@ -116,6 +120,7 @@ function bimMrOne(a,C){
   else if(!d&&a.cloudy&&a.sub==='Polygon'&&bimMrPts(a.vert)&&a.vert.length>2)mk('cloud',bimLdrPline(a.vert.map(p),false),say);
   else if(!d&&a.sub==='Highlight'&&a.quads&&a.quads.length)a.quads.forEach(function(q,i){if(bimMrPts(q)){x=bimLdrPline(q.map(p),false);mk('hi',{x:x.x,y:x.y,w:x.w,h:x.h},i?'':say);if(i)delete L[L.length-1].rp;}});
   else if(!d&&a.sub==='Ink'&&a.ink&&a.ink.length)a.ink.forEach(function(q,i){if(bimMrPts(q)&&q.length>1){mk('pen',bimLdrPline(bimMkThin(q.map(p),0.05),false),i?'':say);if(i)delete L[L.length-1].rp;}});
+  else if(!d&&C.apart&&(x=bimBkElse(a,p,box)))mk(x.k,x.o,say||(x.k==='stamp'?a.subj||'Stamp':x.s?a.subj||a.sub:''));   /* __acad3dV435: it goes on a sheet with no page under it */
   /* ---- the rest: as it looks, where it is ---- */
   if(!L.length)out.stay=true;
   if(out.stay||out.beside){
@@ -143,7 +148,7 @@ function bimMrCounts(L){
 /* a page's annotations. C as above, with most: how many objects a sheet has room for. -> {objs, took: [the numbers of those to take out of the page],
    stay: how many keep their look in the page, off: how many are on a layer that is off, full: how many found no room} */
 function bimMrPage(A,C){
-  var objs=[],took=[],stay=0,off=0,full=0,most=C.most||300,made=0;
+  var each=[],objs=[],took=[],stay=0,off=0,full=0,most=C.most||300,made=0;
   A.forEach(function(a,i){
     var r=bimMrOne(a,C),G;
     if(a.off){off++;return;}
@@ -151,10 +156,11 @@ function bimMrPage(A,C){
     G=r.L.concat(r.note?[r.note]:[]);
     if(objs.length+G.length>most){full++;return;}
     G.forEach(function(n){objs.push(n);});
+    if(C.apart){each.push({nm:a.nm||'',L:G,sent:r.sent||null,mine:!!a.mine});return;}   /* __acad3dV435 */
     if(r.stay){stay++;if(r.note)took.push([i,true]);}   /* only its answers go: they are on the note */
     else{took.push([i,false]);made++;}
   });
-  return {objs:bimMrCounts(objs),took:took,made:made,stay:stay,off:off,full:full};
+  return {each:each,objs:C.apart?objs:bimMrCounts(objs),took:took,made:made,stay:stay,off:off,full:full};
 }
 /* which of the Markup tab's files have been answered for: {hash: 1 brought, 0 not now} */
 function bimMrKept(q){

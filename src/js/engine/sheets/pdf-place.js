@@ -33,6 +33,7 @@ import {
 import { bimPdfKey } from './pdf-page.js';
 import { bimPdfOcr, bimPdfOcrEnd, bimPdfWords } from './pdf-words.js';
 import { bimMaOffer } from './markup-across.js';
+import { bimBkOffer } from './markup-back-run.js';
 import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
 
 /* pdf-place.js -- __acad3dV424: a PDF's pages as sheets of the set, or one of them on this sheet; a newer version in place of an older one, with what
@@ -65,7 +66,7 @@ function bimPdfOpen(file,how){
     if(how&&how.newer)return bimPdfNewer(how.newer,h,fn,doc.numPages);
     function put(L){   /* __acad3dV425: a page somebody marked up */
       if(how==='here')return bimPdfPlace(h,L.slice(0,1),how);
-      return bimMaOffer(u,doc,L).then(function(R){return bimPdfPlace(R?bimPdfKeep(R.u,fn,doc.numPages):h,L,how,R&&R.M);});
+      return bimBkOffer(u,doc,fn).then(function(k){return k?{sheets:k}:bimMaOffer(u,doc,L);}).then(function(R){return R&&R.sheets?R.sheets:bimPdfPlace(R?bimPdfKeep(R.u,fn,doc.numPages):h,L,how,R&&R.M);});
     }
     if(doc.numPages===1)return put([1]);
     return new Promise(function(res){

@@ -41,3 +41,7 @@
 .a3d-mtl.grid :is(.nm,.more){display:none}
 .a3d-ltmenu.a3d-shmenu{max-height:calc(100vh - 16px);overflow:auto}
 @media(pointer:coarse){#a3d-right #a3d-propsbody .a3d-mti :is(.use,.more){min-height:44px}.a3d-ltmenu.a3d-shmenu button{min-height:40px}}
+/* V435: what came back in a marked-up PDF */
+.a3d-bk{margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--n-line);background:var(--n-2)}
+.a3d-bkrow{border-top:1px solid var(--n-line);padding:4px 0}
+.a3d-bkrow .a3d-pfgo{overflow-wrap:anywhere}

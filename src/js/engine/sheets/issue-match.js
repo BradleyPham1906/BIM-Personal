@@ -110,4 +110,4 @@ function bimIsNums(L){
   Object.keys(two).forEach(function(k){delete M[k];});
   return M;
 }
-export { bimIsGuess, bimIsKeepAll, bimIsMatch, bimIsNamed, bimIsNums, bimIsSpots };
+export { bimIsGuess, bimIsKeepAll, bimIsMatch, bimIsNamed, bimIsNum, bimIsNums, bimIsSpots };

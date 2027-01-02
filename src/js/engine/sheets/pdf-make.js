@@ -217,6 +217,7 @@ function bimPmMake(L,o){
         k=k.concat(AN.put(c,{rect:a.x,look:a.ap,page:pg.ref,layer:c.layer,op:a.m.a}));
       });
       if(k.length)pg.node.set(N('Annots'),cx.obj(k));
+      if(q.key){k={};D.marks.forEach(function(m){if(q.key.k[m.id]!==undefined)k[m.id]=q.key.k[m.id];});q.key.k=k;pg.node.set(N('BIMPage'),P.PDFHexString.fromText(JSON.stringify(q.key)));}   /* __acad3dV435: which sheet it is, and what was on it, for when it comes back */
       if(at){pg.setTrimBox(at,at,W-2*at,H-2*at);pg.setBleedBox(at-bl,at-bl,W-2*(at-bl),H-2*(at-bl));}
       places[q.id]={ref:pg.ref,h:H};
       (q.links||[]).forEach(function(l){later.push({pg:pg,h:H,l:l});});

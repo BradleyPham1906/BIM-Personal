@@ -5,6 +5,7 @@
 var BIM_WORDS_NONE='No tool here works this out. The nearest:';
 var BIM_WORDS=[
   [['tool chest','markup tools','saved markups','my tools','symbols','hatch markup'],['cmd:MARKUP'],'Tools, in a sheet\u2019s Markup row, keeps markups and symbols ready; a right click adds one:'],
+  [['marked-up pdf','import comments','import markups','review back','comments from pdf','merge markups'],['cmd:MARKUP'],'Comments, beside a sheet, has Bring in a marked-up PDF: each markup goes onto its sheet:'],   /* __acad3dV435 */
   [['detail number','view number','view title','drawing title','fill the sheet','arrange views'],['tab:presentation'],'Views fill a sheet as you press them, each numbered. To place one:'],   /* __acad3dV434 */
   [['viewport scale','view scale','drawing scale','scale list','zoom xp','custom scale'],['tab:presentation'],'Choose a view on a sheet: its scale is in the bottom bar. To place one:'],   /* __acad3dV433 */
   [['issue','bulletin','addendum','what changed','compare sheets','revision clouds'],['tab:presentation'],'Present has Issues of the set: issue it, see what changed since, cloud the changes:'],   /* __acad3dV432 */
