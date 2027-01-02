@@ -22,7 +22,7 @@ test('a sheet laid out by hand is left alone', () => {
   assert.equal(X.bimSfPlan(B, V, [TB, { x: 60, y: 60, w: 10, h: 10 }], null), null, 'something is drawn on a view'); assert.equal(X.bimSfPlan(B, [], [{ x: 20, y: 10, w: 390, h: 250 }], null), null, 'no room');
 });
 test('numbers stay with their views; the next free one is given', () => {
-  const m = (id, no, o) => ({ id, t: 'map', no, ...o });
+  const m = (id, no, o) => ({ id, t: 'map', vno: no, ...o });
   assert.deepEqual({ ...X.bimVnGive([m('a'), m('b'), { id: 'r', t: 'rect' }]) }, { a: '1', b: '2' }); assert.deepEqual({ ...X.bimVnGive([m('b', '2'), m('c')]) }, { b: '2', c: '1' });
   assert.deepEqual({ ...X.bimVnGive([m('a', '1'), m('b', '1'), m('c', 'A')]) }, { a: '1', b: '2', c: 'A' }); assert.deepEqual({ ...X.bimVnGive([m('p', '1', { pm: 1 }), m('a', '1')]) }, { p: '2', a: '1' });
 });

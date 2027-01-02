@@ -49,7 +49,7 @@ function bimSfPlan(b,V,T,p){
 function bimVnKeep(v){return typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,6):'';}
 function bimVnGive(L){
   var V=L.filter(function(n){return n.t==='map';}),out={},used={},k=1,own=V.filter(function(n){return !n.pm;}).concat(V.filter(function(n){return n.pm;}));
-  own.forEach(function(n){if(n.no&&!used['#'+n.no]){used['#'+n.no]=1;out[n.id]=n.no;}});
+  own.forEach(function(n){if(n.vno&&!used['#'+n.vno]){used['#'+n.vno]=1;out[n.id]=n.vno;}});
   own.forEach(function(n){if(!out[n.id]){while(used['#'+k])k++;used['#'+k]=1;out[n.id]=String(k);}});
   return out;
 }

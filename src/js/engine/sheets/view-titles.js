@@ -37,7 +37,7 @@ function bimVtSync(W){
   var B=W.B,N,V,s;
   if(!B.drawing||B.tbed)return;
   N=bimVnGive(W.objs);V=W.objs.filter(function(n){return n.t==='map';});
-  V.forEach(function(n){n.no=N[n.id];});
+  V.forEach(function(n){n.vno=N[n.id];});
   if(bimPxIs(B)||(B.name!=='Untitled'&&B.name!==B.an))return;
   s=bimSfName(V.map(function(n){return {k:bimVtKind(n),nm:n.nm||''};})).slice(0,80);
   if(s===B.name)return;
@@ -50,8 +50,8 @@ function bimVtSet(id,v){
   if(!f||f.n.t!=='map')return false;
   N=bimVnGive(W.objs);was=N[id];
   if(!v||v===was){refreshProps();return false;}
-  W.objs.forEach(function(n){if(n.t==='map')n.no=N[n.id]===v?was:N[n.id];});
-  f.n.no=v;
+  W.objs.forEach(function(n){if(n.t==='map')n.vno=N[n.id]===v?was:N[n.id];});
+  f.n.vno=v;
   return bimBdeCommit(W,null,[id]);
 }
 /* the views of a page of the set, for the marks that lead to them: [{id, no, nm}] */

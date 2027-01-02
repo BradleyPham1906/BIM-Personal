@@ -18322,7 +18322,7 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 ## Phase 434 (V434) - Sheets that look right from the start (2027-01-02)
 
 - `docs/work-orders/v434/`. `bimSfPlan` (sheet-fill.js, pure) gives the new frame and the others' moves, or null when a frame's `ar` is not its own or something is drawn on it; then V394's `bimVdFree` is used as before.
-- `bimVtSync` runs in `bimBdeCommit`, before the objects are validated: it writes each view's `no` and, while `name` is 'Untitled' or equals `an`, the sheet's name through `W.set`.
+- `bimVtSync` runs in `bimBdeCommit`, before the objects are validated: it writes each view's `vno` (`no` is a punch item's) and, while `name` is 'Untitled' or equals `an`, the sheet's name through `W.set`.
 - `bimVnGive` is the only source of a number, for the title, the marks, Properties and print, so an older file shows the same numbers before and after its first change.
 - `data-bdk` on a field is how many of the file's units make one shown; `bimBdeTyped` multiplies by it.
 - The sheet's name field was dead since V390: `bimLdrKey` now lets fields in the sheet's bar have their keys. `bimClbOpen` lets go of the selection when another sheet opens.

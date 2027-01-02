@@ -22,7 +22,7 @@ The owner, 2027-01-02: "We need to improve this present mode still"; the plan of
 
 ## In the file
 
-A view: `no`, its number; `ar`, the frame it was laid out with. A sheet: `an`, the name it took. A mark: `vw`, the view it leads to. Files from before have none of
+A view: `vno`, its number; `ar`, the frame it was laid out with. A sheet: `an`, the name it took. A mark: `vw`, the view it leads to. Files from before have none of
 them: numbers are then given in the order of the views, and the sheets stay as they are laid out.
 
 ## Left out

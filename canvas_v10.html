@@ -95617,7 +95617,7 @@ function bimPxBleedSvg(svg,w,h,bl){
       if(typeof n.af==='string'&&/^[\d.eE+|-]{1,60}$/.test(n.af))r.af=n.af;   /* __acad3dV394: the fit it was placed with */
       bimVlKeepOn(n,r);   /* __acad3dV420: the layers it hides */
       if(n.lk===true)r.lk=true;   /* __acad3dV390: its view locked */
-      if(bimVnKeep(n.no))r.no=bimVnKeep(n.no);   /* __acad3dV434: its number on the sheet, and the frame it was laid out with */
+      if(bimVnKeep(n.vno))r.vno=bimVnKeep(n.vno);   /* __acad3dV434: its number on the sheet, and the frame it was laid out with */
       if(typeof n.ar==='string'&&/^[\d.|-]{7,60}$/.test(n.ar))r.ar=n.ar;
     }
     if(n.t==='legend'||n.t==='north'||n.t==='sbar'){if(typeof n.fr==='string'&&/^e\d{1,6}$/.test(n.fr))r.fr=n.fr;}
@@ -101085,7 +101085,7 @@ function bimSfPlan(b,V,T,p){
 function bimVnKeep(v){return typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,6):'';}
 function bimVnGive(L){
   var V=L.filter(function(n){return n.t==='map';}),out={},used={},k=1,own=V.filter(function(n){return !n.pm;}).concat(V.filter(function(n){return n.pm;}));
-  own.forEach(function(n){if(n.no&&!used['#'+n.no]){used['#'+n.no]=1;out[n.id]=n.no;}});
+  own.forEach(function(n){if(n.vno&&!used['#'+n.vno]){used['#'+n.vno]=1;out[n.id]=n.vno;}});
   own.forEach(function(n){if(!out[n.id]){while(used['#'+k])k++;used['#'+k]=1;out[n.id]=String(k);}});
   return out;
 }
@@ -101126,7 +101126,7 @@ function bimVtSync(W){
   var B=W.B,N,V,s;
   if(!B.drawing||B.tbed)return;
   N=bimVnGive(W.objs);V=W.objs.filter(function(n){return n.t==='map';});
-  V.forEach(function(n){n.no=N[n.id];});
+  V.forEach(function(n){n.vno=N[n.id];});
   if(bimPxIs(B)||(B.name!=='Untitled'&&B.name!==B.an))return;
   s=bimSfName(V.map(function(n){return {k:bimVtKind(n),nm:n.nm||''};})).slice(0,80);
   if(s===B.name)return;
@@ -101139,8 +101139,8 @@ function bimVtSet(id,v){
   if(!f||f.n.t!=='map')return false;
   N=bimVnGive(W.objs);was=N[id];
   if(!v||v===was){refreshProps();return false;}
-  W.objs.forEach(function(n){if(n.t==='map')n.no=N[n.id]===v?was:N[n.id];});
-  f.n.no=v;
+  W.objs.forEach(function(n){if(n.t==='map')n.vno=N[n.id]===v?was:N[n.id];});
+  f.n.vno=v;
   return bimBdeCommit(W,null,[id]);
 }
 /* the views of a page of the set, for the marks that lead to them: [{id, no, nm}] */
